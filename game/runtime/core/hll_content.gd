@@ -125,9 +125,16 @@ static func locale() -> HllLocale:
 	return _locale
 
 
+## Every text no Resource holds: UI_TEXTS and the fight sequence words.
+static func ui_texts() -> Dictionary:
+	var all: Dictionary = UI_TEXTS.duplicate()
+	all.merge(HllSequenceTexts.TEXTS)
+	return all
+
+
 ## The text of a `UI_TEXTS` key in the current language.
 static func ui_text(key: String) -> String:
-	return locale().text(key, String(UI_TEXTS.get(key, key)))
+	return locale().text(key, String(ui_texts().get(key, key)))
 
 
 ## The problems of the shipped content (or of `registry`) and of the base-language
@@ -142,7 +149,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
-	problems.append_array(registry.check_locale(loaded.locale, UI_TEXTS))
+	problems.append_array(registry.check_locale(loaded.locale, ui_texts()))
 	return problems
 
 
@@ -150,7 +157,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 static func base_catalogue_json(registry: HllRegistry) -> String:
 	var locale := HllLocale.new()
 	var strings := registry.source_texts()
-	strings.merge(UI_TEXTS)
+	strings.merge(ui_texts())
 	locale.set_strings(HllLocale.BASE_LANGUAGE, strings)
 	return locale.to_json()
 

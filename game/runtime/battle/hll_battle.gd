@@ -36,6 +36,7 @@ const LEAD_IN_BEATS := 4.0
 const TAIL_SEC := 0.35
 const EVENT_PAUSE := 0.45
 const BATTLE_MUSIC := &"battle_01"
+const SEQUENCE_RUNNER := "res://game/scenes/battle/sequences/sequence_runner.tscn"
 ## Co-op: how long the host waits for a round's actions: a move chart and a defense chart
 ## after the pick, with room for the previous round's animations.
 const COOP_ROUND_MSEC := 60000
@@ -81,6 +82,9 @@ var net: HllNet
 var net_battle: HllNetBattle
 var owners: Dictionary = {}
 var coop: bool = false
+## What the save has seen of the fight sequences. The caller may pass its own (the campaign
+## section sequences) in options["sequence_history"]; a battle without one keeps its own.
+var sequence_history: HllSequenceHistory = HllSequenceHistory.new()
 
 var _defs: Dictionary = {}
 var _party: Dictionary = {}
@@ -109,6 +113,8 @@ var _menu_seat: StringName = &""
 var _playing: bool = false
 ## Host: the helpers' cheer, from `options["cheer"]`.
 var _cheer: Callable = Callable()
+## The seed fight sequences are planned from, chosen so the save has not seen their patterns.
+var _seq_seed: int = 0
 
 @onready var _world: Node2D = $World
 @onready var _stage: HllBattleStage = $World/Stage
@@ -152,6 +158,8 @@ func start(
 	on_move = options.get("on_move", Callable())
 	_cheer = options.get("cheer", Callable())
 	owners = options.get("owners", {})
+	if options.has("sequence_history"):
+		sequence_history = options["sequence_history"]
 	net = options.get("net")
 	coop = net != null and net.mode != HllNet.Mode.OFFLINE and not owners.is_empty()
 	enemy = HllBattleData.enemy(enemy_id)
@@ -168,6 +176,7 @@ func start(
 			var seat := _seat_for(member)
 			_seats[id] = seat
 			seats.append(seat)
+	_seq_seed = _choose_sequence_seed(party)
 	_start_music()
 	if enemy == null:
 		setup_error = HllBattleEngine.ERR_BAD_ENEMY
@@ -321,7 +330,12 @@ func _take_actions(id: StringName) -> Dictionary:
 		pick = await _choose_move(id, who)
 	var move: HllMove = pick["move"]
 	_stage.caption("%s uses %s!" % [who, _move_name(move)], 2.0)
-	var result := await _play_chart(move, "PLAY IT!", false, pick["turn_id"])
+	var plan := _sequence_plan(id, move, engine.round_number)
+	var result: Dictionary
+	if _is_chart(plan):
+		result = await _play_chart(move, "PLAY IT!", false, pick["turn_id"])
+	else:
+		result = await _sequence_result(plan, id)
 	var accuracy := HllBattleRules.bounded_accuracy(result["accuracy"])
 	return {
 		"actor": id,
@@ -550,6 +564,67 @@ func _judged(grade: int, lane: int) -> void:
 		_shake = maxf(_shake, 0.25)
 
 
+# --- fight sequences ---------------------------------------------------------
+
+
+## A battle seed for the fight sequences whose first rounds the save has not played.
+func _choose_sequence_seed(party: Array) -> int:
+	var ids: Array[StringName] = []
+	for member: Dictionary in party:
+		ids.append(StringName(member["id"]))
+	var base := (campaign.rng_seed * 31 + campaign.day_index) & 0x7FFFFFFF
+	var picked := HllSequenceDirector.fresh_battle_seed(base, sequence_history, ids)
+	return int(picked["seed"]) & 0x7FFFFFFF
+
+
+## The seed in force on this peer: a client takes the host's from the view.
+func _sequence_seed() -> int:
+	if coop and not net.is_host():
+		return int(_latest.get("seq_seed", _seq_seed))
+	return _seq_seed
+
+
+func _sequence_plan(seat: StringName, move: HllMove, round_no: int) -> Dictionary:
+	return HllSequenceDirector.plan_for_seat(_sequence_seed(), round_no, seat, int(move.kind))
+
+
+## True for the plan that plays the move's own rhythm chart (the legacy path).
+func _is_chart(plan: Dictionary) -> bool:
+	return StringName(plan["kind"]) == HllRhythmSequence.KIND
+
+
+func _is_battle_request(kind: StringName) -> bool:
+	return (
+		kind == HllNetBattle.KIND
+		or kind == HllNetBattle.SEQUENCE_KIND
+		or kind == HllNetBattle.BOTTLE_KIND
+	)
+
+
+## Plays the sequence of `plan` for `seat` and returns `HllFightSequence.finish`'s result.
+## A plan that cannot be built is a zero score.
+func _play_sequence(plan: Dictionary, seat: StringName) -> Dictionary:
+	var sequence := HllSequenceDirector.build(plan, HllSequenceDirector.party_for(seat))
+	if sequence == null:
+		return {"score": 0.0, "events": []}
+	var runner := (load(SEQUENCE_RUNNER) as PackedScene).instantiate() as HllSequenceRunner
+	runner.name = "SequenceRunner"
+	add_child(runner)
+	var result: Dictionary = await runner.play(sequence, 0)
+	runner.queue_free()
+	return result
+
+
+## A sequence in a solo battle, as the numbers `_take_actions` hands the local engine.
+func _sequence_result(plan: Dictionary, seat: StringName) -> Dictionary:
+	var result := await _play_sequence(plan, seat)
+	var score := float(result["score"])
+	var key := HllSequenceDirector.key_of(plan, 1)
+	if key >= 0:
+		HllSequenceDirector.record(sequence_history, StringName(plan["kind"]), key)
+	return {"accuracy": score, "crit": HllSequenceReplay.is_crit(score), "events": result["events"]}
+
+
 # --- co-op ------------------------------------------------------------------
 
 
@@ -577,6 +652,8 @@ func _start_coop(looks: Dictionary) -> void:
 func _begin_net_battle() -> String:
 	net_battle.items = items
 	net_battle.cheer_modifier = _cheer
+	net_battle.sequence_seed = _seq_seed
+	net_battle.sequence_history = sequence_history
 	net_battle.act_accepted.connect(_on_act_accepted)
 	net_battle.round_resolved.connect(_publish_view.unbind(1))
 	net_battle.finished.connect(_on_net_finished)
@@ -620,13 +697,13 @@ func _on_replica_changed(domain: StringName) -> void:
 
 
 func _on_net_event(kind: StringName, _payload: Dictionary) -> void:
-	if net.is_host() and (kind == HllNetBattle.KIND or kind == HllNetBattle.BOTTLE_KIND):
+	if net.is_host() and _is_battle_request(kind):
 		_publish_view()
 
 
 ## A request of mine was refused: let the player try again this round.
 func _on_action_rejected(kind: StringName, _reason: String) -> void:
-	if kind == HllNetBattle.KIND:
+	if kind == HllNetBattle.KIND or kind == HllNetBattle.SEQUENCE_KIND:
 		_acted_round = 0
 		_stage.popup("Too slow!", Vector2(480, 150), Palette.MISS, 24)
 		_retake_turn()
@@ -765,7 +842,13 @@ func _coop_play(seat: StringName, move: HllMove, round_no: int) -> void:
 	var token := _turn_token
 	var target := _pick_target(seat, move)
 	_stage.caption("%s uses %s!" % [_name_of(seat), _move_name(move)], 2.0)
-	var result := await _play_chart(move, "PLAY IT!", false, round_no)
+	var plan := _sequence_plan(seat, move, round_no)
+	var chart_play := _is_chart(plan)
+	var result: Dictionary
+	if chart_play:
+		result = await _play_chart(move, "PLAY IT!", false, round_no)
+	else:
+		result = await _play_sequence(plan, seat)
 	var defense_log: Array = []
 	var defend := HllBattleView.defense_move(state["intent"], enemy)
 	if defend != null and token == _turn_token:
@@ -778,7 +861,12 @@ func _coop_play(seat: StringName, move: HllMove, round_no: int) -> void:
 		_retake_turn()  # the round moved on without this player
 		return
 	_acted_round = round_no
-	net_battle.request_act(round_no, move.id, target, result["hit_log"], defense_log)
+	if chart_play:
+		net_battle.request_act(round_no, move.id, target, result["hit_log"], defense_log)
+	else:
+		net_battle.request_sequence(
+			round_no, move.id, target, StringName(plan["kind"]), result["events"], defense_log
+		)
 
 
 ## A helper plays the defense chart for the fighters and sends it as a cheer.

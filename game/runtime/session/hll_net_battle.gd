@@ -17,6 +17,11 @@ extends RefCounted
 ##    `HllBattleEngine.CRIT_MIN_ACCURACY`), and passes both to `HllBattleEngine.submit`,
 ##    with the host clock as `now_msec`.
 ##
+## A move that is not played as a rhythm chart is a fight sequence (attle_seq). The host plans
+## its kind and seed itself (sequence_plan_for, from sequence_seed, the round, the seat and the
+## move), so a client cannot pick an easier one. The client sends the sequence's input log;
+## the host replays it (HllSequenceReplay) and takes the replay's score as the accuracy.
+##
 ## The defense log is the same kind of log for the enemy's attack, with at most
 ## `MAX_DEFENSE_NOTES` entries; none means the engine's idle defense. Its length is not
 ## tied to a chart yet, so the weights are checked but a short log can still be sent.
@@ -46,6 +51,8 @@ const DOMAIN: StringName = &"battle"
 const KIND: StringName = &"battle_act"
 const BOTTLE_KIND: StringName = &"battle_bottle"
 const CHEER_KIND: StringName = &"battle_cheer"
+## A move played as a fight sequence other than the rhythm chart (see HllSequenceDirector).
+const SEQUENCE_KIND: StringName = &"battle_seq"
 const MAX_DEFENSE_NOTES: int = 16
 ## How far ahead of the host clock a hit time may be.
 const TIME_SLACK_SEC: float = 0.25
@@ -66,6 +73,11 @@ var items: HllItemLedger = null
 ## cheering helper's player id to its share of perfect notes this round. Returns the
 ## accuracy to use (the result is clamped to 0..1).
 var cheer_modifier: Callable = Callable()
+## Host: the seed the fight sequences of this battle are planned from. It is replicated, so a
+## client plans the same sequence for a move as the host does.
+var sequence_seed: int = 0
+## Host: what the save has seen, updated with every accepted sequence. Optional.
+var sequence_history: HllSequenceHistory = null
 ## pid -> seat id (a StringName the engine knows)
 var _seats: Dictionary = {}
 var _done: bool = false
@@ -106,6 +118,25 @@ static func request_spec() -> Dictionary:
 			"hits": {"type": "array", "max": HllSession.MAX_NOTES, "items": hit_spec()},
 			"defense": {"type": "array", "max": MAX_DEFENSE_NOTES, "items": hit_spec()},
 			"accuracy": {"type": "number", "min": 0.0, "max": 1.0},
+		},
+	}
+
+
+static func sequence_spec() -> Dictionary:
+	var id := {"type": "string", "pattern": HllItemLedger.ID_PATTERN}
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["round", "move", "target", "kind", "events"],
+		"fields":
+		{
+			"round": {"type": "int", "min": 1, "max": HllBattleEngine.MAX_ROUNDS},
+			"move": id,
+			"target": id,
+			"kind": {"type": "string", "pattern": HllSequenceRegistry.ID_PATTERN},
+			"events": HllFightSequence.wire_spec(),
+			"defense": {"type": "array", "max": MAX_DEFENSE_NOTES, "items": hit_spec()},
+			"score": {"type": "number", "min": 0.0, "max": 1.0},
 		},
 	}
 
@@ -156,6 +187,7 @@ static func view_spec() -> Dictionary:
 			"intent": loose,
 			"guarded": {"type": "bool"},
 			"guard_open_rounds": {"type": "int", "min": 0, "max": HllBattleEngine.MAX_ROUNDS},
+			"seq_seed": {"type": "int", "min": 0, "max": HllNetCodec.SAFE_INT},
 			"submitted": {"type": "array", "max": 8, "items": id},
 			"seats": {"type": "dict", "max": 8, "key_max": 12, "values": id},
 			"legal":
@@ -185,6 +217,7 @@ func attach() -> String:
 		[KIND, request_spec(), _on_act],
 		[BOTTLE_KIND, bottle_spec(), _on_bottle],
 		[CHEER_KIND, cheer_spec(), _on_cheer],
+		[SEQUENCE_KIND, sequence_spec(), _on_sequence],
 	]:
 		var spec := HllActionSpec.with_schema(entry[1])
 		spec.require_running = true
@@ -268,6 +301,43 @@ func request_cheer(round_number: int, hits: Array) -> bool:
 	return net.request_action(CHEER_KIND, {"round": round_number, "hits": hits})
 
 
+## What a client sends for a move played as a fight sequence: the sequence's input log, in
+## the compact wire form (a request may be 8 KB at most).
+## The host knows which kind the move gets (sequence_plan_for) and replays the log.
+func request_sequence(
+	round_number: int,
+	move_id: StringName,
+	target_id: StringName,
+	kind: StringName,
+	events: Array,
+	defense: Array = []
+) -> bool:
+	var sequence := HllSequenceRegistry.create(kind)
+	if sequence == null:
+		return false
+	var payload: Dictionary = {
+		"round": round_number,
+		"move": String(move_id),
+		"target": String(target_id),
+		"kind": String(kind),
+		"events": HllFightSequence.pack_events(events, sequence.actions()),
+	}
+	if not defense.is_empty():
+		payload["defense"] = defense
+	return net.request_action(SEQUENCE_KIND, payload)
+
+
+## The plan of the fight sequence for a seat's move, the same on every peer.
+## Returns {} when the move is unknown here.
+func sequence_plan_for(seat: StringName, move_id: StringName, round_number: int) -> Dictionary:
+	var move := HllBattleData.move(move_id)
+	if move == null:
+		return {}
+	return HllSequenceDirector.plan_for_seat(
+		sequence_seed & 0x7FFFFFFF, round_number, seat, int(move.kind)
+	)
+
+
 ## The number of notes a move's chart has in a round (what the hit log must match).
 func expected_notes(move_id: StringName, round_number: int) -> int:
 	var move := engine.move_data(move_id) if engine != null else null
@@ -340,6 +410,7 @@ func view() -> Dictionary:
 		"intent": snap["intent"],
 		"guarded": snap["guarded"],
 		"guard_open_rounds": snap["guard_open_rounds"],
+		"seq_seed": sequence_seed & 0x7FFFFFFF,
 		"submitted": snap["submitted"],
 		"seats": seats,
 		"legal": legal,
@@ -358,6 +429,24 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	var checked := _verify(pid, payload)
 	if not String(checked["error"]).is_empty():
 		return _refuse(pid, String(checked["error"]))
+	return _submit_checked(pid, payload, checked)
+
+
+## A move played as a fight sequence. The host plans the sequence itself, so the client
+## cannot pick an easier kind, replays the log and takes the score of the replay.
+func _on_sequence(sender: int, payload: Dictionary) -> Variant:
+	var pid := net.pid_of(sender)
+	var checked := _verify_sequence(pid, payload)
+	if not String(checked["error"]).is_empty():
+		return _refuse(pid, String(checked["error"]))
+	var result: Variant = _submit_checked(pid, payload, checked)
+	if result is bool and bool(result) and sequence_history != null:
+		HllSequenceDirector.record(sequence_history, checked["kind"], int(checked["pattern_key"]))
+	return result
+
+
+## The part of an action both kinds share: the helpers' cheer, the engine, what clients see.
+func _submit_checked(pid: int, payload: Dictionary, checked: Dictionary) -> Variant:
 	var accuracy: float = checked["accuracy"]
 	var perfect := _cheer_this_round()
 	if cheer_modifier.is_valid() and not perfect.is_empty():
@@ -375,8 +464,8 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	if not receipt.accepted:
 		return _refuse(pid, String(receipt.reason))
 	# Clients see the verified numbers, not the log they sent.
-	payload.erase("hits")
-	payload.erase("defense")
+	for key: String in ["hits", "defense", "events"]:
+		payload.erase(key)
 	payload["accuracy"] = accuracy
 	payload["pid"] = pid
 	payload["seat"] = String(checked["seat"])
@@ -487,6 +576,60 @@ func _verify(pid: int, payload: Dictionary) -> Dictionary:
 	out["seat"] = seat
 	out["accuracy"] = accuracy
 	out["crit"] = derive_crit(hits)
+	out["defense"] = (
+		HllSession.accuracy_of(defense) if not defense.is_empty() else HllBattleEngine.IDLE_DEFENSE
+	)
+	return out
+
+
+## Checks a sequence request. On success error is "" and the dictionary carries the seat
+## and the numbers of the host's replay.
+func _verify_sequence(pid: int, payload: Dictionary) -> Dictionary:
+	var out := {
+		"error": "",
+		"seat": &"",
+		"accuracy": 0.0,
+		"defense": 0.0,
+		"crit": false,
+		"kind": &"",
+		"pattern_key": 0
+	}
+	var seat := seat_of(pid)
+	var move := engine.move_data(StringName(payload["move"])) if engine != null else null
+	if engine == null or _done:
+		out["error"] = "no battle is running"
+	elif seat == &"":
+		out["error"] = "you have no seat in this battle"
+	elif move == null:
+		out["error"] = String(HllBattleEngine.REJECT_ILLEGAL_MOVE)
+	if not String(out["error"]).is_empty():
+		return out
+	var plan := sequence_plan_for(seat, StringName(payload["move"]), int(payload["round"]))
+	if plan.is_empty() or StringName(plan["kind"]) == HllRhythmSequence.KIND:
+		out["error"] = "this move is played as a rhythm chart"
+	elif StringName(payload["kind"]) != StringName(plan["kind"]):
+		out["error"] = "wrong sequence kind for this move"
+	if not String(out["error"]).is_empty():
+		return out
+	var elapsed: float = float(int(clock.call()) - engine.round_started_msec) / 1000.0
+	var replay := HllSequenceReplay.verify_wire(
+		StringName(plan["kind"]),
+		int(plan["seed"]),
+		float(plan["difficulty"]),
+		HllSequenceDirector.party_for(seat),
+		payload["events"],
+		elapsed,
+		float(payload.get("score", -1.0))
+	)
+	if not bool(replay["ok"]):
+		out["error"] = String(replay["error"])
+		return out
+	var defense: Array = payload.get("defense", [])
+	out["seat"] = seat
+	out["kind"] = plan["kind"]
+	out["pattern_key"] = replay["pattern_key"]
+	out["accuracy"] = HllSequenceReplay.accuracy_for(float(replay["score"]))
+	out["crit"] = bool(replay["crit"])
 	out["defense"] = (
 		HllSession.accuracy_of(defense) if not defense.is_empty() else HllBattleEngine.IDLE_DEFENSE
 	)
