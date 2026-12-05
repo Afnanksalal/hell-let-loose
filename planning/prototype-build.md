@@ -43,3 +43,12 @@ The battle track `battle_01` runs at 120 BPM in 4/4. Charts count in beats from 
 ## After the wave
 
 The integrator merges branches, adds autoloads and wires the phase loop into one main scene. A fun review checks the result before the PR goes up.
+
+## Integrated state
+
+The main scene (`game/scenes/main.tscn`, `HllGame`) runs the whole loop. Autoloads: `Audio`, `Net`, `Session`.
+
+- Solo: title, Day with a narrator bubble, Bedtime sneak, Night battle synced to `battle_01`, Morning report, save, Day 2.
+- Memory: moves and the dog and sneak habits live in `HllMemory`. Unused ones fade each day. A dog that is not fed stops being a friend.
+- Co-op: the host owns the campaign, story and battle resolution. Clients send choices, house actions and hit logs as requests. Not yet run across two real machines.
+- Tests: `tests/game` drives a full solo loop in code.
