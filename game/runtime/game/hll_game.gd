@@ -18,7 +18,6 @@ signal story_event
 signal lobby_opened(message: String)
 signal pause_changed(paused: bool)
 
-const STORY_DIR := "res://game/data/story"
 const HOUSE_SCENE: PackedScene = preload("res://game/scenes/house/house.tscn")
 const BATTLE_SCENE: PackedScene = preload("res://game/scenes/battle/battle.tscn")
 const LOBBY_SCENE: PackedScene = preload("res://game/scenes/lobby/lobby.tscn")
@@ -39,6 +38,8 @@ const DECAY_FLUSH_SEC := 0.5
 var campaign: CampaignState = CampaignState.new()
 var memory: HllMemory = HllMemory.new()
 var habits: HllMemory = HllMemory.new(HllLoopRules.habit_config())
+## Who holds the battle items (warm bottles). Saved with the campaign.
+var items: HllItemLedger = HllBattleItems.new_ledger()
 var selector: HllStorySelector
 var phase: Phase.Id = Phase.Id.DAY
 var coop: bool = false
@@ -89,7 +90,7 @@ var _phase_serial: int = 0
 
 
 func _ready() -> void:
-	selector = HllStorySelector.load_dir(STORY_DIR)
+	selector = HllStorySelector.from_registry(HllContent.shared())
 	_build_layers()
 	if Session.net == null:
 		Session.setup(Net)
@@ -209,7 +210,7 @@ func _smoke_test() -> void:
 		push_error("Story content did not load")
 		get_tree().quit(1)
 		return
-	var problems := HllContent.check()
+	var problems := HllBattleData.check()
 	if not problems.is_empty():
 		push_error("Content problems:\n%s" % "\n".join(problems))
 		get_tree().quit(1)
@@ -279,6 +280,7 @@ func _begin_coop() -> void:
 		habits = HllMemory.new(HllLoopRules.habit_config())
 		HllLoopRules.learn_party(memory, campaign, party)
 		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		items = HllBattleItems.new_ledger()
 		Session.score_modifier = _cheer_scores
 
 
@@ -307,6 +309,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		party = HllLoopRules.party_solo()
 		memory = HllMemory.new()
 		habits = HllMemory.new(HllLoopRules.habit_config())
+		items = HllBattleItems.new_ledger()
 		HllLoopRules.learn_party(memory, campaign, party)
 		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
 	else:
@@ -314,6 +317,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		memory = saved["memory"]
 		habits = saved["habits"]
 		party = HllLoopRules.party_solo()
+		items = _restored_items(saved["items"])
 	_phase_serial = _solo.start(campaign.day_index).serial
 	_enter_phase(Phase.Id.DAY)
 
@@ -643,6 +647,17 @@ func _announce_battle() -> void:
 		_start_battle(enemy)
 
 
+## A ledger holding the saved items. A saved set the ledger refuses is reported and
+## replaced by a fresh ledger, so a damaged item list never blocks the campaign.
+func _restored_items(saved: Dictionary) -> HllItemLedger:
+	var ledger := HllBattleItems.new_ledger()
+	var problem := ledger.restore(saved)
+	if not problem.is_empty():
+		push_warning("HllGame: saved items were not used: %s" % problem)
+		return HllBattleItems.new_ledger()
+	return ledger
+
+
 func _start_battle(enemy: StringName) -> void:
 	_free_scene()
 	var options := {"memory": memory if is_authority() else null}
@@ -651,6 +666,14 @@ func _start_battle(enemy: StringName) -> void:
 		party = squad["party"]
 		owners = squad["owners"]
 		options.merge({"net": Net, "session": Session, "owners": owners})
+	if is_authority():
+		var ids: Array[StringName] = []
+		for member: Dictionary in party:
+			ids.append(StringName(member["id"]))
+		for problem in HllBattleItems.restock(items, ids, campaign.day_index):
+			push_warning("HllGame: battle items: %s" % problem)
+		items.release_absent(HllBattleItems.SPOT)
+		options["items"] = items
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
@@ -685,7 +708,7 @@ func _finish_morning() -> void:
 ## A solo save that fails (a save from a newer version is never replaced) is reported and
 ## the game carries on.
 func _save_solo() -> void:
-	var err := HllSave.save_game(campaign, memory, habits)
+	var err := HllSave.save_game(campaign, memory, habits, HllSave.PATH, items)
 	if err != OK:
 		push_warning("HllGame: solo save failed: %s" % error_string(err))
 
@@ -695,7 +718,7 @@ func _save_solo() -> void:
 func _save_coop() -> void:
 	var copy := CampaignState.from_dict(campaign.to_dict())
 	copy.day_index = campaign.day_index + 1
-	var err := HllSave.save_game(copy, memory, habits, coop_save_path)
+	var err := HllSave.save_game(copy, memory, habits, coop_save_path, items)
 	if err != OK:
 		push_warning("HllGame: co-op save failed: %s" % error_string(err))
 
@@ -844,7 +867,4 @@ func _show_cheer(bonus: float) -> void:
 func _auto_pick_for_gone_owner() -> void:
 	if battle == null or not coop or not Net.is_host() or not battle.coop:
 		return
-	var id: StringName = battle._awaiting
-	if id == &"" or Net.peers.has(int(owners.get(id, -1))):
-		return
-	battle._auto_pick(id, battle._entries_for(id))
+	battle.auto_pick_for_absent_owner(Net.peers.keys())

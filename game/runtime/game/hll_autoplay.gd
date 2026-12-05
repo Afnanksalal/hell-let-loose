@@ -289,9 +289,9 @@ func _drive_night() -> void:
 	var menu: HllMoveMenu = battle._menu
 	if menu.is_open:
 		for entry: Dictionary in menu.entries:
-			if entry["usable"]:
+			if entry["usable"] and entry.has("move"):
 				menu.close()
-				menu.chosen.emit(entry["move"])
+				menu.picked.emit(entry)
 				break
 	if battle._in_chart:
 		_play_notes(battle)

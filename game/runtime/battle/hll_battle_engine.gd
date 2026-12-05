@@ -57,6 +57,8 @@ const COMBO_MIN_ACCURACY := 0.4
 const CALM_AFTER_ROUNDS := 3
 const CALM_HP_FRACTION := 0.2
 const REVIVE_MIN_FRACTION := 0.25
+## A revive item brings a downed baby back with this share of its max hp.
+const ITEM_REVIVE_FRACTION := 0.5
 ## A downed baby's tantrum draws danger: enemy damage rises per downed baby.
 const WAIL_BONUS_PER_DOWNED := 0.1
 const WAIL_BONUS_MAX_DOWNED := 3
@@ -218,7 +220,12 @@ func expected_ids() -> Array[StringName]:
 func legal_moves(actor_id: StringName) -> Array[StringName]:
 	var member := fighter(actor_id)
 	var out: Array[StringName] = []
-	if phase != HllBattleEngine.Phase.PLANNING or member == null or member.side != &"party" or member.downed:
+	if (
+		phase != HllBattleEngine.Phase.PLANNING
+		or member == null
+		or member.side != &"party"
+		or member.downed
+	):
 		return out
 	for id in member.move_ids:
 		if _moves.has(id):
@@ -277,6 +284,44 @@ func take_outcome_state() -> Dictionary:
 		return {}
 	_outcome_applied = true
 	return {&"night_won": outcome == &"won", &"night_lost": outcome == &"lost"}
+
+
+## True when `actor_id` may wake `target_id` with an item right now: the battle
+## is in its planning phase, the actor stands and the target is a downed baby.
+func can_revive_with_item(actor_id: StringName, target_id: StringName) -> bool:
+	return revive_refusal(actor_id, target_id) == &""
+
+
+## The reject code for an item revive, or an empty name when it is legal.
+func revive_refusal(actor_id: StringName, target_id: StringName) -> StringName:
+	if phase != HllBattleEngine.Phase.PLANNING:
+		return REJECT_WRONG_PHASE
+	var actor := fighter(actor_id)
+	if actor == null or actor.side != &"party":
+		return REJECT_UNKNOWN_ACTOR
+	if actor.downed:
+		return REJECT_DOWNED
+	var target := fighter(target_id)
+	if target == null or target.side != &"party" or not target.downed:
+		return REJECT_BAD_TARGET
+	return &""
+
+
+## Wakes a downed baby with an item the caller already took from the ledger.
+## It is a free action: the actor still submits a move this round. The baby
+## returns with half its hp. A refused call changes nothing.
+func revive_with_item(
+	actor_id: StringName, target_id: StringName, item_ref: StringName
+) -> HllBattleReceipt:
+	var refusal := revive_refusal(actor_id, target_id)
+	if refusal != &"":
+		return HllBattleReceipt.reject(refusal)
+	var target := fighter(target_id)
+	target.hp = mini(target.max_hp, maxi(1, ceili(float(target.max_hp) * ITEM_REVIVE_FRACTION)))
+	target.downed = false
+	target.downed_rounds = 0
+	_emit(&"revived", actor_id, target_id, target.hp, item_ref)
+	return HllBattleReceipt.ok()
 
 
 func result() -> Dictionary:
@@ -469,17 +514,17 @@ func _apply_move(
 ) -> void:
 	if move.kind == HllMove.Kind.ATTACK:
 		var scale := (
-			HllBattleResolver.defended_scale(accuracy)
+			HllBattleRules.defended_scale(accuracy)
 			if defended
-			else HllBattleResolver.damage_for(1.0, accuracy)
+			else HllBattleRules.damage_for(1.0, accuracy)
 		)
 		var amount := float(move.power) * scale * extra_mult
 		amount *= _mult_out(actor) * _mult_in(target)
 		if target.weakness == move.id:
-			amount *= HllBattleResolver.WEAK_MULT
+			amount *= HllBattleRules.WEAK_MULT
 			_emit(&"weakness", actor.id, target.id, 0, move.id)
 		if crit and not defended:
-			amount *= HllBattleResolver.CRIT_MULT
+			amount *= HllBattleRules.CRIT_MULT
 			_emit(&"crit", actor.id, target.id, 0, move.id)
 		if target.side == &"enemy" and is_guarded():
 			amount *= _enemy.guard_mult
@@ -493,7 +538,7 @@ func _apply_move(
 func _heal_move(
 	actor: HllBattleFighter, target: HllBattleFighter, move: HllMove, accuracy: float
 ) -> void:
-	var raw := roundi(HllBattleResolver.damage_for(float(move.power), accuracy))
+	var raw := roundi(HllBattleRules.damage_for(float(move.power), accuracy))
 	if target.downed:
 		var floor_hp := ceili(float(target.max_hp) * REVIVE_MIN_FRACTION)
 		target.hp = mini(target.max_hp, maxi(raw, floor_hp))
@@ -539,8 +584,8 @@ func _roll_status(
 		return
 	var chance := move.status_chance
 	if defended:
-		chance *= 1.0 - accuracy * HllBattleResolver.DEFEND_STATUS_CUT
-	elif accuracy < HllBattleResolver.MIN_STATUS_ACCURACY:
+		chance *= 1.0 - accuracy * HllBattleRules.DEFEND_STATUS_CUT
+	elif accuracy < HllBattleRules.MIN_STATUS_ACCURACY:
 		return
 	if _rng.next_float() >= chance:
 		return
@@ -564,7 +609,9 @@ func _add_status(source_id: StringName, target: HllBattleFighter, status_id: Str
 				_emit(&"status_resisted", source_id, target.id, running, status_id)
 				return
 			HllStatus.Stacking.EXTEND:
-				target.statuses[status_id] = mini(running + def.turns, maxi(def.max_turns, def.turns))
+				target.statuses[status_id] = mini(
+					running + def.turns, maxi(def.max_turns, def.turns)
+				)
 			_:
 				target.statuses[status_id] = maxi(running, def.turns)
 		_emit(&"status_refreshed", source_id, target.id, target.statuses[status_id], status_id)
@@ -639,7 +686,7 @@ func _enemy_surge() -> void:
 		if not target.alive():
 			continue
 		var amount := float(_enemy.surge_power)
-		amount *= HllBattleResolver.defended_scale(_defense_of(id))
+		amount *= HllBattleRules.defended_scale(_defense_of(id))
 		amount *= _mult_out(boss) * _mult_in(target) * _wail_bonus()
 		_damage(boss, target, maxi(1, roundi(amount)), &"surge")
 	_check_end()
@@ -796,16 +843,19 @@ func _emit(
 	type: StringName, actor: StringName, target: StringName, amount: int, ref: StringName
 ) -> void:
 	_seq += 1
-	event_log.append(
-		{
-			"seq": _seq,
-			"round": round_number,
-			"type": type,
-			"actor": actor,
-			"target": target,
-			"amount": amount,
-			"ref": ref,
-		}
+	(
+		event_log
+		. append(
+			{
+				"seq": _seq,
+				"round": round_number,
+				"type": type,
+				"actor": actor,
+				"target": target,
+				"amount": amount,
+				"ref": ref,
+			}
+		)
 	)
 
 
