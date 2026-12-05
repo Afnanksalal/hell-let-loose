@@ -1,18 +1,33 @@
 class_name HllBabySprite
 extends Node2D
-## A baby assembled from the character art layers (body, onesie, head, face).
+## A baby assembled from the character art layers, bottom to top: body (skin),
+## onesie, head (skin), skin shading, face, optional hair tuft or hat.
 ## It bobs on its own; `hop()` squashes and stretches it.
+## Layers are rasterised at the size they are drawn (see HllHouseArt), so the
+## baby stays crisp at any `art_scale`. The node origin is the centre of the
+## 256 px art canvas.
 
-const CHAR_DIR := "res://assets/characters/"
 const FACES: Array[String] = ["happy", "sneaky", "scared", "determined"]
+## Hair tufts take a hair colour, hats are fully coloured.
+const TUFTS: Array[String] = ["hair_tuft_1", "hair_tuft_2", "hair_tuft_3"]
+const HATS: Array[String] = ["hat_beanie", "hat_bow", "hat_dino"]
+const HAIR: Array[Color] = [
+	Color("#3b2418"), Color("#7a4a2c"), Color("#e0a030"), Color("#c0502a"), Color("#1d1330")
+]
 
 var bob_height: float = 8.0
 var bob_speed: float = 3.0
+## On-screen size of the 256 px art canvas as a multiple of 1.0.
+var art_scale: float = 1.0
 
 var _body: Sprite2D
 var _onesie: Sprite2D
 var _head: Sprite2D
+var _shading: Sprite2D
 var _face: Sprite2D
+var _topper: Sprite2D
+var _face_name: String = "happy"
+var _topper_name: String = ""
 var _time: float = 0.0
 var _hop: Tween
 
@@ -21,16 +36,35 @@ func _init() -> void:
 	_body = _layer("baby_body")
 	_onesie = _layer("baby_onesie")
 	_head = _layer("baby_head")
+	_shading = _layer("skin_shading")
 	_face = _layer("baby_face_happy")
+	_topper = _layer("")
+	_topper.visible = false
+
+
+## A look from a seed: {skin, onesie, topper ("" for none), hair}. Same seed, same look.
+static func look_for_seed(seed_value: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var toppers: Array[String] = ["", "", "", "", ""]
+	toppers.append_array(TUFTS)
+	toppers.append_array(HATS)
+	return {
+		"skin": rng.randi() % Palette.SKIN.size(),
+		"onesie": rng.randi() % Palette.ONESIE.size(),
+		"topper": toppers[rng.randi() % toppers.size()],
+		"hair": rng.randi() % HAIR.size(),
+	}
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	var wave := sin(_time * bob_speed)
-	_body.position.y = -wave * bob_height
-	_onesie.position.y = -wave * bob_height
-	_head.position.y = -wave * bob_height * 1.3
-	_face.position.y = -wave * bob_height * 1.3
+	var lift: float = -wave * bob_height
+	_body.position.y = lift
+	_onesie.position.y = lift
+	for layer: Sprite2D in [_head, _shading, _face, _topper]:
+		layer.position.y = lift * 1.3
 
 
 ## Colors by palette index.
@@ -42,8 +76,37 @@ func dress(onesie_index: int, skin_index: int) -> HllBabySprite:
 	return self
 
 
+## Applies a `look_for_seed` result.
+func apply_look(look: Dictionary) -> HllBabySprite:
+	dress(int(look["onesie"]), int(look["skin"]))
+	set_topper(String(look["topper"]), HAIR[int(look["hair"]) % HAIR.size()])
+	return self
+
+
+## `art` is a hair tuft or hat file name without extension; "" removes it.
+func set_topper(art: String, hair_color: Color = Color.WHITE) -> void:
+	_topper_name = art
+	_topper.visible = art != ""
+	_topper.modulate = hair_color if art.begins_with("hair_") else Color.WHITE
+	if art != "":
+		_topper.texture = HllHouseArt.character(StringName(art), art_scale)
+
+
+func topper() -> String:
+	return _topper_name
+
+
 func set_face(face_name: String) -> void:
-	_face.texture = load(CHAR_DIR + "baby_face_%s.svg" % face_name)
+	if face_name == _face_name:
+		return
+	_face_name = face_name
+	_face.texture = HllHouseArt.character(StringName("baby_face_%s" % face_name), art_scale)
+
+
+## Re-rasterises every layer for a new on-screen size.
+func set_art_scale(value: float) -> void:
+	art_scale = value
+	_retexture()
 
 
 func hop() -> void:
@@ -56,8 +119,21 @@ func hop() -> void:
 	)
 
 
+func _retexture() -> void:
+	_body.texture = HllHouseArt.character(&"baby_body", art_scale)
+	_onesie.texture = HllHouseArt.character(&"baby_onesie", art_scale)
+	_head.texture = HllHouseArt.character(&"baby_head", art_scale)
+	_shading.texture = HllHouseArt.character(&"skin_shading", art_scale)
+	_face.texture = HllHouseArt.character(StringName("baby_face_%s" % _face_name), art_scale)
+	if _topper_name != "":
+		_topper.texture = HllHouseArt.character(StringName(_topper_name), art_scale)
+
+
 func _layer(file: String) -> Sprite2D:
 	var sprite := Sprite2D.new()
-	sprite.texture = load(CHAR_DIR + file + ".svg")
+	# Textures are rasterised at HllHouseArt.RES times their size.
+	sprite.scale = Vector2.ONE / HllHouseArt.RES
+	if file != "":
+		sprite.texture = HllHouseArt.character(StringName(file), art_scale)
 	add_child(sprite)
 	return sprite

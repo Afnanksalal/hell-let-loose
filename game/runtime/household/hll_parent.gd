@@ -28,6 +28,7 @@ var _alert_pop: float = 0.0
 var _bob: float = 0.0
 var _moving: bool = false
 var _t: float = 0.0
+var _flip: bool = false
 var _alert_t: float = 10.0
 var _line: String = ""
 var _line_left: float = 0.0
@@ -111,9 +112,20 @@ func _process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				_resume_nearest()
+	if absf(facing.x) > 0.25:
+		_flip = facing.x < 0.0
 	queue_redraw()
 	_cone.queue_redraw()
 	_overlay.queue_redraw()
+
+
+## The art for this moment: alert, walk cycle (two frames) or standing.
+func _pose() -> StringName:
+	if mode == Mode.REACT:
+		return &"parent_alert"
+	if _moving:
+		return &"parent_walk_1" if int(floor(_bob / (PI * 0.5))) % 2 == 0 else &"parent_walk_2"
+	return &"parent"
 
 
 func _advance_route() -> void:
@@ -167,7 +179,9 @@ func _draw() -> void:
 	var width: float = 256.0 * ART_SCALE
 	var height: float = 320.0 * ART_SCALE
 	var rect := Rect2(Vector2(-width * 0.5, -FEET_Y * ART_SCALE), Vector2(width, height))
-	draw_texture_rect(HllHouseArt.character(&"parent", ART_SCALE), rect, false)
+	if _flip:
+		rect = Rect2(rect.position + Vector2(width, 0.0), Vector2(-width, height))
+	draw_texture_rect(HllHouseArt.character(_pose(), ART_SCALE), rect, false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
