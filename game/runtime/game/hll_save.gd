@@ -37,15 +37,21 @@ static func save_game(
 	path: String = PATH,
 	items: HllItemLedger = null,
 	household: HllHouseholdEngine = null,
-	story: HllStoryJournal = null
+	story: HllStoryJournal = null,
+	progression: HllCampaignProgress = null,
+	legacy: HllLegacy = null,
+	chronicle: HllMemoryBook = null
 ) -> Error:
-	var payload := payload_of(campaign, memory, habits, items, household, story)
+	var payload := payload_of(
+		campaign, memory, habits, items, household, story, progression, legacy, chronicle
+	)
 	var written := _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload)
 	return written.error
 
 
-## Returns {campaign, memory, habits, items, household, story} (items is the ledger's saved
-## form, household the engine's, story an HllStoryJournal), or an
+## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle}
+## (items is the ledger's saved form, household the engine's, story an HllStoryJournal,
+## progression an HllCampaignProgress, legacy an HllLegacy, chronicle an HllMemoryBook), or an
 ## empty dictionary when there is no usable save. `load_result` says why.
 static func load_game(path: String = PATH) -> Dictionary:
 	var loaded := load_result(path)
@@ -57,7 +63,14 @@ static func load_game(path: String = PATH) -> Dictionary:
 ## The full outcome of reading a save: its status, a message for the player, whether
 ## it was recovered from the backup and whether it was upgraded.
 static func load_result(path: String = PATH) -> HllSaveCodec.Loaded:
-	return _store.read(path, HllSaveCodec.KIND_CAMPAIGN)
+	var loaded := _store.read(path, HllSaveCodec.KIND_CAMPAIGN)
+	if loaded.ok():
+		var problem := HllCampaignProgress.problem_with(loaded.payload["progression"])
+		if not problem.is_empty():
+			loaded.status = HllSaveCodec.Status.INVALID
+			loaded.message = problem
+			loaded.payload = {}
+	return loaded
 
 
 ## When `household` is given its own ledger is saved as the items, so the two never disagree.
@@ -67,7 +80,10 @@ static func payload_of(
 	habits: HllMemory,
 	items: HllItemLedger = null,
 	household: HllHouseholdEngine = null,
-	story: HllStoryJournal = null
+	story: HllStoryJournal = null,
+	progression: HllCampaignProgress = null,
+	legacy: HllLegacy = null,
+	chronicle: HllMemoryBook = null
 ) -> Dictionary:
 	if household != null:
 		items = household.ledger
@@ -78,6 +94,10 @@ static func payload_of(
 		"items": items.to_dict() if items != null else {"items": {}},
 		"household": household.to_dict() if household != null else HllHouseholdEngine.fresh_save(),
 		"story": story.to_dict() if story != null else HllStoryJournal.new().to_dict(),
+		"progression":
+		progression.to_dict() if progression != null else HllCampaignProgress.empty_dict(),
+		"legacy": legacy.to_dict() if legacy != null else HllLegacy.empty_dict(),
+		"chronicle": chronicle.to_dict() if chronicle != null else HllMemoryBook.empty_dict(),
 	}
 
 
@@ -88,11 +108,19 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 	for key: Variant in campaign.qualities:
 		fixed[StringName(key)] = campaign.qualities[key]
 	campaign.qualities = fixed
+	var memory := HllMemory.from_dict(payload["memory"])
+	var habits := HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config())
 	return {
 		"campaign": campaign,
-		"memory": HllMemory.from_dict(payload["memory"]),
-		"habits": HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config()),
+		"memory": memory,
+		"habits": habits,
 		"items": payload["items"],
 		"household": payload["household"],
 		"story": HllStoryJournal.from_dict(payload["story"]),
+		"progression": HllCampaignProgress.from_dict(payload["progression"]),
+		"legacy": HllLegacy.from_dict(payload["legacy"]),
+		"chronicle":
+		HllMemoryBook.from_dict(
+			payload["chronicle"], HllMemoryRules.load_default(), memory, habits
+		),
 	}

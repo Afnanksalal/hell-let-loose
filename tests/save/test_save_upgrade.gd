@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
-## The version 3 save carries both the household and the story journal. Every older
-## file reaches it through the one v2 -> v3 step, which adds both sections.
+## The version 4 save carries the household, the story journal and the generation sections.
+## Every older file reaches it through the migration chain, which adds the missing sections.
 
 const Status := HllSaveCodec.Status
 const CAMPAIGN := HllSaveCodec.KIND_CAMPAIGN
@@ -21,14 +21,24 @@ func _assert_both_sections(payload: Dictionary) -> void:
 	assert_bool(payload.has("story")).is_true()
 	var back := HllSave.from_payload(payload)
 	assert_array(back.keys()).contains_exactly_in_any_order(
-		["campaign", "memory", "habits", "items", "household", "story"]
+		[
+			"campaign",
+			"memory",
+			"habits",
+			"items",
+			"household",
+			"story",
+			"progression",
+			"legacy",
+			"chronicle"
+		]
 	)
 	assert_dict((back["story"] as HllStoryJournal).objectives).is_empty()
 	assert_array(payload["household"]["babies"]).is_not_empty()
 
 
-func test_the_current_version_is_three() -> void:
-	assert_int(HllSaveCodec.CURRENT_VERSION).is_equal(3)
+func test_the_current_version_is_four() -> void:
+	assert_int(HllSaveCodec.CURRENT_VERSION).is_equal(4)
 
 
 func test_a_version_two_fixture_gains_the_household_and_the_story() -> void:
@@ -37,7 +47,10 @@ func test_a_version_two_fixture_gains_the_household_and_the_story() -> void:
 	assert_bool(loaded.migrated).is_true()
 	assert_int(loaded.version).is_equal(2)
 	_assert_both_sections(loaded.payload)
-	assert_int((HllSave.from_payload(loaded.payload)["campaign"] as CampaignState).day_index).is_equal(6)
+	(
+		assert_int((HllSave.from_payload(loaded.payload)["campaign"] as CampaignState).day_index)
+		. is_equal(6)
+	)
 
 
 func test_a_version_one_file_passes_through_the_single_step() -> void:
@@ -49,7 +62,7 @@ func test_a_version_one_file_passes_through_the_single_step() -> void:
 	_assert_both_sections(loaded.payload)
 
 
-func test_the_facade_loads_a_version_two_file_and_writes_version_three() -> void:
+func test_the_facade_loads_a_version_two_file_and_writes_version_four() -> void:
 	HllSaveSamples.write_bytes(PATH, _v2_bytes())
 	var loaded := HllSave.load_game(PATH)
 	assert_bool(loaded.is_empty()).is_false()
@@ -61,7 +74,7 @@ func test_the_facade_loads_a_version_two_file_and_writes_version_three() -> void
 	assert_int(error).is_equal(OK)
 	var again := HllSave.load_result(PATH)
 	assert_bool(again.migrated).is_false()
-	assert_int(again.version).is_equal(3)
+	assert_int(again.version).is_equal(4)
 	_assert_both_sections(again.payload)
 
 

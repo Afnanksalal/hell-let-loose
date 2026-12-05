@@ -2,7 +2,7 @@ class_name HllSaveCodec
 extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
-## File layout (version 3):
+## File layout (version 4):
 ##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
@@ -30,10 +30,12 @@ enum Status {
 }
 
 const FORMAT: String = "hll.save"
-const CURRENT_VERSION: int = 3
+const CURRENT_VERSION: int = 4
 const OLDEST_VERSION: int = 1
 const KIND_CAMPAIGN: StringName = &"campaign"
 const KIND_PLAYER: StringName = &"player"
+## One player's rewards and cosmetics, in the player's own file (HllPersonalProgress).
+const KIND_PROGRESS: StringName = &"progress"
 const MAX_CAMPAIGN_BYTES: int = 4 * 1024 * 1024
 const MAX_PLAYER_BYTES: int = 64 * 1024
 const MAX_DAY: int = 100000
@@ -81,8 +83,10 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	current_version = p_current_version
 	_migrations[1] = _migrate_v1_to_v2
 	_migrations[2] = _migrate_v2_to_v3
+	_migrations[3] = _migrate_v3_to_v4
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
+	_schemas[KIND_PROGRESS] = HllPersonalProgress.schema()
 
 
 ## Adds the step that turns a payload of `from_version` into one of the next version.
@@ -96,7 +100,7 @@ func set_schema(kind: StringName, schema: Dictionary) -> void:
 
 
 static func max_bytes(kind: StringName) -> int:
-	return MAX_PLAYER_BYTES if kind == KIND_PLAYER else MAX_CAMPAIGN_BYTES
+	return MAX_PLAYER_BYTES if kind == KIND_PLAYER or kind == KIND_PROGRESS else MAX_CAMPAIGN_BYTES
 
 
 # --- encoding ---------------------------------------------------------------------
@@ -271,6 +275,21 @@ static func _migrate_v2_to_v3(payload: Dictionary) -> Variant:
 	return payload
 
 
+## Version 4 added rewards and generations: the `progression` section (campaign balances,
+## owned upgrades, paid reward ids), the `legacy` section (generation, aging stages,
+## archives, heirlooms) and the `chronicle` (why each memory exists). An older save has
+## earned none of it, so it gets the empty sections of a first generation. Everything it
+## already holds is untouched. Files of other kinds (a player file) carry no campaign data
+## and pass through unchanged.
+static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
+	if not payload.has("campaign"):
+		return payload
+	payload["progression"] = HllCampaignProgress.empty_dict()
+	payload["legacy"] = HllLegacy.empty_dict()
+	payload["chronicle"] = HllMemoryBook.empty_dict()
+	return payload
+
+
 # --- schemas ----------------------------------------------------------------------
 
 
@@ -318,7 +337,18 @@ static func campaign_schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["campaign", "memory", "habits", "items", "household", "story"],
+		"required":
+		[
+			"campaign",
+			"memory",
+			"habits",
+			"items",
+			"household",
+			"story",
+			"progression",
+			"legacy",
+			"chronicle",
+		],
 		"fields":
 		{
 			"campaign":
@@ -340,6 +370,9 @@ static func campaign_schema() -> Dictionary:
 			"habits": memory,
 			"household": HllHouseholdEngine.save_schema(),
 			"story": HllStoryJournal.schema(),
+			"progression": HllCampaignProgress.schema(),
+			"legacy": HllLegacy.schema(),
+			"chronicle": HllMemoryBook.schema(),
 			"items":
 			{
 				"type": "dict",

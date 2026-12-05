@@ -39,7 +39,14 @@ func test_save_and_load_keep_state_memory_and_items() -> void:
 	var state := HllSaveSamples.campaign()
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"bear", 0.0, &"a")
-	assert_int(HllSave.save_game(state, HllSaveSamples.memory(state), HllSaveSamples.habits(state), PATH, ledger)).is_equal(OK)
+	(
+		assert_int(
+			HllSave.save_game(
+				state, HllSaveSamples.memory(state), HllSaveSamples.habits(state), PATH, ledger
+			)
+		)
+		. is_equal(OK)
+	)
 	var loaded := HllSave.load_game(PATH)
 	var back: CampaignState = loaded["campaign"]
 	assert_int(back.day_index).is_equal(6)
@@ -82,7 +89,19 @@ func test_a_save_written_by_the_first_version_still_loads() -> void:
 
 func test_the_host_save_holds_no_personal_player_data() -> void:
 	var payload := HllSaveSamples.payload()
-	assert_array(payload.keys()).contains_exactly_in_any_order(["campaign", "memory", "habits", "items", "household", "story"])
+	assert_array(payload.keys()).contains_exactly_in_any_order(
+		[
+			"campaign",
+			"memory",
+			"habits",
+			"items",
+			"household",
+			"story",
+			"progression",
+			"legacy",
+			"chronicle"
+		]
+	)
 	HllSaveSamples.write_bytes(PATH, HllSaveSamples.encode_player())
 	assert_bool(HllSave.load_game(PATH).is_empty()).is_true()
 	assert_int(HllSave.load_result(PATH).status).is_equal(HllSaveCodec.Status.WRONG_KIND)
@@ -137,10 +156,14 @@ func test_an_item_used_up_in_the_night_stays_gone_after_a_reload() -> void:
 	var used := ledger.use(&"ana", &"biscuit", 0.0, Phase.Id.NIGHT, &"u")
 	HllStorylet.apply_effects(used.effects, state)
 	assert_int(int(state.get_q(&"cookies_eaten"))).is_equal(1)
-	HllSave.save_game(state, HllMemory.new(), HllMemory.new(HllLoopRules.habit_config()), PATH, ledger)
+	HllSave.save_game(
+		state, HllMemory.new(), HllMemory.new(HllLoopRules.habit_config()), PATH, ledger
+	)
 	var loaded := HllSave.load_game(PATH)
 	var back := _ledger()
 	back.restore(loaded["items"])
 	assert_bool(back.is_gone(&"biscuit")).is_true()
-	assert_int(back.pick_up(&"ana", &"biscuit", 0.0, &"again").code).is_equal(HllItemLedger.Code.NOT_AVAILABLE)
+	assert_int(back.pick_up(&"ana", &"biscuit", 0.0, &"again").code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
 	assert_int(int((loaded["campaign"] as CampaignState).get_q(&"cookies_eaten"))).is_equal(1)
