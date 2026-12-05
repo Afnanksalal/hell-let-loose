@@ -96,7 +96,11 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
-	problems.append_array(registry.check_locale(loaded.locale, UI_TEXTS))
+	var social := HllSocialData.load_default()
+	problems.append_array(social.problems)
+	var extra := UI_TEXTS.duplicate()
+	extra.merge(social.catalogue())
+	problems.append_array(registry.check_locale(loaded.locale, extra))
 	return problems
 
 
@@ -105,6 +109,7 @@ static func base_catalogue_json(registry: HllRegistry) -> String:
 	var locale := HllLocale.new()
 	var strings := registry.source_texts()
 	strings.merge(UI_TEXTS)
+	strings.merge(HllSocialData.load_default().catalogue())
 	locale.set_strings(HllLocale.BASE_LANGUAGE, strings)
 	return locale.to_json()
 

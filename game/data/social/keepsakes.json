@@ -1,0 +1,76 @@
+{
+	"version": 1,
+	"note": "Keepsakes are made from real memories in the chronicle (HllMemoryBook records). Draft numbers (D160).",
+	"limits": {
+		"max_held": 24,
+		"max_uses_per_day": 3,
+		"event_window_days": 7,
+		"max_heirlooms": 6,
+		"heirlooms_per_generation": 3
+	},
+	"kinds": {
+		"photo": {
+			"name": "Photo",
+			"flavor": "A photo where everyone is blurry, mostly because everyone was moving.",
+			"memory_kinds": ["friend", "story"],
+			"min_strength": 0.3,
+			"charges": 3,
+			"cooldown_days": 2,
+			"uses": ["restore_memory", "unlock_callback", "boost_bond"],
+			"bond_boost": 8,
+			"nick_adjectives": ["Sticky", "Wobbly", "Slightly Chewed", "Suspiciously Damp", "Proudly Crooked", "Banana-Scented"],
+			"nick_nouns": ["Photo of Giggles", "Photo of a Thumb", "Photo of Nobody Looking", "Photo with a Sock in It", "Photo of the Good Day", "Photo of Mostly Floor"],
+			"heirloom": {"uses": ["unlock_callback", "boost_bond"], "charges": 2, "scale": 0.5, "weight": 3}
+		},
+		"toy": {
+			"name": "Battered Toy",
+			"flavor": "It has survived a monster, a dog and a bath. It squeaks only when it wants to.",
+			"memory_kinds": ["foe"],
+			"min_strength": 0.3,
+			"charges": 2,
+			"cooldown_days": 3,
+			"uses": ["restore_memory", "unlock_callback", "boost_bond"],
+			"bond_boost": 6,
+			"nick_adjectives": ["Squeaky", "One-Eyed", "Soggy", "Heroic", "Dog-Approved", "Extra Floppy"],
+			"nick_nouns": ["Rubber Duck", "Plush Walrus", "Wooden Spoon Knight", "Block Tower Survivor", "Teething Dragon", "Bath Boat Captain"],
+			"heirloom": {"uses": ["unlock_callback"], "charges": 1, "scale": 0.5, "weight": 2}
+		},
+		"blanket": {
+			"name": "Comfort Blanket",
+			"flavor": "Smells like warm milk, a little like dog, and entirely like home.",
+			"memory_kinds": ["habit"],
+			"min_strength": 0.25,
+			"charges": 4,
+			"cooldown_days": 1,
+			"uses": ["unlock_callback", "boost_bond"],
+			"bond_boost": 10,
+			"nick_adjectives": ["Fuzzy", "Hand-Me-Down", "Stain-Mapped", "Dragged-Everywhere", "Cape-Ready", "Ancient"],
+			"nick_nouns": ["Snuggle Cloth", "Nap Flag", "Cuddle Tarp", "Fort Roof", "Blankie of Doom", "Cozy Cloud"],
+			"heirloom": {"uses": ["unlock_callback", "boost_bond"], "charges": 3, "scale": 0.75, "weight": 4}
+		},
+		"scribble": {
+			"name": "Crayon Scribble",
+			"flavor": "A masterpiece. Please do not ask which way is up.",
+			"memory_kinds": ["skill"],
+			"min_strength": 0.3,
+			"charges": 2,
+			"cooldown_days": 2,
+			"uses": ["unlock_callback", "boost_bond"],
+			"bond_boost": 5,
+			"nick_adjectives": ["Wall-Sized", "Purple", "Mostly Orange", "Unfinished", "Award-Winning", "Edible-Looking"],
+			"nick_nouns": ["Dog Portrait", "Portrait of Mum", "Spiral of Feelings", "Map to the Cookies", "Tower with a Face", "Self-Portrait as a Potato"],
+			"heirloom": {"uses": ["unlock_callback"], "charges": 1, "scale": 0.5, "weight": 1}
+		}
+	},
+	"callbacks": [
+		{"id": "sock_reunion", "kinds": ["photo"], "memory_kinds": ["story", "friend"], "name": "The Sock Reunion", "text": "The photo remembers a lost sock. The sock remembers you."},
+		{"id": "dog_whisper", "kinds": ["photo", "blanket"], "memory_kinds": ["friend", "habit"], "name": "Dog Whisper", "text": "The dog gives you a look that says: remember the cheese?"},
+		{"id": "monster_rematch", "kinds": ["toy"], "memory_kinds": ["foe"], "name": "Monster Rematch", "text": "The toy squeaks. Somewhere, a defeated monster squeaks back."},
+		{"id": "bedtime_echo", "kinds": ["blanket"], "memory_kinds": ["habit"], "name": "Bedtime Echo", "text": "The blanket hums the lullaby Mum sings off-key."},
+		{"id": "first_wobble", "kinds": ["scribble"], "memory_kinds": ["skill"], "name": "The First Wobble", "text": "The scribble reminds you how it felt to stand up and immediately sit down."},
+		{"id": "granny_gossip", "kinds": ["photo", "scribble"], "memory_kinds": ["story", "friend", "skill"], "name": "Granny Gossip", "text": "A neighbour leans over the fence and tells you what really happened."},
+		{"id": "toy_trial", "kinds": ["toy"], "memory_kinds": ["foe"], "name": "The Toy Trial", "text": "Court is in session. The defendant is a very suspicious sock."},
+		{"id": "wall_masterpiece", "kinds": ["scribble"], "memory_kinds": ["skill"], "name": "The Wall Masterpiece", "text": "The crayon wall mural is finally unveiled, to a gasp and a mop."},
+		{"id": "midnight_snack_flashback", "kinds": ["blanket", "photo"], "memory_kinds": ["habit", "story"], "name": "Midnight Snack Flashback", "text": "You remember a snack so good it ended up on the ceiling."}
+	]
+}
