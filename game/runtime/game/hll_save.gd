@@ -33,13 +33,17 @@ static func save_game(
 	memory: HllMemory,
 	habits: HllMemory,
 	path: String = PATH,
-	items: HllItemLedger = null
+	items: HllItemLedger = null,
+	story: HllStoryJournal = null
 ) -> Error:
-	var written := _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload_of(campaign, memory, habits, items))
+	var written := _store.write(
+		path, HllSaveCodec.KIND_CAMPAIGN, payload_of(campaign, memory, habits, items, story)
+	)
 	return written.error
 
 
-## Returns {campaign, memory, habits, items} (items is the ledger's saved form), or an
+## Returns {campaign, memory, habits, items, story} (items is the ledger's saved form,
+## story an HllStoryJournal), or an
 ## empty dictionary when there is no usable save. `load_result` says why.
 static func load_game(path: String = PATH) -> Dictionary:
 	var loaded := load_result(path)
@@ -55,13 +59,18 @@ static func load_result(path: String = PATH) -> HllSaveCodec.Loaded:
 
 
 static func payload_of(
-	campaign: CampaignState, memory: HllMemory, habits: HllMemory, items: HllItemLedger = null
+	campaign: CampaignState,
+	memory: HllMemory,
+	habits: HllMemory,
+	items: HllItemLedger = null,
+	story: HllStoryJournal = null
 ) -> Dictionary:
 	return {
 		"campaign": campaign.to_dict(),
 		"memory": memory.to_dict(),
 		"habits": habits.to_dict(),
 		"items": items.to_dict() if items != null else {"items": {}},
+		"story": story.to_dict() if story != null else HllStoryJournal.new().to_dict(),
 	}
 
 
@@ -77,4 +86,5 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 		"memory": HllMemory.from_dict(payload["memory"]),
 		"habits": HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config()),
 		"items": payload["items"],
+		"story": HllStoryJournal.from_dict(payload["story"]),
 	}
