@@ -1,5 +1,5 @@
 class_name HllBattleEngine
-extends RefCounted
+extends HllBattleState
 ## Authoritative, deterministic battle core (decisions D004, D010).
 ##
 ## One round: the host publishes the enemy intent, each party member submits
@@ -13,84 +13,6 @@ extends RefCounted
 ## Trust boundary: `submit` validates everything a client sends (actor, round,
 ## phase, move, target, accuracy bounds, chart duration against the host
 ## clock, duplicates). A rejected call changes no state.
-
-enum Phase { PLANNING, FINISHED }
-
-const MIN_PARTY := 1
-const MAX_PARTY := 6
-const MAX_ROUNDS := 60
-const MAX_HP := 999
-
-## Planning window per round.
-const DEFAULT_ROUND_MSEC := 20000
-## One beat of the 120 BPM chart clock. A chart cannot finish faster than this.
-const BEAT_MSEC := 500
-
-const REJECT_WRONG_PHASE := &"wrong_phase"
-const REJECT_UNKNOWN_ACTOR := &"unknown_actor"
-const REJECT_STALE_ROUND := &"stale_round"
-const REJECT_FUTURE_ROUND := &"future_round"
-const REJECT_LATE := &"late"
-const REJECT_BAD_CLOCK := &"bad_clock"
-const REJECT_DOWNED := &"downed"
-const REJECT_DUPLICATE := &"duplicate"
-const REJECT_ILLEGAL_MOVE := &"illegal_move"
-const REJECT_BAD_TARGET := &"bad_target"
-const REJECT_BAD_ACCURACY := &"bad_accuracy"
-const REJECT_TOO_EARLY := &"too_early"
-
-const ERR_PARTY_SIZE := &"party_size"
-const ERR_BAD_SEAT := &"bad_seat"
-const ERR_DUPLICATE_SEAT := &"duplicate_seat"
-const ERR_BAD_ENEMY := &"bad_enemy"
-const ERR_UNKNOWN_MOVE := &"unknown_move"
-const ERR_UNKNOWN_STATUS := &"unknown_status"
-
-## Scaling by party size: enemy HP and extra enemy attacks per round.
-const HP_SCALE_PER_EXTRA_MEMBER := 0.55
-const EXTRA_ATTACK_PARTY_STEP := 3
-
-## Defense accuracy assumed for a baby that did not act (idle or away).
-const IDLE_DEFENSE := 0.3
-## Consecutive idle rounds before a baby is marked away and stops holding the round.
-const AWAY_AFTER_IDLE_ROUNDS := 2
-const CRIT_MIN_ACCURACY := 0.85
-const COMBO_MIN_ACCURACY := 0.4
-const CALM_AFTER_ROUNDS := 3
-const CALM_HP_FRACTION := 0.2
-const REVIVE_MIN_FRACTION := 0.25
-## A revive item brings a downed baby back with this share of its max hp.
-const ITEM_REVIVE_FRACTION := 0.5
-## A downed baby's tantrum draws danger: enemy damage rises per downed baby.
-const WAIL_BONUS_PER_DOWNED := 0.1
-const WAIL_BONUS_MAX_DOWNED := 3
-
-var seed_value: int = 0
-var phase: HllBattleEngine.Phase = HllBattleEngine.Phase.FINISHED
-var outcome: StringName = &""
-var round_number: int = 1
-var round_started_msec: int = 0
-var round_deadline_msec: int = 0
-var round_msec: int = DEFAULT_ROUND_MSEC
-var intent: HllBattleIntent = null
-var event_log: Array[Dictionary] = []
-var enemy_id: StringName = &""
-var party_size: int = 0
-
-var _rng: HllBattleRng = null
-var _fighters: Dictionary = {}
-var _roster: Array[StringName] = []
-var _enemy: HllEnemy = null
-var _moves: Dictionary = {}
-var _status_defs: Dictionary = {}
-var _combos: Array[HllCombo] = []
-var _pending: Dictionary = {}
-var _guard_open_rounds: int = 0
-var _outcome_applied: bool = false
-var _seq: int = 0
-## Per-round scratch: moves that landed this round and combos already fired.
-var _landed: Array[Dictionary] = []
-var _fired: Array[StringName] = []
 
 
 ## Enemy HP for a party of `size`: grows with each extra member after the first.
@@ -179,33 +101,6 @@ func setup(
 	return &""
 
 
-# --- Queries -----------------------------------------------------------------
-
-
-func fighter(id: StringName) -> HllBattleFighter:
-	return _fighters.get(id) as HllBattleFighter
-
-
-func move_data(id: StringName) -> HllMove:
-	return _moves.get(id) as HllMove
-
-
-func party_ids() -> Array[StringName]:
-	return _roster.duplicate()
-
-
-func is_guarded() -> bool:
-	return _enemy != null and _enemy.guard_mult < 1.0 and _guard_open_rounds == 0
-
-
-func guard_open_rounds() -> int:
-	return _guard_open_rounds
-
-
-func has_submitted(actor_id: StringName) -> bool:
-	return _pending.has(actor_id)
-
-
 ## Marks a standing baby as away at once, so the round stops waiting for it (its player
 ## left). It acts again as soon as it submits. A baby that already submitted this round
 ## keeps its action. Returns false when nothing changed.
@@ -223,86 +118,6 @@ func mark_away(actor_id: StringName) -> bool:
 	member.away = true
 	_emit(&"away", actor_id, actor_id, 0, &"")
 	return true
-
-
-## Party members the round waits for: alive and not marked away.
-func expected_ids() -> Array[StringName]:
-	var ids: Array[StringName] = []
-	for id in _roster:
-		var member: HllBattleFighter = _fighters[id]
-		if member.alive() and not member.away:
-			ids.append(id)
-	return ids
-
-
-## Moves the actor may submit now. Empty when the actor cannot act.
-func legal_moves(actor_id: StringName) -> Array[StringName]:
-	var member := fighter(actor_id)
-	var out: Array[StringName] = []
-	if (
-		phase != HllBattleEngine.Phase.PLANNING
-		or member == null
-		or member.side != &"party"
-		or member.downed
-	):
-		return out
-	for id in member.move_ids:
-		if _moves.has(id):
-			out.append(id)
-	return out
-
-
-## Targets a move may aim at. Heals may also pick a downed ally to revive them.
-func legal_targets(actor_id: StringName, move_id: StringName) -> Array[StringName]:
-	var out: Array[StringName] = []
-	if not legal_moves(actor_id).has(move_id):
-		return out
-	var move: HllMove = _moves[move_id]
-	match move.target:
-		HllMove.Target.SELF:
-			out.append(actor_id)
-		HllMove.Target.ENEMY:
-			if fighter(enemy_id).alive():
-				out.append(enemy_id)
-		HllMove.Target.ALLY:
-			for id in _roster:
-				var ally: HllBattleFighter = _fighters[id]
-				if ally.alive() or move.kind == HllMove.Kind.HEAL:
-					out.append(id)
-	return out
-
-
-## Everything the host may need to render or replicate, as plain values.
-func snapshot() -> Dictionary:
-	var fighters := {}
-	for id: StringName in _fighters:
-		fighters[id] = (_fighters[id] as HllBattleFighter).to_dict()
-	return {
-		"seed": seed_value,
-		"phase": phase,
-		"outcome": outcome,
-		"round": round_number,
-		"deadline_msec": round_deadline_msec,
-		"fighters": fighters,
-		"intent": intent.to_dict() if intent != null else {},
-		"guarded": is_guarded(),
-		"guard_open_rounds": _guard_open_rounds,
-		"submitted": _pending.keys(),
-	}
-
-
-## Stable digest of the event log, for comparing two runs.
-func log_digest() -> int:
-	return JSON.stringify(event_log).hash()
-
-
-## The state outcome to record on the campaign after the battle ends.
-## Empty while the battle runs. Apply once; later calls return an empty dict.
-func take_outcome_state() -> Dictionary:
-	if phase != HllBattleEngine.Phase.FINISHED or outcome == &"" or _outcome_applied:
-		return {}
-	_outcome_applied = true
-	return {&"night_won": outcome == &"won", &"night_lost": outcome == &"lost"}
 
 
 ## True when `actor_id` may wake `target_id` with an item right now: the battle
@@ -341,27 +156,6 @@ func revive_with_item(
 	target.downed_rounds = 0
 	_emit(&"revived", actor_id, target_id, target.hp, item_ref)
 	return HllBattleReceipt.ok()
-
-
-func result() -> Dictionary:
-	var survivors: Array[StringName] = []
-	var downed: Array[StringName] = []
-	for id in _roster:
-		if (_fighters[id] as HllBattleFighter).alive():
-			survivors.append(id)
-		else:
-			downed.append(id)
-	return {
-		"outcome": outcome,
-		"rounds": round_number,
-		"survivors": survivors,
-		"downed": downed,
-		"enemy_hp": fighter(enemy_id).hp,
-		"digest": log_digest(),
-	}
-
-
-# --- Input -------------------------------------------------------------------
 
 
 ## Validates and records one party action. `accuracy` and `defense_accuracy`
@@ -437,9 +231,6 @@ func tick(now_msec: int) -> bool:
 		return false
 	_resolve_round(now_msec)
 	return true
-
-
-# --- Round resolution --------------------------------------------------------
 
 
 func _resolve_round(now_msec: int) -> void:
@@ -819,27 +610,6 @@ func _finish(result_outcome: StringName, reason: StringName) -> void:
 	_emit(&"battle_end", enemy_id, enemy_id, round_number, reason if reason != &"" else outcome)
 
 
-static func _outcome_of(fighters: Dictionary) -> StringName:
-	var enemy_alive := false
-	var party_alive := false
-	for id: StringName in fighters:
-		var member: HllBattleFighter = fighters[id]
-		if not member.alive():
-			continue
-		if member.side == &"enemy":
-			enemy_alive = true
-		else:
-			party_alive = true
-	if not enemy_alive:
-		return &"won"
-	if not party_alive:
-		return &"lost"
-	return &""
-
-
-# --- Helpers -----------------------------------------------------------------
-
-
 func _mult_out(member: HllBattleFighter) -> float:
 	var total := 1.0
 	for sid: StringName in member.statuses:
@@ -876,31 +646,6 @@ func _emit(
 			}
 		)
 	)
-
-
-## Returns a list of broken invariants. Empty means the state is consistent.
-func check_invariants() -> Array[String]:
-	var problems: Array[String] = []
-	for id: StringName in _fighters:
-		var member: HllBattleFighter = _fighters[id]
-		if member.hp < 0 or member.hp > member.max_hp:
-			problems.append("%s hp %d outside 0..%d" % [id, member.hp, member.max_hp])
-		if member.downed != (member.hp == 0):
-			problems.append("%s downed flag disagrees with hp %d" % [id, member.hp])
-		if member.downed and not member.statuses.is_empty():
-			problems.append("%s is downed but carries statuses" % id)
-		for sid: StringName in member.statuses:
-			var turns := int(member.statuses[sid])
-			var def := _status_defs.get(sid) as HllStatus
-			if def == null or turns < 1 or turns > maxi(def.turns, def.max_turns):
-				problems.append("%s status %s has bad duration %d" % [id, sid, turns])
-	if phase == HllBattleEngine.Phase.PLANNING and HllBattleEngine._outcome_of(_fighters) != &"":
-		problems.append("battle should have ended")
-	if phase == HllBattleEngine.Phase.FINISHED and outcome == &"":
-		problems.append("finished without an outcome")
-	if _pending.size() > _roster.size():
-		problems.append("more pending actions than seats")
-	return problems
 
 
 ## Validates setup inputs. Returns an ERR_* code or an empty name.
