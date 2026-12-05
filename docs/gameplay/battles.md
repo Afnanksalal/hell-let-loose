@@ -1,6 +1,6 @@
 # Battle design
 
-Battles are built around distinct moves, status effects, enemy behavior and team combinations. The format has not been selected.
+Battles are built around distinct moves, status effects, enemy behavior and team combinations. The prototype engine uses round-based planning with fixed resolution order ([battle engine](battle-engine.md), D024). The format is still open to change after pacing tests.
 
 ## Format evaluation
 

@@ -12,14 +12,13 @@ const ALL_BABY_MOVES: Array[StringName] = [
 	&"spit_up_splash",
 	&"cuddle_heal",
 ]
-const NAMES: Array[String] = ["Ana", "Bo", "Cy", "Di", "Ed", "Flo"]
 
 
 static func party(size: int, hp: int = 900) -> Array[HllBattleParticipant]:
 	var seats: Array[HllBattleParticipant] = []
 	for i in size:
 		seats.append(
-			HllBattleParticipant.make(StringName("baby_%d" % i), NAMES[i], hp, ALL_BABY_MOVES)
+			HllBattleParticipant.make(StringName("baby_%d" % i), "Baby %d" % i, hp, ALL_BABY_MOVES)
 		)
 	return seats
 
@@ -47,7 +46,7 @@ static func custom(
 		table[move.id] = move
 	var seats: Array[HllBattleParticipant] = []
 	for i in size:
-		seats.append(HllBattleParticipant.make(StringName("baby_%d" % i), NAMES[i], 900, ids))
+		seats.append(HllBattleParticipant.make(StringName("baby_%d" % i), "Baby %d" % i, 900, ids))
 	var built := HllBattleEngine.new()
 	var error := built.setup(11, seats, foe, table, statuses, combos, 0)
 	assert(error == &"", "custom setup failed: %s" % error)
@@ -119,6 +118,14 @@ static func act(
 	return engine.submit(
 		actor, engine.round_number, move_id, aim, accuracy, defense, crit, at(engine, move_id)
 	)
+
+
+## Submits for ctor, then advances the host clock to that request.
+static func play(
+	engine: HllBattleEngine, actor: StringName, move_id: StringName, accuracy: float = 1.0
+) -> bool:
+	act(engine, actor, move_id, &"", accuracy)
+	return engine.tick(at(engine, move_id))
 
 
 ## Lets the round time out with whoever has submitted.
