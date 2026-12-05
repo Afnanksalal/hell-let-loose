@@ -88,27 +88,27 @@ The tolerance is wide on purpose. The baseline was measured on the reference mac
 
 ## Measured numbers
 
-Build `0.1.0+` the commit named in each file, on the reference machine, December 2026. The reports in `releases/performance/` are the record; this table is their summary.
+Commit `c6b697d59`, build id `0.1.0+c6b697d59`, on the reference machine, December 2026. The reports in `releases/performance/` are the record; these tables summarize them. A run varies a little, because the co-op night follows real time.
 
 Windowed (GTX 1650, `reference-gtx1650.json`), milliseconds per frame:
 
 | Scene | mean | p95 | p99 | max | Static MB | Video MB |
 | --- | --- | --- | --- | --- | --- | --- |
-| Title | 1.62 | 2.31 | 2.59 | 2.66 | 55.7 | 46.4 |
-| Lobby | 1.43 | 1.76 | 2.01 | 2.16 | 61.4 | 51.7 |
-| House, day | 1.90 | 2.60 | 2.88 | 6.89 | 65.8 | 91.2 |
-| Night battle | 2.31 | 2.73 | 16.93 | 32.31 | 71.4 | 119.0 |
+| Title | 1.56 | 2.14 | 2.32 | 2.41 | 55.8 | 46.8 |
+| Lobby | 1.40 | 1.63 | 1.72 | 1.81 | 61.6 | 52.1 |
+| House, day | 1.66 | 2.09 | 2.39 | 2.54 | 66.0 | 90.2 |
+| Night battle | 2.27 | 2.67 | 14.44 | 48.75 | 71.5 | 118.0 |
 
-The night battle has a spike: p99 16.9 ms and a worst frame of 32 ms, in the first seconds after the scene starts (resources and the first synthesized sounds are created then). It stays inside the 25 ms p99 target only because the spike is rare; a longer measurement would show whether it recurs. This is the one number close to its limit.
+The night battle has a spike: p99 14.4 ms and a worst frame of 48.8 ms (32 ms in an earlier run), in the first moments after the scene starts. It meets the p99 target of 25 ms because the spike is rare, but the worst frame is a visible hitch. This is the number closest to its limit and the first thing to profile.
 
 Headless (CPU only, `baseline.json`), milliseconds per frame:
 
 | Scene | mean | p95 | p99 | max | Static MB |
 | --- | --- | --- | --- | --- | --- |
-| Title | 0.08 | 0.09 | 0.18 | 0.20 | 65.2 |
-| Lobby | 0.00 | 0.01 | 0.01 | 0.02 | 67.1 |
-| House, day | 0.10 | 0.14 | 0.17 | 0.21 | 93.6 |
-| Night battle | 0.43 | 0.59 | 1.23 | 7.48 | 116.1 |
+| Title | 0.07 | 0.08 | 0.10 | 0.12 | 65.6 |
+| Lobby | 0.00 | 0.01 | 0.01 | 0.01 | 67.5 |
+| House, day | 0.09 | 0.10 | 0.15 | 0.18 | 94.0 |
+| Night battle | 0.38 | 0.45 | 1.07 | 6.31 | 116.5 |
 
 Headless frames do not draw, so these figures say what the scripts cost, not what the game costs on screen.
 
@@ -116,24 +116,24 @@ A co-op night with four players (host and three clients), 32.5 s, 91 accepted ho
 
 | Measure | Windowed run | Headless run | Target |
 | --- | --- | --- | --- |
-| Host bytes sent | 1,385,448 | 1,365,748 | |
-| Host upload, average | 41.5 KiB/s | 41.0 KiB/s | 256 KiB/s |
-| Client download, average | 13.8 KiB/s | 13.7 KiB/s | 48 KiB/s |
-| Busiest one-second window of any peer | 85.5 KiB | 92.3 KiB | 256 KiB |
-| Frame time p95, all four peers in one process | 2.64 ms | 2.29 ms | |
+| Host bytes sent | 1,378,908 | 1,406,676 | |
+| Host upload, average | 41.4 KiB/s | 42.1 KiB/s | 256 KiB/s |
+| Client download, average | 13.8 KiB/s | 13.9 KiB/s | 48 KiB/s |
+| Busiest one-second window of any peer | 91.7 KiB | 92.3 KiB | 256 KiB |
+| Frame time p95, all four peers in one process | 2.15 ms | 1.62 ms | |
 | Battle | won in 4 rounds | won in 4 rounds | |
 
 The busiest window is the battle: each accepted move republishes the battle view to every client. It is an upper bound for a real night because rounds here are 3 s apart and a person takes longer.
 
-Replay over lossy links (the same trace in both runs):
+Replay over lossy links (windowed run; the headless run is within the same range):
 
 | Link | Slowest change to reach a client | p95 | Resyncs | Messages lost | Bytes host to clients | Target |
 | --- | --- | --- | --- | --- | --- | --- |
-| good | 50 ms | 50 ms | 3 to 6 | 0 | 309,468 to 333,276 | 1.5 s |
-| poor | 1.8 s | 1.1 s | 11 | 9 | 342,084 | 4 s |
-| bad | 2.9 s | 2.2 s | 19 | 19 | 352,844 | 8 s |
+| good | 50 ms | 50 ms | 3 | 0 | 309,468 | 1.5 s |
+| poor | 1.8 s | 0.8 s | 11 | 9 | 329,884 | 4 s |
+| bad | 2.3 s | 2.1 s | 17 | 19 | 329,280 | 8 s |
 
-Every client held the host's state at the end of every replay. The two runs differ a little because the host's household updates follow real time.
+Every client held the host's state at the end of every replay.
 
 ## What is not measured yet
 
