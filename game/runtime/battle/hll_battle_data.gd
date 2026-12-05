@@ -18,6 +18,8 @@ const BABY_MOVE_IDS: Array[StringName] = [
 ]
 const STATUS_IDS: Array[StringName] = [&"sticky", &"sleepy", &"hyped", &"spooked", &"cozy"]
 const ENEMY_IDS: Array[StringName] = [&"sock_monster", &"haunted_mobile"]
+const COMBO_IDS: Array[StringName] = [&"wail_and_bomb", &"wet_chomp", &"snuggle_pile"]
+const COMBO_DIR := "res://game/data/moves/combos/"
 
 ## A move chart shorter than this many notes is topped up from the track chart.
 const MIN_NOTES := 8
@@ -55,6 +57,24 @@ static func move(id: StringName) -> HllMove:
 
 static func enemy(id: StringName) -> HllEnemy:
 	return load(ENEMY_DIR + "%s.tres" % id) as HllEnemy
+
+
+## Every baby move and every enemy move, keyed by id.
+static func all_moves() -> Dictionary:
+	var moves := {}
+	for id in BABY_MOVE_IDS:
+		moves[id] = move(id)
+	for enemy_id in ENEMY_IDS:
+		for enemy_move: HllMove in enemy(enemy_id).moves:
+			moves[enemy_move.id] = enemy_move
+	return moves
+
+
+static func combos() -> Array[HllCombo]:
+	var out: Array[HllCombo] = []
+	for id in COMBO_IDS:
+		out.append(load(COMBO_DIR + "%s.tres" % id) as HllCombo)
+	return out
 
 
 static func statuses() -> Dictionary:
