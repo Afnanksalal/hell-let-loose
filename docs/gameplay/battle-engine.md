@@ -1,6 +1,6 @@
 # Battle engine
 
-The prototype battle core lives in `game/runtime/battle/hll_battle_engine.gd` (`HllBattleEngine`). It is authoritative and has no scene or animation dependency. Decisions: [D028, D029, D030](../../decisions/register.md) and, for the scene wiring, [D040 to D044](../../decisions/register.md). Damage formulas and bounds live in `HllBattleRules`.
+The prototype battle core lives in `game/runtime/battle/hll_battle_engine.gd` (`HllBattleEngine`, which moves the battle) and `hll_battle_state.gd` (`HllBattleState`, what a battle is and what may be read of it). It is authoritative and has no scene or animation dependency. Decisions: [D028, D029, D030](../../decisions/register.md) and, for the scene wiring, [D040 to D044](../../decisions/register.md). Damage formulas and bounds live in `HllBattleRules`.
 
 ## Determinism
 
@@ -75,11 +75,12 @@ Two different babies landing the paired moves in one round (each at 0.4 accuracy
 - **Forgotten moves:** `HllBattleParty` builds each seat from the party entry. A move is forgotten below 0.2 strength (the `HllMemory` entry, else the replicated `mem_<id>` quality). The menu still lists forgotten moves greyed out. A baby with nothing left keeps `tantrum_wail`.
 - **Warm bottle:** a baby holding a bottle sees an extra card per downed friend. The card is a free action: `HllBattleItems.revive` asks the engine, spends the bottle through the `HllItemLedger` and the engine revives the friend with `ITEM_REVIVE_FRACTION` (50%) of max hp. The friend acts in the same round. Babies without a bottle get one at the start of each night. `HllGame.items` is saved with the campaign.
 - **Intent text:** `HllBattleView.intent_text` fills the `battle.intent.*` templates and the localized move, target and surge names (`HllContent.UI_TEXTS`, `en.json`).
-- **Co-op:** the host runs the engine and sends `battle_round`, `battle_ask`, `battle_move`, `battle_enemy`, `battle_result` and `battle_end` events. Clients draw the `HllBattleView` they receive. A player's request (`battle_move`) is either a move or a bottle and is checked against the engine and the ledger.
+- **Co-op:** the host runs the one engine inside `HllNetBattle` ([D073](../../decisions/register.md)). Every player plays its own move chart and defense chart and sends the hit logs (`battle_act`); a helper plays the defense chart as a cheer (`battle_cheer`); a bottle is `battle_bottle`. Every peer draws the replicated `battle` view (`HllBattleView.from_replica`). A seat whose player is gone is marked away at once.
+- **Household:** when the game passes its household (`options["home"]`), each seat is built with `HllHouseholdEngine.battle_participant` (powers and needs), and the host records the night's outcome (`won`, `lost`, or `abandoned` when the battle scene leaves early).
 - **Data:** `HllBattleData` reads moves, statuses, enemies and combos from the `HllRegistry`; `HllBattleData.check()` adds a trial battle per enemy to the content check that the smoke test runs.
 
 ## Not done here
 
 - Pacing and readability numbers (issue #30) need playtests. The values above are starting points.
-- Battle replication over a real two-process network is not covered by an automated test here.
+- A fighter's defense log has no chart of its own yet; the host checks its weights and size.
 - One bottle per baby per night is a prototype rule; item rewards and where bottles come from in the house are open.

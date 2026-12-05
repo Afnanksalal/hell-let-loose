@@ -150,15 +150,16 @@ Party choice: every storylet takes its choice through `choose` (one character) o
 
 ## Integration
 
-`HllGame` still picks storylets with `HllStorySelector.begin` and applies choices with `apply_choice` (D069). To move the scene onto the engine:
+`HllGame` runs the story through `HllStoryFront` ([D072](../../decisions/register.md)), which holds the host's `HllStoryEngine` and `HllNarrationPipeline`:
 
-1. Build one `HllStoryEngine(registry, campaign, journal)` on the host, with `HllContent.load_all()`.
-2. At each phase call `begin_phase`; show `offer.storylet` and its `offer.choices`; send `offer.serial` with the choice.
-3. On the host, call `choose` (or `choose_by_vote`); show `outcome.offer` when there is a follow-up.
-4. On `Net` disconnect or host loss, call `interrupt`; on reconnect, `resume`.
-5. Save with `HllSave.save_game(campaign, memory, habits, path, items, engine.journal)` and restore the journal from `HllSave.load_game(path)["story"]`.
-6. Set `away_<id>` through `engine.set_away` when a character leaves.
-7. Feed `HllNarrationPipeline.play` at the start of each phase and connect `cue_ready` to the story bubble and the audio.
+1. A new or loaded game calls `begin(campaign, journal)`; the journal comes from `HllSave.load_game(path)["story"]`.
+2. Each phase calls `offer(phase)`: the engine's `begin_phase`, then `HllNarrationPipeline.play`. The offer goes to every peer as plain data (`id`, `serial`, `choices`, `cues`); the bubble shows only the choices on offer and the narration lines.
+3. Each present baby votes (`story_choice` with the choice index and the offer's serial). The host settles with `choose_by_vote` when everyone voted or after 45 seconds, and sends the outcome with the follow-up offer.
+4. A player who leaves is marked away (`set_away`); when that swaps the waiting storylet for its fallback, the new offer goes out at once.
+5. The household takes in what a choice changed (`HllHomeFront.adopt_story`).
+6. The journal is saved with the campaign (`HllSave.save_game(..., household, journal)`).
+
+The story bubble still adds the older rule-based callbacks of `HllNarrator` when a phase has no narration line.
 
 ## Tests
 

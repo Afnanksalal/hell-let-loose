@@ -282,11 +282,6 @@ func _on_bedtime(_sender: int, payload: Dictionary) -> Variant:
 	return problem if not problem.is_empty() else true
 
 
-## True once every baby has told the household how bedtime went.
-func bedtime_settled() -> bool:
-	return host != null and _reports.size() >= host.babies().size()
-
-
 # --- broadcasting ----------------------------------------------------------------------
 
 

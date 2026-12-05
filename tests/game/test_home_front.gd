@@ -124,9 +124,8 @@ func test_a_teleport_claim_does_not_get_a_baby_out_at_bedtime() -> void:
 	assert_str(_front.bedtime_report(HOST_BABY, HllHouseLayout.FRONT_DOOR, true)).is_equal(
 		"already reported"
 	)
-	assert_bool(_front.bedtime_settled()).is_false()
+	assert_bool(_campaign.qualities.has(&"bedtime_caught")).is_false()
 	assert_str(_front.bedtime_report(CLIENT_BABY, HllHouseLayout.FRONT_DOOR, true)).is_empty()
-	assert_bool(_front.bedtime_settled()).is_true()
 	assert_bool(_campaign.has_flag(&"bedtime_caught")).is_true()
 
 

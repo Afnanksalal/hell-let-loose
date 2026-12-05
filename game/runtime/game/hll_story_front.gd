@@ -100,10 +100,6 @@ func vote(character: StringName, index: int, serial: int) -> String:
 	return ""
 
 
-func has_voted(character: StringName) -> bool:
-	return _votes.has(character)
-
-
 ## True when the choice can settle: everyone voting has voted.
 func ready() -> bool:
 	if current == null:
@@ -163,16 +159,3 @@ func set_away(character: StringName, away: bool) -> Dictionary:
 	if swapped == null:
 		return {}
 	return _open(swapped)
-
-
-## The story stops (everyone is gone). Returns how many objectives it froze.
-func interrupt(reason: String) -> int:
-	return engine.interrupt(reason)
-
-
-## The story goes on. Returns the offer to show again, or an empty dictionary.
-func resume() -> Dictionary:
-	var made := engine.resume()
-	if not made.has_story():
-		return {}
-	return _open(made)

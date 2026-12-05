@@ -67,11 +67,6 @@ func claim_seen(bedtime: bool) -> void:
 	_send_seen.call(bedtime, _last_pos)
 
 
-## Where the baby last said it was.
-func last_position() -> Vector2:
-	return _last_pos
-
-
 # --- what the game delivers ----------------------------------------------------------------
 
 

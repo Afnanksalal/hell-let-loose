@@ -112,7 +112,23 @@ The phase also still travels as a direct `_cl_phase` push, so a client moves at 
 
 ## Rhythm scores
 
-Each client judges its own input and reports it. The host does not trust the number. `submit_score(turn_id, accuracy, hit_log)` is accepted when the log has one entry per note, times rise, weights are 0 to 1, and the host's recomputed mean is within 0.05 of the claim. The host stores its own mean. A client drop auto-scores 0.6 on every open turn it had not answered. `end_turn` does the same for silent peers.
+Each client judges its own input and reports it as a hit log; the host does not trust a number. The session no longer scores turns ([D073](../../decisions/register.md)): the battle takes the logs through `HllNetBattle`, below. `HllSession.accuracy_of` and `perfect_ratio` are the shared log helpers.
+
+## Game requests
+
+Every request the game sends has its own `HllActionSpec`:
+
+| Kind | Sent by | Schema | Phases | Owner |
+| --- | --- | --- | --- | --- |
+| `story_choice` | a baby's player | `index`, `serial` | day to dawn | the vote counts for the sender's baby; a helper is refused |
+| `house_act` | a baby's player | `actor`, `id`, `verb`, `x`, `y`, optional `kind`, `at`, `spot`, `target` | day, sunset, dawn | `actor` is the sender's baby; 60 ms apart |
+| `house_pos` | a baby's player | `actor`, `x`, `y` | day, sunset, dawn | the sender's baby; 200 ms apart |
+| `house_seen` | a baby's player | `actor`, `bedtime`, `x`, `y` | day, sunset | the sender's baby; 1.5 s apart |
+| `bedtime_result` | a baby's player | `actor`, `escaped`, `x`, `y` | sunset | the sender's baby, once |
+| `battle_act`, `battle_bottle`, `battle_cheer` | players | see below | night | the seat comes from the player id |
+| `item_act` | players | see Items | any | the actor comes from the player id |
+
+The host answers a house request to everyone as an event that carries the sender's peer id and the household's answer, and sends each baby's view of the household twice a second (`house_view`).
 
 ## Battle
 
@@ -126,9 +142,11 @@ The host:
 - computes the accuracy from the log, derives the crit (no miss, accuracy at least 0.85, at least 75 percent perfect), and calls `HllBattleEngine.submit` with the host clock;
 - uses the idle defense of the engine when there is no defense log.
 
+A helper (a player without a seat) plays the round's defense chart and sends it as `battle_cheer`; its share of perfect notes lifts each fighter's accuracy for that round through `HllLoopRules.apply_cheer` before the engine sees it. `battle_bottle` asks to wake a downed friend with the seat's warm bottle; it is a free action, refused once the seat has acted that round.
+
 When the battle ends, `take_outcome_state()` is applied through `CampaignState.set_q` once, and `battle_rewarded_<id>` is set. A second pass, a retry, or a new engine for the same id does not reward again. The defense log is not tied to a chart yet because the battle engine defines none; the host checks its weights and size only.
 
-A player who drops keeps its seat. The engine marks an idle seat away after two rounds. The planning window of up to 20 s still applies for those rounds because the engine owns the round timer. When the player returns inside the grace period the next action is accepted and the engine logs `returned`.
+A player who drops keeps its seat, and the host marks the seat away at once, so the round does not wait for it. When the player returns inside the grace period the next action is accepted and the engine logs `returned`.
 
 ## Items
 
@@ -145,7 +163,7 @@ A player who drops keeps its seat. The engine marks an idle seat away after two 
 | Host lost | The client closes the connection, writes a checkpoint to `Net.checkpoint_path` and emits `host_lost` and `returned_to_lobby`. There is no host migration. |
 | Join refused | `join_refused(reason)` and `connection_failed`; the lobby shows the reason. |
 
-A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger and the player names. It does not hold memory or habit tables or any personal data. It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
+A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger, the babies' memory and habit tables and the player names. It holds no personal data. The host replicates the tables in the `memory` domain so a client can write them; a checkpoint written before the tables existed loads with empty ones ([D074](../../decisions/register.md)). It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), the game takes the memories from `HllCheckpoint.memories_of`, and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
 
 ## Tests
 
@@ -158,7 +176,7 @@ A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, se
 | `test_net_codec.gd`, `test_net_guards.gd` | codec, limiter, request memory, roster, router |
 | `test_net_battle.gd` | hit-log verification, forged logs, seats, retries, outcome applied once |
 | `test_net_items.gd` | races, repeated uses, phase, distance, forfeit |
-| `test_checkpoint.gd` | capture, file round trip, host loss, resume, invalid checkpoints, phase heal |
+| `test_checkpoint.gd` | capture, file round trip, host loss, resume, invalid checkpoints, phase heal, memory tables (carried, missing in an old file, damaged) |
 | `test_lobby.gd` | two lobby scenes, personal data, refusal messages, resume |
 | `test_two_process.gd` | two Godot processes, forged log refused, reconnect |
 | `tests/fuzz/test_fuzz_net.gd` | damaged messages in both directions |
@@ -180,11 +198,9 @@ foreach ($p in $h, $c) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force 
 Select-String -Path "$d\host.log","$d\client.log" -Pattern 'COOP|ERROR'
 ```
 
-Both logs should contain `COOP done day=2` and no `ERROR` line, with the same `COOP story id=` lines and the same `COOP final` hash. A `COOP action_rejected kind=story_choice` line on the client is expected, because both players answer the same storylet and the host keeps the first answer. Options are listed at the top of `hll_autoplay.gd`.
+Both logs should contain `COOP done day=2` and no `ERROR` line, with the same `COOP story id=` lines and the same `COOP final` hash. The same run is a suite test, `tests/game/test_coop_two_process.gd`, which plays one whole co-op day (about four minutes). A `COOP action_rejected` line for `house_act` (too soon) or `story_choice` (nothing to choose) on the client is expected: the driver presses faster than the request spacing allows, and votes once more after the choice settled. Options are listed at the top of `hll_autoplay.gd`.
 
 ## Known limits
 
-- The host's party, story and household handlers (`hll_game.gd`) still register with the default spec: they get the size, rate, duplicate and schema-shape checks, and validate their own fields.
-- The existing round-by-round battle scene (`hll_battle.gd`) still scores through `HllSession` turns. `HllNetBattle` is the engine-backed path.
-- The defense log has no chart yet.
-- Memory and habit tables are in the host's save, not in a checkpoint.
+- The defense log of a fighter has no chart of its own yet; its weights and size are checked. A helper's cheer is checked against the defense chart.
+- A household that loses step with the game (a game resumed from a checkpoint mid-day) starts again as a new household of that day; needs, powers and the escape of the old one are not in a checkpoint.

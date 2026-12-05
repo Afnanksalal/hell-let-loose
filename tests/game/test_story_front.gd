@@ -48,7 +48,8 @@ func test_bad_votes_are_refused_with_a_reason() -> void:
 	assert_str(_front.vote(&"peer_1", pick, int(offer["serial"]) + 7)).contains("out of date")
 	assert_str(_front.vote(&"peer_1", 99, offer["serial"])).contains("not available")
 	assert_str(_front.vote(&"stranger", pick, offer["serial"])).contains("not voting")
-	assert_bool(_front.has_voted(&"peer_1")).is_false()
+	_front.vote(&"peer_2", pick, offer["serial"])
+	assert_bool(_front.ready()).is_false()
 
 
 func test_nothing_to_vote_on_is_said_plainly() -> void:
@@ -78,7 +79,8 @@ func test_coming_back_keeps_the_vote_already_cast() -> void:
 	var offer := _day_offer()
 	_front.vote(&"peer_1", offer["choices"][0], offer["serial"])
 	_front.set_away(&"peer_1", false)
-	assert_bool(_front.has_voted(&"peer_1")).is_true()
+	_front.vote(&"peer_2", offer["choices"][0], offer["serial"])
+	assert_bool(_front.ready()).is_true()
 
 
 func test_the_same_seed_and_votes_tell_the_same_story() -> void:

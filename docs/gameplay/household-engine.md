@@ -36,7 +36,7 @@ The host also calls `enter_phase(phase, day, now_msec)` along the phase machine'
 
 Every household item is held by one `HllItemLedger` (`engine.ledger`) and nothing else moves it ([D051](../../decisions/register.md)). `HllHouseItems` declares the kinds, spots and starting layout: a flashlight on the nursery shelf, three cookies in the jar, a bottle at the high chair, the vase in the hall, two toys in the chest, and a blanket per baby. A baby holds two things. At each new day the jar and the chest are refilled and used-up items are dropped from the ledger so it stays small.
 
-The older single-baby scene keeps its quality flags. `HllHouseholdRules.apply_interaction` now rebuilds a ledger from those flags, lets the ledger decide, and writes the flags back, so the item rules are the same in both places.
+The house scene holds no items of its own; it asks the household for them (see "In the game" below).
 
 ## Baby needs
 
@@ -122,8 +122,23 @@ Next-day consequences, applied when the day starts and explained to the player:
 
 The household is saved in the campaign payload under `household`, with the items in `items` (the household's ledger), in save version 3. `HllSave.payload_of(..., household)` and `HllSave.save_game(..., household)` write it. `restore(data, items)` validates the whole thing against `save_schema()` on a scratch household first and changes nothing when anything is wrong. A save from version 2 upgrades with the household of a game that has not started; the game starts a new household when `restore` refuses it. See [foundation core](../architecture/foundation-core.md).
 
+## In the game
+
+`HllGame` owns one `HllHomeFront` ([D070, D071](../../decisions/register.md)). On the authority it holds an `HllHouseHost`, which owns the engine and measures what the engine asks the host for. Each house scene talks to the household only through an `HllHouseLink`.
+
+| Part | Job |
+| --- | --- |
+| `HllHouseholdState` | What the household is, what may be read of it, its saved form and invariants. |
+| `HllHouseholdEngine` | Extends it: setup, phases, time and requests. |
+| `HllHouseHost` | The host's measurements: each baby's position (clamped to a walk of 420 px/s plus 48 px), its room on the floor plan, the reach to the thing it names, the item of the kind it names, whether the parent could have seen it (only in the parent's room), the three-strikes count and whether a baby really got out at bedtime. |
+| `HllHouseLink` | The scene's only door: `request(verb, fields, pos, then)`, `report_position`, `claim_seen`, and the answers, events and view that come back. |
+| `HllLocalHouse` | Joins the authority's own scene to the host directly. |
+| `HllHouseActions` | What pressing interact at a thing asks, by phase and by what the baby holds. |
+| `HllHomeFront` | Starts and saves the household with the campaign, follows the phase machine, mirrors the household into the campaign for the story, takes in the story's changes (`story_choice` cause), carries the requests over the network (`house_act`, `house_pos`, `house_seen`, `bedtime_result`, each with its own spec) and sends each baby its view. |
+
+The scene keeps the parts that are only seen: the parent's vision cone (`HllHouseholdRules.parent_sees`), the camera and the feel. The parent walks the room the household says it is in, at the household's speed and view. Bedtime starts in the crib: the scene climbs one step a second and the baby can move once the household says it is on the floor. Dawn is played: the baby walks home to the crib, and the household decides clean, detected or late. At night every baby leaves what it carries at home, so the battle bottle is the only thing in its hands. A baby holds two household things plus the bottle.
+
 ## Not done here
 
 - Playtest observations for the needs (interruption frequency, how daytime feels) have not been collected; the values are starting points (issue #24).
-- `HllGame` does not create the engine yet. The single-baby scene still runs on quality flags, and `HllHouseholdRules` keeps the vision, catch and suspicion rules it uses.
 - Power definitions, text and the three battle effects are drafts. A fourth need (hygiene) and a babysitter or dog complication at sunset are not in the engine.
