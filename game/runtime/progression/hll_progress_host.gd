@@ -11,7 +11,9 @@ extends RefCounted
 ## HllRequestBook is keyed by player id, not peer id). A refusal changes nothing.
 
 const KIND_BUY_UPGRADE: String = "buy_upgrade"
-const BUY_PHASES: Array[Phase.Id] = [Phase.Id.DAY, Phase.Id.SUNSET]
+## The morning card (RESULT) is where a night's haul is spent; day and sunset are the quiet
+## hours of the next day.
+const BUY_PHASES: Array[Phase.Id] = [Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.RESULT]
 const MAX_REQUEST_ID: int = 2147483647
 const MAX_ID_LENGTH: int = 64
 

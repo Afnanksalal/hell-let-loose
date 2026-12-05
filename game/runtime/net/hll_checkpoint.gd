@@ -9,10 +9,13 @@ extends RefCounted
 ## babies' memory and habit tables and the player names of the game. It holds no personal
 ## data (see HllPlayerData). The memory tables reach the clients as the replicated
 ## `memory` domain (`declare_memory`), so a client can write them when the host is lost.
-## A checkpoint written before the tables were part of it has none; it still loads, and
-## `memories_of` gives empty tables for it. The file uses the save codec: a version marker,
-## a size cap, schema validation, an atomic write with a backup, and an explicit status
-## when the file is damaged or from a newer version.
+## The same goes for the growth: the progression (what the nights paid and the upgrades),
+## the legacy (generation and aging stages) and the chronicle, replicated as the `growth`
+## domain (`HllGrowthFront.declare`). A checkpoint written before the tables were part of
+## it has none; it still loads, and `memories_of` and `growth_of` give empty ones for it.
+## The file uses the save codec: a version marker, a size cap, schema validation, an atomic
+## write with a backup, and an explicit status when the file is damaged or from a newer
+## version.
 
 const PATH: String = "user://checkpoint_v1.json"
 const KIND: StringName = &"checkpoint"
@@ -35,6 +38,7 @@ static func schema() -> Dictionary:
 			"phase": HllSession.phase_domain_spec(),
 			"items": campaign_fields["items"],
 			"memory": memory_spec(),
+			"growth": HllGrowthFront.state_spec(),
 			"players":
 			{
 				"type": "array",
@@ -54,6 +58,12 @@ static func memory_spec() -> Dictionary:
 		"required": ["memory", "habits"],
 		"fields": {"memory": table, "habits": table},
 	}
+
+
+## The growth sections of a checkpoint that passed its schema: {progression, legacy,
+## chronicle} as plain data. A checkpoint from before they were saved gives a first generation.
+static func growth_of(data: Dictionary) -> Dictionary:
+	return data.get("growth", HllGrowthFront.empty_state())
 
 
 ## Declares the memory domain on this peer. The host passes `provider`, a
@@ -98,11 +108,15 @@ static func capture(net: HllNet) -> Dictionary:
 	var tables := net.replication.data(MEMORY_DOMAIN)
 	if tables.is_empty() or not _check_memory(tables).is_empty():
 		tables = empty_tables()
+	var growth := net.replication.data(HllGrowthFront.DOMAIN)
+	if growth.is_empty() or not HllSchema.validate(growth, HllGrowthFront.state_spec()).is_empty():
+		growth = HllGrowthFront.empty_state()
 	return {
 		"campaign": HllSaveCodec.plain_data(net.state.to_dict()),
 		"phase": phase,
 		"items": {"items": net.replication.data(HllNetItems.DOMAIN)},
 		"memory": tables,
+		"growth": growth,
 		"players": names,
 	}
 
