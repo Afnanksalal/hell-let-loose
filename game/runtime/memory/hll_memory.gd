@@ -11,6 +11,8 @@ const DEFAULT_CONFIG_PATH: String = "res://game/data/aging/default_aging.tres"
 
 var config: HllAgingConfig
 var entries: Dictionary = {}
+## id -> HllAgingConfig for memories whose kind fades at its own pace (see HllMemoryBook).
+var entry_configs: Dictionary = {}
 
 var _used_today: Dictionary = {}
 
@@ -96,6 +98,12 @@ func learn(id: StringName, state: CampaignState, strength: float = -1.0) -> void
 	_write(id, state)
 
 
+## The tuning that applies to one memory: its own when its kind set one, else the default.
+func config_of(id: StringName) -> HllAgingConfig:
+	var own: Variant = entry_configs.get(id)
+	return own as HllAgingConfig if own is HllAgingConfig else config
+
+
 func has_memory(id: StringName) -> bool:
 	return entries.has(id)
 
@@ -116,7 +124,7 @@ func use(id: StringName, state: CampaignState) -> bool:
 	if not is_remembered(id):
 		return false
 	var age: float = float(state.get_q(AGE_QUALITY, 0.0))
-	entries[id] = update(entries[id], true, age, config, state.day_index)
+	entries[id] = update(entries[id], true, age, config_of(id), state.day_index)
 	_used_today[id] = true
 	_write(id, state)
 	return true
@@ -127,10 +135,20 @@ func end_day(state: CampaignState) -> void:
 	var age: float = float(state.get_q(AGE_QUALITY, 0.0))
 	for id: StringName in entries:
 		if not _used_today.has(id):
-			entries[id] = update(entries[id], false, age, config, state.day_index)
+			entries[id] = update(entries[id], false, age, config_of(id), state.day_index)
 		_write(id, state)
 	_used_today.clear()
 	state.set_q(AGE_QUALITY, age + 1.0)
+
+
+## Sets a known memory back to strength (a recovered memory). Returns false when the
+## memory is unknown or strength is not above 0. The entry's use day is set to today.
+func restore(id: StringName, strength: float, state: CampaignState) -> bool:
+	if not entries.has(id) or strength <= 0.0:
+		return false
+	entries[id] = make_entry(id, strength, state.day_index)
+	_write(id, state)
+	return true
 
 
 func ids_forgotten() -> Array[StringName]:
