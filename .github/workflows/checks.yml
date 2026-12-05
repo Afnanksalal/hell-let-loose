@@ -43,3 +43,4 @@ jobs:
             exit 1
           fi
           grep -Fx 'First room ready' "$RUNNER_TEMP/godot-run.log"
+          GODOT_BIN="$godot" bash addons/gdUnit4/runtest.sh -a tests -c

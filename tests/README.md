@@ -1,7 +1,16 @@
 # Game tests
 
-Runtime tests will be added with the first implemented systems and the chosen Godot test runner. There are no gameplay tests yet.
+Tests use [GdUnit4](https://github.com/godot-gdunit-labs/gdUnit4) 6.2.3, installed in `addons/gdUnit4`. Put suites in a folder per area, such as `tests/smoke/`.
 
-Early coverage should exercise phase transitions, battle resolution, behavior effects, save/load and authoritative state across two clients. Integration tests should verify consequences between day, night and the following day. Add test setup and commands here with the first implementation.
+Run all tests from the repository root:
+
+```powershell
+$env:GODOT_BIN = "<path to Godot console exe>"
+.\addons\gdUnit4\runtest.cmd -a tests -c
+```
+
+CI runs the same suites after the import and startup check. Reports go to `reports/`, which is not committed.
+
+Early coverage should exercise phase transitions, battle resolution, behavior effects, save/load and authoritative state across two clients. Integration tests should verify consequences between day, night and the following day.
 
 Documentation style and links are checked separately by GitHub Actions.
