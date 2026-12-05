@@ -105,22 +105,24 @@ Headless (CPU only, `baseline.json`), milliseconds per frame:
 
 | Scene | mean | p95 | p99 | max | Static MB |
 | --- | --- | --- | --- | --- | --- |
-| Title | 0.07 | 0.08 | 0.10 | 0.12 | 65.6 |
-| Lobby | 0.00 | 0.01 | 0.01 | 0.01 | 67.5 |
-| House, day | 0.09 | 0.10 | 0.15 | 0.18 | 94.0 |
-| Night battle | 0.38 | 0.45 | 1.07 | 6.31 | 116.5 |
+| Title | 0.07 | 0.08 | 0.11 | 0.13 | 75.4 |
+| Lobby | 0.00 | 0.01 | 0.01 | 0.01 | 77.4 |
+| House, day | 0.09 | 0.10 | 0.12 | 0.14 | 104.9 |
+| Night battle | 0.38 | 0.45 | 1.06 | 6.37 | 127.3 |
 
 Headless frames do not draw, so these figures say what the scripts cost, not what the game costs on screen.
+
+The headless baseline was measured again at commit `26cfbf684` (wave 3 integration), because the merged engine changed it on purpose. Static memory rose by about 10 MB in every scene (65.6 to 75.4 MB on the title): the rewards, memory, aging and generation code (`game/runtime/progression`, `HllMemoryBook`, `HllGrowthFront`, the workshop) and the identity engine are now loaded by the live game instead of only by tests. Host bytes sent rose by 1.6 percent and the busiest one-second window from 92.3 to 108.9 KiB: the host now replicates the `growth` domain, sends each player a reward notice when a night ends and adds the parent's next room to the household view. Frame times did not change. The windowed figures above are from `c6b697d59` and were not measured again.
 
 A co-op night with four players (host and three clients), 32.5 s, 91 accepted house requests and none refused:
 
 | Measure | Windowed run | Headless run | Target |
 | --- | --- | --- | --- |
-| Host bytes sent | 1,378,908 | 1,406,676 | |
-| Host upload, average | 41.4 KiB/s | 42.1 KiB/s | 256 KiB/s |
-| Client download, average | 13.8 KiB/s | 13.9 KiB/s | 48 KiB/s |
-| Busiest one-second window of any peer | 91.7 KiB | 92.3 KiB | 256 KiB |
-| Frame time p95, all four peers in one process | 2.15 ms | 1.62 ms | |
+| Host bytes sent | 1,378,908 | 1,429,338 | |
+| Host upload, average | 41.4 KiB/s | 42.9 KiB/s | 256 KiB/s |
+| Client download, average | 13.8 KiB/s | 14.3 KiB/s | 48 KiB/s |
+| Busiest one-second window of any peer | 91.7 KiB | 108.9 KiB | 256 KiB |
+| Frame time p95, all four peers in one process | 2.15 ms | 1.75 ms | |
 | Battle | won in 4 rounds | won in 4 rounds | |
 
 The busiest window is the battle: each accepted move republishes the battle view to every client. It is an upper bound for a real night because rounds here are 3 s apart and a person takes longer.
