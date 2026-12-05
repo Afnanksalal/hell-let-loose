@@ -184,22 +184,28 @@ func _execute(
 ) -> Result:
 	if not _items.has(item):
 		return _refuse(Code.UNKNOWN_ITEM, "unknown item")
+	if not VERBS.has(verb):
+		return _refuse(Code.INVALID, "unknown verb")
 	var kind: Kind = _kinds[_items[item]["kind"]]
-	match verb:
-		VERB_INSPECT:
-			return _do_inspect(actor, item, kind, distance)
-		VERB_PICK_UP:
-			return _do_pick_up(actor, item, kind, distance)
-		VERB_USE:
-			return _do_use(actor, item, kind, distance, phase)
-		VERB_PUT_DOWN:
-			return _do_put_down(actor, item, spot)
-		VERB_GIVE:
-			return _do_give(actor, item, kind, to_actor, distance)
-	return _refuse(Code.INVALID, "unknown verb")
+	var operation := {
+		"actor": actor,
+		"item": item,
+		"kind": kind,
+		"spot": spot,
+		"to": to_actor,
+		"distance": distance,
+		"phase": phase,
+	}
+	# Every verb in VERBS has a `_do_<verb>` taking the operation.
+	var result: Result = Callable(self, "_do_%s" % verb).call(operation)
+	return result
 
 
-func _do_inspect(actor: StringName, item: StringName, kind: Kind, distance: float) -> Result:
+func _do_inspect(op: Dictionary) -> Result:
+	var actor: StringName = op["actor"]
+	var item: StringName = op["item"]
+	var kind: Kind = op["kind"]
+	var distance: float = op["distance"]
 	var holder := _holder_of(item)
 	if is_gone(item):
 		return _refuse(Code.NOT_AVAILABLE, "it is gone")
@@ -212,7 +218,11 @@ func _do_inspect(actor: StringName, item: StringName, kind: Kind, distance: floa
 	return inspected
 
 
-func _do_pick_up(actor: StringName, item: StringName, kind: Kind, distance: float) -> Result:
+func _do_pick_up(op: Dictionary) -> Result:
+	var actor: StringName = op["actor"]
+	var item: StringName = op["item"]
+	var kind: Kind = op["kind"]
+	var distance: float = op["distance"]
 	if is_gone(item) or _holder_of(item) != &"":
 		return _refuse(Code.NOT_AVAILABLE, "someone has it or it is gone")
 	if not kind.pickable:
@@ -225,10 +235,10 @@ func _do_pick_up(actor: StringName, item: StringName, kind: Kind, distance: floa
 	return Result.new()
 
 
-func _do_use(
-	actor: StringName, item: StringName, kind: Kind, distance: float, phase: Phase.Id
-) -> Result:
-	var refusal := _use_refusal(actor, item, kind, distance, phase)
+func _do_use(op: Dictionary) -> Result:
+	var item: StringName = op["item"]
+	var kind: Kind = op["kind"]
+	var refusal := _use_refusal(op["actor"], item, kind, op["distance"], op["phase"])
 	if refusal != null:
 		return refusal
 	var used := Result.new()
@@ -254,7 +264,10 @@ func _use_refusal(
 	return null
 
 
-func _do_put_down(actor: StringName, item: StringName, spot: StringName) -> Result:
+func _do_put_down(op: Dictionary) -> Result:
+	var actor: StringName = op["actor"]
+	var item: StringName = op["item"]
+	var spot: StringName = op["spot"]
 	if _holder_of(item) != actor:
 		return _refuse(Code.NOT_HELD, "not held")
 	if not _spots.has(spot):
@@ -265,14 +278,15 @@ func _do_put_down(actor: StringName, item: StringName, spot: StringName) -> Resu
 	return Result.new()
 
 
-func _do_give(
-	actor: StringName, item: StringName, kind: Kind, to_actor: StringName, distance: float
-) -> Result:
+func _do_give(op: Dictionary) -> Result:
+	var actor: StringName = op["actor"]
+	var item: StringName = op["item"]
+	var to_actor: StringName = op["to"]
 	if _holder_of(item) != actor:
 		return _refuse(Code.NOT_HELD, "not held")
 	if not _actors.has(to_actor) or to_actor == actor:
 		return _refuse(Code.UNKNOWN_ACTOR, "cannot give to that actor")
-	if not _in_reach(kind, distance):
+	if not _in_reach(op["kind"], op["distance"]):
 		return _refuse(Code.TOO_FAR, "too far away")
 	if held_by(to_actor).size() >= int(_actors[to_actor]):
 		return _refuse(Code.FULL, "their hands are full")

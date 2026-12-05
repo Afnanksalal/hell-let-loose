@@ -137,41 +137,20 @@ func decode(raw: PackedByteArray, kind: StringName) -> Loaded:
 	out.kind = kind
 	if not _schemas.has(kind):
 		return _fail(out, Status.INVALID, "unknown save kind '%s'" % kind)
-	if raw.size() > max_bytes(kind):
-		return _fail(out, Status.TOO_LARGE, "file is larger than %d bytes" % max_bytes(kind))
-	if raw.is_empty():
-		return _fail(out, Status.CORRUPT, "file is empty")
-	if not _looks_like_an_object(raw):
-		return _fail(out, Status.CORRUPT, "file is not a JSON object")
-	var text := raw.get_string_from_utf8()
-	if text.is_empty():
-		return _fail(out, Status.CORRUPT, "file is not text")
-	var json := JSON.new()
-	if json.parse(text) != OK or not json.data is Dictionary:
-		return _fail(out, Status.CORRUPT, "file is not a JSON object")
-	var data: Dictionary = json.data
-	var payload: Dictionary
-	if data.has("format"):
-		var opened: Variant = _open_envelope(data, kind, out)
-		if opened == null:
-			return out
-		payload = opened
-	else:
-		var legacy: Variant = _open_legacy(data, kind, out)
-		if legacy == null:
-			return out
-		payload = legacy
-	var version := out.version
-	while version < current_version:
-		var step: Variant = _migrations.get(version)
-		if not step is Callable or not (step as Callable).is_valid():
-			return _fail(out, Status.UNSUPPORTED, "no way to upgrade from version %d" % version)
-		var upgraded: Variant = (step as Callable).call(payload.duplicate(true))
-		if not upgraded is Dictionary:
-			return _fail(out, Status.CORRUPT, "upgrading from version %d failed" % version)
-		payload = upgraded
-		version += 1
-		out.migrated = true
+	var data: Variant = _parse_file(raw, kind, out)
+	if data == null:
+		return out
+	var opened: Variant = (
+		_open_envelope(data, kind, out)
+		if (data as Dictionary).has("format")
+		else _open_legacy(data, kind, out)
+	)
+	if opened == null:
+		return out
+	var upgraded: Variant = _upgrade(opened, out)
+	if upgraded == null:
+		return out
+	var payload: Dictionary = upgraded
 	var problem := HllSchema.validate(payload, _schemas[kind])
 	if not problem.is_empty():
 		return _fail(out, Status.INVALID, problem)
@@ -179,40 +158,98 @@ func decode(raw: PackedByteArray, kind: StringName) -> Loaded:
 	return out
 
 
-## Returns the payload dictionary of a version-2-style file, or null after filling
-## in the failure.
-func _open_envelope(data: Dictionary, kind: StringName, out: Loaded) -> Variant:
-	if not data["format"] is String or data["format"] != FORMAT:
-		_fail(out, Status.CORRUPT, "not a Hell Let Loose save")
+## The file as a JSON object, or null after filling in the failure.
+func _parse_file(raw: PackedByteArray, kind: StringName, out: Loaded) -> Variant:
+	var problem := {}
+	var json := JSON.new()
+	if raw.size() > max_bytes(kind):
+		problem = _problem(Status.TOO_LARGE, "file is larger than %d bytes" % max_bytes(kind))
+	elif raw.is_empty():
+		problem = _problem(Status.CORRUPT, "file is empty")
+	elif not _looks_like_an_object(raw):
+		problem = _problem(Status.CORRUPT, "file is not a JSON object")
+	elif raw.get_string_from_utf8().is_empty():
+		problem = _problem(Status.CORRUPT, "file is not text")
+	elif json.parse(raw.get_string_from_utf8()) != OK or not json.data is Dictionary:
+		problem = _problem(Status.CORRUPT, "file is not a JSON object")
+	if not problem.is_empty():
+		_fail(out, problem["status"], problem["message"])
 		return null
+	return json.data
+
+
+## Runs the migrations from the file's version to the current one. Returns the upgraded
+## payload, or null after filling in the failure.
+func _upgrade(payload: Dictionary, out: Loaded) -> Variant:
+	var version := out.version
+	while version < current_version:
+		var step: Variant = _migrations.get(version)
+		if not step is Callable or not (step as Callable).is_valid():
+			_fail(out, Status.UNSUPPORTED, "no way to upgrade from version %d" % version)
+			return null
+		var upgraded: Variant = (step as Callable).call(payload.duplicate(true))
+		if not upgraded is Dictionary:
+			_fail(out, Status.CORRUPT, "upgrading from version %d failed" % version)
+			return null
+		payload = upgraded
+		version += 1
+		out.migrated = true
+	return payload
+
+
+static func _problem(status: Status, message: String) -> Dictionary:
+	return {"status": status, "message": message}
+
+
+## What is wrong with an envelope's format, version and kind, or {}. Records the version.
+func _envelope_problem(data: Dictionary, kind: StringName, out: Loaded) -> Dictionary:
 	var version: Variant = _whole(data.get("version"))
-	if not version is int:
-		_fail(out, Status.CORRUPT, "version is missing")
-		return null
-	out.version = version
-	if version > current_version:
-		_fail(out, Status.UNSUPPORTED, "saved by a newer version of the game (%d)" % version)
-		return null
-	if version < OLDEST_VERSION:
-		_fail(out, Status.UNSUPPORTED, "save version %d is not known" % version)
-		return null
 	var found_kind: Variant = data.get("kind")
-	if not found_kind is String:
-		_fail(out, Status.CORRUPT, "kind is missing")
-		return null
-	if StringName(found_kind as String) != kind:
-		_fail(out, Status.WRONG_KIND, "this is a %s save, not a %s save" % [found_kind, kind])
-		return null
+	if version is int:
+		out.version = version
+	var problem := {}
+	if not data["format"] is String or data["format"] != FORMAT:
+		problem = _problem(Status.CORRUPT, "not a Hell Let Loose save")
+	elif not version is int:
+		problem = _problem(Status.CORRUPT, "version is missing")
+	elif version > current_version:
+		problem = _problem(
+			Status.UNSUPPORTED, "saved by a newer version of the game (%d)" % version
+		)
+	elif version < OLDEST_VERSION:
+		problem = _problem(Status.UNSUPPORTED, "save version %d is not known" % version)
+	elif not found_kind is String:
+		problem = _problem(Status.CORRUPT, "kind is missing")
+	elif StringName(found_kind as String) != kind:
+		problem = _problem(
+			Status.WRONG_KIND, "this is a %s save, not a %s save" % [found_kind, kind]
+		)
+	return problem
+
+
+## What is wrong with an envelope's payload and checksum, or {}.
+func _checksum_problem(data: Dictionary) -> Dictionary:
 	var body: Variant = data.get("payload")
 	var sum: Variant = data.get("sha256")
 	if not body is String or not sum is String:
-		_fail(out, Status.CORRUPT, "payload or checksum is missing")
-		return null
+		return _problem(Status.CORRUPT, "payload or checksum is missing")
 	if (body as String).sha256_text() != (sum as String).to_lower():
-		_fail(out, Status.CORRUPT, "checksum does not match")
+		return _problem(Status.CORRUPT, "checksum does not match")
+	return {}
+
+
+## Returns the payload dictionary of a version-2-style file, or null after filling
+## in the failure.
+func _open_envelope(data: Dictionary, kind: StringName, out: Loaded) -> Variant:
+	var problem := _envelope_problem(data, kind, out)
+	if problem.is_empty():
+		problem = _checksum_problem(data)
+	if not problem.is_empty():
+		_fail(out, problem["status"], problem["message"])
 		return null
+	var body: String = data["payload"]
 	var inner := JSON.new()
-	if inner.parse(body as String) != OK or not inner.data is Dictionary:
+	if inner.parse(body) != OK or not inner.data is Dictionary:
 		_fail(out, Status.CORRUPT, "payload is not a JSON object")
 		return null
 	return inner.data

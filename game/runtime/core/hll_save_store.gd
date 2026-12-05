@@ -70,14 +70,15 @@ func write(path: String, kind: StringName, payload: Dictionary) -> Written:
 	if made != OK and not DirAccess.dir_exists_absolute(path.get_base_dir()):
 		return _written(made, "cannot create the save folder")
 	var temp := path + TEMP_SUFFIX
-	var stored := _store(temp, bytes)
-	if stored != OK:
-		DirAccess.remove_absolute(temp)
-		return _written(stored, "cannot write the temporary file")
-	var check := _read_file(temp, kind)
-	if not check.ok():
-		DirAccess.remove_absolute(temp)
-		return _written(ERR_FILE_CORRUPT, "the file did not read back: %s" % check.message)
+	var staged := _stage(temp, kind, bytes)
+	if staged.error != OK:
+		return staged
+	return _swap_in(temp, path, current)
+
+
+## Keeps the current save as the backup and puts the staged file in its place. On a
+## failure the temporary file is removed and the game keeps a save it can read.
+func _swap_in(temp: String, path: String, current: HllSaveCodec.Loaded) -> Written:
 	if FileAccess.file_exists(path):
 		var kept := _keep_current(path, current)
 		if kept != OK:
@@ -90,6 +91,20 @@ func write(path: String, kind: StringName, payload: Dictionary) -> Written:
 			DirAccess.copy_absolute(path + BACKUP_SUFFIX, path)
 		DirAccess.remove_absolute(temp)
 		return _written(moved, "cannot put the new save in place")
+	return _written(OK, "")
+
+
+## Writes the new file next to the save and reads it back. On a failure the temporary file
+## is removed and the answer says why.
+func _stage(temp: String, kind: StringName, bytes: PackedByteArray) -> Written:
+	var stored := _store(temp, bytes)
+	if stored != OK:
+		DirAccess.remove_absolute(temp)
+		return _written(stored, "cannot write the temporary file")
+	var check := _read_file(temp, kind)
+	if not check.ok():
+		DirAccess.remove_absolute(temp)
+		return _written(ERR_FILE_CORRUPT, "the file did not read back: %s" % check.message)
 	return _written(OK, "")
 
 

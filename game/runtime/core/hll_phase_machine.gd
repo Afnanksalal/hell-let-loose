@@ -205,25 +205,14 @@ func to_dict() -> Dictionary:
 ## Restores a state written by `to_dict`. The input is untrusted; nothing changes
 ## unless every field is valid.
 func restore(data: Dictionary) -> Outcome:
-	if not data.has_all(["phase", "day", "running", "interrupted", "reason"]):
-		return _outcome(Code.INVALID_TARGET, "missing fields")
-	var raw_phase: Variant = _whole(data.get("phase"))
-	var raw_day: Variant = _whole(data.get("day"))
+	var problem := _restore_problem(data)
+	if not problem.is_empty():
+		return _outcome(Code.INVALID_TARGET, problem)
 	var raw_reason: Variant = data.get("reason", "")
-	if not Phase.is_valid(raw_phase):
-		return _outcome(Code.INVALID_TARGET, "not a phase")
-	if not raw_day is int or raw_day < 0 or raw_day > MAX_DAY:
-		return _outcome(Code.INVALID_TARGET, "day out of range")
-	if not data.get("running") is bool or not data.get("interrupted") is bool:
-		return _outcome(Code.INVALID_TARGET, "flags are not booleans")
-	if not raw_reason is String or (raw_reason as String).length() > MAX_REASON_LENGTH:
-		return _outcome(Code.INVALID_TARGET, "bad interruption reason")
 	var was_running: bool = data["running"]
 	var was_interrupted: bool = data["interrupted"]
-	if was_interrupted and not was_running:
-		return _outcome(Code.INVALID_TARGET, "interrupted but not running")
-	phase = (raw_phase as int) as Phase.Id
-	day = raw_day
+	phase = (_whole(data["phase"]) as int) as Phase.Id
+	day = _whole(data["day"])
 	running = was_running
 	is_interrupted = was_interrupted
 	interrupt_reason = StringName(raw_reason as String)
@@ -232,7 +221,35 @@ func restore(data: Dictionary) -> Outcome:
 	return _outcome(Code.APPLIED)
 
 
+## Why a saved state cannot be restored, or "".
+func _restore_problem(data: Dictionary) -> String:
+	if not data.has_all(["phase", "day", "running", "interrupted", "reason"]):
+		return "missing fields"
+	var raw_day: Variant = _whole(data.get("day"))
+	var raw_reason: Variant = data.get("reason", "")
+	var problem := ""
+	if not Phase.is_valid(_whole(data.get("phase"))):
+		problem = "not a phase"
+	elif not raw_day is int or raw_day < 0 or raw_day > MAX_DAY:
+		problem = "day out of range"
+	elif not data.get("running") is bool or not data.get("interrupted") is bool:
+		problem = "flags are not booleans"
+	elif not raw_reason is String or (raw_reason as String).length() > MAX_REASON_LENGTH:
+		problem = "bad interruption reason"
+	elif bool(data["interrupted"]) and not bool(data["running"]):
+		problem = "interrupted but not running"
+	return problem
+
+
 func _check(target: int, expected_serial: int) -> Outcome:
+	var refused := _state_refusal(target, expected_serial)
+	if refused != null:
+		return refused
+	return _edge_refusal(target as Phase.Id)
+
+
+## A refusal because of the machine's state or the request's serial, or null.
+func _state_refusal(target: int, expected_serial: int) -> Outcome:
 	if not running:
 		return _outcome(Code.NOT_RUNNING, "not running")
 	if is_interrupted:
@@ -243,7 +260,11 @@ func _check(target: int, expected_serial: int) -> Outcome:
 		return _outcome(Code.INVALID_SERIAL, "serial %d is not known" % expected_serial)
 	if expected_serial != ANY_SERIAL and expected_serial < serial:
 		return _outcome(Code.DUPLICATE, "the game has already moved on")
-	var to := target as Phase.Id
+	return null
+
+
+## A refusal because the move from the current phase to `to` is not allowed now, or null.
+func _edge_refusal(to: Phase.Id) -> Outcome:
 	if to == phase:
 		return _outcome(Code.DUPLICATE, "already in this phase")
 	if not (EDGES[phase] as Array).has(to):

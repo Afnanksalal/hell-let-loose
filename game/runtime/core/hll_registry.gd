@@ -69,20 +69,10 @@ func kinds() -> Array[StringName]:
 ## A problem is also kept for `validate`. `path` is only used in messages and for the
 ## file-name check.
 func add(kind: StringName, resource: Resource, path: String = "") -> String:
-	if not _specs.has(kind):
-		return _note("%s: kind is not declared" % _where(kind, &"?", path))
-	if resource == null:
-		return _note("%s: resource is missing" % _where(kind, &"?", path))
-	var expected: StringName = _specs[kind]["class"]
-	var script := resource.get_script() as Script
-	if script == null or script.get_global_name() != expected:
-		return _note("%s: expected a %s resource" % [_where(kind, &"?", path), expected])
-	var raw: Variant = resource.get("id")
-	if not (raw is StringName or raw is String) or not _id_pattern.search(String(raw)):
-		return _note("%s: id '%s' is not lower snake case" % [_where(kind, &"?", path), raw])
-	var id := StringName(raw)
-	if not path.is_empty() and path.get_file().get_basename() != String(id):
-		return _note("%s: id does not match the file name" % _where(kind, id, path))
+	var problem := _resource_problem(kind, resource, path)
+	if not problem.is_empty():
+		return _note(problem)
+	var id := StringName(resource.get("id"))
 	var claims: Dictionary = _conflicts[kind]
 	if claims.has(id):
 		(claims[id] as Array).append(_label(path))
@@ -99,6 +89,24 @@ func add(kind: StringName, resource: Resource, path: String = "") -> String:
 	entry.resource = resource
 	entry.path = path
 	table[id] = entry
+	return ""
+
+
+## Why a Resource cannot be registered as `kind`, as the message to keep, or "".
+func _resource_problem(kind: StringName, resource: Resource, path: String) -> String:
+	if not _specs.has(kind):
+		return "%s: kind is not declared" % _where(kind, &"?", path)
+	if resource == null:
+		return "%s: resource is missing" % _where(kind, &"?", path)
+	var expected: StringName = _specs[kind]["class"]
+	var script := resource.get_script() as Script
+	if script == null or script.get_global_name() != expected:
+		return "%s: expected a %s resource" % [_where(kind, &"?", path), expected]
+	var raw: Variant = resource.get("id")
+	if not (raw is StringName or raw is String) or not _id_pattern.search(String(raw)):
+		return "%s: id '%s' is not lower snake case" % [_where(kind, &"?", path), raw]
+	if not path.is_empty() and path.get_file().get_basename() != String(raw):
+		return "%s: id does not match the file name" % _where(kind, StringName(raw), path)
 	return ""
 
 
