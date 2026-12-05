@@ -174,15 +174,15 @@ func _draw() -> void:
 ## The vision wedge: a soft gradient on the floor, red and pulsing when alerted.
 func _paint_cone(canvas: CanvasItem) -> void:
 	var alerted: bool = is_alerted()
-	var col: Color = Palette.MISS if alerted else Palette.PERFECT
+	var col: Color = Palette.MISS if alerted else Palette.UI_PANEL
 	var pulse: float = 0.78 + 0.22 * sin(_t * 14.0) if alerted else 1.0
-	var apex_a: float = (0.6 if alerted else 0.55) * pulse
+	var apex_a: float = (0.65 if alerted else 0.7) * pulse
 	var poly: PackedVector2Array = HllHouseholdRules.vision_polygon(
 		facing, view_range, half_angle_deg, 16
 	)
 	var colors := PackedColorArray([Color(col, apex_a)])
 	for i in range(1, poly.size()):
-		colors.append(Color(col, 0.08 * pulse))
+		colors.append(Color(col, 0.3 * pulse))
 	canvas.draw_polygon(poly, colors)
 	var inner: PackedVector2Array = HllHouseholdRules.vision_polygon(
 		facing, view_range * 0.5, half_angle_deg * 0.75, 12
@@ -191,7 +191,7 @@ func _paint_cone(canvas: CanvasItem) -> void:
 	for i in range(1, inner.size()):
 		inner_colors.append(Color(col, 0.0))
 	canvas.draw_polygon(inner, inner_colors)
-	var edge := Color(col, (0.75 if alerted else 0.4) * pulse)
+	var edge := Color(Palette.INK if not alerted else col, (0.8 if alerted else 0.5) * pulse)
 	canvas.draw_line(Vector2.ZERO, poly[1], edge, 2.5)
 	canvas.draw_line(Vector2.ZERO, poly[poly.size() - 1], edge, 2.5)
 	canvas.draw_polyline(poly.slice(1), Color(col, edge.a * 0.5), 2.0)
