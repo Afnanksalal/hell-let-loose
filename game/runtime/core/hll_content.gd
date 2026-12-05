@@ -29,6 +29,9 @@ const UI_TEXTS: Dictionary = {
 	"battle.intent.self": "%s on itself",
 	"battle.intent.surge": "%s: hits everyone. A team combo staggers it.",
 	"battle.intent.staggered": "%s is staggered",
+	"endings.and": "%s and %s",
+	"endings.no_memory": "the Incident Nobody Talks About",
+	"endings.no_neighbour": "the neighbour behind the tall hedge",
 }
 
 static var _shared: HllRegistry = null
@@ -46,6 +49,7 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_CLUE, CLUE_DIR)
 	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
+	HllEndingCatalogue.scan(registry)
 	return registry
 
 
@@ -68,6 +72,7 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_CLUE, &"HllClue", _clue_refs, _clue_texts)
 	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
+	HllEndingCatalogue.declare_kinds(registry)
 	return registry
 
 
@@ -92,6 +97,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 		registry = load_all()
 	var problems := registry.validate()
 	problems.append_array(HllStoryValidator.validate(registry))
+	problems.append_array(HllEndingValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
