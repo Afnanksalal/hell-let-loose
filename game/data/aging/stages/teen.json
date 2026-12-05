@@ -1,0 +1,58 @@
+{
+	"version": 1,
+	"id": "teen",
+	"index": 3,
+	"name": "Teen",
+	"tagline": "Door closed, headphones on, and a very long sigh.",
+	"tone": {
+		"id": "dry_deadpan",
+		"summary": "Dry deadpan comedy. Big feelings hide behind small shrugs and the sigh is its own attack.",
+		"parts": {
+			"openers": ["Reluctantly,", "With an epic eye roll,", "Behind a closed door,", "In a voice flat as toast,", "After three sighs,"],
+			"actions": ["the teen agreed to take out the trash", "a group chat exploded", "the guitar let out a single chord", "dinner was attended for four minutes", "a diary got a new lock", "a haircut was declared a mistake"],
+			"twists": ["and it was, regrettably, fine.", "and the dog was the only one who understood.", "and the ghost said that was relatable.", "and Dad called it a phase, loudly.", "and the shrug did most of the talking."]
+		}
+	},
+	"verbs": [
+		{"id": "sigh", "label": "Sigh", "trait": "wit", "cause": "A deep sigh stalls a parent and wins a moment."},
+		{"id": "sneak_out", "label": "Sneak out", "trait": "courage", "cause": "A quiet exit reaches places after curfew."},
+		{"id": "mix_playlist", "label": "Mix a playlist", "trait": "warmth", "cause": "A playlist lifts a friend's mood."},
+		{"id": "slam_door", "label": "Slam the door", "trait": "mischief", "cause": "Slamming ends a talk but costs trust."},
+		{"id": "study_hard", "label": "Study hard", "trait": "order", "cause": "Studying earns calm and a better skill roll."},
+		{"id": "write_diary", "label": "Write in the diary", "trait": "wit", "cause": "Writing sorts feelings and sets a milestone."},
+		{"id": "borrow_pump", "label": "Borrow the bike pump", "trait": "courage", "cause": "A borrowed tool opens a dare or a rescue."}
+	],
+	"threats": [
+		{"id": "mean_group_chat", "name": "The Group Chat", "text": "A hundred messages and one terrible emoji."},
+		{"id": "exam_golem", "name": "The Exam Golem", "text": "Made of flash cards and bad sleep."},
+		{"id": "mirror_double", "name": "The Mirror Double", "text": "Copies every move and says it with more confidence."},
+		{"id": "curfew_clock", "name": "The Curfew Clock", "text": "Ticks louder when you are late."}
+	],
+	"fight_styles": [
+		{"id": "rhythm", "sequence": "rhythm_lanes", "text": "A hard beat with off-beat traps."},
+		{"id": "puzzle", "sequence": "pattern_match", "text": "Read a bluff and match the pattern."},
+		{"id": "chain", "sequence": "swipe_chain", "text": "A fast chain with a timed finisher."},
+		{"id": "comeback", "sequence": "dialogue_duel", "text": "Pick the right comeback at the right beat."}
+	],
+	"household_rules": [
+		{"id": "curfew", "text": "Be home by curfew or the parents come looking.", "cause": "A night outing.", "duration_days": 1, "counterplay": "Call ahead, or ask a trusted friend to cover.", "effect": {"quality": "curfew_risk", "delta": 1}},
+		{"id": "door_closed", "text": "A closed door cuts suspicion but also cuts help.", "cause": "Staying in the room with the door shut.", "duration_days": 1, "counterplay": "Open it for dinner to rebuild trust.", "effect": {"quality": "suspicion_bonus", "delta": -1}},
+		{"id": "phone_buzz", "text": "A buzzing phone distracts in a fight.", "cause": "Notifications during a night battle.", "duration_days": 0, "counterplay": "Mute it before the lights go out.", "effect": {"quality": "battle_distraction", "delta": 1}},
+		{"id": "family_dinner", "text": "Skipping dinner too often lowers trust with the parents.", "cause": "Missed dinners in a row.", "duration_days": 3, "counterplay": "Show up and say one real sentence.", "effect": {"quality": "parent_trust", "delta": -1}}
+	],
+	"pacing": {
+		"min_days": 36,
+		"soft_max_days": 90,
+		"floor": 0.9,
+		"curve": [[36, 1.0], [60, 0.96], [90, 0.9]],
+		"weights": {"milestones": 3, "memories": 3, "story": 4, "mastery": 3, "arcs": 6},
+		"targets": {"milestones": 3, "memories": 6, "story": 6, "mastery": 5},
+		"arcs_required": 3,
+		"arcs": [
+			{"id": "first_crush", "name": "The First Crush", "text": "A note is written, thrown away and written again."},
+			{"id": "rival_band", "name": "The Garage Band Feud", "text": "Two bands, one garage, and a drum kit with a mind of its own."},
+			{"id": "big_secret", "name": "The Big Secret", "text": "The diary lock holds, until a little sibling learns to pick it."},
+			{"id": "curfew_truce", "name": "The Curfew Truce", "text": "A deal with the parents that both sides will regret and keep."}
+		]
+	}
+}

@@ -1,0 +1,51 @@
+{
+	"version": 1,
+	"note": "How the grown-up characters of a finished generation live in the next one (D153 to D155). A season is a span of days. Each season an elder's presence falls by the role's fade; lines and help follow presence; memory does not fade.",
+	"season_days": 14,
+	"max_parents": 2,
+	"max_neighbours": 4,
+	"roles": {
+		"parent": {"fade_per_season": 0.08, "max_lines_per_day": 4, "help": 1.0},
+		"neighbour": {"fade_per_season": 0.12, "max_lines_per_day": 2, "help": 0.6}
+	},
+	"traits": {
+		"parent_score": {"order": 2, "warmth": 2, "courage": 1, "wit": 1, "mischief": 0},
+		"base": 10,
+		"span": 80
+	},
+	"remembered_per_elder": 6,
+	"voice": {
+		"warmth": {
+			"openers": ["Come here, little one,", "Oh, sweetie,", "There, there,", "Look who is up,"],
+			"bodies": ["I remember when {verb} was the whole world.", "{verb} was always your big gift.", "I still smile about all that {verb}.", "Nobody did {verb} quite like I did."],
+			"closers": ["Have a snack.", "Come give me a hug.", "The blanket is warm.", "Stay a while."]
+		},
+		"mischief": {
+			"openers": ["Psst,", "Don't tell anyone,", "Between us,", "Hee hee,"],
+			"bodies": ["I was famous for {verb}.", "The {verb} incident is still legend.", "I once did {verb} and got away with it.", "You do {verb} well, but I did it first."],
+			"closers": ["Don't get caught.", "I did not say that.", "The dog knows nothing.", "Wink."]
+		},
+		"order": {
+			"openers": ["Now then,", "Listen closely,", "As a rule,", "Ahem,"],
+			"bodies": ["I kept the house in order with {verb}.", "Back in my day, {verb} was done on time.", "{verb} was my daily duty.", "A little {verb} fixes most things."],
+			"closers": ["Wash your hands.", "Bed at eight.", "Put it back where it goes.", "That is the schedule."]
+		},
+		"courage": {
+			"openers": ["Chin up,", "Hold steady,", "Stand tall,", "Be brave,"],
+			"bodies": ["I faced the dark with {verb}.", "Once, {verb} saved the day.", "{verb} takes nerve, and I had plenty.", "Nothing scared me when I did {verb}."],
+			"closers": ["I am right behind you.", "Go on, then.", "The dark is just dark.", "You have this."]
+		},
+		"wit": {
+			"openers": ["Funny thing,", "Here is a secret,", "If you think about it,", "As the old saying goes,"],
+			"bodies": ["{verb} was always more clever than strong.", "I solved things with {verb}.", "There is a trick to {verb}, and I invented it.", "{verb} looks silly until it works."],
+			"closers": ["Think it through.", "Ask the right question.", "Let me explain.", "Take notes."]
+		}
+	},
+	"echoes": {
+		"warmth": ["The kitchen still smells like {name}'s cooking.", "{name}'s favorite blanket is still on the couch."],
+		"mischief": ["A squeaky floorboard still gives away {name}'s old hiding spot.", "{name}'s old prank is still a family legend."],
+		"order": ["{name}'s chore chart is still on the fridge.", "{name}'s neat shelf is a house landmark."],
+		"courage": ["A small dent in the wall still marks {name}'s brave leap.", "People still say {name} fought the dark and won."],
+		"wit": ["{name}'s riddles are still scratched in the garden shed.", "Folks still repeat {name}'s old sayings."]
+	}
+}
