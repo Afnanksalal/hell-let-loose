@@ -577,14 +577,29 @@ func _build_backdrop(night: bool) -> void:
 	room.texture = load("res://assets/environments/room_%s.svg" % ("night" if night else "day"))
 	_backdrop.add_child(room)
 	for i in mini(party.size(), 3):
+		var member: Dictionary = party[i]
+		var at := Vector2(170.0 + 120.0 * i, 380.0 + 26.0 * (i % 2))
+		if member.has("look"):
+			_backdrop.add_child(_teammate(member, at))
+			continue
 		var baby := HllBabySprite.new()
-		var look: Dictionary = party[i]
-		baby.dress(int(look.get("onesie", i)), int(look.get("skin", i)))
-		baby.position = Vector2(170.0 + 120.0 * i, 380.0 + 26.0 * (i % 2))
+		baby.dress(int(member.get("onesie", i)), int(member.get("skin", i)))
+		baby.position = at
 		baby.scale = Vector2(0.6, 0.6)
 		baby.set_face("sneaky" if night else "happy")
 		_backdrop.add_child(baby)
 	_world.add_child(_backdrop)
+
+
+## A party member drawn from the part ids the host checked.
+func _teammate(member: Dictionary, at: Vector2) -> HllCharacterView:
+	var parsed := HllLook.parse(member["look"])
+	var look: HllLook = parsed.look if parsed.ok() else HllLook.default_look()
+	var view := HllCharacterView.new()
+	view.show_look(look)
+	view.position = at
+	view.scale = Vector2(0.6, 0.6)
+	return view
 
 
 func _on_day_finished() -> void:

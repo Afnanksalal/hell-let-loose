@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="HllPart" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/identity/hll_part.gd" id="1_part"]
+[ext_resource type="Script" path="res://game/runtime/identity/hll_part_layer.gd" id="2_layer"]
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("2_layer")
+art = &"baby_body"
+z = 10
+attach = &"origin"
+offset = Vector2(0, 0)
+scale = Vector2(1, 1)
+tint = &"skin"
+group = &"torso"
+
+[sub_resource type="Resource" id="layer_1"]
+script = ExtResource("2_layer")
+art = &"baby_head"
+z = 30
+attach = &"head"
+offset = Vector2(0, 0)
+scale = Vector2(1, 1)
+tint = &"skin"
+group = &"head"
+
+[sub_resource type="Resource" id="layer_2"]
+script = ExtResource("2_layer")
+art = &"skin_shading"
+z = 40
+attach = &"head"
+offset = Vector2(0, 0)
+scale = Vector2(1, 1)
+tint = &"none"
+group = &"head"
+
+[resource]
+script = ExtResource("1_part")
+id = &"body_baby"
+display_name = "Baby"
+slot = &"body"
+layers = Array[ExtResource("2_layer")]([SubResource("layer_0"), SubResource("layer_1"), SubResource("layer_2")])
+tags = Array[StringName]([&"slim"])
+blocks_tags = Array[StringName]([])
+requires_tags = Array[StringName]([])
+conflict_note = ""
+requires_note = ""
+anchors = {
+&"crown": Vector2(0, 0),
+&"face": Vector2(0, 0),
+&"head": Vector2(0, 0),
+&"origin": Vector2(0, 0)
+}
+sort_order = 0

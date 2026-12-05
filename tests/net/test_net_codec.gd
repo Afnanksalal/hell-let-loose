@@ -62,25 +62,37 @@ func test_check_event_limits_depth_size_and_types() -> void:
 	assert_str(HllNetCodec.check_event({"o": auto_free(Node.new())})).is_not_empty()
 
 
+func _look(clothing: int, skin: int) -> Dictionary:
+	return (
+		HllLook.default_look().with_color(&"clothing", clothing).with_color(&"skin", skin).to_wire()
+	)
+
+
 func test_peers_survive_the_wire_and_damaged_lists_are_refused() -> void:
 	var peers: Dictionary = {
-		1: {"name": "Host", "color": 0, "ready": false, "pid": 1},
-		7: {"name": "Kid", "color": 3, "ready": true, "pid": 2, "onesie": 4, "skin": 1},
+		1: {"name": "Host", "color": 0, "ready": false, "pid": 1, "look": _look(0, 0)},
+		7: {"name": "Kid", "color": 3, "ready": true, "pid": 2, "look": _look(4, 1)},
 	}
 	var parsed: Dictionary = HllNetCodec.peers_from_wire(HllNetCodec.peers_to_wire(peers))
 	assert_str(parsed["error"]).is_empty()
 	assert_array(parsed["peers"].keys()).contains_exactly_in_any_order([1, 7])
-	assert_int(parsed["peers"][7]["onesie"]).is_equal(4)
+	assert_int(HllLook.parse(parsed["peers"][7]["look"]).look.colors[&"clothing"]).is_equal(4)
 	var wire: Dictionary = HllNetCodec.peers_to_wire(peers)
 	var bad_lists: Array = [
 		5,
 		{"x": peers[1]},
 		{"0": peers[1]},
-		{"1": {"name": "", "color": 0, "ready": false, "pid": 1}},
-		{"1": {"name": "n", "color": 99, "ready": false, "pid": 1}},
-		{"1": {"name": "n", "color": 0, "ready": "yes", "pid": 1}},
-		{"1": {"name": "n", "color": 0, "ready": false, "pid": 0}},
-		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "extra": 1}},
+		{"1": {"name": "", "color": 0, "ready": false, "pid": 1, "look": _look(0, 0)}},
+		{"1": {"name": "n", "color": 99, "ready": false, "pid": 1, "look": _look(0, 0)}},
+		{"1": {"name": "n", "color": 0, "ready": "yes", "pid": 1, "look": _look(0, 0)}},
+		{"1": {"name": "n", "color": 0, "ready": false, "pid": 0, "look": _look(0, 0)}},
+		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "look": _look(0, 0), "extra": 1}},
+		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1}},
+		{
+			"1":
+			{"name": "n", "color": 0, "ready": false, "pid": 1, "look": {"onesie": 1, "skin": 1}}
+		},
+		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "look": _look(99, 0)}},
 		{"1": 5},
 	]
 	for bad: Variant in bad_lists:

@@ -13,6 +13,8 @@ The [vision](vision.md) describes the game; [continuity](continuity.md) connects
 
 Design documents describe intended behavior. Runtime documentation will identify the implemented version and include build and test instructions when the engine is integrated.
 
+The [identity engine](architecture/identity.md) describes characters, parts and looks, and [animation and import conventions](art/animation-and-import.md) describes how character art is produced.
+
 [Godot architecture](architecture/godot.md) describes project organization, and the [foundation core](architecture/foundation-core.md) describes phases, items, the resource registry and saves. [Acceptance and evidence](process/definition-of-done.md) defines completion for design, runtime and content tasks.
 
 The [design brief](design-brief.md) records the core requirements.

@@ -64,14 +64,27 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 	match message_name:
 		"_srv_request":
 			return [
-				rng.pick([PROBE_KIND, HllNetBattle.KIND, &"story_choice", "unknown_kind", &""]),
-				HllFuzz.mutate_variant(rng, {"id": 1, "choice": 0, "t": 0.5}, 0.4),
+				rng.pick(
+					[
+						PROBE_KIND,
+						HllNetBattle.KIND,
+						&"story_choice",
+						HllNet.LOOK_KIND,
+						"unknown_kind",
+						&""
+					]
+				),
+				HllFuzz.mutate_variant(
+					rng, rng.pick([{"id": 1, "choice": 0, "t": 0.5}, _sample_look()]), 0.4
+				),
 				HllFuzz.mutate_variant(rng, rng.int_in(1, 50), 0.5),
 			]
 		"_srv_hello":
 			return [
 				HllFuzz.mutate_variant(rng, "Baby", 0.5),
-				HllFuzz.mutate_variant(rng, {"onesie": 1, "skin": 2}, 0.5),
+				HllFuzz.mutate_variant(
+					rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.5
+				),
 				HllFuzz.mutate_variant(rng, "0123456789abcdef0123456789abcdef", 0.5),
 				HllFuzz.mutate_variant(rng, HllNet.PROTOCOL_VERSION, 0.5),
 			]
@@ -80,7 +93,9 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 		"_cl_repl":
 			return [HllFuzz.mutate_variant(rng, _replica_sample(rng), 0.4)]
 		"_cl_peers":
-			var peer := {"name": "Kid", "color": 1, "ready": false, "pid": 2}
+			var peer := {
+				"name": "Kid", "color": 1, "ready": false, "pid": 2, "look": _sample_look()
+			}
 			return [HllFuzz.mutate_variant(rng, {"1": peer, "2": peer}, 0.4)]
 		"_cl_welcome":
 			var welcome := {"ok": true, "reason": "", "pid": 2, "epoch": 5, "resumed": false}
@@ -94,6 +109,10 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 				)
 			]
 	return []
+
+
+static func _sample_look() -> Dictionary:
+	return HllLook.default_look().with_part(&"hair", &"hair_tuft_1").to_wire()
 
 
 static func _replica_sample(rng: HllTestRng) -> Dictionary:

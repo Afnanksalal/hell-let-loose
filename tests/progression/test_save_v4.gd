@@ -106,9 +106,9 @@ func test_a_player_file_of_version_three_is_still_readable() -> void:
 	assert_array(loaded.payload["unlocked"]).contains_exactly(["hat_party", "sock_stripe"])
 
 
-func test_the_player_schema_is_unchanged() -> void:
+func test_the_player_schema_has_the_identity_look_and_no_progression() -> void:
 	assert_array(HllSaveCodec.player_schema()["required"]).contains_exactly(
-		["name", "onesie", "skin", "unlocked"]
+		["name", "look", "unlocked"]
 	)
 	assert_bool(HllSaveCodec.player_schema()["strict"]).is_true()
 

@@ -66,8 +66,10 @@ func test_a_player_file_round_trips() -> void:
 	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	var player := HllPlayerData.from_dict(loaded.payload)
 	assert_str(player.display_name).is_equal("Ana")
-	assert_int(player.onesie).is_equal(3)
-	assert_int(player.skin).is_equal(5)
+	assert_str(player.look.signature()).is_equal(HllSaveSamples.player().look.signature())
+	assert_str(player.look.part_id(&"headwear")).is_equal("hat_bow")
+	assert_int(player.look.colors[&"clothing"]).is_equal(3)
+	assert_int(player.look.colors[&"skin"]).is_equal(3)
 	assert_array(player.unlocked).is_equal([&"hat_party", &"sock_stripe"])
 
 
@@ -387,10 +389,17 @@ func test_the_player_file_has_limits_too() -> void:
 		{"name": ""},
 		{"name": "n".repeat(25)},
 		{"name": 5},
-		{"onesie": -1},
-		{"onesie": 16},
-		{"skin": 99},
-		{"skin": 1.5},
+		{"onesie": 1},
+		{"look": 5},
+		{"look": {}},
+		{"look": {"v": 2, "parts": {}, "colors": {"skin": 0, "clothing": 0, "hair": 0}}},
+		{
+			"look":
+			{"v": 1, "parts": {"body": "Bad Id"}, "colors": {"skin": 0, "clothing": 0, "hair": 0}}
+		},
+		{"look": {"v": 1, "parts": {}, "colors": {"skin": -1, "clothing": 0, "hair": 0}}},
+		{"look": {"v": 1, "parts": {}, "colors": {"skin": 16, "clothing": 0, "hair": 0}}},
+		{"look": {"v": 1, "parts": {}, "colors": {"skin": 1.5, "clothing": 0, "hair": 0}}},
 		{"unlocked": "all"},
 		{"unlocked": ["Bad Id"]},
 		{"unlocked": [5]},

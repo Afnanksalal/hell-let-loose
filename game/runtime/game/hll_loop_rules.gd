@@ -71,6 +71,8 @@ static func party_coop(peers: Dictionary) -> Dictionary:
 		var peer_id: int = ids[seat]
 		var info: Dictionary = peers[peer_id]
 		var baby_id := StringName("peer_%d" % peer_id)
+		var parsed := HllLook.parse(info.get("look"))
+		var look: HllLook = parsed.look if parsed.ok() else HllLook.default_look()
 		(
 			party
 			. append(
@@ -79,9 +81,11 @@ static func party_coop(peers: Dictionary) -> Dictionary:
 					"name": String(info.get("name", BABY_NAMES[seat])),
 					"max_hp": BABY_HP[seat],
 					# `color` is the onesie the host gave the player: the one it asked for when
-					# no one else wears it. `skin` is the player's own choice.
-					"onesie": int(info.get("color", info.get("onesie", seat))),
-					"skin": int(info.get("skin", seat)),
+					# no one else wears it. `skin` is the skin tone of the player's look, and
+					# `look` is the look itself, for art that draws from part ids.
+					"onesie": int(info.get("color", look.legacy_indices()["onesie"])),
+					"skin": int(look.legacy_indices()["skin"]),
+					"look": look.to_wire(),
 					"moves": MOVE_SETS[seat].duplicate(),
 				}
 			)

@@ -76,8 +76,7 @@ func test_the_players_own_file_fills_the_lobby_and_is_sent_as_name_and_looks_onl
 	var path := "user://test_lobby_ClientSide_player.json"
 	var saved := HllPlayerData.new()
 	saved.display_name = "Junior"
-	saved.onesie = 6
-	saved.skin = 2
+	saved.look = HllLook.default_look().with_color(&"clothing", 6).with_color(&"skin", 2)
 	saved.unlock(&"gold_binky")
 	assert_int(saved.save(path)).is_equal(OK)
 	_files.append(path)
@@ -94,8 +93,9 @@ func test_the_players_own_file_fills_the_lobby_and_is_sent_as_name_and_looks_onl
 		if id != HllNet.HOST_ID:
 			entry = host_lobby.net.peers[id]
 	assert_str(entry["name"]).is_equal("Junior")
-	assert_int(entry["onesie"]).is_equal(6)
-	assert_int(entry["skin"]).is_equal(2)
+	var presented := HllLook.parse(entry["look"]).look
+	assert_int(presented.colors[&"clothing"]).is_equal(6)
+	assert_int(presented.colors[&"skin"]).is_equal(2)
 	# Unlocks are personal: nothing about them reaches the host.
 	assert_bool(entry.has("unlocked")).is_false()
 	assert_bool(var_to_str(host_lobby.net.peers).contains("gold_binky")).is_false()

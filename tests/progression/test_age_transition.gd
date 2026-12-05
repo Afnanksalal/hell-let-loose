@@ -100,8 +100,7 @@ func test_the_transition_preserves_identity_memories_collections_and_save_data()
 	memory.learn(&"friend_biscuit", state, 0.8)
 	var player := HllPlayerData.new()
 	player.display_name = "Ana"
-	player.onesie = 3
-	player.skin = 5
+	player.look = HllLook.from_legacy(3, 5)
 	player.unlock(&"hat_party")
 	var progress := HllCampaignProgress.new()
 	progress.award("g1_d1_night_battle_a1", &"night_battle", &"won", [&"ana"])

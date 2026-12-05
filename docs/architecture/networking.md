@@ -26,14 +26,14 @@ Node names and tree positions must match on every peer, because Godot resolves R
 The host is peer 1 and player 1. A client sends `_srv_hello(name, look, token, version)`. The host:
 
 - refuses a different `PROTOCOL_VERSION`, a started game (unless `allow_late_join`), and a full lobby, and tells the client why before it closes the connection (`join_refused`);
-- trims the name to 16 printable characters and clamps the look (`onesie`, `skin`, 0 to 15) to valid values;
+- trims the name to 16 printable characters and checks the look against its own registry (`HllLookGate`, see [identity engine](identity.md)). A look with an unknown part id, parts that do not fit or a wrong shape is refused with a reason and the player does not join. An older client's `{"onesie", "skin"}` is read as the default parts in those colours;
 - gives the player a stable player id (`pid`, from 2 upward) and a random token. `peers` is keyed by peer id and each entry carries the `pid`:
 
 ```text
-peers = { peer_id: { "name", "color", "ready", "pid", "onesie", "skin" } }
+peers = { peer_id: { "name", "color", "ready", "pid", "look" } }
 ```
 
-`color` is the colour slot the host assigned. It is the onesie the player asked for when no connected player has it, otherwise the lowest free slot, so the party colours come from the player's own choice. The lobby shows `onesie` and `skin`.
+`color` is the colour slot the host assigned. It is the clothing colour the player asked for when no connected player has it, otherwise the lowest free slot. `look` is the wire form of the look the host kept (part ids and colour indices); every peer draws the player from it. `PROTOCOL_VERSION` is 3. While the lobby is open a player can change its look with the `look` action (`HllNet.LOOK_KIND`), which the host checks the same way and answers with `action_rejected(look, reason)` on refusal.
 
 Personal data stays on the player's machine. The lobby loads `HllPlayerData` from its own file, sends the name and looks, and never sends unlocks. The host's campaign save and the players' files are different files.
 

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="HllPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/identity/hll_part.gd" id="1_part"]
+[ext_resource type="Script" path="res://game/runtime/identity/hll_part_layer.gd" id="2_layer"]
+
+[sub_resource type="Resource" id="layer_0"]
+script = ExtResource("2_layer")
+art = &"hat_bow"
+z = 70
+attach = &"crown"
+offset = Vector2(0, 0)
+scale = Vector2(1, 1)
+tint = &"none"
+group = &"head"
+
+[resource]
+script = ExtResource("1_part")
+id = &"hat_bow"
+display_name = "Bow"
+slot = &"headwear"
+layers = Array[ExtResource("2_layer")]([SubResource("layer_0")])
+tags = Array[StringName]([])
+blocks_tags = Array[StringName]([])
+requires_tags = Array[StringName]([&"hair"])
+conflict_note = ""
+requires_note = "The bow needs hair to clip onto."
+sort_order = 1

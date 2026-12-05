@@ -1,7 +1,7 @@
 class_name HllPlayerData
 extends RefCounted
-## One player's personal data: the name and looks they play with and the cosmetics
-## they have unlocked. It lives on that player's own machine, in its own file, and is
+## One player's personal data: the name and character look they play with and the
+## cosmetics they have unlocked. It lives on that player's own machine, in its own file, and is
 ## never part of the host's campaign save. A host only ever sees what a player
 ## chooses to present in the lobby; unlocks are not sent.
 
@@ -12,8 +12,9 @@ const MAX_COLOR: int = 15
 const MAX_UNLOCKS: int = 256
 
 var display_name: String = DEFAULT_NAME
-var onesie: int = 0
-var skin: int = 0
+## The character, as part ids and colour indices (see HllLook). It may name parts this
+## build does not have; the composer repairs those when it draws.
+var look: HllLook = HllLook.default_look()
 var unlocked: Array[StringName] = []
 
 
@@ -34,8 +35,7 @@ func is_unlocked(id: StringName) -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"name": display_name,
-		"onesie": onesie,
-		"skin": skin,
+		"look": look.to_wire(),
 		"unlocked": unlocked.duplicate(),
 	}
 
@@ -44,8 +44,9 @@ func to_dict() -> Dictionary:
 static func from_dict(data: Dictionary) -> HllPlayerData:
 	var player := HllPlayerData.new()
 	player.display_name = String(data["name"])
-	player.onesie = int(data["onesie"])
-	player.skin = int(data["skin"])
+	var restored := HllLook.restore(data["look"])
+	if restored != null:
+		player.look = restored
 	for id: Variant in data["unlocked"]:
 		player.unlocked.append(StringName(id))
 	return player

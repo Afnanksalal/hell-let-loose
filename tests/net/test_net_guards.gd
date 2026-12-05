@@ -84,7 +84,7 @@ func test_ids_that_are_not_positive_are_never_remembered() -> void:
 
 func test_pids_are_stable_and_the_host_is_pid_one() -> void:
 	var roster := HllRoster.new()
-	var look := {"onesie": 1, "skin": 2}
+	var look := HllLook.default_look().with_color(HllLookColors.ROLE_CLOTHING, 1)
 	assert_int(roster.add(1, "Host", look, "")).is_equal(1)
 	var kid: int = roster.add(55, "Kid", look, "t1")
 	assert_int(kid).is_equal(2)
@@ -96,7 +96,7 @@ func test_pids_are_stable_and_the_host_is_pid_one() -> void:
 
 func test_an_away_player_is_found_by_token_and_takes_the_slot_back() -> void:
 	var roster := HllRoster.new()
-	var look := {"onesie": 0, "skin": 0}
+	var look := HllLook.default_look()
 	roster.add(1, "Host", look, "")
 	var kid: int = roster.add(55, "Kid", look, "tok")
 	assert_int(roster.pid_for_token("tok")).is_equal(0)
@@ -113,7 +113,7 @@ func test_an_away_player_is_found_by_token_and_takes_the_slot_back() -> void:
 
 func test_a_player_away_past_the_grace_period_is_expired_and_the_host_never_is() -> void:
 	var roster := HllRoster.new()
-	var look := {"onesie": 0, "skin": 0}
+	var look := HllLook.default_look()
 	roster.add(1, "Host", look, "")
 	var kid: int = roster.add(9, "Kid", look, "t")
 	roster.detach(kid, 100)

@@ -92,7 +92,7 @@ func test_mirroring_adds_cosmetics_to_the_player_data_and_removes_none() -> void
 	assert_int(personal.mirror_to(player)).is_equal(0)
 	assert_array(player.unlocked).contains_exactly([&"old_favourite", &"hat_party", &"sock_stripe"])
 	assert_array(player.to_dict().keys()).contains_exactly_in_any_order(
-		["name", "onesie", "skin", "unlocked"]
+		["name", "look", "unlocked"]
 	)
 
 

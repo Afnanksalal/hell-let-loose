@@ -39,6 +39,8 @@ var _resumed: bool = false
 var _ready_button: Button
 var _start_button: Button
 var _back_button: Button
+var _look_button: Button
+var _customize: HllCustomize = null
 var _status: Label
 var _connect_row: Control
 var _tiles: Dictionary = {}
@@ -170,6 +172,10 @@ func _action_row() -> Control:
 	_start_button = _button("START", Palette.UI_HIGHLIGHT, "play")
 	_start_button.pressed.connect(_on_start_pressed)
 	row.add_child(_start_button)
+	_look_button = _button("DRESS UP", Palette.DAY_ACCENT, "heart")
+	_look_button.focus_mode = Control.FOCUS_ALL
+	_look_button.pressed.connect(_on_dress_up_pressed)
+	row.add_child(_look_button)
 	_back_button = _button("BACK", Palette.DAY_SHADOW, "back")
 	_back_button.pressed.connect(_on_back_pressed)
 	row.add_child(_back_button)
@@ -251,7 +257,7 @@ func _present_player() -> void:
 		0, HllPlayerData.MAX_NAME_LENGTH
 	)
 	net.local_name = player.display_name
-	net.local_look = {"onesie": player.onesie, "skin": player.skin}
+	net.local_look = player.look.to_wire()
 	profile_save_error = player.save(player_path)
 
 
@@ -294,12 +300,42 @@ func _on_host_lost() -> void:
 
 
 func _on_action_rejected(kind: StringName, reason: String) -> void:
-	if kind == &"ready":
+	if kind == &"ready" or kind == &"look":
 		show_message(reason)
 
 
 func _on_connection_failed() -> void:
 	show_message("Could not reach the host. Check the address and port.")
+
+
+## Opens the customization screen over the lobby. A look chosen there is saved to the player's
+## own file and presented to the host, which checks it like any other.
+func _on_dress_up_pressed() -> void:
+	if _customize != null:
+		return
+	_customize = (load("res://game/scenes/customize/customize.tscn") as PackedScene).instantiate()
+	_customize.player = player
+	_customize.player_path = player_path
+	_customize.finished.connect(_on_look_finished)
+	_customize.cancelled.connect(_close_customize)
+	add_child(_customize)
+
+
+func _on_look_finished(look: HllLook) -> void:
+	net.local_look = look.to_wire()
+	if net.mode != HllNet.Mode.OFFLINE:
+		net.request_action(HllNet.LOOK_KIND, net.local_look)
+	profile_save_error = _customize.save_error if _customize != null else OK
+	_close_customize()
+	show_message("Your baby looks great.")
+
+
+func _close_customize() -> void:
+	if _customize != null:
+		_customize.queue_free()
+		_customize = null
+	if _look_button != null:
+		_look_button.grab_focus()
 
 
 func _on_back_pressed() -> void:
@@ -361,10 +397,9 @@ func _update_tile(id: int, info: Dictionary) -> void:
 		_grid.add_child(_tiles[id]["root"])
 		_bounce_in(_tiles[id]["root"])
 	var tile: Dictionary = _tiles[id]
-	var color_index: int = int(info["color"])
 	var badge: HllBabyBadge = tile["badge"]
-	badge.onesie = Palette.ONESIE[int(info.get("onesie", color_index)) % Palette.ONESIE.size()]
-	badge.skin = Palette.SKIN[int(info.get("skin", color_index)) % Palette.SKIN.size()]
+	var parsed := HllLook.parse(info.get("look"))
+	badge.look = parsed.look if parsed.ok() else HllLook.default_look()
 	badge.is_ready = bool(info["ready"])
 	var suffix := " (host)" if id == HllNet.HOST_ID else ""
 	suffix += " (you)" if id == net.local_id() else ""
