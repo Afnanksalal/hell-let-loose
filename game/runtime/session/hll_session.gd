@@ -36,6 +36,8 @@ signal returned_to_lobby(message: String)
 const AUTO_SCORE: float = 0.6
 const ACCURACY_TOLERANCE: float = 0.05
 const MAX_NOTES: int = 512
+## The replicated domain that carries the phase, so a client that missed a move heals.
+const PHASE_DOMAIN: StringName = &"phase"
 const HOST_LOST_MESSAGE: String = "The host left the game. Back to the lobby."
 
 var net: HllNet
@@ -68,6 +70,9 @@ func _ready() -> void:
 
 func setup(p_net: HllNet) -> void:
 	net = p_net
+	net.phase_provider = _phase_for_requests
+	net.replication.declare(PHASE_DOMAIN, _check_phase_domain, _phase_domain)
+	net.replica_changed.connect(_on_replica_changed)
 	net.peers_changed.connect(_check_ready)
 	net.peer_joined.connect(_on_peer_joined)
 	net.peer_left.connect(_on_peer_left)
@@ -85,6 +90,7 @@ func start() -> void:
 	if not net.is_host():
 		return
 	_turns.clear()
+	net.set_started(true)
 	net.clear_ready()
 	machine.start(0)
 
@@ -209,6 +215,7 @@ func _on_machine_changed(_from: Phase.Id, to: Phase.Id, day: int) -> void:
 	phase_changed.emit(to)
 	if net.has_remote():
 		rpc("_cl_phase", int(to), day)
+	net.replication.flush()
 	_timer.stop()
 	if phase_time_limit > 0.0:
 		_timer_serial = machine.serial
@@ -304,8 +311,12 @@ func _resolve(turn_id: int) -> void:
 
 @rpc("any_peer", "call_remote", "reliable")
 func _srv_score(turn_id: Variant, accuracy: Variant, hit_log: Variant) -> void:
-	if net.is_host():
-		_accept_score(multiplayer.get_remote_sender_id(), turn_id, accuracy, hit_log)
+	if not net.is_host():
+		return
+	var sender: int = multiplayer.get_remote_sender_id()
+	if net.pid_of(sender) == 0 or not net.admit(sender):
+		return
+	_accept_score(sender, turn_id, accuracy, hit_log)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -324,3 +335,74 @@ func _cl_turn_resolved(turn_id: Variant, scores: Variant) -> void:
 func _cl_score_rejected(turn_id: Variant, reason: Variant) -> void:
 	if net.mode == HllNet.Mode.CLIENT and turn_id is int and reason is String:
 		score_rejected.emit(turn_id, net.local_id(), reason)
+
+
+# ---------------------------------------------------------------- phase replication
+
+
+## Host: restore a checkpoint taken from `machine.to_dict()` (or the replicated phase
+## domain) and carry on from the start of that phase. Returns "" or why it was refused;
+## nothing changes on a refusal.
+func resume_from(data: Dictionary) -> String:
+	if not net.is_host():
+		return "only the host can resume a game"
+	var result := machine.restore(machine_state(data))
+	if not result.ok():
+		return result.reason
+	_turns.clear()
+	net.set_started(true)
+	_on_machine_changed(machine.phase, machine.phase, machine.day)
+	return ""
+
+
+## The machine's own form of a phase domain (it also records why a game was interrupted).
+static func machine_state(domain: Dictionary) -> Dictionary:
+	return {
+		"phase": domain.get("phase"),
+		"day": domain.get("day"),
+		"running": domain.get("running"),
+		"interrupted": domain.get("interrupted"),
+		"reason": "",
+	}
+
+
+func _phase_for_requests() -> int:
+	return int(machine.phase) if machine.running and not machine.is_interrupted else -1
+
+
+func _phase_domain() -> Dictionary:
+	return {
+		"phase": int(machine.phase),
+		"day": machine.day,
+		"running": machine.running,
+		"interrupted": machine.is_interrupted,
+	}
+
+
+static func phase_domain_spec() -> Dictionary:
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["phase", "day", "running", "interrupted"],
+		"fields":
+		{
+			"phase": {"type": "int", "min": 0, "max": Phase.CYCLE.size() - 1},
+			"day": {"type": "int", "min": 0, "max": HllPhaseMachine.MAX_DAY},
+			"running": {"type": "bool"},
+			"interrupted": {"type": "bool"},
+		},
+	}
+
+
+func _check_phase_domain(data: Dictionary) -> String:
+	return HllSchema.validate(data, phase_domain_spec())
+
+
+## A client heals a missed phase change from the replicated copy. `sync` ignores a phase
+## the client already holds, so this never announces a phase twice.
+func _on_replica_changed(domain: StringName) -> void:
+	if domain != PHASE_DOMAIN or net.mode != HllNet.Mode.CLIENT:
+		return
+	var data := net.replication.data(PHASE_DOMAIN)
+	if bool(data.get("running", false)) and not bool(data.get("interrupted", false)):
+		machine.sync(data["phase"], data["day"])

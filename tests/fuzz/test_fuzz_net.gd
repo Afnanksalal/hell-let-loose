@@ -54,6 +54,9 @@ func test_host_survives_malformed_client_messages() -> void:
 	assert_str(var_to_str(rig.host_net.state.to_dict())).is_equal(state_before)
 	# The host still serves a well-formed request from the same client afterwards.
 	var before: int = hits[0]
+	# Garbage used some request ids of this player; real clients count upwards, so the probe
+	# continues above anything the garbage can have reached.
+	rig.client_nets[0]._next_request_id = 1 << 40
 	rig.client_nets[0].request_action(HllFuzzNetTarget.PROBE_KIND, {})
 	assert_bool(await rig.wait_until(func() -> bool: return hits[0] > before)).is_true()
 

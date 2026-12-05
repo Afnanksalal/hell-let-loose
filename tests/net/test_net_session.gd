@@ -54,7 +54,7 @@ func test_bad_requests_are_rejected_and_good_ones_broadcast() -> void:
 	client.request_action(&"nope", {})
 	client.request_action(&"eat_cookie", {"count": 99})
 	# A raw malformed call, as a modified client could send.
-	client.rpc_id(1, "_srv_request", 5, "not a dictionary")
+	client.rpc_id(1, "_srv_request", 5, "not a dictionary", 900)
 	assert_bool(await rig.wait_until(func() -> bool: return rejected.size() >= 3)).is_true()
 	assert_array(events).is_empty()
 	client.request_action(&"eat_cookie", {"count": 1})
