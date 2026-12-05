@@ -86,7 +86,7 @@ A file is `{"format": "hll.save", "version": 3, "kind": "campaign", "sha256": ".
 | Kind | Owner | Path | Holds |
 | --- | --- | --- | --- |
 | `campaign` | The host (or solo player) | `user://save_v1.json`, `user://save_coop_v1.json` | Campaign qualities and journal, both memories, item ledger, household, story journal |
-| `player` | One player on their own machine | `user://player_v1.json` | Name, onesie and skin colour, unlocked cosmetic ids |
+| `player` | One player on their own machine | `user://player_v1.json` | Name, character look (part ids and colour indices), unlocked cosmetic ids. Its own version line, `PLAYER_VERSION` 4; version 3 files (onesie and skin) migrate. See [identity engine](identity.md) |
 
 The two kinds have different schemas and a file of one kind is refused as the other (`WRONG_KIND`). A co-op client never writes the host campaign.
 
