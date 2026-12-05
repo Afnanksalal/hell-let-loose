@@ -46,6 +46,10 @@ const SFX_IDS: Array[StringName] = [
 ]
 const MUSIC_IDS: Array[StringName] = [&"day_theme", &"night_theme", &"battle_01"]
 
+## Current duck on the Music bus in dB (0 = none). The bus volume is the player's chosen
+## volume (HllSettings) plus this offset, so ducking never overwrites the setting.
+static var music_duck_db: float = 0.0
+
 var current_music: StringName = &""
 
 var _voices: Array[AudioStreamPlayer] = []
@@ -189,13 +193,12 @@ func unduck_music(fade_sec: float = 0.6) -> void:
 ## Day/night helper: swaps the theme while the music dips and recovers.
 func switch_day_night(is_night: bool, crossfade_sec: float = 1.2) -> void:
 	play_music(&"night_theme" if is_night else &"day_theme", crossfade_sec)
-	var bus := AudioServer.get_bus_index(BUS_MUSIC)
-	if bus == -1:
+	if AudioServer.get_bus_index(BUS_MUSIC) == -1:
 		return
 	if _duck_tween != null:
 		_duck_tween.kill()
 	_duck_tween = create_tween()
-	_duck_tween.tween_method(_set_music_bus_db, AudioServer.get_bus_volume_db(bus), -12.0, 0.2)
+	_duck_tween.tween_method(_set_music_bus_db, music_duck_db, -12.0, 0.2)
 	_duck_tween.tween_method(_set_music_bus_db, -12.0, 0.0, crossfade_sec)
 
 
@@ -252,18 +255,16 @@ func _fade(index: int, to_db: float, seconds: float, stop_after: bool = false) -
 
 
 func _tween_bus_volume(to_db: float, seconds: float) -> void:
-	var bus := AudioServer.get_bus_index(BUS_MUSIC)
-	if bus == -1:
+	if AudioServer.get_bus_index(BUS_MUSIC) == -1:
 		return
 	if _duck_tween != null:
 		_duck_tween.kill()
 	_duck_tween = create_tween()
-	_duck_tween.tween_method(
-		_set_music_bus_db, AudioServer.get_bus_volume_db(bus), to_db, maxf(seconds, 0.001)
-	)
+	_duck_tween.tween_method(_set_music_bus_db, music_duck_db, to_db, maxf(seconds, 0.001))
 
 
-func _set_music_bus_db(db: float) -> void:
+func _set_music_bus_db(duck_db: float) -> void:
+	music_duck_db = duck_db
 	var bus := AudioServer.get_bus_index(BUS_MUSIC)
 	if bus != -1:
-		AudioServer.set_bus_volume_db(bus, db)
+		AudioServer.set_bus_volume_db(bus, HllSettings.music_bus_db())

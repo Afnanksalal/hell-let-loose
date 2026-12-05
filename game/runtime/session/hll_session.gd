@@ -17,6 +17,10 @@ extends Node
 ##
 ## Client drop: a peer that leaves with a turn open is auto-scored AUTO_SCORE for that
 ## turn. `end_turn` does the same for peers that never answered (timeout).
+## Cheer hook: `score_modifier(scores, perfect)` runs on the host just before a turn
+## resolves and may edit `scores` in place. `perfect` maps peer id to its share of
+## perfect notes (0..1).
+##
 ## Host loss: clients drop all session state and `returned_to_lobby` carries the message
 ## to show in the lobby.
 
@@ -37,6 +41,8 @@ var phase: Phase.Id = Phase.Id.DAY
 var running: bool = false
 ## Seconds before the host force-advances a phase. 0 disables the timer.
 var phase_time_limit: float = 0.0
+## Host only. Called as `score_modifier.call(scores, perfect)`; see the cheer hook above.
+var score_modifier: Callable = Callable()
 
 var _timer: Timer
 ## turn_id -> {"notes": int, "expected": Array, "scores": Dictionary, "open": bool}
@@ -121,6 +127,17 @@ static func validate_score(note_count: int, accuracy: Variant, hit_log: Variant)
 	return ""
 
 
+## Share of notes judged perfect (weight 1.0) in a hit_log.
+static func perfect_ratio(hit_log: Array) -> float:
+	if hit_log.is_empty():
+		return 0.0
+	var perfect: int = 0
+	for entry: Dictionary in hit_log:
+		if float(entry["w"]) >= 1.0 - 0.0001:
+			perfect += 1
+	return float(perfect) / hit_log.size()
+
+
 ## Mean weight of a hit_log, the value the host stores.
 static func accuracy_of(hit_log: Array) -> float:
 	if hit_log.is_empty():
@@ -139,6 +156,7 @@ func begin_turn(turn_id: int, note_count: int) -> bool:
 		"notes": note_count,
 		"expected": net.peers.keys(),
 		"scores": {},
+		"perfect": {},
 		"open": true,
 	}
 	net.broadcast_event(&"turn_started", {"turn_id": turn_id, "note_count": note_count})
@@ -238,6 +256,7 @@ func _accept_score(sender: int, turn_id: Variant, accuracy: Variant, hit_log: Va
 		return
 	var verified := accuracy_of(hit_log)
 	turn["scores"][sender] = verified
+	turn["perfect"][sender] = perfect_ratio(hit_log)
 	score_accepted.emit(turn_id, sender, verified)
 	_try_resolve(turn_id)
 
@@ -255,6 +274,8 @@ func _resolve(turn_id: int) -> void:
 	if not turn["open"]:
 		return
 	turn["open"] = false
+	if score_modifier.is_valid():
+		score_modifier.call(turn["scores"], turn["perfect"])
 	turn_resolved.emit(turn_id, turn["scores"])
 	if net.has_remote():
 		rpc("_cl_turn_resolved", turn_id, turn["scores"])

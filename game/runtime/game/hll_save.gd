@@ -1,9 +1,11 @@
 class_name HllSave
 extends RefCounted
-## Save and load of the solo campaign: the CampaignState plus both memories,
-## written as JSON to user://save_v1.json at every morning.
+## Save and load of a campaign (solo, or the host of a co-op game): the CampaignState
+## plus both memories, written as JSON at every morning.
 
 const PATH := "user://save_v1.json"
+## The host of a co-op game writes here, so a solo save is never overwritten.
+const COOP_PATH := "user://save_coop_v1.json"
 const VERSION := 1
 
 

@@ -15,6 +15,8 @@ signal story_closed
 signal battle_started
 signal results_shown(summary: Dictionary)
 signal story_event
+signal lobby_opened(message: String)
+signal pause_changed(paused: bool)
 
 const STORY_DIR := "res://game/data/story"
 const HOUSE_SCENE: PackedScene = preload("res://game/scenes/house/house.tscn")
@@ -29,6 +31,8 @@ const RELAYED_KEYS: Array[StringName] = [
 	&"suspicion", &"has_flashlight", &"vase_broken", &"dog_friend", &"cookies_eaten"
 ]
 const MAX_SUSPICION_STEP := 40.0
+## A client sends its accumulated suspicion decay this often.
+const DECAY_FLUSH_SEC := 0.5
 
 var campaign: CampaignState = CampaignState.new()
 var memory: HllMemory = HllMemory.new()
@@ -48,6 +52,9 @@ var current_story: HllStorylet
 var last_summary: Dictionary = {}
 var party: Array = []
 var owners: Dictionary = {}
+var pause_menu: HllPauseMenu
+## Where the host of a co-op game saves each morning.
+var coop_save_path: String = HllSave.COOP_PATH
 
 var _world: Node2D
 var _ui_root: Control
@@ -62,6 +69,13 @@ var _night_result: String = "none"
 var _scratch: CampaignState
 var _bedtime_reports: int = 0
 var _bedtime_escaped: bool = false
+## Bumped on every reset, so a phase left running from an abandoned game can stop itself.
+var _epoch: int = 0
+var _decay_pending: float = 0.0
+var _decay_clock: float = 0.0
+## peer id -> msec of its last accepted decay report (host).
+var _decay_at: Dictionary = {}
+var _autoplay: HllAutoplay
 
 
 func _ready() -> void:
@@ -74,11 +88,19 @@ func _ready() -> void:
 	Net.register_handler(&"house_q", _on_house_request)
 	Net.register_handler(&"house_habit", _on_habit_request)
 	Net.register_handler(&"bedtime_result", _on_bedtime_request)
+	Net.register_handler(&"house_decay", _on_decay_request)
+	HllSettings.load_settings()
+	HllSettings.apply()
 	Session.phase_changed.connect(_on_phase_changed)
 	Session.returned_to_lobby.connect(_on_returned_to_lobby)
 	var args := OS.get_cmdline_user_args()
 	if "--smoke-test" in args:
 		_smoke_test()
+		return
+	if HllAutoplay.wants(args):
+		_autoplay = HllAutoplay.new()
+		add_child(_autoplay)
+		_autoplay.run(self, args)
 		return
 	for arg in args:
 		if arg.begins_with("--shots="):
@@ -92,6 +114,60 @@ func _ready() -> void:
 
 func is_authority() -> bool:
 	return not coop or Net.is_host()
+
+
+func _process(delta: float) -> void:
+	_flush_decay(delta)
+	_auto_pick_for_gone_owner()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"cancel") and not event.is_echo() and in_game:
+		get_viewport().set_input_as_handled()
+		toggle_pause()
+
+
+# --- pause ---------------------------------------------------------------------
+
+
+func toggle_pause() -> void:
+	if pause_menu != null:
+		close_pause()
+	elif in_game:
+		open_pause()
+
+
+## Solo stops the game. Co-op cannot stop the other players, so it only shows the menu.
+func open_pause() -> void:
+	if pause_menu != null:
+		return
+	pause_menu = HllPauseMenu.new()
+	pause_menu.coop = coop
+	pause_menu.resumed.connect(close_pause)
+	pause_menu.title_requested.connect(_on_pause_title)
+	_ui_root.add_child(pause_menu)
+	get_tree().paused = not coop
+	Audio.play_sfx(&"ui_click")
+	pause_changed.emit(true)
+
+
+func close_pause() -> void:
+	if pause_menu == null:
+		return
+	pause_menu.queue_free()
+	pause_menu = null
+	get_tree().paused = false
+	pause_changed.emit(false)
+
+
+## Solo saves first. Co-op just leaves the game, which the others see as a drop.
+func _on_pause_title() -> void:
+	if in_game and not coop:
+		HllSave.save_game(campaign, memory, habits)
+	close_pause()
+	if coop:
+		Net.leave()
+	show_title()
 
 
 func _build_layers() -> void:
@@ -157,6 +233,7 @@ func open_lobby(message: String = "") -> void:
 	_lobby.back_pressed.connect(show_title)
 	if message != "":
 		_lobby.show_message(message)
+	lobby_opened.emit(message)
 
 
 func _on_returned_to_lobby(message: String) -> void:
@@ -187,6 +264,7 @@ func _begin_coop() -> void:
 		habits = HllMemory.new(HllLoopRules.habit_config())
 		HllLoopRules.learn_party(memory, campaign, party)
 		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		Session.score_modifier = _cheer_scores
 
 
 # --- starting a solo game ------------------------------------------------------
@@ -219,6 +297,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 
 func _enter_phase(next: Phase.Id) -> void:
 	phase = next
+	var epoch := _epoch
 	bubble.hide_bubble()
 	bubble.show_waiting(false)
 	if next == Phase.Id.NIGHT and campaign.has_flag(&"bedtime_caught"):
@@ -228,13 +307,17 @@ func _enter_phase(next: Phase.Id) -> void:
 		HllLoopRules.start_new_day(campaign)
 		_before = HllLoopRules.snapshot(campaign, memory, habits)
 	var text := "DAY %d - %s" % [campaign.day_index + 1, PHASE_TITLES[next]]
-	await _transition.play(text, _swap_phase.bind(next), instant)
+	await _transition.play(text, _swap_phase.bind(next, epoch), instant)
+	if epoch != _epoch:
+		return
 	phase_entered.emit(next)
-	await _run_phase(next)
+	await _run_phase(next, epoch)
 
 
 ## Runs while the wipe covers the screen: replaces the old scene with the new one.
-func _swap_phase(next: Phase.Id) -> void:
+func _swap_phase(next: Phase.Id, epoch: int) -> void:
+	if epoch != _epoch:
+		return  # the game was abandoned during the wipe
 	_free_scene()
 	match next:
 		Phase.Id.DAY:
@@ -257,11 +340,11 @@ func _swap_phase(next: Phase.Id) -> void:
 		household.process_mode = Node.PROCESS_MODE_DISABLED
 
 
-func _run_phase(current: Phase.Id) -> void:
+func _run_phase(current: Phase.Id, epoch: int) -> void:
 	if current == Phase.Id.MORNING:
 		_night_result = _night_label()
-	await _run_story(current)
-	if phase != current:
+	await _run_story(current, epoch)
+	if phase != current or epoch != _epoch:
 		return
 	match current:
 		Phase.Id.DAY:
@@ -298,6 +381,9 @@ func _night_label() -> String:
 
 
 func _reset_world() -> void:
+	close_pause()
+	_epoch += 1
+	Session.score_modifier = Callable()
 	_free_scene()
 	for node: Node in [title, _lobby]:
 		if is_instance_valid(node):
@@ -307,6 +393,9 @@ func _reset_world() -> void:
 	bubble.hide_bubble()
 	bubble.show_waiting(false)
 	_story_queue.clear()
+	# Wake any phase left waiting on a story, so it sees the new epoch and stops.
+	story_event.emit()
+	story_closed.emit()
 
 
 func _free_scene() -> void:
@@ -401,7 +490,7 @@ func _pause(seconds: float) -> void:
 
 
 ## Authority picks and announces a storylet; everyone waits until its chain ends.
-func _run_story(for_phase: Phase.Id) -> void:
+func _run_story(for_phase: Phase.Id, epoch: int) -> void:
 	if is_authority():
 		var picked := selector.begin(campaign, for_phase)
 		var payload := {"id": String(picked.id) if picked != null else ""}
@@ -411,6 +500,8 @@ func _run_story(for_phase: Phase.Id) -> void:
 			_queue_story(payload)
 	while _story_queue.is_empty():
 		await story_event
+		if epoch != _epoch:
+			return
 	var next: Dictionary = _story_queue.pop_front()
 	if String(next["id"]) == "":
 		return
@@ -530,11 +621,22 @@ func _finish_morning() -> void:
 		_before, campaign, memory, habits, _night_result, notes
 	)
 	if coop:
+		_save_coop()
 		Net.broadcast_event(&"morning_results", {"summary": summary})
 		return
 	campaign.day_index += 1
 	HllSave.save_game(campaign, memory, habits)
 	_show_results(summary)
+
+
+## The host keeps the co-op campaign. The day counter only rises when the next DAY
+## starts, so the file is written from a copy that already points at that day.
+func _save_coop() -> void:
+	var copy := CampaignState.from_dict(campaign.to_dict())
+	copy.day_index = campaign.day_index + 1
+	var err := HllSave.save_game(copy, memory, habits, coop_save_path)
+	if err != OK:
+		push_warning("HllGame: co-op save failed: %s" % error_string(err))
 
 
 func _show_results(summary: Dictionary) -> void:
@@ -568,6 +670,8 @@ func _on_net_event(kind: StringName, payload: Dictionary) -> void:
 			_start_battle(StringName(payload.get("enemy", DEFAULT_ENEMY)))
 		&"morning_results":
 			_show_results(payload["summary"])
+		&"cheer":
+			_show_cheer(float(payload.get("bonus", 0.0)))
 
 
 func _on_scratch_changed(key: StringName, old_value: Variant, new_value: Variant) -> void:
@@ -575,7 +679,8 @@ func _on_scratch_changed(key: StringName, old_value: Variant, new_value: Variant
 		return
 	var old_number := float(old_value) if old_value != null else 0.0
 	if key == &"suspicion" and float(new_value) <= old_number:
-		return  # decay stays local, only increases go to the host
+		_decay_pending += old_number - float(new_value)  # sent in batches by _flush_decay
+		return
 	Net.request_action(&"house_q", {"key": key, "old": old_number, "value": new_value})
 
 
@@ -617,3 +722,68 @@ func _on_bedtime_request(_sender: int, payload: Dictionary) -> bool:
 	if _bedtime_reports >= Net.peers.size():
 		campaign.set_q(&"bedtime_caught", not _bedtime_escaped)
 	return true
+
+
+## Client: send the suspicion the local house decayed, a few times a second.
+func _flush_decay(delta: float) -> void:
+	if _decay_pending <= 0.0 or not coop or Net.is_host():
+		_decay_pending = 0.0
+		return
+	_decay_clock += delta
+	if _decay_clock < DECAY_FLUSH_SEC:
+		return
+	_decay_clock = 0.0
+	Net.request_action(&"house_decay", {"amount": _decay_pending})
+	_decay_pending = 0.0
+
+
+## Host: a client's house let suspicion fade. Accepted only at the household's own rate.
+func _on_decay_request(sender: int, payload: Dictionary) -> bool:
+	if not Net.is_host():
+		return false
+	var now := Time.get_ticks_msec()
+	var elapsed := float(now - int(_decay_at.get(sender, now - 1000))) / 1000.0
+	var amount := HllLoopRules.clean_decay(payload.get("amount"), elapsed)
+	if amount <= 0.0:
+		return false
+	_decay_at[sender] = now
+	var current := float(campaign.get_q(&"suspicion", 0.0))
+	campaign.set_q(&"suspicion", maxf(current - amount, 0.0))
+	payload["amount"] = amount
+	return true
+
+
+# --- co-op helpers and dropped players ------------------------------------------
+
+
+## Host: helpers (peers without a baby) lift every front-line score a little.
+func _cheer_scores(scores: Dictionary, perfect: Dictionary) -> void:
+	var helpers: Array = []
+	for id: Variant in scores:
+		if not owners.values().has(id):
+			helpers.append(id)
+	var bonus := HllLoopRules.apply_cheer(scores, perfect, helpers)
+	if bonus > 0.0:
+		Net.broadcast_event(&"cheer", {"bonus": bonus})
+
+
+func _show_cheer(bonus: float) -> void:
+	var note := HllUi.label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
+	note.position = Vector2(380, 70)
+	_ui_root.add_child(note)
+	HllUi.pop_in(note)
+	var tween := note.create_tween()
+	tween.tween_interval(0.9)
+	tween.tween_property(note, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(note.queue_free)
+
+
+## Host: the battle waits 40 seconds for a baby's owner. When that player has left,
+## pick for them at once (the battle's own auto-pick, called early).
+func _auto_pick_for_gone_owner() -> void:
+	if battle == null or not coop or not Net.is_host() or not battle.coop:
+		return
+	var id: StringName = battle._awaiting
+	if id == &"" or Net.peers.has(int(owners.get(id, -1))):
+		return
+	battle._auto_pick(id, battle._entries_for(id))
