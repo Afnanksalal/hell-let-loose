@@ -127,8 +127,9 @@ Every request the game sends has its own `HllActionSpec`:
 | `bedtime_result` | a baby's player | `actor`, `escaped`, `x`, `y` | sunset | the sender's baby, once |
 | `battle_act`, `battle_bottle`, `battle_cheer` | players | see below | night | the seat comes from the player id |
 | `item_act` | players | see Items | any | the actor comes from the player id |
+| `progress_buy` | a baby's player | `request_id`, `kind` (`buy_upgrade`), `id` | day, sunset, result | the buyer is the sender's baby; a helper is refused; 250 ms apart, and `HllProgressHost` checks the request id and rate again |
 
-The host answers a house request to everyone as an event that carries the sender's peer id and the household's answer, and sends each baby's view of the household twice a second (`house_view`).
+The host answers a house request to everyone as an event that carries the sender's peer id and the household's answer, and sends each baby's view of the household twice a second (`house_view`). When a night ends the host pays it once and broadcasts `reward_notices`; each peer applies only the notice for its own baby, to its own files. The campaign's balances, upgrades, aging stages and chronicle are replicated in the `growth` domain ([D105](../../decisions/register.md)).
 
 ## Battle
 
@@ -163,7 +164,7 @@ A player who drops keeps its seat, and the host marks the seat away at once, so 
 | Host lost | The client closes the connection, writes a checkpoint to `Net.checkpoint_path` and emits `host_lost` and `returned_to_lobby`. There is no host migration. |
 | Join refused | `join_refused(reason)` and `connection_failed`; the lobby shows the reason. |
 
-A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger, the babies' memory and habit tables and the player names. It holds no personal data. The host replicates the tables in the `memory` domain so a client can write them; a checkpoint written before the tables existed loads with empty ones ([D104](../../decisions/register.md)). It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), the game takes the memories from `HllCheckpoint.memories_of`, and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
+A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger, the babies' memory and habit tables and the player names. It holds no personal data. The host replicates the tables in the `memory` domain so a client can write them; a checkpoint written before the tables existed loads with empty ones ([D104](../../decisions/register.md)). It also holds the `growth` domain (progression, legacy, chronicle); a checkpoint without it resumes as a first generation. It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), the game takes the memories from `HllCheckpoint.memories_of` and the growth from `HllCheckpoint.growth_of`, and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
 
 ## Tests
 
