@@ -1,0 +1,52 @@
+{
+	"version": 1,
+	"id": "toddler",
+	"index": 1,
+	"name": "Toddler",
+	"tagline": "Two feet, zero brakes, and the word no.",
+	"tone": {
+		"id": "chaos_parade",
+		"summary": "Loud, fast and stubborn. Every small rule becomes a heroic battle.",
+		"parts": {
+			"openers": ["Suddenly,", "Against all advice,", "With a triumphant shriek,", "Halfway through lunch,", "Right on cue,"],
+			"actions": ["the toddler declared the floor lava", "a crayon met the wall", "the pot lid became a shield", "a shoe vanished forever", "the potty trophy was awarded early", "the couch cushions formed a fort"],
+			"twists": ["and the dog joined the army.", "and the word of the day was no.", "and the ghost applauded.", "and Mom just sighed and took a picture.", "and the fort held, barely."]
+		}
+	},
+	"verbs": [
+		{"id": "toddle", "label": "Toddle", "trait": "courage", "cause": "Walking opens new rooms."},
+		{"id": "say_no", "label": "Say no", "trait": "mischief", "cause": "A firm no stalls a parent for a moment."},
+		{"id": "scribble", "label": "Scribble", "trait": "wit", "cause": "Crayon marks leave clues and distractions."},
+		{"id": "climb_chair", "label": "Climb a chair", "trait": "courage", "cause": "Height reaches the counter and the cookie jar."},
+		{"id": "share_snack", "label": "Share a snack", "trait": "warmth", "cause": "A shared snack makes friends fast."},
+		{"id": "tidy_toys", "label": "Tidy toys", "trait": "order", "cause": "Put away toys keep the floor safe."},
+		{"id": "build_fort", "label": "Build a fort", "trait": "wit", "cause": "Cushions and sheets make a hiding place."}
+	],
+	"threats": [
+		{"id": "sock_monster", "name": "The Sock Monster", "text": "Bigger now, and it brought friends from the dryer."},
+		{"id": "vacuum_dragon", "name": "The Vacuum Dragon", "text": "Roars on Saturday mornings and eats crumbs and courage."},
+		{"id": "closet_goblin", "name": "The Closet Goblin", "text": "Hoards single socks and one very old shoe."},
+		{"id": "bath_tub_kraken", "name": "The Bathtub Kraken", "text": "Mostly bubbles, with opinions."}
+	],
+	"fight_styles": [
+		{"id": "rhythm", "sequence": "rhythm_lanes", "text": "Stomp the beat in time."},
+		{"id": "toss", "sequence": "aim_throw", "text": "Aim and throw soft things at a target."},
+		{"id": "dash", "sequence": "dodge_run", "text": "Dodge around obstacles on short legs."}
+	],
+	"household_rules": [
+		{"id": "potty_streak", "text": "Staying dry by day earns a big-kid pass at night.", "cause": "Several dry days in a row.", "duration_days": 3, "counterplay": "A sticker chart keeps the streak going.", "effect": {"quality": "big_kid_pass", "delta": 1}},
+		{"id": "tantrum_cooldown", "text": "A big tantrum makes everyone look, and the parent stays close all evening.", "cause": "A tantrum in a public room.", "duration_days": 1, "counterplay": "Hug it out, or offer the favorite snack.", "effect": {"quality": "parent_checks", "delta": 2}},
+		{"id": "crayon_wall", "text": "Wall art raises suspicion until it is cleaned or blamed on the dog.", "cause": "Drawing on the wall.", "duration_days": 2, "counterplay": "Clean the wall, or leave the crayon with the dog.", "effect": {"quality": "suspicion_bonus", "delta": 2}},
+		{"id": "stairs_gate", "text": "A gate blocks the stairs until the toddler learns to open it.", "cause": "Parents installed a safety gate.", "duration_days": 0, "counterplay": "Distract the grown-ups, then learn the latch.", "effect": {"quality": "stairs_blocked", "delta": 1}}
+	],
+	"pacing": {
+		"min_days": 14,
+		"soft_max_days": 34,
+		"floor": 0.6,
+		"curve": [[14, 1.0], [24, 0.8], [34, 0.6]],
+		"weights": {"milestones": 3, "memories": 2, "story": 2, "mastery": 3, "arcs": 0},
+		"targets": {"milestones": 2, "memories": 4, "story": 3, "mastery": 3},
+		"arcs_required": 0,
+		"arcs": []
+	}
+}

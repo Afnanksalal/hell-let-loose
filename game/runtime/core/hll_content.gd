@@ -125,6 +125,15 @@ static func locale() -> HllLocale:
 	return _locale
 
 
+## `UI_TEXTS` and the texts of the life stages and the elders (game/data/aging), which are data
+## files and not Resources: key -> source text.
+static func all_ui_texts() -> Dictionary:
+	var out: Dictionary = UI_TEXTS.duplicate()
+	out.merge(HllStageCatalogue.load_default().texts())
+	out.merge(HllElderConfig.load_default().texts())
+	return out
+
+
 ## The text of a `UI_TEXTS` key in the current language.
 static func ui_text(key: String) -> String:
 	return locale().text(key, String(UI_TEXTS.get(key, key)))
@@ -142,7 +151,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
-	problems.append_array(registry.check_locale(loaded.locale, UI_TEXTS))
+	problems.append_array(registry.check_locale(loaded.locale, all_ui_texts()))
 	return problems
 
 
@@ -150,7 +159,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 static func base_catalogue_json(registry: HllRegistry) -> String:
 	var locale := HllLocale.new()
 	var strings := registry.source_texts()
-	strings.merge(UI_TEXTS)
+	strings.merge(all_ui_texts())
 	locale.set_strings(HllLocale.BASE_LANGUAGE, strings)
 	return locale.to_json()
 
