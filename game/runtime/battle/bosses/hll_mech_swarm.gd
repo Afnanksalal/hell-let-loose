@@ -65,4 +65,6 @@ func state() -> Dictionary:
 
 func _guard(ctx: HllBossBattle) -> void:
 	var step := ctx.param(&"guard_step", 0.08)
-	ctx.set_guard(clampf(ctx.current_phase().guard_mult - step * float(_bunnies), MIN_GUARD, MAX_GUARD))
+	ctx.set_guard(
+		clampf(ctx.current_phase().guard_mult - step * float(_bunnies), MIN_GUARD, MAX_GUARD)
+	)

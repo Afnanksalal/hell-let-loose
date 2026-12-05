@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# The public methods are the context every boss mechanic and quirk works through. They
+# are one small API of one object; splitting them would only add indirection.
 class_name HllBossBattle
 extends RefCounted
 ## A boss fight: one HllBattleEngine plus the boss on top of it. The engine stays the
@@ -420,7 +423,10 @@ func _build_enemy() -> void:
 	enemy.id = def.id
 	enemy.display_name = variant.display_name if variant != null else _name()
 	enemy.hp = clampi(
-		HllBossScaling.adapt_hp(roundi(float(def.base_hp) * hp_mult), adapt_level),
+		HllBossScaling.adapt_hp(
+			roundi(float(def.base_hp) * hp_mult * HllBossScaling.hp_share(_setup.party.size())),
+			adapt_level
+		),
 		1,
 		HllBattleEngine.MAX_HP
 	)
@@ -649,14 +655,18 @@ func _telegraph(choice: HllBossMove) -> String:
 	var where := _locate(choice)
 	if where.x < 0:
 		return choice.telegraph
-	return HllBossData.text(def.id, "phase_%d_move_%d_telegraph" % [where.x, where.y], choice.telegraph)
+	return HllBossData.text(
+		def.id, "phase_%d_move_%d_telegraph" % [where.x, where.y], choice.telegraph
+	)
 
 
 func _surge_name(choice: HllBossMove) -> String:
 	var where := _locate(choice)
 	if where.x < 0:
 		return choice.surge_name
-	return HllBossData.text(def.id, "phase_%d_move_%d_surge_name" % [where.x, where.y], choice.surge_name)
+	return HllBossData.text(
+		def.id, "phase_%d_move_%d_surge_name" % [where.x, where.y], choice.surge_name
+	)
 
 
 ## (phase index, move index) of an authored move, or (-1, -1) for an extra move.
@@ -671,10 +681,7 @@ func _locate(choice: HllBossMove) -> Vector2i:
 func _attack_moves(phase: HllBossPhase) -> Array[HllMove]:
 	var out: Array[HllMove] = []
 	for boss_move in phase.moves:
-		if (
-			boss_move.kind == HllBossMove.Kind.ATTACK
-			and boss_move.min_party <= _setup.party.size()
-		):
+		if boss_move.kind == HllBossMove.Kind.ATTACK and boss_move.min_party <= _setup.party.size():
 			out.append(boss_move.move)
 	var variant := _setup.variant
 	if variant != null and variant.extra_move != null and variant.extra_move.move != null:

@@ -85,13 +85,13 @@ static func problem_with(data: Variant) -> String:
 	var pattern := RegEx.create_from_string(ID_PATTERN)
 	var section: Dictionary = data
 	for field: String in ["move_use", "sequences"]:
-		for key: Variant in (section.get(field, {}) as Dictionary):
+		for key: Variant in section.get(field, {}) as Dictionary:
 			if pattern.search(String(key)) == null:
 				return "$.%s: '%s' is not an id" % [field, key]
-	for key: Variant in (section.get("fights", {}) as Dictionary):
+	for key: Variant in section.get("fights", {}) as Dictionary:
 		if pattern.search(String(key)) == null:
 			return "$.fights: '%s' is not an id" % key
-	for key: Variant in (section.get("unlocks", {}) as Dictionary):
+	for key: Variant in section.get("unlocks", {}) as Dictionary:
 		if pattern.search(String(key)) == null:
 			return "$.unlocks: '%s' is not an id" % key
 	return ""
@@ -107,7 +107,7 @@ static func from_dict(data: Variant) -> HllBossMemory:
 	memory.barks = _counts(section.get("barks", {}))
 	memory.novelty = _counts(section.get("novelty", {}))
 	memory.sequences = _counts(section.get("sequences", {}))
-	for boss_id: Variant in (section.get("fights", {}) as Dictionary):
+	for boss_id: Variant in section.get("fights", {}) as Dictionary:
 		var row: Dictionary = (section["fights"] as Dictionary)[boss_id]
 		memory.fights[String(boss_id)] = {
 			"seen": int(row.get("seen", 0)),
@@ -115,7 +115,7 @@ static func from_dict(data: Variant) -> HllBossMemory:
 			"lost": int(row.get("lost", 0)),
 			"best_rounds": int(row.get("best_rounds", 0)),
 		}
-	for unlock_id: Variant in (section.get("unlocks", {}) as Dictionary):
+	for unlock_id: Variant in section.get("unlocks", {}) as Dictionary:
 		memory.unlocks[String(unlock_id)] = String((section["unlocks"] as Dictionary)[unlock_id])
 	return memory
 
@@ -220,6 +220,6 @@ static func _bump(table: Dictionary, raw_key: String, times: int) -> void:
 
 static func _counts(source: Variant) -> Dictionary:
 	var out: Dictionary = {}
-	for key: Variant in (source as Dictionary):
+	for key: Variant in source as Dictionary:
 		out[String(key)] = int((source as Dictionary)[key])
 	return out

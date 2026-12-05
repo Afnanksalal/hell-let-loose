@@ -14,7 +14,7 @@ const NOVELTY_BOSS: StringName = &"boss_pick"
 const CANDIDATES := 12
 ## How much a never-seen combination counts against how fresh its single parts are.
 const COMBO_WEIGHT := 0.6
-const MAX_MINION_HP := 140
+const MAX_MINION_HP := 300
 const MAX_VARIANT_HP_MULT := 1.5
 const MIN_VARIANT_HP_MULT := 0.7
 const ID_PREFIX := "gen_"
@@ -74,11 +74,12 @@ func pick_boss(seed_value: int) -> HllBossDef:
 	return HllBossData.boss(best, registry)
 
 
-## The combinations a generator can still make before any part must repeat.
+## How many different monsters the unlocked parts can make. Zero when a kind has no part
+## open, because then no monster can be made at all.
 func pool_size() -> int:
 	var total := 1
 	for kind: HllBossPart.Kind in HllBossPart.Kind.values():
-		total *= maxi(1, _open_parts(kind).size())
+		total *= _open_parts(kind).size()
 	return total
 
 
@@ -119,8 +120,9 @@ func _score(candidate: Dictionary) -> float:
 	for kind: HllBossPart.Kind in HllBossPart.Kind.values():
 		parts += novelty.score(NOVELTY_PART, (candidate[kind] as HllBossPart).id)
 	parts /= float(HllBossPart.Kind.size())
-	return (1.0 - COMBO_WEIGHT) * parts + COMBO_WEIGHT * novelty.score(
-		NOVELTY_COMBO, _combo_key(candidate)
+	return (
+		(1.0 - COMBO_WEIGHT) * parts
+		+ COMBO_WEIGHT * novelty.score(NOVELTY_COMBO, _combo_key(candidate))
 	)
 
 
@@ -172,7 +174,7 @@ func _build_minion(picked: Dictionary, tier: int) -> HllBossDef:
 	def.look = body.look
 	def.tier = tier
 	def.base_hp = clampi(
-		roundi(float(body.hp) * trait_part.hp_mult * (1.0 + 0.25 * float(tier - 1))),
+		roundi(float(body.hp) * 2.5 * trait_part.hp_mult * (1.0 + 0.25 * float(tier - 1))),
 		10,
 		MAX_MINION_HP
 	)
@@ -194,13 +196,12 @@ func _build_minion(picked: Dictionary, tier: int) -> HllBossDef:
 		"quirk_effect": String(quirk.effect),
 		"quirk_strength": quirk.strength,
 		"quirk_bark": _part_text(quirk, "bark", quirk.bark),
+		"parts": _part_names(picked),
 	}
 	return def
 
 
-func _minion_phase(
-	ability: HllBossPart, extra: HllBossMove, weakness: HllBossPart
-) -> HllBossPhase:
+func _minion_phase(ability: HllBossPart, extra: HllBossMove, weakness: HllBossPart) -> HllBossPhase:
 	var phase := HllBossPhase.new()
 	phase.id = &"main"
 	phase.display_name = "Skirmish"
@@ -220,12 +221,9 @@ func _build_variant(boss: HllBossDef, picked: Dictionary) -> HllBossVariant:
 	var variant := HllBossVariant.new()
 	variant.key = StringName("v_%s_%s" % [boss.id, _combo_key(picked)])
 	variant.display_name = (
-		"%s %s"
-		% [_word(trait_part), HllBossData.text(boss.id, "name", boss.display_name)]
+		"%s %s" % [_word(trait_part), HllBossData.text(boss.id, "name", boss.display_name)]
 	)
-	variant.hp_mult = clampf(
-		trait_part.hp_mult, MIN_VARIANT_HP_MULT, MAX_VARIANT_HP_MULT
-	)
+	variant.hp_mult = clampf(trait_part.hp_mult, MIN_VARIANT_HP_MULT, MAX_VARIANT_HP_MULT)
 	variant.extra_move = _scaled_move(ability, trait_part, ability.id, boss.tier)
 	variant.extra_status = trait_part.status
 	variant.weakness_move = weakness.weakness_move
@@ -273,6 +271,13 @@ func _guard_breaking_combos() -> Array[StringName]:
 	for combo in HllBossData.combo_list(registry):
 		if combo.breaks_guard:
 			out.append(combo.id)
+	return out
+
+
+func _part_names(picked: Dictionary) -> Array[String]:
+	var out: Array[String] = []
+	for kind: HllBossPart.Kind in HllBossPart.Kind.values():
+		out.append(String((picked[kind] as HllBossPart).id))
 	return out
 
 

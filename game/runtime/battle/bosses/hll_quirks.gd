@@ -19,9 +19,7 @@ const ENRAGED: StringName = &"hyped"
 const MESSY: StringName = &"sticky"
 
 
-static func apply(
-	ctx: HllBossBattle, effect: StringName, strength: int, bark: String
-) -> void:
+static func apply(ctx: HllBossBattle, effect: StringName, strength: int, bark: String) -> void:
 	var round_no := ctx.engine.round_number
 	var boss := ctx.boss()
 	match effect:

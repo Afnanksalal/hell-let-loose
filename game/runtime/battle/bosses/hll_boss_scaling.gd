@@ -15,6 +15,18 @@ const ADAPT_HP_PER_LEVEL := 0.05
 ## A move built to answer the party's favourite move is picked this much more often per level.
 const ADAPT_WEIGHT_PER_LEVEL := 1
 
+## The engine already grows a boss with each baby after the first. A lone baby or a pair
+## also gets a gentler boss to start from, because it has no partner for the combos.
+const SOLO_HP_SHARE := 0.7
+const DUO_HP_SHARE := 0.9
+
+
+## The share of its authored hp a boss starts from, before the engine scales it up.
+static func hp_share(party_size: int) -> float:
+	if party_size <= 1:
+		return SOLO_HP_SHARE
+	return DUO_HP_SHARE if party_size == 2 else 1.0
+
 
 ## `base` plus `per_extra` for each baby after the first, rounded down.
 static func count(base: int, party_size: int, per_extra: float) -> int:

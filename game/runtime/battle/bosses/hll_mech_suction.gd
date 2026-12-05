@@ -32,6 +32,7 @@ func on_exposed(ctx: HllBossBattle) -> void:
 func on_round_end(ctx: HllBossBattle, events: Array[Dictionary]) -> void:
 	if not events_of(events, &"surge").is_empty():
 		_bag = 0
+		return
 	if ctx.exposed_this_round:
 		return
 	var taken := 0
@@ -56,9 +57,7 @@ func filter(_ctx: HllBossBattle, candidates: Array[HllBossMove]) -> Array[HllBos
 
 func resolve(ctx: HllBossBattle, choice: HllBossMove) -> HllBossPlan:
 	var plan := ctx.plan_for(choice)
-	var hint := HllBossData.fill_named(
-		ctx.line(&"bag_hint"), {"bag": "%d/%d" % [_bag, _cap(ctx)]}
-	)
+	var hint := HllBossData.fill_named(ctx.line(&"bag_hint"), {"bag": "%d/%d" % [_bag, _cap(ctx)]})
 	plan.label = "%s %s" % [plan.label, hint]
 	return plan
 

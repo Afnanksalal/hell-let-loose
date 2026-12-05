@@ -16,8 +16,8 @@ const MIN_PARTS_PER_KIND: int = 6
 const MIN_WEAKNESS_PARTS: int = 4
 const MAX_AUTHORED_ID_LENGTH: int = 40
 const MIN_BARKS_PER_TRIGGER: int = 2
-## The largest base hp whose six-baby scaling still fits the engine's hp cap.
-const MAX_BASE_HP: int = 260
+## The largest base hp a boss may have.
+const MAX_BASE_HP: int = 700
 const BARK_TRIGGERS: Array[StringName] = [
 	&"open", &"phase", &"exposed", &"hurt", &"downed", &"adapt", &"defeat", &"victory"
 ]
@@ -90,7 +90,7 @@ static func fill(line: String, value: String) -> String:
 static func fill_named(line: String, values: Dictionary) -> String:
 	var out := line
 	for key: Variant in values:
-		out = out.replace("{%s}" % key, String(values[key]))
+		out = out.replace("{%s}" % key, str(values[key]))
 	return out
 
 
@@ -105,12 +105,15 @@ static func references(resource: Resource) -> Array[Dictionary]:
 		for boss_move in phase.moves:
 			if boss_move.move != null and boss_move.move.status_id != &"":
 				if def.status_by_id(boss_move.move.status_id) == null:
-					out.append(
-						{
-							"kind": HllContent.KIND_STATUS,
-							"id": boss_move.move.status_id,
-							"field": "move status",
-						}
+					(
+						out
+						. append(
+							{
+								"kind": HllContent.KIND_STATUS,
+								"id": boss_move.move.status_id,
+								"field": "move status",
+							}
+						)
 					)
 	return out
 
@@ -197,7 +200,9 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 		if own.is_empty():
 			problems.append_array(trial_battles(def, source))
 	for id in source.ids(KIND_PART):
-		problems.append_array(part_problems(source.get_resource(KIND_PART, id) as HllBossPart, source))
+		problems.append_array(
+			part_problems(source.get_resource(KIND_PART, id) as HllBossPart, source)
+		)
 	problems.sort()
 	return problems
 
@@ -223,9 +228,7 @@ static func coverage_problems(registry: HllRegistry = null) -> Array[String]:
 static func trial_battles(def: HllBossDef, registry: HllRegistry) -> Array[String]:
 	var problems: Array[String] = []
 	for size in range(HllBattleState.MIN_PARTY, HllBattleState.MAX_PARTY + 1):
-		var battle := HllBossBattle.start(
-			HllBossBattle.Setup.trial(def, size, registry)
-		)
+		var battle := HllBossBattle.start(HllBossBattle.Setup.trial(def, size, registry))
 		if battle.error != &"":
 			problems.append(
 				"boss '%s': cannot start with %d babies (%s)" % [def.id, size, battle.error]
@@ -269,7 +272,12 @@ static func part_problems(item: HllBossPart, registry: HllRegistry) -> Array[Str
 			if item.hp < 10 or item.hp > 120 or item.look == &"" or item.bark.is_empty():
 				out.append("%s: a body needs hp 10..120, a look and a bark" % who)
 		HllBossPart.Kind.TRAIT:
-			if item.hp_mult < 0.5 or item.hp_mult > 2.0 or item.power_mult < 0.5 or item.power_mult > 2.0:
+			if (
+				item.hp_mult < 0.5
+				or item.hp_mult > 2.0
+				or item.power_mult < 0.5
+				or item.power_mult > 2.0
+			):
 				out.append("%s: multipliers must be 0.5..2.0" % who)
 			if item.bark.is_empty():
 				out.append("%s: a trait needs a bark" % who)
@@ -282,7 +290,9 @@ static func part_problems(item: HllBossPart, registry: HllRegistry) -> Array[Str
 				or item.telegraph.count("%s") != 1
 				or item.sequence_id == &""
 			):
-				out.append("%s: an ability needs a move, a telegraph with one %%s and a sequence" % who)
+				out.append(
+					"%s: an ability needs a move, a telegraph with one %%s and a sequence" % who
+				)
 			elif registry.has(HllContent.KIND_MOVE, item.move.id):
 				out.append("%s: move id collides with a registry move" % who)
 		HllBossPart.Kind.WEAKNESS:
@@ -298,8 +308,14 @@ static func _status_problems(def: HllBossDef, registry: HllRegistry, who: String
 	var out: Array[String] = []
 	var seen: Dictionary = {}
 	for status in def.statuses:
-		if status.id == &"" or seen.has(status.id) or registry.has(HllContent.KIND_STATUS, status.id):
-			out.append("%s: status '%s' is empty, repeated or taken by a shared status" % [who, status.id])
+		if (
+			status.id == &""
+			or seen.has(status.id)
+			or registry.has(HllContent.KIND_STATUS, status.id)
+		):
+			out.append(
+				"%s: status '%s' is empty, repeated or taken by a shared status" % [who, status.id]
+			)
 		seen[status.id] = true
 	var exposed := def.status_by_id(HllBossDef.EXPOSED_STATUS)
 	if exposed == null or exposed.damage_in_mult <= 1.0 or exposed.turns < 1:
@@ -318,7 +334,10 @@ static func _phase_problems(
 	for i in def.phases.size():
 		var phase := def.phases[i]
 		var where := "%s phase %d" % [who, i]
-		if (i == 0 and not is_equal_approx(phase.enter_below, 1.0)) or phase.enter_below >= previous:
+		if (
+			(i == 0 and not is_equal_approx(phase.enter_below, 1.0))
+			or phase.enter_below >= previous
+		):
 			out.append("%s: enter_below must start at 1.0 and fall" % where)
 		previous = phase.enter_below
 		if not _is_baby_attack(phase.weakness, registry):
@@ -333,7 +352,11 @@ static func _phase_problems(
 ## True when `move_id` is an attack a baby can use: the only moves a boss can fear.
 static func _is_baby_attack(move_id: StringName, registry: HllRegistry) -> bool:
 	var move := registry.get_resource(HllContent.KIND_MOVE, move_id) as HllMove
-	return move != null and move.kind == HllMove.Kind.ATTACK and HllBattleData.baby_move_ids(registry).has(move_id)
+	return (
+		move != null
+		and move.kind == HllMove.Kind.ATTACK
+		and HllBattleData.baby_move_ids(registry).has(move_id)
+	)
 
 
 static func _weak_combo_problems(
@@ -358,14 +381,25 @@ static func _phase_move_problems(
 		if boss_move.weight < 1 or boss_move.min_party < 1 or boss_move.min_party > 6:
 			out.append("%s: move '%s' has a bad weight or party minimum" % [where, boss_move.id])
 		if boss_move.kind == HllBossMove.Kind.SURGE:
-			if boss_move.surge_power < 1 or boss_move.surge_name.is_empty() or boss_move.telegraph.contains("%"):
-				out.append("%s: surge '%s' needs power, a name and a plain telegraph" % [where, boss_move.id])
+			if (
+				boss_move.surge_power < 1
+				or boss_move.surge_name.is_empty()
+				or boss_move.telegraph.contains("%")
+			):
+				out.append(
+					(
+						"%s: surge '%s' needs power, a name and a plain telegraph"
+						% [where, boss_move.id]
+					)
+				)
 			continue
 		if boss_move.min_party == 1:
 			attacks += 1
 		var move := boss_move.move
 		if move == null or boss_move.telegraph.count("%s") != 1:
-			out.append("%s: attack '%s' needs a move and one %%s in its telegraph" % [where, boss_move.id])
+			out.append(
+				"%s: attack '%s' needs a move and one %%s in its telegraph" % [where, boss_move.id]
+			)
 		elif move.status_id != &"" and def.status_by_id(move.status_id) == null:
 			if not registry.has(HllContent.KIND_STATUS, move.status_id):
 				out.append("%s: move '%s' uses an unknown status" % [where, move.id])
@@ -380,7 +414,7 @@ static func _bark_problems(def: HllBossDef, who: String, authored: bool) -> Arra
 		if not BARK_TRIGGERS.has(StringName(trigger)) or not def.barks[trigger] is Array:
 			out.append("%s: unknown bark trigger '%s'" % [who, trigger])
 			continue
-		for line: Variant in (def.barks[trigger] as Array):
+		for line: Variant in def.barks[trigger] as Array:
 			if not line is String or String(line).strip_edges().is_empty():
 				out.append("%s: bark '%s' has an empty or non-text line" % [who, trigger])
 	if authored:
