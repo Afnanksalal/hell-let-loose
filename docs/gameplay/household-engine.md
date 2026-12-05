@@ -124,7 +124,7 @@ The household is saved in the campaign payload under `household`, with the items
 
 ## In the game
 
-`HllGame` owns one `HllHomeFront` ([D070, D071](../../decisions/register.md)). On the authority it holds an `HllHouseHost`, which owns the engine and measures what the engine asks the host for. Each house scene talks to the household only through an `HllHouseLink`.
+`HllGame` owns one `HllHomeFront` ([D100, D101](../../decisions/register.md)). On the authority it holds an `HllHouseHost`, which owns the engine and measures what the engine asks the host for. Each house scene talks to the household only through an `HllHouseLink`.
 
 | Part | Job |
 | --- | --- |

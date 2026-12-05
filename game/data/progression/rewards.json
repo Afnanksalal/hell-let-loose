@@ -1,0 +1,74 @@
+{
+	"version": 1,
+	"note": "Draft numbers. Costs and grants are starting points for playtest (D080, D089).",
+	"resources": {
+		"toy_parts": {
+			"owner": "campaign",
+			"cap": 99,
+			"use": "Paid for equipment upgrades."
+		},
+		"nightmare_essence": {
+			"owner": "campaign",
+			"cap": 20,
+			"use": "Paid for the function part of an upgrade."
+		},
+		"stickers": {
+			"owner": "personal",
+			"cap": 99,
+			"use": "Paid for cosmetics in the personal collection."
+		}
+	},
+	"functions": {
+		"shockwave": {
+			"scope": "battle",
+			"summary": "A team combo also staggers the enemy for the round."
+		},
+		"carry_extra": {
+			"scope": "household",
+			"summary": "A baby can carry two items at once."
+		},
+		"night_sight": {
+			"scope": "household",
+			"summary": "Shows which room a parent will check next."
+		}
+	},
+	"equipment": {
+		"rattle": {"name": "Rattle"},
+		"toy_wagon": {"name": "Toy wagon"}
+	},
+	"upgrades": {
+		"rattle_shockwave": {
+			"equipment": "rattle",
+			"cost": {"toy_parts": 6, "nightmare_essence": 2},
+			"requires": [],
+			"function": "shockwave"
+		},
+		"wagon_hitch": {
+			"equipment": "toy_wagon",
+			"cost": {"toy_parts": 4},
+			"requires": [],
+			"function": "carry_extra"
+		},
+		"wagon_lantern": {
+			"equipment": "toy_wagon",
+			"cost": {"toy_parts": 5, "nightmare_essence": 3},
+			"requires": ["wagon_hitch"],
+			"function": "night_sight"
+		}
+	},
+	"cosmetics": {
+		"hat_party": {"cost": 3},
+		"sock_stripe": {"cost": 2},
+		"bib_star": {"cost": 4}
+	},
+	"missions": {
+		"night_battle": {
+			"won": {"toy_parts": 3, "nightmare_essence": 1, "stickers": 1},
+			"lost": {"toy_parts": 1},
+			"abandoned": {}
+		},
+		"story_episode": {
+			"done": {"stickers": 2}
+		}
+	}
+}

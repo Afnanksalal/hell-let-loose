@@ -150,7 +150,7 @@ Party choice: every storylet takes its choice through `choose` (one character) o
 
 ## Integration
 
-`HllGame` runs the story through `HllStoryFront` ([D072](../../decisions/register.md)), which holds the host's `HllStoryEngine` and `HllNarrationPipeline`:
+`HllGame` runs the story through `HllStoryFront` ([D102](../../decisions/register.md)), which holds the host's `HllStoryEngine` and `HllNarrationPipeline`:
 
 1. A new or loaded game calls `begin(campaign, journal)`; the journal comes from `HllSave.load_game(path)["story"]`.
 2. Each phase calls `offer(phase)`: the engine's `begin_phase`, then `HllNarrationPipeline.play`. The offer goes to every peer as plain data (`id`, `serial`, `choices`, `cues`); the bubble shows only the choices on offer and the narration lines.

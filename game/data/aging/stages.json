@@ -1,0 +1,22 @@
+{
+	"version": 1,
+	"draft": true,
+	"note": "Stage names follow the draft model in docs/progression/aging-and-generations.md. Day counts are placeholders until D084 is settled.",
+	"trigger": {
+		"boundary": "dawn",
+		"min_days_between": 3
+	},
+	"stages": [
+		{"id": "infancy", "min_age_days": 0, "milestones": 0, "committed": true},
+		{"id": "toddlerhood", "min_age_days": 14, "milestones": 1, "committed": false},
+		{"id": "childhood", "min_age_days": 40, "milestones": 2, "committed": false},
+		{"id": "adolescence", "min_age_days": 90, "milestones": 3, "committed": false},
+		{"id": "adulthood", "min_age_days": 150, "milestones": 4, "committed": false}
+	],
+	"party": {
+		"max_peer_gap": 1,
+		"mentor_power_scale": 0.75,
+		"minor_assist_bonus": 0.1
+	}
+}
+

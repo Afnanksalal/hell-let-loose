@@ -1,0 +1,14 @@
+{
+	"version": 1,
+	"draft": true,
+	"note": "What a generation change does with each kind of data (D087). The endings are studies; none is selected (D088). Item kinds and world flags that carry are placeholders until the product choice is made.",
+	"endings": ["preserve", "sacrifice", "cycle"],
+	"final_stage": "adulthood",
+	"finale_flag": "finale_complete",
+	"transfers": {
+		"upgrades": true,
+		"world_flags": ["vase_broken", "dog_friend", "has_flashlight"],
+		"item_kinds": []
+	},
+	"max_heirlooms": 64
+}

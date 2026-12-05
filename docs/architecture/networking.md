@@ -112,7 +112,7 @@ The phase also still travels as a direct `_cl_phase` push, so a client moves at 
 
 ## Rhythm scores
 
-Each client judges its own input and reports it as a hit log; the host does not trust a number. The session no longer scores turns ([D073](../../decisions/register.md)): the battle takes the logs through `HllNetBattle`, below. `HllSession.accuracy_of` and `perfect_ratio` are the shared log helpers.
+Each client judges its own input and reports it as a hit log; the host does not trust a number. The session no longer scores turns ([D103](../../decisions/register.md)): the battle takes the logs through `HllNetBattle`, below. `HllSession.accuracy_of` and `perfect_ratio` are the shared log helpers.
 
 ## Game requests
 
@@ -163,7 +163,7 @@ A player who drops keeps its seat, and the host marks the seat away at once, so 
 | Host lost | The client closes the connection, writes a checkpoint to `Net.checkpoint_path` and emits `host_lost` and `returned_to_lobby`. There is no host migration. |
 | Join refused | `join_refused(reason)` and `connection_failed`; the lobby shows the reason. |
 
-A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger, the babies' memory and habit tables and the player names. It holds no personal data. The host replicates the tables in the `memory` domain so a client can write them; a checkpoint written before the tables existed loads with empty ones ([D074](../../decisions/register.md)). It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), the game takes the memories from `HllCheckpoint.memories_of`, and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
+A checkpoint (`HllCheckpoint`) holds the campaign state (flags, journal, day, seed), the phase machine's state, the item ledger, the babies' memory and habit tables and the player names. It holds no personal data. The host replicates the tables in the `memory` domain so a client can write them; a checkpoint written before the tables existed loads with empty ones ([D104](../../decisions/register.md)). It uses the save codec: version marker, 4 MiB cap, schema validation, atomic write with backup, and a status for damaged or newer files. The lobby offers RESUME when the file exists: the player hosts a new game, `apply_to_host` restores the flags, phase and items (what absent players held is put down at the drop spot), the game takes the memories from `HllCheckpoint.memories_of`, and other players join with `allow_late_join` on. A checkpoint that fails validation changes nothing.
 
 ## Tests
 
