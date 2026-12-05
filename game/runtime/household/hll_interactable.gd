@@ -1,7 +1,9 @@
 class_name HllInteractable
 extends Node2D
 ## A thing in the house the baby can use with `interact`. Draws itself from
-## simple outlined shapes. Behaviour lives in HllHousehold and HllHouseholdRules.
+## the house SVG art. Behaviour lives in HllHousehold and HllHouseholdRules.
+
+const HEART: String = "res://assets/environments/night/fx/heal_heart.svg"
 
 var kind: StringName = &""
 var prompt: String = ""
@@ -18,6 +20,8 @@ var wobble: float = 0.0
 ## A baby is hiding in this chest.
 var occupied: bool = false
 var busy: bool = false
+## Bedtime art variants (crib, toy chest, dog asleep).
+var night: bool = false
 
 var _t: float = 0.0
 
@@ -40,11 +44,11 @@ func _draw() -> void:
 		return
 	if highlighted:
 		var pulse: float = 1.0 + 0.08 * sin(_t * 8.0)
-		draw_set_transform(Vector2(0, 8), 0.0, Vector2(1.0, 0.42))
-		draw_circle(Vector2.ZERO, radius * 0.62 * pulse, Color(Palette.UI_HIGHLIGHT, 0.25))
-		draw_arc(Vector2.ZERO, radius * 0.62 * pulse, 0.0, TAU, 32, Palette.UI_HIGHLIGHT, 5.0)
-		draw_arc(Vector2.ZERO, radius * 0.62 * pulse, 0.0, TAU, 32, Palette.INK, 1.5)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		var ring: Texture2D = HllHouseArt.prop(&"interact_ring", 1.0)
+		var w: float = radius * 1.3 * pulse
+		draw_texture_rect(
+			ring, Rect2(Vector2(-w * 0.5, 8.0 - w * 0.21), Vector2(w, w * 0.42)), false
+		)
 	match kind:
 		&"vase":
 			_draw_vase()
@@ -59,17 +63,20 @@ func _draw() -> void:
 		&"flashlight":
 			_draw_flashlight()
 		&"crib":
-			HllHouseArt.draw_prop(self, &"crib", Vector2(0, 56))
+			HllHouseArt.draw_prop(self, HllHouseArt.variant(&"crib", night), Vector2(0, 56))
 		&"window":
 			_draw_exit_marker(Vector2(0, -6), -PI * 0.5)
 		&"door":
 			_draw_exit_marker(Vector2(-20, 0), 0.0)
 
 
-func _sparkle(at: Vector2) -> void:
-	var s: float = 5.0 + 2.0 * sin(_t * 9.0)
-	draw_line(at + Vector2(-s, 0), at + Vector2(s, 0), Palette.UI_HIGHLIGHT, 3.0)
-	draw_line(at + Vector2(0, -s), at + Vector2(0, s), Palette.UI_HIGHLIGHT, 3.0)
+func _sparkle(at: Vector2, size: float = 22.0) -> void:
+	var s: float = size * (1.0 + 0.2 * sin(_t * 9.0))
+	draw_set_transform(at, _t * 1.5, Vector2.ONE)
+	draw_texture_rect(
+		HllHouseArt.prop(&"sparkle", 1.0), Rect2(Vector2(-s, -s) * 0.5, Vector2(s, s)), false
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_vase() -> void:
@@ -81,6 +88,8 @@ func _draw_vase() -> void:
 	draw_set_transform(base, wobble, Vector2.ONE)
 	draw_texture_rect(HllHouseArt.prop(&"vase"), Rect2(-22, -68, 44, 70), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if highlighted:
+		_sparkle(Vector2(16, -92))
 
 
 func _draw_dog() -> void:
@@ -89,28 +98,38 @@ func _draw_dog() -> void:
 	var breathe: float = 1.0 + 0.025 * sin(_t * 2.4)
 	var scale_px: float = 0.42
 	var size := Vector2(256.0, 208.0) * scale_px
+	var art: StringName = &"dog_sleep" if night else (&"dog_happy" if happy else &"dog")
+	HllHouseArt.draw_prop(self, &"dog_bed", Vector2(0, 30), 0.9)
 	draw_set_transform(Vector2(0, 26), rock, Vector2(1.0 / breathe, breathe))
 	var rect := Rect2(Vector2(-size.x * 0.5, -196.0 * scale_px), size)
-	draw_texture_rect(HllHouseArt.character(&"dog", scale_px), rect, false)
+	draw_texture_rect(HllHouseArt.character(art, scale_px), rect, false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if used:
-		var rise: float = fposmod(_t * 0.8, 1.0)
-		HllHouseArt.draw_heart(self, Vector2(-22, -48 - rise * 22.0), 20.0, Palette.MISS)
-		HllHouseArt.draw_heart(
-			self, Vector2(12, -40 - fposmod(_t * 0.8 + 0.5, 1.0) * 22.0), 14.0, Palette.UI_HIGHLIGHT
-		)
+		var heart: Texture2D = HllHouseArt.texture(HEART, 0.16)
+		for k in range(2):
+			var rise: float = fposmod(_t * 0.8 + 0.5 * k, 1.0)
+			var s: float = 26.0 - 8.0 * k
+			var pos := Vector2(-22.0 + 34.0 * k, -48.0 - rise * 22.0)
+			draw_texture_rect(
+				heart,
+				Rect2(pos - Vector2(s, s) * 0.5, Vector2(s, s)),
+				false,
+				Color(Color.WHITE, 1.0 - rise * 0.6)
+			)
 
 
 func _draw_chest() -> void:
 	var wiggle: float = sin(_t * 30.0) * 0.03 if occupied else 0.0
 	draw_set_transform(Vector2(0, 30), wiggle, Vector2.ONE)
-	HllHouseArt.draw_prop(self, &"toy_chest", Vector2.ZERO, 0.85)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if occupied:
-		for dx: float in [-11.0, 11.0]:
-			draw_circle(Vector2(dx, -18), 7.0, Palette.INK)
-			draw_circle(Vector2(dx, -18), 5.0, Palette.UI_PANEL)
-			draw_circle(Vector2(dx + 1.0, -17), 2.4, Palette.INK)
+		# The baby's head pokes up behind the open chest.
+		var side: float = 256.0 * 0.2
+		var rect := Rect2(Vector2(-side * 0.5, -side * 0.62 - 38.0), Vector2(side, side))
+		draw_texture_rect(HllHouseArt.character(&"baby_head", 0.2), rect, false, Palette.SKIN[0])
+		draw_texture_rect(HllHouseArt.character(&"skin_shading", 0.2), rect, false)
+		draw_texture_rect(HllHouseArt.character(&"baby_face_sneaky", 0.2), rect, false)
+	HllHouseArt.draw_prop(self, HllHouseArt.variant(&"toy_chest", night), Vector2.ZERO, 0.85)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_flashlight() -> void:
@@ -123,7 +142,7 @@ func _draw_flashlight() -> void:
 	draw_set_transform(Vector2(0, bob), -0.5, Vector2.ONE)
 	HllHouseArt.draw_prop(self, &"flashlight", Vector2(0, 14), 0.9)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	_sparkle(Vector2(18, -34 + bob))
+	_sparkle(Vector2(18, -34 + bob), 26.0)
 
 
 ## A glowing marker with a bouncing arrow, shown at bedtime on the way out.
@@ -133,14 +152,11 @@ func _draw_exit_marker(at: Vector2, angle: float) -> void:
 	draw_set_transform(at, 0.0, Vector2(1.0, 0.8))
 	for i in range(4):
 		draw_circle(Vector2.ZERO, 70.0 - i * 14.0 + beat * 8.0, Color(glow, 0.1 + 0.05 * i))
-	draw_arc(Vector2.ZERO, 48.0 + beat * 6.0, 0.0, TAU, 40, Color(glow, 0.9), 4.0)
-	draw_set_transform(at, angle, Vector2.ONE)
+	var ring: Texture2D = HllHouseArt.prop(&"interact_ring", 1.0)
+	var w: float = 120.0 + beat * 14.0
+	draw_texture_rect(ring, Rect2(Vector2(-w, -w) * 0.5, Vector2(w, w)), false, glow)
 	var hop: float = absf(sin(_t * 5.0)) * 10.0
-	var tip := Vector2(36.0 + hop, 0)
-	var tri := PackedVector2Array([tip, tip + Vector2(-26, -20), tip + Vector2(-26, 20)])
-	draw_colored_polygon(tri, Palette.INK)
-	var inner := PackedVector2Array(
-		[tip + Vector2(-5, 0), tip + Vector2(-22, -12), tip + Vector2(-22, 12)]
-	)
-	draw_colored_polygon(inner, glow)
+	draw_set_transform(at, angle, Vector2.ONE)
+	var arrow: Texture2D = load("res://assets/ui/arrow_right.svg")
+	draw_texture_rect(arrow, Rect2(Vector2(10.0 + hop, -22.0), Vector2(44, 44)), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

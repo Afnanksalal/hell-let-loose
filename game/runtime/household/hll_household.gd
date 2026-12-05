@@ -48,6 +48,7 @@ var hud: HllHouseholdHud
 var _built: bool = false
 var _view: HllHouseView
 var _actors: Node2D
+var _decor: Array[HllDecor] = []
 var _interactables: Dictionary = {}
 var _modulate: CanvasModulate
 var _moon_lights: Array[PointLight2D] = []
@@ -156,6 +157,7 @@ func _ensure_built() -> void:
 		var prop := HllDecor.new().setup(row[0], row[2], row[3])
 		prop.position = row[1]
 		_actors.add_child(prop)
+		_decor.append(prop)
 	baby = HllBaby.new()
 	baby.position = HllHouseLayout.BABY_START
 	_actors.add_child(baby)
@@ -293,6 +295,8 @@ func _begin(p_state: CampaignState, p_mode: Mode) -> void:
 	_since_seen = 0.0
 	hud.night = night
 	hud.day_fraction = -1.0 if night else 0.0
+	for prop: HllDecor in _decor:
+		prop.night = night
 	_sync_interactables(night)
 
 
@@ -300,6 +304,7 @@ func _sync_interactables(night: bool) -> void:
 	var day_only: Array[StringName] = [&"crib", &"flashlight", &"vase", &"dog", &"cookie_jar"]
 	for key: StringName in _interactables:
 		var it: HllInteractable = _interactables[key]
+		it.night = mode == Mode.BEDTIME
 		it.occupied = false
 		it.busy = false
 		it.wobble = 0.0

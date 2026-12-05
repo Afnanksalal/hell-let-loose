@@ -56,6 +56,17 @@ const DECOR: Array[Array] = [
 	[&"chair", Vector2(2215, 420), 0.8, false],
 	[&"chair", Vector2(2445, 420), 0.8, true],
 	[&"plant", Vector2(2810, 150), 0.85, false],
+	[&"lamp", Vector2(70, 130), 0.9, false],
+	[&"night_light", Vector2(250, 126), 0.9, false],
+	[&"toy_duck", Vector2(470, 470), 0.9, false],
+	[&"toy_train", Vector2(640, 500), 0.9, false],
+	[&"laundry_basket", Vector2(880, 300), 0.8, false],
+	[&"sofa", Vector2(1330, 240), 0.8, false],
+	[&"tv_stand", Vector2(1650, 238), 0.7, false],
+	[&"stairs_gate", Vector2(1880, 372), 0.6, false],
+	[&"high_chair", Vector2(2110, 440), 0.85, false],
+	[&"cereal_box", Vector2(2330, 330), 0.7, false],
+	[&"bottle", Vector2(2300, 340), 0.7, false],
 ]
 ## Wall windows: centers in the back wall band.
 const WINDOWS: Array[Vector2] = [Vector2(330, 46), Vector2(700, 46), Vector2(2540, 46)]

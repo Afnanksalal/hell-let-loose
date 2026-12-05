@@ -8,31 +8,11 @@ const HOUSE_DIR: String = "res://assets/environments/house/"
 const CHAR_DIR: String = "res://assets/characters/"
 ## Every prop SVG keeps its ground shadow this many pixels above its bottom edge.
 const FOOT: float = 10.0
-## Native pixel size of each prop SVG.
-const SIZES: Dictionary = {
-	&"crib": Vector2(200, 150),
-	&"vase_table": Vector2(100, 90),
-	&"vase": Vector2(44, 70),
-	&"vase_broken": Vector2(70, 40),
-	&"toy_chest": Vector2(130, 100),
-	&"cookie_jar": Vector2(50, 70),
-	&"flashlight": Vector2(36, 70),
-	&"rug_round": Vector2(360, 220),
-	&"rug_runner": Vector2(680, 48),
-	&"window_day": Vector2(130, 84),
-	&"window_night": Vector2(130, 84),
-	&"door": Vector2(76, 150),
-	&"frame": Vector2(60, 70),
-	&"plant": Vector2(70, 120),
-	&"blocks": Vector2(100, 60),
-	&"bookshelf": Vector2(130, 130),
-	&"counter": Vector2(390, 130),
-	&"fridge": Vector2(100, 150),
-	&"table": Vector2(200, 130),
-	&"chair": Vector2(60, 100),
-}
+## Textures are rasterised at this multiple of their on-screen size, so they stay crisp at 1080p.
+const RES: float = 2.0
 
 static var _cache: Dictionary = {}
+static var _natural: Dictionary = {}
 
 
 ## A texture for an SVG, rasterised at `art_scale` when the file can be read.
@@ -43,12 +23,29 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	var tex: Texture2D = null
 	if FileAccess.file_exists(path):
 		var img := Image.new()
-		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale) == OK:
+		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale * RES) == OK:
 			tex = ImageTexture.create_from_image(img)
+			_natural[path] = img.get_size() / (art_scale * RES)
 	if tex == null:
 		tex = load(path) as Texture2D
+		_natural[path] = tex.get_size() / (2.0 if path.contains("/environments/") else 1.0)
 	_cache[key] = tex
 	return tex
+
+
+## Unscaled size in pixels of an SVG already loaded with `texture`.
+static func natural(path: String) -> Vector2:
+	if not _natural.has(path):
+		texture(path, 1.0)
+	return _natural[path]
+
+
+## The `_night` variant of a prop when one exists and it is bedtime.
+static func variant(art: StringName, night: bool) -> StringName:
+	var alt := StringName(String(art) + "_night")
+	if night and ResourceLoader.exists(HOUSE_DIR + String(alt) + ".svg"):
+		return alt
+	return art
 
 
 static func prop(art: StringName, art_scale: float = 1.0) -> Texture2D:
@@ -69,11 +66,11 @@ static func draw_prop(
 	centered: bool = false,
 	mod: Color = Color.WHITE
 ) -> void:
-	var size: Vector2 = SIZES[art] * art_scale
+	var tex: Texture2D = prop(art, art_scale)
+	var size: Vector2 = natural(HOUSE_DIR + String(art) + ".svg") * art_scale
 	var top_left: Vector2 = at - size * 0.5
 	if not centered:
 		top_left = at - Vector2(size.x * 0.5, size.y - FOOT * art_scale)
-	var tex: Texture2D = prop(art, art_scale)
 	if flip:
 		canvas.draw_texture_rect(
 			tex, Rect2(top_left + Vector2(size.x, 0.0), Vector2(-size.x, size.y)), false, mod
