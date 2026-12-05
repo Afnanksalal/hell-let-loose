@@ -13,11 +13,21 @@ func _wait(condition: Callable, timeout: float = 4.0) -> bool:
 	return condition.call()
 
 
+func after_test() -> void:
+	for path: String in _files:
+		HllSaveStore.delete(path)
+	_files.clear()
+
+
 func _side(side_name: String) -> HllLobby:
 	var side := Node.new()
 	side.name = side_name
 	var lobby: HllLobby = LOBBY.instantiate()
 	lobby.use_autoloads = false
+	lobby.player_path = "user://test_lobby_%s_player.json" % side_name
+	lobby.checkpoint_path = "user://test_lobby_%s_checkpoint.json" % side_name
+	_files.append(lobby.player_path)
+	_files.append(lobby.checkpoint_path)
 	side.add_child(lobby)
 	add_child(side)
 	get_tree().set_multiplayer(SceneMultiplayer.new(), side.get_path())

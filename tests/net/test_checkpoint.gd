@@ -41,9 +41,9 @@ func _played_rig() -> HllTestRig:
 	var ledger := _ledger()
 	var items := HllNetItems.new(rig.host_net, ledger, &"nursery")
 	items.attach()
-	assert_bool(await rig.connect_all()).is_true()
 	var client_items := HllNetItems.new(rig.client_nets[0], _ledger(), &"nursery")
 	client_items.attach()
+	assert_bool(await rig.connect_all()).is_true()
 	rig.host_session.start()
 	rig.host_session.advance()
 	rig.host_session.advance()
@@ -51,6 +51,16 @@ func _played_rig() -> HllTestRig:
 	ledger.add_actor(HllNetItems.actor_for(rig.client_nets[0].local_pid))
 	ledger.pick_up(HllNetItems.actor_for(rig.client_nets[0].local_pid), &"cookie_one", 0.0, &"r1")
 	rig.host_net.replication.flush()
+	var mirror := rig.client_nets[0]
+	var synced := func() -> bool:
+		var held: Dictionary = mirror.replication.data(HllNetItems.DOMAIN)
+		return (
+			mirror.state.get_q(&"cookies") == 4
+			and mirror.replication.data(HllSession.PHASE_DOMAIN).get("phase", -1) == Phase.Id.NIGHT
+			and String((held.get("cookie_one", {}) as Dictionary).get("place", "")).begins_with("held:")
+			and mirror.state.journal.size() == 1
+		)
+	assert_bool(await rig.wait_until(synced)).is_true()
 	return rig
 
 

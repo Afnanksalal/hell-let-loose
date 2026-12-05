@@ -36,6 +36,8 @@ var applied_deltas: int = 0
 var applied_fulls: int = 0
 var refused_count: int = 0
 var resyncs_requested: int = 0
+## Domains the host sent that this client never declared. They are ignored, not stored.
+var unknown_domains: int = 0
 ## {"domain", "kind", "at", "local_rev", "recovered_at"} (recovered_at is -1 until healed).
 var divergence_log: Array[Dictionary] = []
 
@@ -143,6 +145,9 @@ func _on_full(msg: Dictionary) -> String:
 	var checked: Dictionary = {}
 	for key: Variant in msg["domains"]:
 		var domain := StringName(key)
+		if not _validators.has(domain):
+			unknown_domains += 1
+			continue
 		var item: Dictionary = msg["domains"][key]
 		var problem := _validate(domain, item["data"])
 		if problem.is_empty() and HllNetCodec.digest(item["data"]) != String(item["dg"]):
@@ -177,7 +182,8 @@ func _on_delta(msg: Dictionary) -> String:
 		stale += 1
 		return ""
 	if not _validators.has(domain):
-		return _refuse("unknown domain")
+		unknown_domains += 1
+		return ""
 	if not _domains.has(domain):
 		_ask([domain], int(_now.call()))
 		return ""

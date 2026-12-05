@@ -229,7 +229,6 @@ func test_a_message_that_fails_its_schema_changes_nothing() -> void:
 		{"k": "delta"},
 		{"k": "delta", "e": 77, "d": "flags", "base": 1, "rev": 2, "set": 5, "del": [], "dg": "x"},
 		{"k": "full", "e": 77, "all": true, "domains": {"flags": {"rev": 9, "data": {"a": 1}, "dg": "no"}}},
-		{"k": "full", "e": 77, "all": true, "domains": {"nope": {"rev": 1, "data": {}, "dg": "x"}}},
 		{"k": "beat", "e": 77, "revs": {"flags": "x"}, "dgs": {}},
 		{"k": "resync", "e": 77, "domains": []},
 	]
@@ -322,7 +321,12 @@ func test_an_undeclared_domain_is_never_accepted() -> void:
 	_host.sync_peer(CLIENT)
 	_run(50)
 	assert_bool(_client.has_domain(&"secret")).is_false()
-	assert_int(_client.refused_count).is_greater(0)
+	assert_int(_client.unknown_domains).is_greater(0)
+	# The domains it did declare still arrive.
+	_flags = {"a": 1}
+	_host.refresh()
+	_run(100)
+	assert_bool(_in_sync()).is_true()
 
 
 func test_the_host_sends_a_full_copy_when_most_of_a_domain_changed() -> void:
