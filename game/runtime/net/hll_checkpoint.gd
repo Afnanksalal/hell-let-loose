@@ -5,15 +5,20 @@ extends RefCounted
 ## items, so when the host goes away it can save them at once (`HllNet.checkpoint_path`),
 ## and any player can later host a new game from the file.
 ##
-## A checkpoint holds the campaign state, the phase machine's state, the item ledger and
-## the player names of the game. It holds no personal data (see HllPlayerData) and no
-## memory or habit tables, which only the host's own save has. The file uses the save
-## codec: a version marker, a size cap, schema validation, an atomic write with a backup,
-## and an explicit status when the file is damaged or from a newer version.
+## A checkpoint holds the campaign state, the phase machine's state, the item ledger, the
+## babies' memory and habit tables and the player names of the game. It holds no personal
+## data (see HllPlayerData). The memory tables reach the clients as the replicated
+## `memory` domain (`declare_memory`), so a client can write them when the host is lost.
+## A checkpoint written before the tables were part of it has none; it still loads, and
+## `memories_of` gives empty tables for it. The file uses the save codec: a version marker,
+## a size cap, schema validation, an atomic write with a backup, and an explicit status
+## when the file is damaged or from a newer version.
 
 const PATH: String = "user://checkpoint_v1.json"
 const KIND: StringName = &"checkpoint"
 const MAX_PLAYERS: int = 16
+## The replicated domain that carries the memory and habit tables.
+const MEMORY_DOMAIN: StringName = &"memory"
 
 static var _store: HllSaveStore = null
 
@@ -29,6 +34,7 @@ static func schema() -> Dictionary:
 			"campaign": campaign_fields["campaign"],
 			"phase": HllSession.phase_domain_spec(),
 			"items": campaign_fields["items"],
+			"memory": memory_spec(),
 			"players":
 			{
 				"type": "array",
@@ -36,6 +42,46 @@ static func schema() -> Dictionary:
 				"items": {"type": "string", "max": HllNet.MAX_NAME_LENGTH},
 			},
 		},
+	}
+
+
+## The shape of the memory tables: {"memory", "habits"}, each an HllMemory's saved form.
+static func memory_spec() -> Dictionary:
+	var table: Dictionary = HllSaveCodec.campaign_schema()["fields"]["memory"]
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["memory", "habits"],
+		"fields": {"memory": table, "habits": table},
+	}
+
+
+## Declares the memory domain on this peer. The host passes `provider`, a
+## `func() -> Dictionary` giving the tables in the shape of `memory_spec`; a client passes
+## none and only accepts what fits that shape. Returns "" or the problem.
+static func declare_memory(net: HllNet, provider: Callable = Callable()) -> String:
+	return net.replication.declare(MEMORY_DOMAIN, _check_memory, provider)
+
+
+static func _check_memory(data: Dictionary) -> String:
+	return HllSchema.validate(data, memory_spec())
+
+
+## The tables of a game that has not learned anything yet.
+static func empty_tables() -> Dictionary:
+	return {
+		"memory": HllSaveCodec.plain_data(HllMemory.new().to_dict()),
+		"habits": HllSaveCodec.plain_data(HllMemory.new(HllLoopRules.habit_config()).to_dict()),
+	}
+
+
+## The memories of a checkpoint that passed its schema: {"memory": HllMemory, "habits":
+## HllMemory}. A checkpoint from before the tables were saved gives empty ones.
+static func memories_of(data: Dictionary) -> Dictionary:
+	var tables: Dictionary = data.get("memory", empty_tables())
+	return {
+		"memory": HllMemory.from_dict(tables["memory"]),
+		"habits": HllMemory.from_dict(tables["habits"], HllLoopRules.habit_config()),
 	}
 
 
@@ -49,10 +95,14 @@ static func capture(net: HllNet) -> Dictionary:
 	for id: int in net.peers:
 		names.append(String(net.peers[id]["name"]))
 	names.resize(mini(names.size(), MAX_PLAYERS))
+	var tables := net.replication.data(MEMORY_DOMAIN)
+	if tables.is_empty() or not _check_memory(tables).is_empty():
+		tables = empty_tables()
 	return {
 		"campaign": HllSaveCodec.plain_data(net.state.to_dict()),
 		"phase": phase,
 		"items": {"items": net.replication.data(HllNetItems.DOMAIN)},
+		"memory": tables,
 		"players": names,
 	}
 

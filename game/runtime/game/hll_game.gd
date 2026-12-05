@@ -78,6 +78,8 @@ var _story_queue: Array[Dictionary] = []
 var _story_serial: int = 0
 ## The offer on screen: {id, serial, choices, cues}.
 var _offer: Dictionary = {}
+## Host: the memories of a checkpoint the lobby is hosting, until the game begins.
+var _resumed_memories: Dictionary = {}
 var _last_echo: String = ""
 var _night_result: String = "none"
 ## Bumped on every reset, so a phase left running from an abandoned game can stop itself.
@@ -101,6 +103,8 @@ func _ready() -> void:
 	var problem := Net.register_action(STORY_CHOICE_KIND, _story_choice_spec(), _on_story_choice_request)
 	assert(problem.is_empty(), problem)
 	home.register(Net)
+	problem = HllCheckpoint.declare_memory(Net, _memory_tables)
+	assert(problem.is_empty(), problem)
 	HllSettings.load_settings()
 	HllSettings.apply()
 	Session.phase_changed.connect(_on_phase_changed)
@@ -256,9 +260,23 @@ func open_lobby(message: String = "") -> void:
 	_ui_root.add_child(_lobby)
 	_ui_root.move_child(_lobby, 0)
 	_lobby.back_pressed.connect(show_title)
+	_lobby.resumed.connect(_on_resumed)
 	if message != "":
 		_lobby.show_message(message)
 	lobby_opened.emit(message)
+
+
+## Host: the lobby is hosting a saved checkpoint. Its memories carry on in the new game.
+func _on_resumed(checkpoint: Dictionary) -> void:
+	_resumed_memories = HllCheckpoint.memories_of(checkpoint)
+
+
+## Host: the memory and habit tables, as the replicated memory domain carries them.
+func _memory_tables() -> Dictionary:
+	return {
+		"memory": HllSaveCodec.plain_data(memory.to_dict()),
+		"habits": HllSaveCodec.plain_data(habits.to_dict()),
+	}
 
 
 func _on_returned_to_lobby(message: String) -> void:
@@ -288,11 +306,17 @@ func _begin_coop() -> void:
 	var mine: StringName = _baby_of(Net.local_id())
 	home.coop = true
 	if Net.is_host():
-		campaign.rng_seed = randi()
-		memory = HllMemory.new()
-		habits = HllMemory.new(HllLoopRules.habit_config())
+		if _resumed_memories.is_empty():
+			campaign.rng_seed = randi()
+			memory = HllMemory.new()
+			habits = HllMemory.new(HllLoopRules.habit_config())
+		else:
+			memory = _resumed_memories["memory"]
+			habits = _resumed_memories["habits"]
+			_resumed_memories = {}
 		HllLoopRules.learn_party(memory, campaign, party)
-		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		if not habits.has_memory(HllLoopRules.HABIT_SNEAK):
+			habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
 		home.begin(campaign, habits, _party_ids(), mine)
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
@@ -414,7 +438,9 @@ func _enter_phase(next: Phase.Id) -> void:
 func _household_enters(next: Phase.Id) -> void:
 	var moved := home.enter_phase(next, campaign.day_index)
 	if not moved.ok():
-		push_warning("HllGame: the household could not follow into %s: %s" % [Phase.label(next), moved.reason])
+		# A game resumed from a checkpoint starts mid-day with a new household.
+		home.catch_up(next, campaign.day_index)
+		items = home.host.engine.ledger
 	if next == Phase.Id.NIGHT:
 		for problem in home.host.put_down_for_night():
 			push_warning("HllGame: household items: %s" % problem)

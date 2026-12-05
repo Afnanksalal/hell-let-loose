@@ -185,6 +185,26 @@ func enter_phase(phase: Phase.Id, day: int) -> HllHouseholdResult:
 	return result
 
 
+## A household that lost step with the game (a game resumed from a checkpoint starts in the
+## middle of a day) starts again as a new household of `day`, walked through the phases
+## before `phase`, so it can follow the game from there.
+func catch_up(phase: Phase.Id, day: int) -> void:
+	var babies := host.babies()
+	var problem := host.setup(_campaign.rng_seed, babies)
+	assert(problem.is_empty(), problem)
+	host.engine.day = day
+	for step: Phase.Id in Phase.CYCLE:
+		if step == phase:
+			break
+		if step != Phase.Id.DAY:
+			host.enter_phase(step, day)
+	if phase != Phase.Id.DAY:
+		host.enter_phase(phase, day)
+	host.engine.mirror_to(_campaign)
+	_local.refresh()
+	_dirty = true
+
+
 # --- the authority's requests --------------------------------------------------------
 
 

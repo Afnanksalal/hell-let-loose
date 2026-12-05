@@ -277,3 +277,77 @@ func test_a_flood_of_battle_actions_is_rate_limited() -> void:
 		. is_true()
 	)
 	assert_int(rig.host_net.rate.refused(client.local_id())).is_greater_equal(10)
+
+
+# ---------------------------------------------------------------- memory and habit tables
+
+
+func _tables() -> Dictionary:
+	var state := CampaignState.new()
+	var memory := HllMemory.new()
+	memory.learn(&"binky_blast", state, 0.7)
+	var habits := HllMemory.new(HllLoopRules.habit_config())
+	habits.learn(HllLoopRules.HABIT_DOG, state, 0.4)
+	return {
+		"memory": HllSaveCodec.plain_data(memory.to_dict()),
+		"habits": HllSaveCodec.plain_data(habits.to_dict()),
+	}
+
+
+## A played game whose host replicates its memory tables.
+func _rig_with_memories() -> HllTestRig:
+	var tables := _tables()
+	var rig := _rig(1)
+	assert_str(HllCheckpoint.declare_memory(rig.host_net, func() -> Dictionary: return tables)).is_empty()
+	assert_str(HllCheckpoint.declare_memory(rig.client_nets[0])).is_empty()
+	assert_bool(await rig.connect_all()).is_true()
+	rig.host_session.start()
+	rig.host_net.replication.flush()
+	var mirror := rig.client_nets[0]
+	var synced := func() -> bool:
+		return not mirror.replication.data(HllCheckpoint.MEMORY_DOMAIN).is_empty()
+	assert_bool(await rig.wait_until(synced)).is_true()
+	return rig
+
+
+func test_a_clients_checkpoint_carries_the_hosts_memory_and_habits() -> void:
+	var rig: HllTestRig = await _rig_with_memories()
+	var data := HllCheckpoint.capture(rig.client_nets[0])
+	assert_str(HllSchema.validate(HllSaveCodec.revive(data), HllCheckpoint.schema())).is_empty()
+	assert_int(HllCheckpoint.save(data, PATH)).is_equal(OK)
+	var loaded := HllCheckpoint.load_result(PATH)
+	assert_bool(loaded.ok()).is_true()
+	var memories := HllCheckpoint.memories_of(loaded.payload)
+	assert_float((memories["memory"] as HllMemory).strength_of(&"binky_blast")).is_equal_approx(0.7, 0.0001)
+	assert_float((memories["habits"] as HllMemory).strength_of(HllLoopRules.HABIT_DOG)).is_equal_approx(
+		0.4, 0.0001
+	)
+
+
+func test_a_checkpoint_from_before_the_tables_loads_with_empty_ones() -> void:
+	var rig: HllTestRig = await _played_rig()
+	var data := HllCheckpoint.capture(rig.host_net)
+	data.erase("memory")
+	assert_str(HllSchema.validate(HllSaveCodec.revive(data), HllCheckpoint.schema())).is_empty()
+	assert_int(HllCheckpoint.save(data, PATH)).is_equal(OK)
+	var memories := HllCheckpoint.memories_of(HllCheckpoint.load_result(PATH).payload)
+	assert_dict((memories["memory"] as HllMemory).entries).is_empty()
+	assert_dict((memories["habits"] as HllMemory).entries).is_empty()
+
+
+func test_damaged_memory_tables_make_the_checkpoint_unusable() -> void:
+	var rig: HllTestRig = await _played_rig()
+	var data := HllCheckpoint.capture(rig.host_net)
+	for bad: Variant in [{"memory": {}}, {"memory": "x", "habits": "y"}, {"memory": {}, "habits": {}, "more": 1}]:
+		data["memory"] = bad
+		assert_str(HllSchema.validate(HllSaveCodec.revive(data), HllCheckpoint.schema())).is_not_empty()
+	var ledger := _ledger()
+	var before := rig.host_net.state.to_dict()
+	assert_str(HllCheckpoint.apply_to_host(data, rig.host_net, rig.host_session, ledger, &"nursery")).is_not_empty()
+	assert_dict(rig.host_net.state.to_dict()).is_equal(before)
+
+
+func test_a_client_refuses_a_memory_domain_of_the_wrong_shape() -> void:
+	assert_str(HllCheckpoint._check_memory({"memory": {}, "habits": {}, "extra": true})).is_not_empty()
+	assert_str(HllCheckpoint._check_memory(_tables())).is_empty()
+	assert_str(HllCheckpoint._check_memory(HllCheckpoint.empty_tables())).is_empty()
