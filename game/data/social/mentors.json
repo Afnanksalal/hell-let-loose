@@ -1,0 +1,75 @@
+{
+	"version": 1,
+	"note": "Mentors are adults from earlier generations. Strength follows the bond and fades each season. Draft numbers (D161).",
+	"limits": {
+		"max_mentors": 6,
+		"max_active_quests": 2,
+		"quest_days": 5,
+		"max_lesson_level": 3,
+		"free_assists_per_battle": 1,
+		"max_assists_per_battle": 2,
+		"event_window_days": 7
+	},
+	"fade": {"per_season": 14, "bond_shield": 0.5, "floor": 5, "active_min": 25},
+	"strength": {"bond_weight": 0.6, "presence_weight": 0.4, "call_min": 0.25},
+	"lessons": {
+		"sneak_step": {"name": "The Sneak Step", "min_strength": 0.2, "cooldown_days": 2, "quality": "lesson_sneak_step"},
+		"snack_wisdom": {"name": "Snack Wisdom", "min_strength": 0.2, "cooldown_days": 2, "quality": "lesson_snack_wisdom"},
+		"wail_tuning": {"name": "Wail Tuning", "min_strength": 0.3, "cooldown_days": 3, "quality": "lesson_wail_tuning"},
+		"dog_talk": {"name": "Dog Talk", "min_strength": 0.25, "cooldown_days": 2, "quality": "lesson_dog_talk"},
+		"sock_judo": {"name": "Sock Judo", "min_strength": 0.3, "cooldown_days": 3, "quality": "lesson_sock_judo"},
+		"nap_tactics": {"name": "Nap Tactics", "min_strength": 0.2, "cooldown_days": 2, "quality": "lesson_nap_tactics"},
+		"bubble_blowing": {"name": "Bubble Blowing", "min_strength": 0.25, "cooldown_days": 2, "quality": "lesson_bubble_blowing"},
+		"diaper_aim": {"name": "Diaper Aim", "min_strength": 0.4, "cooldown_days": 4, "quality": "lesson_diaper_aim"}
+	},
+	"archetypes": {
+		"grumpy_grandpa": {
+			"name": "Grumpy Grandpa",
+			"teaches": ["sock_judo", "nap_tactics", "sneak_step"],
+			"assist": {"kind": "shield", "base": 3, "per_strength": 7, "cap": 10, "text": "charges in holding a cushion like a tower shield"},
+			"quote": "In my day, babies crawled uphill both ways."
+		},
+		"sneaky_aunt": {
+			"name": "Sneaky Aunt",
+			"teaches": ["sneak_step", "snack_wisdom", "bubble_blowing"],
+			"assist": {"kind": "distract", "base": 2, "per_strength": 6, "cap": 8, "text": "juggles biscuits to distract the enemy"},
+			"quote": "Rule one: never look at the cookie jar. Rule two: you did not see me."
+		},
+		"dog_whisperer": {
+			"name": "The Dog Whisperer Next Door",
+			"teaches": ["dog_talk", "bubble_blowing", "snack_wisdom"],
+			"assist": {"kind": "heal", "base": 3, "per_strength": 6, "cap": 9, "text": "pats everyone with a warm and slightly damp cloth"},
+			"quote": "The dog says you owe him a biscuit. He is very specific."
+		},
+		"drill_nanny": {
+			"name": "Drill Nanny",
+			"teaches": ["wail_tuning", "diaper_aim", "sock_judo"],
+			"assist": {"kind": "damage", "base": 4, "per_strength": 8, "cap": 12, "text": "blows a whistle that makes the foe flinch"},
+			"quote": "Posture. Volume. Aim. In that order, and never blink."
+		},
+		"gossip_granny": {
+			"name": "Gossip Granny",
+			"teaches": ["snack_wisdom", "nap_tactics", "wail_tuning"],
+			"assist": {"kind": "heal", "base": 2, "per_strength": 8, "cap": 10, "text": "tells such a good story that everyone feels better"},
+			"quote": "I heard it from a pigeon, and the pigeon was never wrong."
+		}
+	},
+	"quest_goals": {
+		"feed_dog": {"event": "household_verb", "match": {"verb": "feed_dog"}, "min": 2, "max": 3, "text": "Feed the dog {n} times"},
+		"pet_dog": {"event": "household_verb", "match": {"verb": "pet_dog"}, "min": 2, "max": 4, "text": "Pet the dog {n} times"},
+		"hide": {"event": "household_verb", "match": {"verb": "hide"}, "min": 1, "max": 2, "text": "Hide from the grown-ups {n} times"},
+		"climb": {"event": "household_verb", "match": {"verb": "climb"}, "min": 1, "max": 3, "text": "Climb something that is not a ladder {n} times"},
+		"win": {"event": "battle_end", "match": {"outcome": "won"}, "min": 1, "max": 2, "text": "Win {n} fights"},
+		"choose": {"event": "story_choice", "match": {}, "min": 2, "max": 3, "text": "Make {n} choices you will regret later"},
+		"befriend": {"event": "friendship", "match": {}, "min": 1, "max": 1, "text": "Befriend {n} brand new someone"}
+	},
+	"quest_reasons": [
+		"so the pigeon keeps its secret",
+		"to keep the neighbour's gnome safe",
+		"before the soup goes off again",
+		"because the mentor lost a bet",
+		"so the old rocking chair is finally avenged",
+		"in time for the grand biscuit inspection"
+	],
+	"quest_rewards": {"tokens": [1, 2], "bond": 4}
+}

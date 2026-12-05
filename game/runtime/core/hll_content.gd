@@ -131,6 +131,7 @@ static func all_ui_texts() -> Dictionary:
 	var out: Dictionary = UI_TEXTS.duplicate()
 	out.merge(HllStageCatalogue.load_default().texts())
 	out.merge(HllElderConfig.load_default().texts())
+	out.merge(HllSocialData.load_default().catalogue())
 	return out
 
 
@@ -151,6 +152,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
+	problems.append_array(HllSocialData.load_default().problems)
 	problems.append_array(registry.check_locale(loaded.locale, all_ui_texts()))
 	return problems
 
