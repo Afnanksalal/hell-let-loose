@@ -85,23 +85,17 @@ func _print_summary(report: Dictionary) -> void:
 		)
 	var coop: Dictionary = report["coop"]
 	if not coop.has("error"):
-		print(
-			(
-				"BENCH coop players=%d seconds=%.1f host_sent=%d clients_received=%d "
-				+ (
-					"peak_window=%d battle=%s rounds=%d"
-					% [
-						coop["players"],
-						coop["seconds"],
-						coop["bytes_host_sent"],
-						coop["bytes_clients_received"],
-						coop["peak_window_bytes"],
-						coop["battle"]["outcome"],
-						coop["battle"]["rounds"],
-					]
-				)
-			)
-		)
+		var traffic := [
+			coop["players"],
+			coop["seconds"],
+			coop["bytes_host_sent"],
+			coop["bytes_clients_received"]
+		]
+		print("BENCH coop players=%d seconds=%.1f host_sent=%d clients_received=%d" % traffic)
+		var night := [
+			coop["peak_window_bytes"], coop["battle"]["outcome"], coop["battle"]["rounds"]
+		]
+		print("BENCH coop peak_window=%d battle=%s rounds=%d" % night)
 	var links: Dictionary = report["links"]
 	for name: String in links:
 		print(

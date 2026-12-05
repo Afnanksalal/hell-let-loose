@@ -15,6 +15,11 @@ const DAWN_SECONDS: float = 2.0
 const ACT_EVERY_MSEC: int = 400
 const FLAG_EVERY_MSEC: int = 1000
 const ROUND_TIMEOUT_MSEC: int = 4000
+## Pause before each round and between seats. A player takes longer than this to choose a
+## move and play its chart, so the busiest second of the run is not made smaller than a
+## real one by answering faster than a person can.
+const ROUND_GAP_SEC: float = 3.0
+const SEAT_GAP_SEC: float = 0.3
 const MAX_ROUNDS: int = 40
 ## The run is paced at 60 frames a second, as a player's game is; frame_ms is the time a frame
 ## took before that pause.
@@ -217,8 +222,12 @@ func _battle(clock: HllFakeClock, quick: bool) -> Dictionary:
 		var round_number := engine.round_number
 		clock.now_msec = engine.round_started_msec + 5000
 		var hits := HllNetFixture.hits_for(HllNetFixture.chart(engine))
+		if not quick:
+			await _play(ROUND_GAP_SEC, false)
 		for side in sides:
 			side.request_act(round_number, HllNetFixture.MOVE, HllNetFixture.ENEMY, hits)
+			if not quick:
+				await _play(SEAT_GAP_SEC, false)
 		var deadline := Time.get_ticks_msec() + ROUND_TIMEOUT_MSEC
 		while (
 			engine.round_number == round_number and engine.phase == HllBattleEngine.Phase.PLANNING
