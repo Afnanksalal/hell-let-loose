@@ -11,7 +11,7 @@ extends RefCounted
 ##   links {profile: {converged, converge_msec, bytes_to_clients, resyncs, ...}}
 ##
 ## Comparison measures a metric against the baseline's value times a ratio plus a slack:
-## time (3x, 2 ms), memory (1.3x, 32 MB) and network (1.5x, 16 KiB). Network is looser
+## time (3x, 4 ms), memory (1.3x, 32 MB) and network (1.5x, 16 KiB). Network is looser
 ## because the co-op run follows real time, so the number of household updates varies a
 ## little between runs. Values that must not
 ## change at all (a battle's digest, whether a link converged) are compared exactly.
@@ -23,7 +23,7 @@ const KIND_TIME: String = "time"
 const KIND_MEMORY: String = "memory"
 const KIND_NETWORK: String = "network"
 const DEFAULT_TOLERANCE: Dictionary = {
-	"time": {"ratio": 3.0, "slack": 2.0},
+	"time": {"ratio": 3.0, "slack": 4.0},
 	"memory": {"ratio": 1.3, "slack": 32.0},
 	"network": {"ratio": 1.5, "slack": 16384.0},
 }

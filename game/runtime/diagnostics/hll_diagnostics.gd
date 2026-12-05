@@ -11,6 +11,10 @@ var _logger: HllErrorLogger = null
 
 
 func _enter_tree() -> void:
+	if HllNotices.requested(OS.get_cmdline_user_args()):
+		print(HllNotices.engine_notice())
+		get_tree().quit.call_deferred()
+		return
 	build = HllBuildInfo.current()
 	var clock := Time.get_datetime_string_from_system(true).replace(":", "")
 	var started := reporter.start(build, "%s-%d" % [clock, OS.get_process_id()])
