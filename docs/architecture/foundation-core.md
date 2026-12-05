@@ -78,11 +78,11 @@ The result phase is where the morning report is shown and the day is saved. Dawn
 | `HllSave` | The host's campaign save, as the game calls it |
 | `HllPlayerData` | One player's name, looks and unlocks, in their own file |
 
-A file is `{"format": "hll.save", "version": 2, "kind": "campaign", "sha256": "...", "payload": "<JSON text>"}`. The checksum covers the payload text exactly as written.
+A file is `{"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...", "payload": "<JSON text>"}`. The checksum covers the payload text exactly as written.
 
 | Kind | Owner | Path | Holds |
 | --- | --- | --- | --- |
-| `campaign` | The host (or solo player) | `user://save_v1.json`, `user://save_coop_v1.json` | Campaign qualities and journal, both memories, item ledger |
+| `campaign` | The host (or solo player) | `user://save_v1.json`, `user://save_coop_v1.json` | Campaign qualities and journal, both memories, item ledger, household |
 | `player` | One player on their own machine | `user://player_v1.json` | Name, onesie and skin colour, unlocked cosmetic ids |
 
 The two kinds have different schemas and a file of one kind is refused as the other (`WRONG_KIND`). A co-op client never writes the host campaign.
@@ -103,7 +103,7 @@ A write encodes and validates first, writes `<path>.tmp`, reads it back, keeps a
 
 ### Migration
 
-`HllSaveCodec.CURRENT_VERSION` is 2. A migration is `register_migration(from_version, step)`; the step receives a copy of the payload and returns the payload for the next version, or anything else to fail. Steps run in order until the current version, then the schema of the current version applies. Version 1 files (no envelope) migrate to version 2 by gaining an empty item ledger. To change the format: raise `CURRENT_VERSION`, register the step from the old version, update the schema and add a fixture file of the old version to the tests.
+`HllSaveCodec.CURRENT_VERSION` is 3. A migration is `register_migration(from_version, step)`; the step receives a copy of the payload and returns the payload for the next version, or anything else to fail. Steps run in order until the current version, then the schema of the current version applies. Version 1 files (no envelope) migrate to version 2 by gaining an empty item ledger. Version 2 files migrate to version 3 by gaining the household of a game that has not started (needs, suspicion, powers and escape state, see [household engine](../gameplay/household-engine.md)); the game starts a new household when the saved one does not match its party. To change the format: raise `CURRENT_VERSION`, register the step from the old version, update the schema and add a fixture file of the old version to the tests.
 
 ## Tests
 

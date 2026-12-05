@@ -15,3 +15,5 @@ Parents follow household routines such as cooking, cleaning, working and checkin
 Stealth should be readable. Patrols, hiding places and distractions need clear feedback, with near misses and slapstick mistakes providing much of the comedy. Parents remain caring adults responding to what they can see.
 
 At sunset, a monitor, sleeping parent, dog or babysitter can complicate an escape. Friends who get out early can return to help. What happened during the day should explain why an escape is easy or difficult.
+
+The prototype rules for needs, supervision, powers and the escape are in the [household engine](household-engine.md).
