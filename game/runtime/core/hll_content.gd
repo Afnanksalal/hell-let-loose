@@ -26,6 +26,10 @@ const UI_TEXTS: Dictionary = {
 	"battle.intent.self": "%s on itself",
 	"battle.intent.surge": "%s: hits everyone. A team combo staggers it.",
 	"battle.intent.staggered": "%s is staggered",
+	"settings.subtitle_size": "Subtitle size",
+	"settings.size_value": "%d%%",
+	"settings.subtitle_contrast": "High-contrast subtitles",
+	"settings.subtitle_sample": "Narration looks like this.",
 }
 
 static var _shared: HllRegistry = null

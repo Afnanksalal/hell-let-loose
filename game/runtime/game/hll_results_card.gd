@@ -66,6 +66,7 @@ func show_summary(summary: Dictionary, narration: String, button_text: String = 
 	next_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next_button.pressed.connect(next_day_pressed.emit)
 	column.add_child(next_button)
+	next_button.grab_focus.call_deferred()
 	_panel.reset_size.call_deferred()
 	_pop.call_deferred()
 

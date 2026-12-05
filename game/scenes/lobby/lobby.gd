@@ -59,6 +59,7 @@ func _ready() -> void:
 	net.lobby_state_changed.connect(func(_state: int) -> void: _refresh_peers())
 	net.state_event.connect(_on_state_event)
 	_refresh_peers()
+	_host_button.grab_focus.call_deferred()
 
 
 ## Shown in the status banner, e.g. after the host disappears.

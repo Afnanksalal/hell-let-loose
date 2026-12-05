@@ -1,0 +1,183 @@
+{
+	"build": {
+		"build_id": "0.1.0+ea62c51bd",
+		"commit": "ea62c51bd711abf7a935f5f85e3b7c24db640b53",
+		"debug": true,
+		"godot": "4.7.2-stable (official)",
+		"platform": "Windows",
+		"renderer": "gl_compatibility",
+		"version": "0.1.0"
+	},
+	"coop": {
+		"battle": {
+			"digest": "4047956779",
+			"events": 113,
+			"finished": true,
+			"outcome": "won",
+			"rounds": 4
+		},
+		"bytes_by_phase": {
+			"dawn": 63936,
+			"day": 497937,
+			"night": 767464,
+			"result": 18998,
+			"sunset": 56730
+		},
+		"bytes_clients_received": 1365748,
+		"bytes_host_received": 39309,
+		"bytes_host_sent": 1365748,
+		"client_download_bps": 13999.0569905699,
+		"frame_ms": {
+			"max": 11.223,
+			"mean": 0.8907140562249,
+			"p50": 0.577,
+			"p95": 2.287,
+			"p99": 7.385
+		},
+		"frames": 1245,
+		"host_upload_bps": 41997.1709717097,
+		"peak_window_bytes": 94479,
+		"players": 4,
+		"replica_changes": 36,
+		"requests_accepted": 91,
+		"requests_rejected": 0,
+		"seconds": 32.52
+	},
+	"format": "hll.benchmark",
+	"headless": true,
+	"links": {
+		"bad": {
+			"bytes_to_clients": 352844,
+			"bytes_to_host": 1852,
+			"converge_msec": 2890,
+			"converged": true,
+			"divergences": 8,
+			"dropped": 19,
+			"duplicated": 6,
+			"messages": 244,
+			"resyncs": 19,
+			"update_ms": {
+				"max": 2890.0,
+				"mean": 550.857142857143,
+				"p50": 310.0,
+				"p95": 2240.0,
+				"p99": 2580.0
+			},
+			"updates": 36
+		},
+		"good": {
+			"bytes_to_clients": 309468,
+			"bytes_to_host": 252,
+			"converge_msec": 50,
+			"converged": true,
+			"divergences": 0,
+			"dropped": 0,
+			"duplicated": 0,
+			"messages": 213,
+			"resyncs": 3,
+			"update_ms": {
+				"max": 50.0,
+				"mean": 48.4761904761905,
+				"p50": 50.0,
+				"p95": 50.0,
+				"p99": 50.0
+			},
+			"updates": 36
+		},
+		"poor": {
+			"bytes_to_clients": 342084,
+			"bytes_to_host": 1052,
+			"converge_msec": 1810,
+			"converged": true,
+			"divergences": 2,
+			"dropped": 9,
+			"duplicated": 2,
+			"messages": 229,
+			"resyncs": 11,
+			"update_ms": {
+				"max": 1810.0,
+				"mean": 259.238095238095,
+				"p50": 150.0,
+				"p95": 1090.0,
+				"p99": 1780.0
+			},
+			"updates": 36
+		}
+	},
+	"machine": {
+		"cpu": "AMD Ryzen 5 5600H with Radeon Graphics",
+		"display_driver": "headless",
+		"gpu": "",
+		"gpu_driver": "",
+		"gpu_vendor": "",
+		"is_reference_gpu": false,
+		"logical_cores": 12,
+		"os": "Windows 10.0.26300",
+		"ram_mb": 15714,
+		"rendering_driver": "opengl3"
+	},
+	"quick": false,
+	"scenes": {
+		"day_house": {
+			"frame_ms": {
+				"max": 0.211,
+				"mean": 0.0968791666666668,
+				"p50": 0.092,
+				"p95": 0.14,
+				"p99": 0.168
+			},
+			"frames": 240,
+			"nodes": 124,
+			"objects": 2298,
+			"scene_nodes": 97,
+			"static_mb": 93.5646810531616,
+			"video_mb": 0.0
+		},
+		"lobby": {
+			"frame_ms": {
+				"max": 0.016,
+				"mean": 0.00483333333333333,
+				"p50": 0.005,
+				"p95": 0.005,
+				"p99": 0.006
+			},
+			"frames": 240,
+			"nodes": 49,
+			"objects": 2057,
+			"scene_nodes": 24,
+			"static_mb": 67.0546178817749,
+			"video_mb": 0.0
+		},
+		"night_battle": {
+			"frame_ms": {
+				"max": 7.481,
+				"mean": 0.433341666666667,
+				"p50": 0.381,
+				"p95": 0.589,
+				"p99": 1.232
+			},
+			"frames": 240,
+			"nodes": 38,
+			"objects": 2287,
+			"scene_nodes": 13,
+			"static_mb": 116.074410438538,
+			"video_mb": 0.0
+		},
+		"title": {
+			"frame_ms": {
+				"max": 0.199,
+				"mean": 0.0776791666666667,
+				"p50": 0.073,
+				"p95": 0.087,
+				"p99": 0.177
+			},
+			"frames": 240,
+			"nodes": 64,
+			"objects": 2041,
+			"scene_nodes": 37,
+			"static_mb": 65.1602544784546,
+			"video_mb": 0.0
+		}
+	},
+	"schema": 1
+}

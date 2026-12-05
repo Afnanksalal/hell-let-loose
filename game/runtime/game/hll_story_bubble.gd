@@ -123,8 +123,21 @@ func show_story(
 	_locked = false
 	visible = true
 	_wait_note.visible = false
-	var ink := Palette.UI_TEXT_NIGHT if night else Palette.UI_TEXT
-	_panel.add_theme_stylebox_override("panel", _bubble_box(night))
+	var high := HllSettings.subtitle_high_contrast
+	var ink := HllSubtitleStyle.text_color(night, high)
+	var scale := HllSettings.subtitle_scale
+	_text.add_theme_font_size_override(
+		"normal_font_size", HllSubtitleStyle.font_size(HllSubtitleStyle.BASE_FONT_SIZE, scale)
+	)
+	_text.add_theme_font_size_override(
+		"bold_font_size", HllSubtitleStyle.font_size(HllSubtitleStyle.BASE_FONT_SIZE, scale)
+	)
+	_text.add_theme_font_size_override(
+		"italics_font_size", HllSubtitleStyle.font_size(HllSubtitleStyle.BASE_ITALIC_SIZE, scale)
+	)
+	_panel.add_theme_stylebox_override(
+		"panel", HllSubtitleStyle.high_contrast_box() if high else _bubble_box(night)
+	)
 	_portrait_frame.add_theme_stylebox_override("panel", _frame_box(night))
 	_set_speaker(speaker)
 	for color_name in ["default_color", "font_selected_color"]:
@@ -183,6 +196,8 @@ func _reveal_choices() -> void:
 		return
 	_choices.visible = true
 	_panel.reset_size.call_deferred()
+	if not buttons.is_empty():
+		buttons[0].grab_focus()
 	if instant:
 		return
 	for i in buttons.size():
