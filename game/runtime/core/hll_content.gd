@@ -46,6 +46,7 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_CLUE, CLUE_DIR)
 	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
+	HllItemContent.scan_into(registry)
 	return registry
 
 
@@ -68,6 +69,7 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_CLUE, &"HllClue", _clue_refs, _clue_texts)
 	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
+	HllItemContent.declare_into(registry)
 	return registry
 
 
@@ -96,7 +98,9 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
-	problems.append_array(registry.check_locale(loaded.locale, UI_TEXTS))
+	var extra := UI_TEXTS.duplicate()
+	extra.merge(HllItemContent.extra_texts())
+	problems.append_array(registry.check_locale(loaded.locale, extra))
 	return problems
 
 
@@ -105,6 +109,7 @@ static func base_catalogue_json(registry: HllRegistry) -> String:
 	var locale := HllLocale.new()
 	var strings := registry.source_texts()
 	strings.merge(UI_TEXTS)
+	strings.merge(HllItemContent.extra_texts())
 	locale.set_strings(HllLocale.BASE_LANGUAGE, strings)
 	return locale.to_json()
 
@@ -185,6 +190,8 @@ static func _combo_refs(resource: Resource) -> Array[Dictionary]:
 static func _combo_texts(resource: Resource) -> Dictionary:
 	var combo := resource as HllCombo
 	return {"name": combo.display_name, "flavor": combo.flavor}
+
+
 static func _clue_refs(resource: Resource) -> Array[Dictionary]:
 	var clue := resource as HllClue
 	var out: Array[Dictionary] = []
