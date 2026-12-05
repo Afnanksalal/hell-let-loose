@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Save and load of the solo campaign, and the hit log the session validates.
+## Save and load of the solo campaign, and the hit log a battle accepts.
 
 const PATH := "user://test_save.json"
 
@@ -41,14 +41,13 @@ func test_missing_or_broken_save_loads_nothing() -> void:
 	assert_bool(HllSave.load_game(PATH).is_empty()).is_true()
 
 
-func test_chart_run_hit_log_passes_session_validation() -> void:
+func test_chart_run_hit_log_passes_the_battle_check() -> void:
 	var chart := [{"beat": 0.0, "lane": 0}, {"beat": 0.0, "lane": 1}, {"beat": 1.0, "lane": 2}]
 	var run := HllChartRun.new(chart, 0.5, 4.0)
 	run.press(0, run.times[0])
 	run.update(run.times[2] + 1.0)
 	var hits := run.hit_log()
-	var accuracy := float(run.result()["accuracy"])
-	assert_str(HllSession.validate_score(3, accuracy, hits)).is_equal("")
+	assert_str(HllNetBattle.check_hits(chart, hits, 60.0)).is_equal("")
 
 
 func test_short_move_charts_are_topped_up_from_the_track() -> void:

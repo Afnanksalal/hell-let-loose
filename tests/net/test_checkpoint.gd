@@ -259,14 +259,15 @@ func test_a_phase_domain_with_wrong_values_is_refused() -> void:
 	assert_str(HllSchema.validate(out_of_range, spec)).is_not_empty()
 
 
-func test_a_flood_of_scores_is_rate_limited() -> void:
+func test_a_flood_of_battle_actions_is_rate_limited() -> void:
 	var rig := _rig(1)
 	assert_bool(await rig.connect_all()).is_true()
 	rig.host_net.rate = HllRateLimiter.new(3.0, 0.0)
-	rig.host_session.begin_turn(1, 2)
 	var client: HllNet = rig.client_nets[0]
+	var battle := HllNetBattle.new(client, func() -> int: return 0)
+	assert_str(battle.attach()).is_empty()
 	for i in 20:
-		rig.client_sessions[0].rpc_id(1, "_srv_score", 1, 2.0, [])
+		battle.request_act(1, &"diaper_bomb", &"sock_monster", [])
 	(
 		assert_bool(
 			await rig.wait_until(

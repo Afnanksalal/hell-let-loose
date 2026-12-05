@@ -117,13 +117,15 @@ func _hook_logging() -> void:
 			if kind == &"cheer":
 				print("COOP cheer bonus=%.3f" % float(payload.get("bonus", 0.0)))
 	)
-	Session.score_accepted.connect(
-		func(turn: int, peer: int, acc: float) -> void:
-			print("COOP score turn=%d peer=%d acc=%.3f" % [turn, peer, acc])
-	)
-	Session.score_rejected.connect(
-		func(turn: int, peer: int, why: String) -> void:
-			print("COOP score_rejected turn=%d peer=%d reason=%s" % [turn, peer, why])
+	Net.state_event.connect(
+		func(kind: StringName, payload: Dictionary) -> void:
+			if kind == HllNetBattle.KIND:
+				print(
+					(
+						"COOP act pid=%d seat=%s acc=%.3f"
+						% [payload["pid"], payload["seat"], float(payload["accuracy"])]
+					)
+				)
 	)
 	Net.action_rejected.connect(
 		func(kind: StringName, why: String) -> void:
