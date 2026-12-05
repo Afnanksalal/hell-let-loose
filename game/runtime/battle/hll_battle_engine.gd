@@ -171,34 +171,16 @@ func submit(
 	crit: bool,
 	now_msec: int
 ) -> HllBattleReceipt:
-	if phase != HllBattleEngine.Phase.PLANNING:
-		return HllBattleReceipt.reject(REJECT_WRONG_PHASE)
+	var refusal := _who_may_act(actor_id, round_in, now_msec)
+	if refusal == &"":
+		refusal = _what_may_be_done(actor_id, move_id, target_id, accuracy, defense_accuracy, crit)
+	if refusal == &"" and accuracy > 0.0:
+		var move: HllMove = _moves[move_id]
+		if now_msec - round_started_msec < int(move.length_beats * BEAT_MSEC):
+			refusal = REJECT_TOO_EARLY
+	if refusal != &"":
+		return HllBattleReceipt.reject(refusal)
 	var member := fighter(actor_id)
-	if member == null or member.side != &"party":
-		return HllBattleReceipt.reject(REJECT_UNKNOWN_ACTOR)
-	if round_in < round_number:
-		return HllBattleReceipt.reject(REJECT_STALE_ROUND)
-	if round_in > round_number:
-		return HllBattleReceipt.reject(REJECT_FUTURE_ROUND)
-	if now_msec < round_started_msec:
-		return HllBattleReceipt.reject(REJECT_BAD_CLOCK)
-	if now_msec > round_deadline_msec:
-		return HllBattleReceipt.reject(REJECT_LATE)
-	if member.downed:
-		return HllBattleReceipt.reject(REJECT_DOWNED)
-	if _pending.has(actor_id):
-		return HllBattleReceipt.reject(REJECT_DUPLICATE)
-	if not legal_moves(actor_id).has(move_id):
-		return HllBattleReceipt.reject(REJECT_ILLEGAL_MOVE)
-	if not legal_targets(actor_id, move_id).has(target_id):
-		return HllBattleReceipt.reject(REJECT_BAD_TARGET)
-	if not _valid_accuracy(accuracy) or not _valid_accuracy(defense_accuracy):
-		return HllBattleReceipt.reject(REJECT_BAD_ACCURACY)
-	if crit and accuracy < CRIT_MIN_ACCURACY:
-		return HllBattleReceipt.reject(REJECT_BAD_ACCURACY)
-	var move: HllMove = _moves[move_id]
-	if accuracy > 0.0 and now_msec - round_started_msec < int(move.length_beats * BEAT_MSEC):
-		return HllBattleReceipt.reject(REJECT_TOO_EARLY)
 	var action := HllBattleAction.new()
 	action.actor_id = actor_id
 	action.move_id = move_id
@@ -214,6 +196,50 @@ func submit(
 		_emit(&"returned", actor_id, actor_id, 0, &"")
 	_emit(&"action_accepted", actor_id, target_id, roundi(accuracy * 100.0), move_id)
 	return HllBattleReceipt.ok()
+
+
+## Why `actor_id` may not act in round `round_in` at `now_msec`, or &"".
+func _who_may_act(actor_id: StringName, round_in: int, now_msec: int) -> StringName:
+	var member := fighter(actor_id)
+	var code: StringName = &""
+	if phase != HllBattleEngine.Phase.PLANNING:
+		code = REJECT_WRONG_PHASE
+	elif member == null or member.side != &"party":
+		code = REJECT_UNKNOWN_ACTOR
+	elif round_in < round_number:
+		code = REJECT_STALE_ROUND
+	elif round_in > round_number:
+		code = REJECT_FUTURE_ROUND
+	elif now_msec < round_started_msec:
+		code = REJECT_BAD_CLOCK
+	elif now_msec > round_deadline_msec:
+		code = REJECT_LATE
+	elif member.downed:
+		code = REJECT_DOWNED
+	elif _pending.has(actor_id):
+		code = REJECT_DUPLICATE
+	return code
+
+
+## Why the action itself is not allowed (move, target, accuracies), or &"".
+func _what_may_be_done(
+	actor_id: StringName,
+	move_id: StringName,
+	target_id: StringName,
+	accuracy: float,
+	defense_accuracy: float,
+	crit: bool
+) -> StringName:
+	var code: StringName = &""
+	if not legal_moves(actor_id).has(move_id):
+		code = REJECT_ILLEGAL_MOVE
+	elif not legal_targets(actor_id, move_id).has(target_id):
+		code = REJECT_BAD_TARGET
+	elif not _valid_accuracy(accuracy) or not _valid_accuracy(defense_accuracy):
+		code = REJECT_BAD_ACCURACY
+	elif crit and accuracy < CRIT_MIN_ACCURACY:
+		code = REJECT_BAD_ACCURACY
+	return code
 
 
 ## Advances the host clock. Resolves the round when every expected member has
@@ -658,14 +684,34 @@ func _validate_setup(
 ) -> StringName:
 	if party.size() < MIN_PARTY or party.size() > MAX_PARTY:
 		return ERR_PARTY_SIZE
-	if enemy == null or enemy.id == &"" or enemy.hp < 1 or enemy.hp > MAX_HP:
-		return ERR_BAD_ENEMY
-	if enemy.moves.is_empty() or enemy.surge_every == 1 or enemy.surge_every < 0:
-		return ERR_BAD_ENEMY
-	if enemy.surge_every > 0 and (enemy.surge_power < 1 or enemy.surge_name == ""):
-		return ERR_BAD_ENEMY
-	if enemy.guard_mult <= 0.0 or enemy.guard_mult > 1.0 or enemy.guard_break_rounds < 1:
-		return ERR_BAD_ENEMY
+	var problem := _enemy_problem(enemy)
+	if problem == &"":
+		problem = _seats_problem(party, enemy, moves)
+	if problem == &"":
+		problem = _content_problem(enemy, moves, statuses, combos)
+	return problem
+
+
+func _enemy_problem(enemy: HllEnemy) -> StringName:
+	var bad: bool = (
+		enemy == null
+		or enemy.id == &""
+		or enemy.hp < 1
+		or enemy.hp > MAX_HP
+		or enemy.moves.is_empty()
+		or enemy.surge_every == 1
+		or enemy.surge_every < 0
+		or (enemy.surge_every > 0 and (enemy.surge_power < 1 or enemy.surge_name == ""))
+		or enemy.guard_mult <= 0.0
+		or enemy.guard_mult > 1.0
+		or enemy.guard_break_rounds < 1
+	)
+	return ERR_BAD_ENEMY if bad else &""
+
+
+func _seats_problem(
+	party: Array[HllBattleParticipant], enemy: HllEnemy, moves: Dictionary
+) -> StringName:
 	var seen: Dictionary = {}
 	for seat in party:
 		if seat.id == &"" or seat.id == enemy.id or seat.max_hp < 1 or seat.max_hp > MAX_HP:
@@ -678,6 +724,12 @@ func _validate_setup(
 		for move_id in seat.move_ids:
 			if not moves.has(move_id):
 				return ERR_UNKNOWN_MOVE
+	return &""
+
+
+func _content_problem(
+	enemy: HllEnemy, moves: Dictionary, statuses: Dictionary, combos: Array[HllCombo]
+) -> StringName:
 	for enemy_move in enemy.moves:
 		if not moves.has(enemy_move.id):
 			return ERR_UNKNOWN_MOVE
