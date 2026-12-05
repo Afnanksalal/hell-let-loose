@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"spooked"
+display_name = "Spooked"
+icon_text = "BOO"
+turns = 3
+per_turn_damage = 3
+per_turn_heal = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.4
+flavor = "Jumpy and exposed. Takes extra damage."

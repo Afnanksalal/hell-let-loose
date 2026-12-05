@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"rattle_rush"
+display_name = "Rattle Rush"
+kind = 2
+power = 0
+status_id = &"hyped"
+status_chance = 1.0
+target = 2
+chart = [{"beat": 0.0, "lane": 0}, {"beat": 0.5, "lane": 1}, {"beat": 1.0, "lane": 2}, {"beat": 1.5, "lane": 3}, {"beat": 2.0, "lane": 3}, {"beat": 2.5, "lane": 2}, {"beat": 3.0, "lane": 1}, {"beat": 3.5, "lane": 0}, {"beat": 4.0, "lane": 0}, {"beat": 4.5, "lane": 2}, {"beat": 5.0, "lane": 1}, {"beat": 5.5, "lane": 3}]
+length_beats = 8.0
+flavor = "Shake it faster. Then even faster. Sugar is not required."
