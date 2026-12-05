@@ -104,8 +104,8 @@ func test_phase_advances_when_everyone_is_ready() -> void:
 	assert_bool(await rig.wait_until(func() -> bool: return phases.has(Phase.Id.BEDTIME))).is_true()
 	assert_int(rig.host_session.phase).is_equal(Phase.Id.BEDTIME)
 	assert_bool(rig.host_net.all_ready()).is_false()
-	# Walk the rest of the loop: the day index rises when MORNING wraps to DAY.
-	for i in 3:
+	# Walk the rest of the loop: the day index rises when RESULT wraps to DAY.
+	for i in 4:
 		rig.host_session.advance()
 	assert_int(rig.host_session.phase).is_equal(Phase.Id.DAY)
 	assert_bool(await rig.wait_until(func() -> bool: return client.state.day_index == 1)).is_true()

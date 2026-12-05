@@ -4,9 +4,11 @@ extends Node
 ##
 ## Node name must be the same on every peer (use "Session"). Call `setup(net)` first.
 ##
-## Phases follow Phase.Id. The host advances when every peer is ready or when the
-## optional phase timer runs out, and broadcasts the change. `day_index` lives on the
-## CampaignState and rises each time MORNING wraps to DAY.
+## Phases follow Phase.Id and live in `machine`, an HllPhaseMachine, which validates every
+## move. The host advances when every peer is ready or when the optional phase timer
+## runs out, and broadcasts the change. A timer that fires after the phase has already
+## moved on is a duplicate and changes nothing. `day_index` lives on the CampaignState
+## and rises each time RESULT wraps to DAY.
 ##
 ## Rhythm scores: the host opens a turn with `begin_turn(turn_id, note_count)`. Each peer
 ## sends `submit_score(turn_id, accuracy, hit_log)`. A hit_log has one entry per note, in
@@ -37,14 +39,21 @@ const MAX_NOTES: int = 512
 const HOST_LOST_MESSAGE: String = "The host left the game. Back to the lobby."
 
 var net: HllNet
-var phase: Phase.Id = Phase.Id.DAY
-var running: bool = false
+var machine: HllPhaseMachine = HllPhaseMachine.new()
+var phase: Phase.Id:
+	get:
+		return machine.phase
+var running: bool:
+	get:
+		return machine.running
 ## Seconds before the host force-advances a phase. 0 disables the timer.
 var phase_time_limit: float = 0.0
 ## Host only. Called as `score_modifier.call(scores, perfect)`; see the cheer hook above.
 var score_modifier: Callable = Callable()
 
 var _timer: Timer
+## The machine serial the running timer was started for.
+var _timer_serial: int = 0
 ## turn_id -> {"notes": int, "expected": Array, "scores": Dictionary, "open": bool}
 var _turns: Dictionary = {}
 
@@ -52,8 +61,9 @@ var _turns: Dictionary = {}
 func _ready() -> void:
 	_timer = Timer.new()
 	_timer.one_shot = true
-	_timer.timeout.connect(advance)
+	_timer.timeout.connect(_on_timer)
 	add_child(_timer)
+	machine.phase_changed.connect(_on_machine_changed)
 
 
 func setup(p_net: HllNet) -> void:
@@ -62,6 +72,7 @@ func setup(p_net: HllNet) -> void:
 	net.peer_joined.connect(_on_peer_joined)
 	net.peer_left.connect(_on_peer_left)
 	net.host_lost.connect(_on_host_lost)
+	net.connected.connect(_on_connected)
 	net.state_event.connect(_on_state_event)
 
 
@@ -73,20 +84,16 @@ func day_index() -> int:
 func start() -> void:
 	if not net.is_host():
 		return
-	running = true
 	_turns.clear()
 	net.clear_ready()
-	_set_phase(Phase.Id.DAY, 0)
+	machine.start(0)
 
 
 ## Host only: move to the next phase now.
 func advance() -> void:
-	if not net.is_host() or not running:
+	if not net.is_host():
 		return
-	var next := Phase.next(phase)
-	var day: int = net.state.day_index + (1 if next == Phase.Id.DAY else 0)
-	net.clear_ready()
-	_set_phase(next, day)
+	machine.advance()
 
 
 # ---------------------------------------------------------------- scores
@@ -192,24 +199,34 @@ static func _is_number(value: Variant) -> bool:
 	return value is float or value is int
 
 
-func _set_phase(next: Phase.Id, day: int) -> void:
-	phase = next
+## The machine moved (or, on a client, the host told it to).
+func _on_machine_changed(_from: Phase.Id, to: Phase.Id, day: int) -> void:
 	net.state.day_index = day
-	phase_changed.emit(phase)
+	if not net.is_host():
+		phase_changed.emit(to)
+		return
+	net.clear_ready()
+	phase_changed.emit(to)
 	if net.has_remote():
-		rpc("_cl_phase", int(phase), day)
+		rpc("_cl_phase", int(to), day)
 	_timer.stop()
 	if phase_time_limit > 0.0:
+		_timer_serial = machine.serial
 		_timer.start(phase_time_limit)
 
 
+func _on_timer() -> void:
+	if net.is_host():
+		machine.advance(_timer_serial)
+
+
 func _check_ready() -> void:
-	if net.is_host() and running and net.all_ready():
+	if net.is_host() and machine.running and net.all_ready():
 		advance()
 
 
 func _on_peer_joined(id: int) -> void:
-	if net.is_host() and running and id != HllNet.HOST_ID:
+	if net.is_host() and machine.running and id != HllNet.HOST_ID:
 		rpc_id(id, "_cl_phase", int(phase), net.state.day_index)
 
 
@@ -223,9 +240,13 @@ func _on_peer_left(id: int) -> void:
 			_try_resolve(turn_id)
 
 
+## A new connection starts a new run, so a stale phase from an earlier game cannot hide the host's.
+func _on_connected() -> void:
+	machine.reset()
+
+
 func _on_host_lost() -> void:
-	running = false
-	phase = Phase.Id.DAY
+	machine.reset()
 	_turns.clear()
 	_timer.stop()
 	returned_to_lobby.emit(HOST_LOST_MESSAGE)
@@ -289,14 +310,8 @@ func _srv_score(turn_id: Variant, accuracy: Variant, hit_log: Variant) -> void:
 
 @rpc("authority", "call_remote", "reliable")
 func _cl_phase(raw_phase: Variant, day: Variant) -> void:
-	if net.mode != HllNet.Mode.CLIENT or not raw_phase is int or not day is int:
-		return
-	if raw_phase < 0 or raw_phase >= Phase.ORDER.size() or day < 0:
-		return
-	running = true
-	phase = raw_phase as Phase.Id
-	net.state.day_index = day
-	phase_changed.emit(phase)
+	if net.mode == HllNet.Mode.CLIENT:
+		machine.sync(raw_phase, day)
 
 
 @rpc("authority", "call_remote", "reliable")

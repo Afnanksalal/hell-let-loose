@@ -24,8 +24,9 @@ const BATTLE_SCENE: PackedScene = preload("res://game/scenes/battle/battle.tscn"
 const LOBBY_SCENE: PackedScene = preload("res://game/scenes/lobby/lobby.tscn")
 const THEME: Theme = preload("res://game/ui/theme/hll_theme.tres")
 const DEFAULT_ENEMY: StringName = &"sock_monster"
-const PHASE_CARDS: Array[String] = ["day", "bedtime", "night", "morning"]
-const PHASE_TITLES: Array[String] = ["TROUBLE TIME", "BEDTIME", "NIGHT SHIFT", "MORNING"]
+## One entry per Phase.Id. The result phase reuses the morning card.
+const PHASE_CARDS: Array[String] = ["day", "bedtime", "night", "morning", "morning"]
+const PHASE_TITLES: Array[String] = ["TROUBLE TIME", "BEDTIME", "NIGHT SHIFT", "MORNING", "RESULTS"]
 const END_BANNER_SEC := 1.6
 ## Quality changes a client may ask the host to make for it, from its own house.
 const RELAYED_KEYS: Array[StringName] = [
@@ -77,6 +78,11 @@ var _decay_clock: float = 0.0
 ## peer id -> msec of its last accepted decay report (host).
 var _decay_at: Dictionary = {}
 var _autoplay: HllAutoplay
+## Solo only: the authoritative phase. A co-op game uses Session.machine instead.
+## The solo campaign keeps its own day counter, so the machine does not count days.
+var _solo: HllPhaseMachine = HllPhaseMachine.new(false)
+## The serial of the phase now running; `_phase_done` is only valid against it.
+var _phase_serial: int = 0
 
 
 func _ready() -> void:
@@ -290,6 +296,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		memory = saved["memory"]
 		habits = saved["habits"]
 		party = HllLoopRules.party_solo()
+	_phase_serial = _solo.start(campaign.day_index).serial
 	_enter_phase(Phase.Id.DAY)
 
 
@@ -334,7 +341,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 		Phase.Id.NIGHT:
 			_build_backdrop(true)
 			Audio.switch_day_night(true)
-		Phase.Id.MORNING:
+		Phase.Id.MORNING, Phase.Id.RESULT:
 			_build_backdrop(false)
 			Audio.switch_day_night(false)
 	if household != null:
@@ -344,7 +351,8 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 func _run_phase(current: Phase.Id, epoch: int) -> void:
 	if current == Phase.Id.MORNING:
 		_night_result = _night_label()
-	await _run_story(current, epoch)
+	if current != Phase.Id.RESULT:
+		await _run_story(current, epoch)
 	if phase != current or epoch != _epoch:
 		return
 	match current:
@@ -358,9 +366,12 @@ func _run_phase(current: Phase.Id, epoch: int) -> void:
 			if is_authority():
 				_announce_battle()
 		Phase.Id.MORNING:
+			_phase_done()
+		Phase.Id.RESULT:
 			_finish_morning()
 
 
+## The running phase is over. A repeated call for the same phase changes nothing.
 func _phase_done() -> void:
 	if coop:
 		bubble.show_waiting(true)
@@ -369,6 +380,10 @@ func _phase_done() -> void:
 	var next := Phase.next(phase)
 	if phase == Phase.Id.BEDTIME and campaign.has_flag(&"bedtime_caught"):
 		next = Phase.Id.MORNING
+	var moved := _solo.request(next, _phase_serial)
+	if not moved.applied():
+		return
+	_phase_serial = moved.serial
 	_enter_phase(next)
 
 
@@ -384,6 +399,7 @@ func _night_label() -> String:
 func _reset_world() -> void:
 	close_pause()
 	_epoch += 1
+	_solo.interrupt(&"abandoned")
 	Session.score_modifier = Callable()
 	_free_scene()
 	for node: Node in [title, _lobby]:

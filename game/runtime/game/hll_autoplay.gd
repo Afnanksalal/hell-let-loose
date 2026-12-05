@@ -211,7 +211,7 @@ func _process(_delta: float) -> void:
 			_drive_bedtime()
 		Phase.Id.NIGHT:
 			_drive_night()
-		Phase.Id.MORNING:
+		Phase.Id.MORNING, Phase.Id.RESULT:
 			_drive_morning()
 
 

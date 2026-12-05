@@ -133,6 +133,8 @@ func _on_choice(index: int) -> void:
 
 func _next_phase() -> void:
 	_phase = Phase.next(_phase)
+	if _phase == Phase.Id.RESULT:
+		_phase = Phase.next(_phase)  # the result phase carries no storylets
 	if _phase == Phase.Id.DAY:
 		_state.day_index += 1
 	_draw_storylet()
