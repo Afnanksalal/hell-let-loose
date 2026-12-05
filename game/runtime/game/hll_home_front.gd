@@ -17,6 +17,10 @@ extends RefCounted
 ## The household is mirrored into the campaign (suspicion, flags, cookies) after each
 ## change, so the story keeps reading the campaign as before.
 
+## The household accepted a verb for a baby (not a claim of being seen). The game turns it into
+## a memory (HllGrowthFront.note_verb).
+signal verb_accepted(verb: StringName, baby: StringName)
+
 const ACT_KIND: StringName = &"house_act"
 const SEEN_KIND: StringName = &"house_seen"
 const BEDTIME_KIND: StringName = &"bedtime_result"
@@ -43,6 +47,8 @@ var coop: bool = false
 var actor: StringName = &""
 ## The link of this peer's house scene.
 var link: HllHouseLink
+## The household's equipment, set on the engine after every setup (carry_extra, night_sight).
+var progress: HllCampaignProgress
 
 var _net: HllNet
 var _campaign: CampaignState
@@ -90,6 +96,7 @@ func begin(
 		if refused.is_empty() and not _follows(p_campaign.day_index):
 			refused = "the saved household is from another day"
 			host.setup(p_campaign.rng_seed, babies)
+	host.engine.progress = progress
 	if saved.is_empty() or not refused.is_empty():
 		host.engine.day = p_campaign.day_index
 	_local = HllLocalHouse.new(host, actor, _changed)
@@ -197,6 +204,7 @@ func catch_up(phase: Phase.Id, day: int) -> void:
 	var babies := host.babies()
 	var problem := host.setup(_campaign.rng_seed, babies)
 	assert(problem.is_empty(), problem)
+	host.engine.progress = progress
 	host.engine.day = day
 	for step: Phase.Id in Phase.CYCLE:
 		if step == phase:
@@ -215,10 +223,12 @@ func catch_up(phase: Phase.Id, day: int) -> void:
 
 ## Something the household did for one of the babies: the campaign follows it, and feeding
 ## or petting the dog is practising the dog habit.
-func _changed(verb: StringName, result: HllHouseholdResult) -> void:
+func _changed(verb: StringName, result: HllHouseholdResult, baby: StringName = &"") -> void:
 	host.engine.mirror_to(_campaign)
 	if result.ok() and DOG_VERBS.has(verb):
 		HllLoopRules.practise(_habits, _campaign, HllLoopRules.HABIT_DOG)
+	if result.ok() and verb != &"seen":
+		verb_accepted.emit(verb, baby if baby != &"" else actor)
 	_dirty = true
 
 
@@ -234,7 +244,7 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	var data := payload.duplicate()
 	data.erase("actor")
 	var result := host.act(baby, data)
-	_changed(StringName(payload["verb"]), result)
+	_changed(StringName(payload["verb"]), result, baby)
 	if baby == actor:
 		_local.refresh()
 	payload["peer"] = sender

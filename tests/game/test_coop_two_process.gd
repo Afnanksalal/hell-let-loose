@@ -48,6 +48,8 @@ func _run_pair(port: int) -> Dictionary:
 		out[role] = FileAccess.get_file_as_string(String(logs[role])).split("\n")
 		DirAccess.remove_absolute(String(logs[role]))
 	DirAccess.remove_absolute(dir)
+	for file in ["autoplay_coop_save.json", "autoplay_progress.json", "autoplay_player.json"]:
+		DirAccess.remove_absolute("user://%s" % file)
 	return out
 
 
@@ -93,3 +95,9 @@ func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle() -> void:
 	assert_array(["won", "lost"]).contains([String(a["night"])])
 	# Both saw the same story.
 	assert_array(_with(client, "COOP story id=")).is_equal(_with(host, "COOP story id="))
+	# The night paid once, and the client sees what the host paid.
+	var paid_host := _with(host, "COOP growth hash=")
+	var paid_client := _with(client, "COOP growth hash=")
+	assert_array(paid_host).is_not_empty()
+	assert_array(paid_client).is_equal(paid_host)
+	assert_bool(paid_host[0].contains("toy_parts")).is_true()

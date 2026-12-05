@@ -2,13 +2,23 @@ extends GdUnitTestSuite
 ## Drives the real main scene through a whole solo day with no wipes or waits.
 
 const MAIN := preload("res://game/scenes/main.tscn")
+## The player's own files a night's stickers go to, so a real player's files are never touched.
+const PROGRESS_FILE := "user://test_loop_progress.json"
+const PLAYER_FILE := "user://test_loop_player.json"
 
 
 func _game() -> HllGame:
 	var game: HllGame = auto_free(MAIN.instantiate())
 	game.instant = true
+	game.personal_progress_path = PROGRESS_FILE
+	game.player_file_path = PLAYER_FILE
 	add_child(game)
 	return game
+
+
+func after_test() -> void:
+	for path in [PROGRESS_FILE, PLAYER_FILE]:
+		DirAccess.remove_absolute(path)
 
 
 func _until(condition: Callable, seconds: float = 20.0) -> bool:
@@ -262,3 +272,185 @@ func test_at_bedtime_the_baby_climbs_out_of_the_crib_on_its_own() -> void:
 	assert_int(int(game.home.host.snapshot(game.home.actor)["stage"])).is_greater_equal(
 		HllEscape.Stage.FLOOR
 	)
+
+
+# --- growth: what the night pays, what is remembered, what is bought ------------------------
+
+
+## Plays the first day, bedtime and a won night, and walks home: the morning card is up.
+func _win_the_night(game: HllGame) -> void:
+	await _reach_battle(game)
+	game.battle.engine.fighter(game.battle.enemy.id).hp = 0
+	await _pick(game, "Ana", 2)
+	await _pick(game, "Bo", 2)
+	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
+	await _come_home(game)
+	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
+
+
+func test_a_won_night_pays_is_remembered_and_is_saved() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	await _win_the_night(game)
+	var progress := game.growth.progress
+	assert_int(progress.balance(&"toy_parts")).is_equal(3)
+	assert_int(progress.balance(&"nightmare_essence")).is_equal(1)
+	assert_bool(progress.has_claimed("g1_d0_night_battle_a1")).is_true()
+	# The player's own sticker went to the player's own file, once.
+	assert_int(game.growth.personal.balance(&"stickers")).is_equal(1)
+	assert_int(HllPersonalProgress.load_or_default(PROGRESS_FILE).balance(&"stickers")).is_equal(1)
+	# The morning card says what the night paid.
+	var facts: Array = game.last_summary["facts"]
+	(
+		assert_bool(facts.any(func(line: String) -> bool: return line.begins_with("Night haul")))
+		. is_true()
+	)
+	# Remembered: the won fight, and the day's story choices.
+	assert_dict(game.growth.book.records).contains_keys([&"foe_sock_monster"])
+	(
+		assert_bool(
+			game.growth.book.records.keys().any(
+				func(id: StringName) -> bool: return String(id).begins_with("story_")
+			)
+		)
+		. is_true()
+	)
+	assert_bool(game.growth.legacy.stages.has(&"ana")).is_true()
+	# All of it is in the save.
+	var saved := HllSave.load_game()
+	assert_int((saved["progression"] as HllCampaignProgress).balance(&"toy_parts")).is_equal(3)
+	assert_dict((saved["chronicle"] as HllMemoryBook).records).contains_keys([&"foe_sock_monster"])
+	assert_bool((saved["legacy"] as HllLegacy).stages.has(&"ana")).is_true()
+	HllSave.delete()
+
+
+func test_the_night_is_not_paid_twice_when_the_game_is_reloaded() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	await _win_the_night(game)
+	game.start_solo(true)
+	assert_int(game.campaign.day_index).is_equal(1)
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(3)
+	# Day 0's night, reported again after the reload (a replayed message), pays nothing.
+	var actors: Array[StringName] = [&"ana"]
+	var again := game.growth.host.report_outcome(&"night_battle", &"won", 0, 1, actors)
+	assert_int(again.status).is_equal(HllProgressResult.Status.DUPLICATE)
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(3)
+	HllSave.delete()
+
+
+func test_the_morning_shop_buys_an_upgrade_the_household_then_uses() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	await _win_the_night(game)
+	game.growth.progress.balances[&"toy_parts"] = 10
+	game.results.workshop_button.pressed.emit()
+	var shop := game.desk.workshop
+	assert_object(shop).is_not_null()
+	assert_object(shop.get_viewport().gui_get_focus_owner()).is_not_null()
+	shop.row_button(&"wagon_hitch").pressed.emit()
+	assert_bool(game.growth.progress.owns_upgrade(&"wagon_hitch")).is_true()
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(6)
+	assert_str(shop.message()).is_equal(HllContent.ui_text("workshop.bought"))
+	# The household reads the same equipment: a baby may now carry three things.
+	assert_int(game.home.host.engine.hold_limit()).is_equal(3)
+	# Bought after the morning's save, so it was saved again.
+	var saved := HllSave.load_game()
+	(
+		assert_bool((saved["progression"] as HllCampaignProgress).owns_upgrade(&"wagon_hitch"))
+		. is_true()
+	)
+	shop.done_button().pressed.emit()
+	assert_object(game.desk.workshop).is_null()
+	assert_bool(game.results.workshop_button.has_focus()).is_true()
+	game.results.next_button.pressed.emit()
+	assert_bool(await _in_phase(game, Phase.Id.DAY)).is_true()
+	assert_int(game.home.host.engine.hold_limit()).is_equal(3)
+	game.start_solo(true)
+	assert_bool(game.growth.progress.owns_upgrade(&"wagon_hitch")).is_true()
+	assert_int(game.home.host.engine.hold_limit()).is_equal(3)
+	HllSave.delete()
+
+
+func test_the_shop_refuses_what_the_night_has_not_paid_for() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	await _win_the_night(game)
+	game.results.workshop_button.pressed.emit()
+	var shop := game.desk.workshop
+	shop.row_button(&"rattle_shockwave").pressed.emit()
+	assert_bool(game.growth.progress.owns_upgrade(&"rattle_shockwave")).is_false()
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(3)
+	assert_str(shop.message()).is_not_empty()
+	# Asking the host anyway (a hacked client) is refused too, and nothing changes.
+	game.desk.buy_upgrade(&"rattle_shockwave")
+	assert_bool(game.growth.progress.owns_upgrade(&"rattle_shockwave")).is_false()
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(3)
+	HllSave.delete()
+
+
+func test_a_character_grows_up_at_dawn_and_the_morning_says_so() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	await _reach_battle(game)
+	# Old enough, with a milestone to come from the win, and long enough since the last change.
+	game.campaign.set_q(HllMemory.AGE_QUALITY, 20.0)
+	game.growth.legacy.stages[&"ana"] = {"stage": 0, "since_day": -10}
+	game.battle.engine.fighter(game.battle.enemy.id).hp = 0
+	await _pick(game, "Ana", 2)
+	await _pick(game, "Bo", 2)
+	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
+	assert_int(game.growth.legacy.stage_of(&"ana")).is_equal(0)  # not before dawn ends
+	await _come_home(game)
+	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
+	assert_int(game.growth.legacy.stage_of(&"ana")).is_equal(1)
+	var facts: Array = game.last_summary["facts"]
+	assert_bool(facts.any(func(line: String) -> bool: return line.contains("grew up"))).is_true()
+	assert_int(int((HllSave.load_game()["legacy"] as HllLegacy).stage_of(&"ana"))).is_equal(1)
+	HllSave.delete()
+
+
+func test_the_battle_asks_the_campaign_for_the_shockwave() -> void:
+	var game := _game()
+	game.start_solo(false, 3)
+	game.growth.progress.balances[&"toy_parts"] = 20
+	game.growth.progress.balances[&"nightmare_essence"] = 20
+	assert_bool(game.growth.progress.buy_upgrade(&"rattle_shockwave").ok()).is_true()
+	await _reach_battle(game)
+	assert_bool(game.battle.engine.has_function(&"shockwave")).is_true()
+	HllSave.delete()
+
+
+func test_the_generation_changes_only_at_the_finale_and_the_game_goes_on_from_it() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	var early := game.desk.finish_generation(&"preserve")
+	assert_int(early.status).is_equal(HllGenerationTransition.Status.NOT_READY)
+	assert_bool(HllSave.exists()).is_false()
+	game.campaign.set_q(&"finale_complete", true)
+	game.growth.legacy.stages[&"ana"] = {"stage": 4, "since_day": 0}
+	game.growth.progress.balances[&"toy_parts"] = 5
+	var done := game.desk.finish_generation(&"preserve")
+	assert_int(done.status).is_equal(HllGenerationTransition.Status.COMMITTED)
+	var archive := HllGenerationTransition.archive_path(HllSave.PATH, 1)
+	assert_bool(HllSaveStore.exists(archive)).is_true()
+	assert_int(game.growth.legacy.generation).is_equal(2)
+	assert_int(game.growth.legacy.stage_of(&"ana")).is_equal(0)
+	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(0)
+	assert_bool(game.campaign.has_flag(&"finale_complete")).is_false()
+	HllSave.delete()
+	HllSave.delete(archive)
+
+
+func test_a_client_cannot_end_a_generation() -> void:
+	var game := _game()
+	game.coop = true
+	var refused := game.desk.finish_generation(&"preserve")
+	assert_bool(refused.ok()).is_false()
+	assert_str(refused.message).is_not_empty()

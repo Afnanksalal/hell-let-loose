@@ -17,7 +17,8 @@ extends Node
 ##   --expect-host-loss     client: quit 2 seconds after being sent back to the lobby
 ##   --timeout=SEC          give up and exit with code 3, default 900
 ##
-## The host saves to user://autoplay_coop_save.json so a real save is never touched.
+## The host saves to user://autoplay_coop_save.json, and the players' own files go to
+## user://autoplay_progress.json and user://autoplay_player.json, so no real file is touched.
 
 const DEFAULT_PORT := 24600
 const STORY_DELAY_MSEC := 400
@@ -87,6 +88,8 @@ func run(p_game: HllGame, args: PackedStringArray) -> void:
 	quit_after = float(_value(args, "--quit-at-night", "-1"))
 	expect_host_loss = "--expect-host-loss" in args
 	game.coop_save_path = "user://autoplay_coop_save.json"
+	game.growth.personal_path = "user://autoplay_progress.json"
+	game.growth.player_path = "user://autoplay_player.json"
 	get_tree().create_timer(float(_value(args, "--timeout", "900"))).timeout.connect(_on_timeout)
 	_hook_logging()
 	game.open_lobby()
@@ -165,6 +168,10 @@ func _on_results(summary: Dictionary) -> void:
 			% [summary["day"], summary["night"], text.hash(), text]
 		)
 	)
+	# What the night paid, as this peer sees it: the host's own, or the replicated copy.
+	var paid := game.desk.progress_view().to_dict()
+	var paid_hash := JSON.stringify(paid, "", true).hash()
+	print("COOP growth hash=%d balances=%s" % [paid_hash, paid["balances"]])
 
 
 func _on_battle_started() -> void:

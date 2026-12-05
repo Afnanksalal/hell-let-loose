@@ -26,6 +26,7 @@ const EXTRA_STATES: Array[String] = [
 	"title_continue",
 	"house_day",
 	"battle_round",
+	"workshop",
 ]
 
 static var _results: Dictionary = {}
@@ -86,6 +87,12 @@ func _overlay(kind: String) -> Node:
 			)
 			card.tree_entered.connect(func() -> void: card.show_summary.call_deferred(summary, ""))
 			return card
+	if kind == "workshop":
+		var shop := HllWorkshop.new()
+		var progress := HllCampaignProgress.new()
+		progress.balances[&"toy_parts"] = 5
+		shop.tree_entered.connect(func() -> void: shop.show_shop.call_deferred(progress))
+		return shop
 	if kind == "house_day":
 		var house: HllHousehold = (
 			(load("res://game/scenes/house/house.tscn") as PackedScene).instantiate()
@@ -157,9 +164,12 @@ func test_the_screens_have_controls_to_audit() -> void:
 	assert_int(screens["pause_menu"]["interactive"]).is_equal(3)
 	assert_int(screens["pause_settings"]["interactive"]).is_greater_equal(5)
 	assert_int(screens["story_bubble"]["interactive"]).is_equal(2)
-	assert_int(screens["results_card"]["interactive"]).is_equal(1)
+	# The morning card has the workshop button and the next-day button.
+	assert_int(screens["results_card"]["interactive"]).is_equal(2)
 	assert_int(screens["title_continue"]["interactive"]).is_equal(4)
 	assert_int(screens["lobby"]["interactive"]).is_greater_equal(4)
+	# One row per upgrade and DONE.
+	assert_int(screens["workshop"]["interactive"]).is_equal(4)
 
 
 func test_every_interactive_control_can_be_reached_and_seen_with_the_keyboard() -> void:

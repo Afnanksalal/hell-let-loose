@@ -52,6 +52,26 @@ const UI_TEXTS: Dictionary = {
 	"customize.pose.move": "Move",
 	"customize.pose.interact": "Interact",
 	"customize.pose.attack": "Attack",
+	"workshop.open": "WORKSHOP",
+	"workshop.title": "WORKSHOP",
+	"workshop.done": "DONE",
+	"workshop.owned": "Owned",
+	"workshop.cost": "Cost: %s",
+	"workshop.needs": "Needs %s first.",
+	"workshop.short": "Not enough %s.",
+	"workshop.bought": "Bought. It works from now on.",
+	"workshop.balance": "%s: %d",
+	"workshop.nothing": "Nothing to buy yet.",
+	"workshop.resource.toy_parts": "toy parts",
+	"workshop.resource.nightmare_essence": "nightmare essence",
+	"workshop.resource.stickers": "stickers",
+	"workshop.upgrade.rattle_shockwave":
+	"Rattle: shockwave. A team combo also staggers the enemy for the round.",
+	"workshop.upgrade.wagon_hitch": "Toy wagon: hitch. A baby can carry one more thing.",
+	"workshop.upgrade.wagon_lantern":
+	"Toy wagon: lantern. Shows which room the parent checks next.",
+	"workshop.haul": "Night haul: %s",
+	"workshop.grew": "%s grew up: %s.",
 }
 
 static var _shared: HllRegistry = null

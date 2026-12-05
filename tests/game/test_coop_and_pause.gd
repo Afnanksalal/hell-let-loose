@@ -8,6 +8,8 @@ const TEST_SAVE := "user://test_coop_save.json"
 func _game() -> HllGame:
 	var game: HllGame = auto_free(MAIN.instantiate())
 	game.instant = true
+	game.personal_progress_path = "user://test_coop_progress.json"
+	game.player_file_path = "user://test_coop_player.json"
 	add_child(game)
 	return game
 
@@ -26,6 +28,8 @@ func after_test() -> void:
 	get_tree().paused = false
 	HllAudio.music_duck_db = 0.0
 	HllSave.delete(TEST_SAVE)
+	for path in ["user://test_coop_progress.json", "user://test_coop_player.json"]:
+		DirAccess.remove_absolute(path)
 
 
 # --- cheer helper ---------------------------------------------------------------
@@ -74,7 +78,10 @@ func test_host_saves_the_coop_game_each_morning_for_the_next_day() -> void:
 	game.coop_save_path = TEST_SAVE
 	game.campaign.day_index = 2
 	game.campaign.set_q(&"clue_count", 3)
-	game.home.begin(game.campaign, game.habits, [&"peer_1", &"peer_2"], &"peer_1")
+	var babies: Array[StringName] = [&"peer_1", &"peer_2"]
+	game.growth.begin(game.campaign, game.memory, game.habits, babies)
+	game.home.progress = game.growth.progress
+	game.home.begin(game.campaign, game.habits, babies, &"peer_1")
 	game.story.begin(game.campaign)
 	HllSave.delete(TEST_SAVE)
 	game._finish_morning()
@@ -85,6 +92,7 @@ func test_host_saves_the_coop_game_each_morning_for_the_next_day() -> void:
 	assert_int(game.campaign.day_index).is_equal(2)  # the live day waits for the next DAY
 	assert_array(saved["household"]["babies"]).is_equal(["peer_1", "peer_2"])
 	assert_object(saved["story"]).is_not_null()
+	assert_array((saved["legacy"] as HllLegacy).stages.keys()).contains_exactly_in_any_order(babies)
 
 
 func test_a_coop_client_does_not_write_the_save() -> void:

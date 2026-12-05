@@ -71,6 +71,11 @@ var setup_error: StringName = &""
 var memory: HllMemory
 var items: HllItemLedger
 var home: HllHouseholdEngine
+## The campaign's equipment: the engine asks it for the functions it adds (shockwave).
+var progress: HllCampaignProgress
+## Authority: func(move_id: StringName, actor_id: StringName) for each move the
+## engine accepted, so the game can turn it into a memory.
+var on_move: Callable = Callable()
 var net: HllNet
 ## Co-op: the networked battle on every peer (the host also runs the engine through it).
 var net_battle: HllNetBattle
@@ -143,6 +148,8 @@ func start(
 	memory = options.get("memory")
 	items = options.get("items")
 	home = options.get("home")
+	progress = options.get("progress")
+	on_move = options.get("on_move", Callable())
 	_cheer = options.get("cheer", Callable())
 	owners = options.get("owners", {})
 	net = options.get("net")
@@ -190,6 +197,7 @@ func _seat_for(member: Dictionary) -> HllBattleParticipant:
 ## Solo and host: the one engine. Co-op runs it on the network clock with a longer window.
 func _build_engine(seats: Array[HllBattleParticipant]) -> StringName:
 	engine = HllBattleEngine.new()
+	engine.progress = progress
 	var start_msec := 0
 	if coop:
 		engine.round_msec = COOP_ROUND_MSEC
@@ -358,13 +366,21 @@ func _resolve(picks: Array[Dictionary], defense: float) -> void:
 			pick["crit"],
 			at
 		)
-		if not receipt.accepted:
+		if receipt.accepted:
+			_note_move(move.id, pick["actor"])
+		else:
 			_stage.popup("Too slow!", _stage.actor_pos(pick["actor"]), Palette.MISS, 24)
 	if not engine.tick(latest):
 		engine.tick(engine.round_deadline_msec)
 	var events := engine.event_log.slice(mark)
 	_apply_state(HllBattleView.build(engine))
 	await _show_events(events)
+
+
+## Tells the game a move was accepted (see on_move).
+func _note_move(move_id: StringName, actor_id: StringName) -> void:
+	if on_move.is_valid():
+		on_move.call(move_id, actor_id)
 
 
 ## The item free action: a warm bottle wakes a downed friend.
@@ -577,9 +593,10 @@ func _publish_view() -> void:
 	_receive_view(net_battle.view())
 
 
-func _on_act_accepted(_pid: int, _seat: StringName, move_id: StringName) -> void:
+func _on_act_accepted(_pid: int, seat: StringName, move_id: StringName) -> void:
 	if memory != null:
 		memory.use(move_id, campaign)
+	_note_move(move_id, seat)
 
 
 func _on_net_finished(outcome: StringName) -> void:
@@ -818,7 +835,7 @@ func _show_events(events: Array) -> void:
 				_stage.popup("SURGE!", pos + Vector2(0, -40), Palette.MISS, 46)
 				_shake = 1.0
 				_play(&"damage")
-			&"surge_staggered", &"enemy_staggered":
+			&"surge_staggered", &"enemy_staggered", &"shockwave":
 				_stage.popup("STAGGERED!", pos + Vector2(0, -60), Palette.GOOD, 36)
 			&"heal", &"tick_heal":
 				if ev["amount"] > 0:

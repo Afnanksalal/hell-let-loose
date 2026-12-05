@@ -224,6 +224,24 @@
 		"storylet.night_open_sock_fallback.text": "The house is quiet. Then a damp sock slides out from under the bed and stares at you. A Sock Monster assembles itself. Nobody asked for this.",
 		"storylet.night_open_sock_monster.choice_0_label": "Stand tall. Wobble slightly.",
 		"storylet.night_open_sock_monster.choice_1_label": "Throw a cookie at it.",
-		"storylet.night_open_sock_monster.text": "A trail of {cookies_eaten} cookies' worth of crumbs leads under the bed. A Sock Monster rises, made of every sock the washer ever swallowed. It is hungry and mismatched."
+		"storylet.night_open_sock_monster.text": "A trail of {cookies_eaten} cookies' worth of crumbs leads under the bed. A Sock Monster rises, made of every sock the washer ever swallowed. It is hungry and mismatched.",
+		"workshop.balance": "%s: %d",
+		"workshop.bought": "Bought. It works from now on.",
+		"workshop.cost": "Cost: %s",
+		"workshop.done": "DONE",
+		"workshop.grew": "%s grew up: %s.",
+		"workshop.haul": "Night haul: %s",
+		"workshop.needs": "Needs %s first.",
+		"workshop.nothing": "Nothing to buy yet.",
+		"workshop.open": "WORKSHOP",
+		"workshop.owned": "Owned",
+		"workshop.resource.nightmare_essence": "nightmare essence",
+		"workshop.resource.stickers": "stickers",
+		"workshop.resource.toy_parts": "toy parts",
+		"workshop.short": "Not enough %s.",
+		"workshop.title": "WORKSHOP",
+		"workshop.upgrade.rattle_shockwave": "Rattle: shockwave. A team combo also staggers the enemy for the round.",
+		"workshop.upgrade.wagon_hitch": "Toy wagon: hitch. A baby can carry one more thing.",
+		"workshop.upgrade.wagon_lantern": "Toy wagon: lantern. Shows which room the parent checks next."
 	}
 }

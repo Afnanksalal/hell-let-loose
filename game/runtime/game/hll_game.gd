@@ -45,6 +45,9 @@ var items: HllItemLedger = HllBattleItems.new_ledger()
 var selector: HllStorySelector
 ## The authority's story: the engine, the narration and the party's votes.
 var story: HllStoryFront = HllStoryFront.new()
+## What the nights paid, what the babies remember and how they grow (HllGrowthFront). The
+## authority runs it; a client holds only this machine's own files and the replicated copy.
+var growth: HllGrowthFront = HllGrowthFront.new()
 ## The household, on every peer: the authority's household or a client's link to it.
 var home: HllHomeFront
 var phase: Phase.Id = Phase.Id.DAY
@@ -56,6 +59,8 @@ var household: HllHousehold
 var battle: HllBattle
 var bubble: HllStoryBubble
 var results: HllResultsCard
+## The growth chores: paying a night, the workshop, the generation change.
+var desk: HllGrowthDesk = HllGrowthDesk.new(self)
 var title: HllTitle
 var current_story: HllStorylet
 var last_summary: Dictionary = {}
@@ -64,6 +69,10 @@ var owners: Dictionary = {}
 var pause_menu: HllPauseMenu
 ## Where the host of a co-op game saves each morning.
 var coop_save_path: String = HllSave.COOP_PATH
+## This machine's own files of stickers and cosmetics (see HllGrowthFront). A test or a demo
+## points them elsewhere so a real player's files are never touched.
+var personal_progress_path: String = HllPersonalProgress.PATH
+var player_file_path: String = HllPlayerData.PATH
 ## Why the last "continue" did not load the save as it was ("" when it did), for example
 ## a damaged file, a recovered backup or a save from a newer version.
 var load_notice: String = ""
@@ -80,6 +89,8 @@ var _story_serial: int = 0
 var _offer: Dictionary = {}
 ## Host: the memories of a checkpoint the lobby is hosting, until the game begins.
 var _resumed_memories: Dictionary = {}
+## Host: the growth sections of that checkpoint (plain data), likewise.
+var _resumed_growth: Dictionary = {}
 var _last_echo: String = ""
 var _night_result: String = "none"
 ## Bumped on every reset, so a phase left running from an abandoned game can stop itself.
@@ -94,6 +105,8 @@ var _phase_serial: int = 0
 
 func _ready() -> void:
 	selector = HllStorySelector.from_registry(HllContent.shared())
+	growth.personal_path = personal_progress_path
+	growth.player_path = player_file_path
 	home = HllHomeFront.new(Net)
 	_build_layers()
 	if Session.net == null:
@@ -107,6 +120,15 @@ func _ready() -> void:
 	home.register(Net)
 	problem = HllCheckpoint.declare_memory(Net, _memory_tables)
 	assert(problem.is_empty(), problem)
+	problem = HllGrowthFront.declare(Net, growth.state)
+	assert(problem.is_empty(), problem)
+	problem = Net.register_action(
+		HllGrowthFront.BUY_KIND, HllGrowthFront.buy_spec(), desk.on_buy_request
+	)
+	assert(problem.is_empty(), problem)
+	home.verb_accepted.connect(_on_verb_accepted)
+	Net.replica_changed.connect(desk.on_replica_changed)
+	Net.action_rejected.connect(desk.on_action_rejected)
 	HllSettings.load_settings()
 	HllSettings.apply()
 	Session.phase_changed.connect(_on_phase_changed)
@@ -271,6 +293,7 @@ func open_lobby(message: String = "") -> void:
 ## Host: the lobby is hosting a saved checkpoint. Its memories carry on in the new game.
 func _on_resumed(checkpoint: Dictionary) -> void:
 	_resumed_memories = HllCheckpoint.memories_of(checkpoint)
+	_resumed_growth = HllCheckpoint.growth_of(checkpoint)
 
 
 ## Host: the memory and habit tables, as the replicated memory domain carries them.
@@ -319,12 +342,22 @@ func _begin_coop() -> void:
 		HllLoopRules.learn_party(memory, campaign, party)
 		if not habits.has_memory(HllLoopRules.HABIT_SNEAK):
 			habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		growth.begin(
+			campaign,
+			memory,
+			habits,
+			_party_ids(),
+			HllGrowthFront.from_state(_resumed_growth, memory, habits)
+		)
+		_resumed_growth = {}
+		home.progress = growth.progress
 		home.begin(campaign, habits, _party_ids(), mine)
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
 		story.begin(campaign)
 		_refresh_voters()
 	else:
+		growth.begin_client()
 		home.begin_client(campaign, mine)
 
 
@@ -400,6 +433,8 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		memory = saved["memory"]
 		habits = saved["habits"]
 		journal = saved["story"]
+	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
+	home.progress = growth.progress
 	home.coop = false
 	var refused := home.begin(campaign, habits, [SOLO_ACTOR], SOLO_ACTOR, saved)
 	if not refused.is_empty():
@@ -551,6 +586,7 @@ func _free_scene() -> void:
 	battle = null
 	_backdrop = null
 	results = null
+	desk.drop_workshop()
 
 
 func _build_house() -> void:
@@ -571,35 +607,8 @@ func _resume_house() -> void:
 
 
 func _build_backdrop(night: bool) -> void:
-	_backdrop = Node2D.new()
-	var room := Sprite2D.new()
-	room.centered = false
-	room.texture = load("res://assets/environments/room_%s.svg" % ("night" if night else "day"))
-	_backdrop.add_child(room)
-	for i in mini(party.size(), 3):
-		var member: Dictionary = party[i]
-		var at := Vector2(170.0 + 120.0 * i, 380.0 + 26.0 * (i % 2))
-		if member.has("look"):
-			_backdrop.add_child(_teammate(member, at))
-			continue
-		var baby := HllBabySprite.new()
-		baby.dress(int(member.get("onesie", i)), int(member.get("skin", i)))
-		baby.position = at
-		baby.scale = Vector2(0.6, 0.6)
-		baby.set_face("sneaky" if night else "happy")
-		_backdrop.add_child(baby)
+	_backdrop = HllBackdrop.build(night, party)
 	_world.add_child(_backdrop)
-
-
-## A party member drawn from the part ids the host checked.
-func _teammate(member: Dictionary, at: Vector2) -> HllCharacterView:
-	var parsed := HllLook.parse(member["look"])
-	var look: HllLook = parsed.look if parsed.ok() else HllLook.default_look()
-	var view := HllCharacterView.new()
-	view.show_look(look)
-	view.position = at
-	view.scale = Vector2(0.6, 0.6)
-	return view
 
 
 func _on_day_finished() -> void:
@@ -823,6 +832,8 @@ func _start_battle(enemy: StringName) -> void:
 		items.release_absent(HllBattleItems.SPOT)
 		options["items"] = items
 		options["home"] = home.host.engine
+		options["progress"] = growth.progress
+		options["on_move"] = _on_battle_move
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
@@ -832,7 +843,18 @@ func _start_battle(enemy: StringName) -> void:
 
 func _on_battle_finished(_won: bool) -> void:
 	if phase == Phase.Id.NIGHT:
+		if is_authority():
+			desk.pay_night()
 		_phase_done()
+
+
+func _on_verb_accepted(verb: StringName, baby: StringName) -> void:
+	if is_authority():
+		growth.note_verb(verb, baby, campaign)
+
+
+func _on_battle_move(move_id: StringName, actor_id: StringName) -> void:
+	growth.note_move(move_id, actor_id, campaign)
 
 
 # --- morning ---------------------------------------------------------------------
@@ -842,6 +864,8 @@ func _finish_morning() -> void:
 	if not is_authority():
 		return  # the host announces the results
 	var notes := HllLoopRules.end_day(campaign, memory, habits)
+	growth.dawn(campaign)
+	notes.append_array(desk.notes())
 	home.adopt_campaign()
 	var summary := HllLoopRules.build_summary(
 		_before, campaign, memory, habits, _night_result, notes
@@ -860,9 +884,7 @@ func _finish_morning() -> void:
 ## A solo save that fails (a save from a newer version is never replaced) is reported and
 ## the game carries on.
 func _save_solo() -> void:
-	var err := HllSave.save_game(
-		campaign, memory, habits, HllSave.PATH, items, home.host.engine, story.journal()
-	)
+	var err := _write_save(campaign, HllSave.PATH)
 	if err != OK:
 		push_warning("HllGame: solo save failed: %s" % error_string(err))
 
@@ -872,11 +894,28 @@ func _save_solo() -> void:
 func _save_coop() -> void:
 	var copy := CampaignState.from_dict(campaign.to_dict())
 	copy.day_index = campaign.day_index + 1
-	var err := HllSave.save_game(
-		copy, memory, habits, coop_save_path, items, home.host.engine, story.journal()
-	)
+	var err := _write_save(copy, coop_save_path)
 	if err != OK:
 		push_warning("HllGame: co-op save failed: %s" % error_string(err))
+
+
+## The campaign with everything that is saved with it: the memories, the items, the
+## household, the story and the growth (progression, legacy, chronicle).
+func _write_save(state: CampaignState, path: String) -> Error:
+	var held := home.host.engine
+	var progress := growth.progress
+	return HllSave.save_game(
+		state,
+		memory,
+		habits,
+		path,
+		items,
+		held,
+		story.journal(),
+		progress,
+		growth.legacy,
+		growth.book
+	)
 
 
 func _show_results(summary: Dictionary) -> void:
@@ -886,11 +925,13 @@ func _show_results(summary: Dictionary) -> void:
 	_ui_root.add_child(results)
 	results.show_summary(summary, "\n".join(lines.slice(0, 2)))
 	results.next_day_pressed.connect(_on_next_day)
+	results.workshop_pressed.connect(desk.open_workshop)
 	Audio.play_sfx(&"victory_sting" if summary["night"] == "won" else &"ui_confirm")
 	results_shown.emit(summary)
 
 
 func _on_next_day() -> void:
+	desk.close_workshop()
 	if results != null:
 		results.queue_free()
 		results = null
@@ -910,6 +951,8 @@ func _on_net_event(kind: StringName, payload: Dictionary) -> void:
 			_start_battle(StringName(payload.get("enemy", DEFAULT_ENEMY)))
 		&"morning_results":
 			_show_results(payload["summary"])
+		HllGrowthFront.NOTICE_KIND:
+			desk.on_reward_notices(payload)
 		&"cheer":
 			_show_cheer(float(payload.get("bonus", 0.0)))
 		_:
