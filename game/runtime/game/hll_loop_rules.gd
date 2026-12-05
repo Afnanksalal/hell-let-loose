@@ -41,6 +41,12 @@ const MOVE_SETS: Array[Array] = [
 const BABY_NAMES: Array[String] = ["Ana", "Bo", "Cy"]
 const BABY_HP: Array[int] = [70, 64, 66]
 const MAX_PARTY: int = 3
+## Co-op helpers (the 4th player onward) cheer: each adds up to CHEER_PER_HELPER to
+## every front-line score, scaled by its share of perfect notes, capped at CHEER_CAP.
+const CHEER_PER_HELPER: float = 0.04
+const CHEER_CAP: float = 0.08
+## A client reports its suspicion decay in batches; one batch may remove at most this much.
+const MAX_DECAY_STEP: float = 12.0
 
 
 ## Habits fade faster than battle moves, so a neglected dog notices within days.
@@ -82,6 +88,44 @@ static func party_coop(peers: Dictionary) -> Dictionary:
 		)
 		owners[baby_id] = peer_id
 	return {"party": party, "owners": owners}
+
+
+## Peers beyond the front line, in id order. They cheer instead of fighting.
+static func helper_ids(peers: Dictionary) -> Array[int]:
+	var ids: Array = peers.keys()
+	ids.sort()
+	var out: Array[int] = []
+	for i in range(MAX_PARTY, ids.size()):
+		out.append(int(ids[i]))
+	return out
+
+
+## Score bonus the helpers earn this turn. `perfect` maps peer id to its perfect share.
+static func cheer_bonus(perfect: Dictionary, helpers: Array) -> float:
+	var total: float = 0.0
+	for id: Variant in helpers:
+		total += CHEER_PER_HELPER * clampf(float(perfect.get(id, 0.0)), 0.0, 1.0)
+	return minf(total, CHEER_CAP)
+
+
+## Raises every non-helper score by the cheer bonus (max 1.0). Returns the bonus.
+static func apply_cheer(scores: Dictionary, perfect: Dictionary, helpers: Array) -> float:
+	var bonus := cheer_bonus(perfect, helpers)
+	if bonus <= 0.0:
+		return 0.0
+	for id: Variant in scores:
+		if not helpers.has(id):
+			scores[id] = minf(float(scores[id]) + bonus, 1.0)
+	return bonus
+
+
+## A client's reported suspicion decay, limited to what the household can decay in
+## `elapsed_sec` (plus a little slack). Anything that is not a number is 0.
+static func clean_decay(amount: Variant, elapsed_sec: float) -> float:
+	if not (amount is float or amount is int) or not is_finite(float(amount)):
+		return 0.0
+	var allowed := HllHouseholdRules.DECAY_PER_SECOND * (maxf(elapsed_sec, 0.0) + 0.1) * 1.25
+	return clampf(float(amount), 0.0, minf(allowed, MAX_DECAY_STEP))
 
 
 ## Teaches every baby its moves (new memories start at the default strength).
