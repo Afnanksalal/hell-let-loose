@@ -2,8 +2,14 @@ config_version=5
 
 [application]
 config/name="Hell Let Loose"
-run/main_scene="res://game/scenes/first_room.tscn"
+run/main_scene="res://game/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+Audio="*res://game/runtime/audio/hll_audio.gd"
+Net="*res://game/runtime/net/hll_net.gd"
+Session="*res://game/runtime/session/hll_session.gd"
 
 [editor_plugins]
 

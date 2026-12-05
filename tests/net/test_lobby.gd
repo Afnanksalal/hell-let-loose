@@ -17,6 +17,7 @@ func _side(side_name: String) -> HllLobby:
 	var side := Node.new()
 	side.name = side_name
 	var lobby: HllLobby = LOBBY.instantiate()
+	lobby.use_autoloads = false
 	side.add_child(lobby)
 	add_child(side)
 	get_tree().set_multiplayer(SceneMultiplayer.new(), side.get_path())

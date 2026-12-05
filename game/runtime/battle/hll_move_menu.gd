@@ -121,10 +121,15 @@ func _draw_card(i: int, pos: Vector2) -> void:
 		204.0,
 		12,
 		3,
-		Palette.INK
+		Palette.INK if usable else Palette.INK_SOFT
 	)
 	if not usable:
-		_text(pos + CARD_SIZE * 0.5 + Vector2(0, 8), "FORGOTTEN", 22, Palette.MISS)
+		var band := Rect2(pos + Vector2(0, CARD_SIZE.y - 38.0), Vector2(CARD_SIZE.x, 30.0))
+		draw_rect(band.grow(3.0), Palette.INK)
+		draw_rect(band, Palette.MISS)
+		_text(
+			Vector2(pos.x + CARD_SIZE.x * 0.5, band.position.y + 22.0), "FORGOTTEN", 20, Color.WHITE
+		)
 
 
 func _text(pos: Vector2, s: String, size: int, color: Color) -> void:

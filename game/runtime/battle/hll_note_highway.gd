@@ -55,9 +55,8 @@ func on_judged(grade: int, lane: int) -> void:
 	_grade_text = HllRhythmJudge.grade_name(grade) + ("!" if grade >= 2 else "")
 	_grade_color = GRADE_COLORS[grade]
 	_grade_age = 0.0
-	if grade == HllRhythmJudge.Grade.MISS:
-		return
-	_combo_pulse = 1.0
+	if grade != HllRhythmJudge.Grade.MISS:
+		_combo_pulse = 1.0
 	_bursts.append({"lane": lane, "age": 0.0, "grade": grade})
 
 
@@ -137,6 +136,9 @@ func _draw_burst(b: Dictionary) -> void:
 	var col: Color = Palette.LANES[b["lane"]]
 	col.a = 1.0 - t
 	var big: bool = b["grade"] == HllRhythmJudge.Grade.PERFECT
+	_draw_grade_word(c, b["grade"], t)
+	if b["grade"] == HllRhythmJudge.Grade.MISS:
+		return
 	draw_arc(c, 30.0 + 60.0 * ease(t, 0.3), 0.0, TAU, 24, col, 8.0 * (1.0 - t) + 1.0)
 	for k in 14 if big else 8:
 		var a: float = TAU * k / (14.0 if big else 8.0) + float(b["lane"])
@@ -148,13 +150,17 @@ func _draw_burst(b: Dictionary) -> void:
 		)
 
 
+## The grade word rises from the receptor: PERFECT, GOOD, OK or MISS.
+func _draw_grade_word(receptor: Vector2, grade: int, t: float) -> void:
+	var col: Color = GRADE_COLORS[grade]
+	col.a = 1.0 - maxf(0.0, (t - 0.6) / 0.4)
+	var pos := receptor + Vector2(0, -52.0 - 34.0 * ease(t, 0.3))
+	var size := int(15 + 7 * ease(minf(1.0, t * 5.0), 0.3))
+	_text(pos, HllRhythmJudge.grade_name(grade), size, col, 5)
+
+
 func _draw_feedback() -> void:
 	var mid := PANEL.position.x + PANEL.size.x * 0.5
-	if _grade_age < 0.6:
-		var pop := ease(minf(1.0, _grade_age * 8.0), 0.3)
-		var col := _grade_color
-		col.a = 1.0 - maxf(0.0, (_grade_age - 0.35) / 0.25)
-		_text(Vector2(mid, 380.0 - 20.0 * pop), _grade_text, int(20 + 14 * pop), col, 5)
 	if run.combo >= 2:
 		var size := int(24 + minf(run.combo, 40) * 0.9 + 14.0 * _combo_pulse)
 		var col := Palette.PERFECT if run.combo >= 10 else Palette.UI_PANEL

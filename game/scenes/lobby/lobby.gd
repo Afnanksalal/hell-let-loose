@@ -7,9 +7,12 @@ extends Control
 ## exist, otherwise creates its own "Net" and "Session" children (same path on every peer).
 
 signal game_started
+signal back_pressed
 
 const TILE_SIZE := Vector2(170, 210)
 
+## Off for tests that run two lobbies in one process with their own Net and Session.
+var use_autoloads: bool = true
 var net: HllNet
 var session: HllSession
 
@@ -21,6 +24,7 @@ var _join_button: Button
 var _leave_button: Button
 var _ready_button: Button
 var _start_button: Button
+var _back_button: Button
 var _status: Label
 var _connect_row: Control
 var _tiles: Dictionary = {}
@@ -49,8 +53,9 @@ func show_message(text: String) -> void:
 
 
 func _resolve_net() -> void:
-	net = get_node_or_null("/root/Net")
-	session = get_node_or_null("/root/Session")
+	if use_autoloads:
+		net = get_node_or_null("/root/Net")
+		session = get_node_or_null("/root/Session")
 	if net == null:
 		net = HllNet.new()
 		net.name = "Net"
@@ -59,6 +64,7 @@ func _resolve_net() -> void:
 		session = HllSession.new()
 		session.name = "Session"
 		add_child(session)
+	if session.net == null:
 		session.setup(net)
 
 
@@ -138,6 +144,9 @@ func _action_row() -> Control:
 	_start_button = _button("START", Palette.UI_HIGHLIGHT)
 	_start_button.pressed.connect(_on_start_pressed)
 	row.add_child(_start_button)
+	_back_button = _button("BACK", Palette.DAY_SHADOW)
+	_back_button.pressed.connect(_on_back_pressed)
+	row.add_child(_back_button)
 	return row
 
 
@@ -257,6 +266,11 @@ func _on_leave_pressed() -> void:
 
 func _on_connection_failed() -> void:
 	show_message("Could not reach the host. Check the address and port.")
+
+
+func _on_back_pressed() -> void:
+	net.leave()
+	back_pressed.emit()
 
 
 func _on_start_pressed() -> void:

@@ -7,6 +7,8 @@ const PENDING := -1
 var times: Array[float] = []
 var lanes: Array[int] = []
 var grades: Array[int] = []
+## Chart time each note was settled at (press time, or the miss deadline).
+var settled_at: Array[float] = []
 var combo: int = 0
 var max_combo: int = 0
 
@@ -18,6 +20,7 @@ func _init(chart: Array = [], seconds_per_beat: float = 0.5, lead_in_beats: floa
 		times.append((lead_in_beats + float(note["beat"])) * seconds_per_beat)
 		lanes.append(int(note["lane"]))
 		grades.append(PENDING)
+		settled_at.append(0.0)
 
 
 ## Returns {} when the press hit nothing, else {index, grade, delta}.
@@ -31,7 +34,7 @@ func press(lane: int, at: float) -> Dictionary:
 		if delta > HllRhythmJudge.OK_SEC:
 			continue
 		var grade := HllRhythmJudge.grade_for_delta(delta)
-		_settle(i, grade)
+		_settle(i, grade, at)
 		return {"index": i, "grade": grade, "delta": delta}
 	return {}
 
@@ -41,7 +44,7 @@ func update(at: float) -> Array[int]:
 	var missed: Array[int] = []
 	for i in times.size():
 		if grades[i] == PENDING and at - times[i] > HllRhythmJudge.OK_SEC:
-			_settle(i, HllRhythmJudge.Grade.MISS)
+			_settle(i, HllRhythmJudge.Grade.MISS, times[i] + HllRhythmJudge.OK_SEC)
 			missed.append(i)
 	return missed
 
@@ -61,10 +64,25 @@ func result() -> Dictionary:
 	return HllRhythmJudge.summarize(final)
 
 
-func _settle(index: int, grade: int) -> void:
+func _settle(index: int, grade: int, at: float) -> void:
 	grades[index] = grade
+	settled_at[index] = at
 	if grade == HllRhythmJudge.Grade.MISS:
 		combo = 0
 	else:
 		combo += 1
 		max_combo = maxi(max_combo, combo)
+
+
+## One entry per note in chart order, as HllSession.validate_score expects:
+## {"t": seconds, "w": weight 0..1}. Times are forced to strictly increase.
+func hit_log() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	var last := -1.0
+	for i in times.size():
+		var grade: int = HllRhythmJudge.Grade.MISS if grades[i] == PENDING else grades[i]
+		var t := maxf(settled_at[i], last + 0.0001)
+		t = maxf(t, 0.0)
+		last = t
+		entries.append({"t": t, "w": HllRhythmJudge.GRADE_VALUE[grade]})
+	return entries

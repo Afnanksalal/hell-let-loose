@@ -165,10 +165,12 @@ shadow_offset = Vector2(0, 5)
 
 [resource]
 default_font_size = 28
-Button/colors/font_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
-Button/colors/font_focus_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
-Button/colors/font_hover_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
-Button/colors/font_pressed_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
+Button/colors/font_color = Color(1, 0.95686275, 0.8784314, 1)
+Button/colors/font_focus_color = Color(1, 0.95686275, 0.8784314, 1)
+Button/colors/font_hover_color = Color(1, 0.95686275, 0.8784314, 1)
+Button/colors/font_outline_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
+Button/colors/font_pressed_color = Color(1, 0.95686275, 0.8784314, 1)
+Button/constants/outline_size = 8
 Button/font_sizes/font_size = 28
 Button/styles/disabled = SubResource("StyleBoxFlat_7ff3e")
 Button/styles/focus = SubResource("StyleBoxFlat_l0pp4")
@@ -180,7 +182,9 @@ HeaderLabel/colors/font_color = Color(1, 0.8235294, 0.24705882, 1)
 HeaderLabel/colors/font_outline_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
 HeaderLabel/constants/outline_size = 8
 HeaderLabel/font_sizes/font_size = 44
-Label/colors/font_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
+Label/colors/font_color = Color(1, 0.95686275, 0.8784314, 1)
+Label/colors/font_outline_color = Color(0.11372549, 0.07450981, 0.1882353, 1)
+Label/constants/outline_size = 6
 Label/font_sizes/font_size = 28
 Panel/styles/panel = SubResource("StyleBoxFlat_qi3d0")
 PanelContainer/styles/panel = SubResource("StyleBoxFlat_202ht")

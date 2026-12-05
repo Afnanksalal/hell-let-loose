@@ -19,6 +19,35 @@ const BABY_MOVE_IDS: Array[StringName] = [
 const STATUS_IDS: Array[StringName] = [&"sticky", &"sleepy", &"hyped", &"spooked", &"cozy"]
 const ENEMY_IDS: Array[StringName] = [&"sock_monster", &"haunted_mobile"]
 
+## A move chart shorter than this many notes is topped up from the track chart.
+const MIN_NOTES := 8
+const BEATMAP_PATH := "res://assets/audio/beatmap_battle_01.json"
+const PAD_SPAN_BEATS := 16.0
+
+
+## The chart to play for a move. Short move charts get extra notes from the
+## easy chart of the battle track, so the filler follows the music. The result
+## depends only on the move and the turn id, so every peer builds the same chart.
+static func chart_for(for_move: HllMove, turn_id: int) -> Array:
+	if for_move.chart.size() >= MIN_NOTES:
+		return for_move.chart
+	var beatmap := HllBeatmap.load_from(BEATMAP_PATH)
+	if beatmap == null:
+		return for_move.chart
+	var easy: Array = beatmap.get_chart(&"easy")
+	var segments: int = maxi(1, int(beatmap.length_beats / PAD_SPAN_BEATS))
+	var out: Array = for_move.chart.duplicate()
+	for k in segments:
+		var start: float = float(posmod(turn_id + k, segments)) * PAD_SPAN_BEATS
+		for note: Dictionary in easy:
+			var beat: float = float(note["beat"])
+			if beat < start or beat >= start + PAD_SPAN_BEATS or out.size() >= MIN_NOTES:
+				continue
+			out.append({"beat": for_move.length_beats + beat - start, "lane": int(note["lane"])})
+		if out.size() >= MIN_NOTES:
+			break
+	return out
+
 
 static func move(id: StringName) -> HllMove:
 	return load(MOVE_DIR + "%s.tres" % id) as HllMove

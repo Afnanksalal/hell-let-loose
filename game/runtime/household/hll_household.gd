@@ -8,12 +8,15 @@ extends Node2D
 
 signal day_finished
 signal escaped(success: bool)
+## A habit was practised: &"dog" (fed or petted), &"sneak" (escaped at bedtime).
+signal habit_used(habit: StringName)
 
 enum Mode { IDLE, DAY, BEDTIME }
 
 const DAY_SECONDS: float = 90.0
 const MISCHIEF_WINDOW: float = 4.0
 const SEEN_COOLDOWN: float = 2.5
+const SNEAK_SKILL_MIN: float = 0.2
 const CALM_BEFORE_DECAY: float = 4.0
 const NIGHT_TINT: Color = Color(0.42, 0.36, 0.7)
 const SEEN_LINES: Array[String] = [
@@ -28,6 +31,8 @@ const SEEN_LINES: Array[String] = [
 @export var auto_start: bool = true
 ## Debug keys: B starts bedtime, N starts a new day.
 @export var demo_keys: bool = false
+## 0..1. Below SNEAK_SKILL_MIN the baby has forgotten how to creep and is seen at full range.
+@export var sneak_skill: float = 1.0
 
 var state: CampaignState
 var mode: Mode = Mode.IDLE
@@ -303,7 +308,7 @@ func _in_sight() -> bool:
 		parent_npc.view_range,
 		parent_npc.half_angle_deg,
 		baby.hiding,
-		baby.sneaking
+		baby.sneaking and sneak_skill >= SNEAK_SKILL_MIN
 	)
 	if not seen:
 		return false
@@ -384,6 +389,8 @@ func _interact(it: HllInteractable) -> void:
 
 func _run_interaction(it: HllInteractable) -> void:
 	var res: Dictionary = HllHouseholdRules.apply_interaction(it.kind, state)
+	if it.kind == &"dog" and state.has_flag(&"dog_friend"):
+		habit_used.emit(&"dog")
 	var color: Color = Palette.GOOD if res["ok"] else Palette.OK
 	HllHouseFx.pop_text(_actors, it.position + Vector2(0, -60), res["line"], color)
 	if not res["ok"]:
@@ -491,6 +498,7 @@ func _escape(success: bool) -> void:
 	if success:
 		hud.show_banner("ESCAPED! Into the night...", 4.0)
 		HllHouseFx.puff(_actors, baby.position, Palette.NIGHT_GLOW, 24, 140.0, 0.8)
+		habit_used.emit(&"sneak")
 	else:
 		hud.show_banner("Busted! Back to bed.", 4.0)
 	escaped.emit(success)

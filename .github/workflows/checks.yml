@@ -42,5 +42,5 @@ jobs:
           if grep -E '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/godot-import.log" "$RUNNER_TEMP/godot-run.log"; then
             exit 1
           fi
-          grep -Fx 'First room ready' "$RUNNER_TEMP/godot-run.log"
+          grep -Fx 'Game ready' "$RUNNER_TEMP/godot-run.log"
           "$godot" --headless --path . -s -d res://addons/gdUnit4/bin/GdUnitCmdTool.gd --add tests -c --ignoreHeadlessMode

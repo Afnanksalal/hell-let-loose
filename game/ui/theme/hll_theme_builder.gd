@@ -6,6 +6,8 @@ const FONT_SIZE := 28
 const FONT_SIZE_TITLE := 44
 const RADIUS := 22
 const PADDING := 16
+## Chunky text without a custom font: cream glyphs with a thick plum outline.
+const TEXT_OUTLINE := 8
 
 
 static func panel_box(fill: Color, border: Color = Palette.INK) -> StyleBoxFlat:
@@ -41,10 +43,14 @@ static func build() -> Theme:
 	for state: String in [
 		"font_color", "font_hover_color", "font_pressed_color", "font_focus_color"
 	]:
-		theme.set_color(state, "Button", Palette.UI_TEXT)
+		theme.set_color(state, "Button", Palette.UI_PANEL)
 	theme.set_font_size("font_size", "Button", FONT_SIZE)
-	theme.set_color("font_color", "Label", Palette.UI_TEXT)
+	theme.set_color("font_outline_color", "Button", Palette.INK)
+	theme.set_constant("outline_size", "Button", TEXT_OUTLINE)
+	theme.set_color("font_color", "Label", Palette.UI_PANEL)
 	theme.set_font_size("font_size", "Label", FONT_SIZE)
+	theme.set_color("font_outline_color", "Label", Palette.INK)
+	theme.set_constant("outline_size", "Label", TEXT_OUTLINE - 2)
 	theme.set_type_variation("HeaderLabel", "Label")
 	theme.set_font_size("font_size", "HeaderLabel", FONT_SIZE_TITLE)
 	theme.set_color("font_outline_color", "HeaderLabel", Palette.INK)

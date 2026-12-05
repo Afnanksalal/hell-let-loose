@@ -160,6 +160,14 @@ func get_music_position_sec() -> float:
 	return maxf(pos, 0.0)
 
 
+## Length in seconds of the current track, so a looping position can be unwrapped.
+func get_music_length_sec() -> float:
+	var player := _music_players[_active_music]
+	if player.stream == null:
+		return 0.0
+	return player.stream.get_length()
+
+
 ## Beats into the current track, from the tempo recorded in MUSIC_BPM.
 func get_music_position_beats() -> float:
 	return seconds_to_beats(get_music_position_sec(), get_music_bpm())
