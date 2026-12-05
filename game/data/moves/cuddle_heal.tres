@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"cuddle_heal"
+display_name = "Cuddle Heal"
+kind = 1
+power = 28
+status_id = &""
+status_chance = 0.0
+target = 1
+chart = [{"beat": 0.0, "lane": 1}, {"beat": 1.0, "lane": 2}, {"beat": 2.0, "lane": 1}, {"beat": 3.0, "lane": 2}, {"beat": 4.0, "lane": 1}, {"beat": 5.0, "lane": 2}, {"beat": 6.0, "lane": 1}]
+length_beats = 8.0
+flavor = "A hug that fixes everything, including the thing you broke."

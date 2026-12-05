@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"spit_up_splash"
+display_name = "Spit-Up Splash"
+kind = 0
+power = 20
+status_id = &"sticky"
+status_chance = 0.6
+target = 0
+chart = [{"beat": 0.0, "lane": 2}, {"beat": 1.0, "lane": 1}, {"beat": 1.5, "lane": 3}, {"beat": 2.5, "lane": 0}, {"beat": 3.0, "lane": 2}, {"beat": 4.0, "lane": 1}, {"beat": 4.5, "lane": 3}, {"beat": 5.5, "lane": 0}, {"beat": 6.0, "lane": 2}, {"beat": 7.0, "lane": 1}]
+length_beats = 8.0
+flavor = "Yesterday's lunch, today's weapon."
