@@ -95,6 +95,7 @@ comforted_decay_bonus = 0.5
 carry_fraction = 0.5
 cause_deltas = Dictionary[StringName, float]({
 &"calm_decay": 0.0,
+&"story_choice": 0.0,
 &"clean_return": -15.0,
 &"day_carry": 0.0,
 &"detected_return": 15.0,
@@ -112,6 +113,7 @@ cause_deltas = Dictionary[StringName, float]({
 })
 cause_reasons = Dictionary[StringName, String]({
 &"calm_decay": "Things stayed quiet, so the worry faded ({delta}).",
+&"story_choice": "What you chose in the story changed how worried the grown-ups are ({delta}).",
 &"clean_return": "Back in the crib unseen ({delta}).",
 &"day_carry": "A new day: part of yesterday's worry is forgotten ({delta}).",
 &"detected_return": "Caught getting back into the crib ({delta}).",

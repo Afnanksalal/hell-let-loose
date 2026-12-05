@@ -1,35 +1,14 @@
 class_name HllHouseholdRules
 extends RefCounted
-## Pure household rules: interaction effects, suspicion, being caught and
-## the parent's vision. No nodes, so every rule is unit-testable.
+## Pure rules of the household scene: the parent's vision and the three-strikes count.
+## No nodes, so every rule is unit-testable. Everything that changes the household (items,
+## needs, suspicion, powers, the crib escape) is HllHouseholdEngine's.
 
+## The top of the suspicion bar the HUD draws. It matches the engine's tuning.
 const SUSPICION_MAX: float = 100.0
-const VASE_SUSPICION: float = 25.0
-const SEEN_SUSPICION: float = 15.0
 const CATCH_LIMIT: int = 3
 const SNEAK_RANGE_MULT: float = 0.6
 const NOTICE_RADIUS: float = 36.0
-const DECAY_PER_SECOND: float = 0.6
-const BEDTIME_SPEED_BONUS: float = 0.8
-
-const Q_SUSPICION: StringName = &"suspicion"
-const Q_CAUGHT: StringName = &"caught_today"
-const Q_COOKIE_POCKET: StringName = &"cookie_pocket"
-
-
-static func add_suspicion(state: CampaignState, amount: float) -> float:
-	var value: float = clampf(float(state.get_q(Q_SUSPICION, 0.0)) + amount, 0.0, SUSPICION_MAX)
-	state.set_q(Q_SUSPICION, value)
-	return value
-
-
-static func decay_suspicion(value: float, delta: float) -> float:
-	return maxf(value - DECAY_PER_SECOND * delta, 0.0)
-
-
-## Bedtime parent speed multiplier: 1.0 when calm, up to 1.8 at full suspicion.
-static func bedtime_parent_speed_mult(suspicion: float) -> float:
-	return 1.0 + clampf(suspicion / SUSPICION_MAX, 0.0, 1.0) * BEDTIME_SPEED_BONUS
 
 
 ## Does the parent notice the target? Wedge vision plus a small notice circle.
@@ -68,31 +47,18 @@ static func vision_polygon(
 	return points
 
 
-## Applies one interaction to the state. Returns
-## {ok, line, mischief, alarm, rush}. `mischief` makes the parent care if
-## they see it, `alarm` sends the parent to investigate, `rush` is a sugar rush.
-## Items move through an HllItemLedger (HllHouseItems.interact); breaking the vase also
-## raises suspicion here.
-static func apply_interaction(kind: StringName, state: CampaignState) -> Dictionary:
-	var result: Dictionary = HllHouseItems.interact(kind, state)
-	if kind == &"vase" and result["ok"]:
-		add_suspicion(state, VASE_SUSPICION)
-	return result
-
-
-## Registers one catch. Day: the third catch plops the baby in the crib and
-## resets the count. Bedtime: each catch sends the baby back, the third fails the escape.
+## Counts one more time the parent saw the baby. By day the third time plops the baby in
+## the crib and the count starts again. At bedtime each time sends the baby back to the
+## start and the third fails the escape. `caught` is how many times it happened before.
 ## Returns {caught, plopped, failed}.
-static func register_caught(state: CampaignState, bedtime: bool) -> Dictionary:
-	add_suspicion(state, SEEN_SUSPICION)
-	var caught: int = int(state.get_q(Q_CAUGHT, 0)) + 1
+static func register_caught(caught: int, bedtime: bool) -> Dictionary:
+	var count: int = maxi(caught, 0) + 1
 	var plopped: bool = false
 	var failed: bool = false
 	if bedtime:
-		failed = caught >= CATCH_LIMIT
+		failed = count >= CATCH_LIMIT
 		plopped = not failed
-	elif caught >= CATCH_LIMIT:
+	elif count >= CATCH_LIMIT:
 		plopped = true
-		caught = 0
-	state.set_q(Q_CAUGHT, caught)
-	return {"caught": caught, "plopped": plopped, "failed": failed}
+		count = 0
+	return {"caught": count, "plopped": plopped, "failed": failed}

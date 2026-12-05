@@ -33,12 +33,15 @@ const WALLS: Array[Rect2] = [
 
 ## [kind, prompt, position, radius]
 const INTERACTABLES: Array[Array] = [
-	[&"crib", "E  Climb in the crib", Vector2(160, 200), 100.0],
+	[&"crib", "E  Climb in the crib", Vector2(160, 200), 80.0],
 	[&"flashlight", "E  Grab the flashlight", Vector2(470, 175), 60.0],
+	[&"blanket", "E  Grab your blanket", Vector2(320, 430), 60.0],
+	[&"toy_pile", "E  Throw a toy", Vector2(470, 470), 60.0],
 	[&"toy_chest", "E  Hide in the toy chest", Vector2(780, 450), 70.0],
 	[&"vase", "E  Nudge the vase", Vector2(1400, 262), 60.0],
 	[&"dog", "E  Feed the dog a cookie", Vector2(1760, 345), 64.0],
 	[&"cookie_jar", "E  Raid the cookie jar", Vector2(2150, 120), 60.0],
+	[&"bottle", "E  Drink the bottle", Vector2(2300, 340), 60.0],
 	[&"window", "Reach the window", Vector2(2587, 112), 56.0],
 	[&"door", "Reach the front door", Vector2(2850, 330), 60.0],
 ]
@@ -98,6 +101,36 @@ const ROUTE: Array[Array] = [
 	[Vector2(1100, 320), 0.0],
 ]
 const PARENT_START: Vector2 = Vector2(820, 250)
+
+
+## The room (an HllHouseholdTuning room id) a floor position is in. The floor plan has no
+## bedroom, so the household's bedroom is never a place a baby can stand in.
+static func room_at(pos: Vector2) -> StringName:
+	if pos.x < HALLWAY.position.x:
+		return &"nursery"
+	if pos.x < KITCHEN.position.x:
+		return &"hall"
+	return &"kitchen"
+
+
+## Where an interactable stands, or INF when there is none of that kind. The host measures
+## a player's reach from this, never from a distance the client claims.
+static func interactable_position(kind: StringName) -> Vector2:
+	for row: Array in INTERACTABLES:
+		if row[0] == kind:
+			return row[2]
+	return Vector2.INF
+
+
+## A point in a room, where the parent stands when the household puts them there. The
+## household also has a bedroom; the floor plan has none, so it is the hall.
+static func room_anchor(room: StringName) -> Vector2:
+	match room:
+		&"nursery":
+			return Vector2(620, 330)
+		&"kitchen":
+			return Vector2(2200, 300)
+	return Vector2(1440, 320)
 
 
 static func route() -> Array[Dictionary]:

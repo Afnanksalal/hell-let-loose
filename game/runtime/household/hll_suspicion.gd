@@ -25,9 +25,11 @@ const CAUSES: Array[StringName] = [
 	&"late_return",
 	&"detected_return",
 	&"clean_return",
+	&"story_choice",
 ]
-## Causes that are not a fixed delta from the tuning: decay and carry-over are computed.
-const COMPUTED: Array[StringName] = [&"calm_decay", &"day_carry"]
+## Causes that are not a fixed delta from the tuning: decay, carry-over and a story choice's
+## own change are computed.
+const COMPUTED: Array[StringName] = [&"calm_decay", &"day_carry", &"story_choice"]
 const LOG_LIMIT: int = 48
 
 var value: float = 0.0

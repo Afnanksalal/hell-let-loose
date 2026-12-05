@@ -66,10 +66,25 @@ func _draw() -> void:
 			_draw_flashlight()
 		&"crib":
 			HllHouseArt.draw_prop(self, HllHouseArt.variant(&"crib", night), Vector2(0, 56))
+		&"blanket":
+			if not used:
+				_draw_blanket()
 		&"window":
 			_draw_exit_marker(Vector2(0, -6), -PI * 0.5)
 		&"door":
 			_draw_exit_marker(Vector2(-20, 0), 0.0)
+
+
+## A folded blanket on the floor: a soft rounded patch with a stitched edge.
+func _draw_blanket() -> void:
+	var tint: Color = Palette.ONESIE[2].lerp(Color.WHITE, 0.35)
+	var corners := PackedVector2Array(
+		[Vector2(-26, -6), Vector2(-14, -16), Vector2(18, -14), Vector2(28, -2), Vector2(22, 12), Vector2(-20, 14)]
+	)
+	draw_colored_polygon(corners, tint)
+	draw_polyline(corners + PackedVector2Array([corners[0]]), Palette.INK_SOFT, 2.0)
+	if highlighted:
+		_sparkle(Vector2(0, -34))
 
 
 func _sparkle(at: Vector2, size: float = 22.0) -> void:

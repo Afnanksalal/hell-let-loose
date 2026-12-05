@@ -23,6 +23,8 @@ const DEFAULT_PORT := 24600
 const STORY_DELAY_MSEC := 400
 const DAY_PLAY_SEC := 6.5
 const NOTE_JITTER := 0.05
+## How fast the driver walks the baby, in pixels a second (a baby walks 150, rushes 270).
+const WALK_SPEED := 260.0
 const RETRY_SEC := 0.5
 const MAX_JOIN_TRIES := 40
 
@@ -43,12 +45,14 @@ var _finished: bool = false
 var _join_tries: int = 0
 var _story_seen: int = -1
 var _story_since: int = 0
-var _day_acted: bool = false
 var _day_since: int = 0
-var _bed_since: int = 0
 var _results_since: int = 0
 var _jitter: Dictionary = {}
 var _battle_since: int = -1
+var _delta: float = 0.0
+## The things the baby uses by day, in order, and how far it got.
+var _day_plan: Array[StringName] = [&"flashlight", &"blanket", &"blanket"]
+var _day_step: int = 0
 
 
 static func wants(args: PackedStringArray) -> bool:
@@ -137,9 +141,8 @@ func _on_phase_entered(next: Phase.Id) -> void:
 		_finished = true
 		print("COOP done day=%d" % day)
 		get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
-	_day_acted = false
+	_day_step = 0
 	_day_since = Time.get_ticks_msec()
-	_bed_since = Time.get_ticks_msec()
 
 
 func _on_results(summary: Dictionary) -> void:
@@ -197,7 +200,8 @@ func _fail(reason: String) -> void:
 # --- driving the game ----------------------------------------------------------
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_delta = delta
 	if not game.in_game:
 		_drive_lobby()
 		return
@@ -211,7 +215,9 @@ func _process(_delta: float) -> void:
 			_drive_bedtime()
 		Phase.Id.NIGHT:
 			_drive_night()
-		Phase.Id.MORNING, Phase.Id.RESULT:
+		Phase.Id.MORNING:
+			_drive_dawn()
+		Phase.Id.RESULT:
 			_drive_morning()
 
 
@@ -254,32 +260,46 @@ func _house_ready(mode: HllHousehold.Mode) -> bool:
 	)
 
 
-## Uses two things in the house, waits long enough for suspicion to start fading, then
-## ends the day.
+## Walks the baby toward `target` no faster than a baby runs. Returns true once there.
+func _walk_to(target: Vector2) -> bool:
+	var house := game.household
+	house.baby.position = house.baby.position.move_toward(target, WALK_SPEED * _delta)
+	return house.baby.position.distance_to(target) < 8.0
+
+
+## Walks to the things of the day plan and uses each, waits long enough for suspicion to
+## start fading, then ends the day.
 func _drive_day() -> void:
 	if not _house_ready(HllHousehold.Mode.DAY):
 		return
 	var house := game.household
-	if not _day_acted:
-		_day_acted = true
-		_day_since = Time.get_ticks_msec()
-		for kind: StringName in [&"cookie_jar", &"flashlight"]:
-			var thing: HllInteractable = house._interactables[kind]
-			house.baby.position = thing.position
-			house._run_interaction(thing)
-		print("COOP house actions done")
+	if _day_step < _day_plan.size():
+		var kind := _day_plan[_day_step]
+		if _walk_to(house.position_of(kind)):
+			house.interact_with(kind)
+			_day_step += 1
+			if _day_step == _day_plan.size():
+				_day_since = Time.get_ticks_msec()
+				print("COOP house actions done")
 	elif float(Time.get_ticks_msec() - _day_since) / 1000.0 >= DAY_PLAY_SEC:
 		house.time_left = 0.0
+		_day_step = 0
 
 
+## Waits in the crib while the baby climbs out, then walks to the window.
 func _drive_bedtime() -> void:
-	if not _house_ready(HllHousehold.Mode.BEDTIME):
-		_bed_since = Time.get_ticks_msec()
+	if not _house_ready(HllHousehold.Mode.BEDTIME) or not game.household.baby.input_enabled:
 		return
-	if Time.get_ticks_msec() - _bed_since < 800:
+	_walk_to(game.household.position_of(&"window"))
+
+
+## Walks back to the crib and climbs in.
+func _drive_dawn() -> void:
+	if not _house_ready(HllHousehold.Mode.DAWN):
+		_drive_morning()
 		return
-	var house := game.household
-	house.baby.position = (house._interactables[&"window"] as HllInteractable).position
+	if _walk_to(game.household.position_of(&"crib")):
+		game.household.interact_with(&"crib")
 
 
 func _drive_night() -> void:

@@ -374,7 +374,37 @@ func battle_participant(
 	return HllPowerBook.apply_to(seat, powers.bonus(seat.id), known_moves, extra)
 
 
-## Writes the facts the older scene and the loop rules read from the campaign.
+## Takes in what a story choice changed in the campaign, since `mirror_to` was last called:
+## suspicion moves by the difference under the `story_choice` cause, the dog's friendship and
+## the cookie count follow the campaign, a vase the story broke is gone, and a flashlight the
+## story handed over goes to `actor` when it is still on its shelf and the baby has a free
+## hand. Returns the household's answer, with the suspicion change as an event.
+func adopt_story(state: CampaignState, actor: StringName) -> HllHouseholdResult:
+	var result := HllHouseholdResult.new()
+	var wanted: float = float(state.get_q(&"suspicion", suspicion.value))
+	if is_finite(wanted) and not is_equal_approx(wanted, suspicion.value):
+		var before := tier()
+		var entry := suspicion.add_amount(&"story_choice", wanted - suspicion.value, day, int(phase))
+		result.events.append({"type": &"suspicion", "entry": entry})
+		if tier() != before:
+			result.events.append({"type": &"tier", "from": before, "to": tier(), "reason": entry["reason"]})
+	dog_friend = state.has_flag(&"dog_friend")
+	cookies_eaten = maxi(int(state.get_q(&"cookies_eaten", cookies_eaten)), 0)
+	if not _needs.has(actor):
+		return result
+	if state.has_flag(&"vase_broken") and not ledger.is_gone(HllHouseItems.VASE):
+		ledger.use(actor, HllHouseItems.VASE, 0.0, phase, StringName("story_vase_%d" % day))
+	if (
+		state.has_flag(&"has_flashlight")
+		and ledger.spot_of(HllHouseItems.FLASHLIGHT) == HllHouseItems.SPOT_SHELF
+		and HllHouseItems.carried(ledger, actor) < HllHouseItems.HOLD_LIMIT
+	):
+		ledger.pick_up(actor, HllHouseItems.FLASHLIGHT, 0.0, StringName("story_light_%d" % day))
+	return result
+
+
+## Writes the household's facts into the campaign, where the story and the loop rules read
+## them: suspicion, the dog, the vase, the cookies eaten and whether a baby holds the light.
 func mirror_to(state: CampaignState) -> void:
 	state.set_q(&"suspicion", suspicion.value)
 	state.set_q(&"dog_friend", dog_friend)
@@ -726,6 +756,11 @@ func _take(
 		return _refused(
 			HllHouseholdResult.Code.LOCKED, "The cookie jar is on the high shelf today."
 		)
+	if (
+		ledger.holder_of(item) != actor
+		and HllHouseItems.carried(ledger, actor) >= HllHouseItems.HOLD_LIMIT
+	):
+		return _refused(HllHouseholdResult.Code.NOT_ALLOWED, "Your hands are full.")
 	var answer := ledger.pick_up(actor, item, distance, request["id"])
 	return _from_ledger(answer, "You pick it up.")
 

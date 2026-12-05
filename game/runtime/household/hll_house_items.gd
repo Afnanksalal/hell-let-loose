@@ -11,9 +11,10 @@ const BOTTLE: StringName = &"bottle"
 const BLANKET: StringName = &"blanket"
 const TOY: StringName = &"toy"
 const VASE: StringName = &"vase"
-## The single-baby scene's actor and request id for its ledger.
-const SCENE_BABY: StringName = &"scene_baby"
-const SCENE_REQUEST: StringName = &"scene_request"
+## What a baby may carry from the household: two things. The ledger holds one more so that
+## the night's battle bottle (see HllBattleItems) always has a free hand.
+const HOLD_LIMIT: int = 2
+const HAND_SLOTS: int = HOLD_LIMIT + 1
 const COOKIES_IN_JAR: int = 3
 const TOYS_IN_CHEST: int = 2
 
@@ -49,6 +50,15 @@ static func blanket_of(baby: StringName) -> StringName:
 	return StringName("blanket_" + String(baby))
 
 
+## How many household things `actor` holds. The battle bottle is not one of them.
+static func carried(ledger: HllItemLedger, actor: StringName) -> int:
+	var count := 0
+	for item in ledger.held_by(actor):
+		if ledger.kind_of(item) != HllBattleItems.KIND:
+			count += 1
+	return count
+
+
 ## True when `spot` is one a baby may put something down at: the nursery floor, the
 ## baby's own crib or the shared stash. Anything else is refused before the ledger runs.
 static func is_drop_spot(spot: StringName, baby: StringName) -> bool:
@@ -70,6 +80,9 @@ static func build(babies: Array[StringName]) -> Dictionary:
 
 
 static func _declare(ledger: HllItemLedger, babies: Array[StringName]) -> String:
+	var battle_problem := HllBattleItems.define(ledger)
+	if not battle_problem.is_empty():
+		return battle_problem
 	for kind in _kinds():
 		var problem := ledger.define_kind(kind)
 		if not problem.is_empty():
@@ -81,7 +94,7 @@ static func _declare(ledger: HllItemLedger, babies: Array[StringName]) -> String
 	for baby in babies:
 		var problem := ledger.add_spot(crib_spot(baby), 2)
 		if problem.is_empty():
-			problem = ledger.add_actor(baby, 2)
+			problem = ledger.add_actor(baby, HAND_SLOTS)
 		if not problem.is_empty():
 			return problem
 	return ""
@@ -137,84 +150,3 @@ static func missing(ledger: HllItemLedger) -> Dictionary:
 		if home != &"" and ledger.spot_of(item) != home:
 			out[item] = SPOT_ROOMS[home]
 	return out
-
-
-# --- the single-baby scene's quality flags -----------------------------------------------
-
-
-## Applies one interaction of the single-baby scene (flashlight, vase, dog, cookie jar) to
-## the campaign facts, through an item ledger. The facts are rebuilt as a ledger, the
-## ledger decides what is possible and moves the items, and the result is written back.
-## Returns {ok, line, mischief, alarm, rush}, the shape the scene reads. Suspicion belongs
-## to the caller (see HllHouseholdRules).
-static func interact(kind: StringName, state: CampaignState) -> Dictionary:
-	var result: Dictionary = {
-		"ok": false, "line": "", "mischief": false, "alarm": false, "rush": false
-	}
-	var ledger := _ledger_from_facts(state)
-	match kind:
-		&"flashlight":
-			if ledger.holder_of(FLASHLIGHT) == SCENE_BABY:
-				result["line"] = "You already have the flashlight."
-			elif ledger.pick_up(SCENE_BABY, FLASHLIGHT, 0.0, SCENE_REQUEST).ok():
-				state.set_q(&"has_flashlight", true)
-				result.merge(
-					{"ok": true, "mischief": true, "line": "FLASHLIGHT! Spooky time."}, true
-				)
-		&"vase":
-			if ledger.is_gone(VASE):
-				result["line"] = "It is already in a hundred pieces."
-			elif ledger.use(SCENE_BABY, VASE, 0.0, Phase.Id.DAY, SCENE_REQUEST).ok():
-				state.set_q(&"vase_broken", true)
-				result.merge({"ok": true, "mischief": true, "alarm": true, "line": "CRASH!"}, true)
-		&"dog":
-			if state.has_flag(&"dog_friend"):
-				result["line"] = "The dog licks your whole face."
-			elif ledger.holder_of(&"pocket_cookie") == SCENE_BABY:
-				if ledger.use(SCENE_BABY, &"pocket_cookie", 0.0, Phase.Id.DAY, SCENE_REQUEST).ok():
-					state.set_q(&"dog_friend", true)
-					state.set_q(HllHouseholdRules.Q_COOKIE_POCKET, false)
-					result.merge({"ok": true, "line": "Best friends forever."}, true)
-			else:
-				result["line"] = "The dog stares at your empty hands."
-		&"cookie_jar":
-			var picked := ledger.pick_up(SCENE_BABY, &"jar_cookie_a", 0.0, &"scene_pick_a")
-			var ate := ledger.use(SCENE_BABY, &"jar_cookie_a", 0.0, Phase.Id.DAY, &"scene_eat")
-			if picked.ok() and ate.ok():
-				state.set_q(&"cookies_eaten", int(state.get_q(&"cookies_eaten", 0)) + 1)
-				state.set_q(HllHouseholdRules.Q_COOKIE_POCKET, true)
-				result.merge(
-					{"ok": true, "mischief": true, "rush": true, "line": "NOM! Sugar rush!"}, true
-				)
-	return result
-
-
-## The ledger the scene's facts describe: the flashlight on its shelf or in hand, the vase
-## standing or gone, a cookie in the pocket when the flag says so, and two cookies in the
-## jar (the scene's jar never runs dry, so every call starts with fresh ones).
-static func _ledger_from_facts(state: CampaignState) -> HllItemLedger:
-	var ledger := HllItemLedger.new()
-	for item_kind in _kinds():
-		ledger.define_kind(item_kind)
-	for spot: StringName in SPOT_ROOMS:
-		ledger.add_spot(spot, HllItemLedger.UNLIMITED)
-	ledger.add_actor(SCENE_BABY, 8)
-	var held: String = HllItemLedger.HELD_PREFIX + String(SCENE_BABY)
-	var at_jar: String = HllItemLedger.WORLD_PREFIX + String(SPOT_JAR)
-	var shelf: String = HllItemLedger.WORLD_PREFIX + String(SPOT_SHELF)
-	var stand: String = HllItemLedger.WORLD_PREFIX + String(SPOT_VASE_STAND)
-	var items: Dictionary = {
-		String(FLASHLIGHT):
-		{"kind": String(FLASHLIGHT), "place": held if state.has_flag(&"has_flashlight") else shelf},
-		String(VASE):
-		{
-			"kind": String(VASE),
-			"place": HllItemLedger.GONE if state.has_flag(&"vase_broken") else stand
-		},
-		"jar_cookie_a": {"kind": String(COOKIE), "place": at_jar},
-	}
-	if state.has_flag(HllHouseholdRules.Q_COOKIE_POCKET):
-		items["pocket_cookie"] = {"kind": String(COOKIE), "place": held}
-	var problem := ledger.restore({"items": items})
-	assert(problem.is_empty(), problem)
-	return ledger
