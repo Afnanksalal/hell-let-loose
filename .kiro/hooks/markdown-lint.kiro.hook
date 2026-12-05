@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Markdown lint",
+  "description": "On saving a docs or decision file, run markdownlint.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["docs/**/*.md", "decisions/*.md", "*.md"]
+  },
+  "then": {
+    "type": "runCommand",
+    "command": "npx --yes markdownlint-cli2 \"**/*.md\" \"#node_modules\" \"#addons\""
+  }
+}
