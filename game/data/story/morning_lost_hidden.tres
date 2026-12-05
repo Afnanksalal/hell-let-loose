@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"morning_lost_hidden"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"night_lost", "op": "flag"}, {"quality": &"suspicion", "op": "<=", "value": 40}])
+weight = 1.0
+priority = 5
+once = false
+text = "The night went badly, but breakfast went quietly. The babies have a hard-earned cereal look and nobody asks questions."
+choices = Array[Dictionary]([{"label": "Eat cereal. Think about revenge.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Hide the evidence in the diaper.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}])}])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_dog_negotiation"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"dog_friend", "op": "not_flag"}])
+weight = 1.0
+priority = 0
+once = false
+text = "Biscuit the dog guards the hallway with the stern eyes of a creature who wants a snack. Negotiations begin."
+choices = Array[Dictionary]([{"label": "Offer a slobbery handshake.", "effects": Array[Dictionary]([{"quality": &"dog_friend", "op": "set", "value": true}])}, {"label": "Wave a cookie crumb.", "effects": Array[Dictionary]([{"quality": &"dog_friend", "op": "set", "value": true}, {"quality": &"cookies_eaten", "op": "add", "value": 1}])}, {"label": "Hide behind the couch.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 3}])}])

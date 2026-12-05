@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_dog_tea_party"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"dog_friend", "op": "flag"}, {"quality": &"clue_count", "op": "<=", "value": 3}])
+weight = 1.0
+priority = 2
+once = false
+text = "Biscuit drags a sock into the tea party. It is damp. It is wearing a worried look. He trusts you enough to share this."
+choices = Array[Dictionary]([{"label": "Study the sock like a detective.", "effects": Array[Dictionary]([{"quality": &"clue_count", "op": "add", "value": 1}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Hug Biscuit. Case closed.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -4}])}])
