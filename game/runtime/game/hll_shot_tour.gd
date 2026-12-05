@@ -76,11 +76,11 @@ func _night_scene() -> void:
 	await _sleep(0.7)
 	await _shot("07_battle_move_menu")
 	menu.close()
-	menu.chosen.emit(menu.entries[0]["move"])
+	menu.picked.emit(menu.entries[0])
 	await _sleep(3.6)
 	await _shot("08_battle_lanes")
 	var enemy_id: StringName = _game.battle.enemy.id
-	_game.battle.state["actors"][enemy_id]["hp"] = 0
+	_game.battle.engine.fighter(enemy_id).hp = 0
 
 
 func _morning_scene() -> void:

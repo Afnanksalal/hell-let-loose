@@ -37,6 +37,8 @@ var active_id: StringName = &""
 ## &"won" or &"lost" once the battle is over, so babies cheer or flop.
 var finale: StringName = &""
 var party_look: Dictionary = {}
+## The enemy's announced action, already localized. Empty hides the plate.
+var intent_text: String = ""
 
 var _time: float = 0.0
 var _squash: Dictionary = {}
@@ -201,9 +203,11 @@ func _draw() -> void:
 		_draw_baby(entry["id"], entry["index"])
 	_draw_fog(392.0, 0.8, -16.0, 0.28)
 	_draw_statuses()
+	_draw_downed()
 	for f in _fx:
 		_draw_fx(f)
 	_draw_panels()
+	_draw_intent()
 	for p in _popups:
 		_draw_popup(p)
 	if _caption_left > 0.0:
@@ -368,6 +372,60 @@ func _draw_statuses() -> void:
 			)
 			draw_string(_font, at, turns, HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, Palette.PERFECT)
 			x += 44.0
+
+
+## A pulsing label over every downed baby, with the rounds it has been down.
+func _draw_downed() -> void:
+	for id: StringName in state["order"]:
+		var actor: Dictionary = state["actors"][id]
+		if actor["side"] != &"party" or not actor.get("downed", false):
+			continue
+		var at := _slot(_party_index(id)) + Vector2(0, -120.0 + sin(_time * 4.0) * 4.0)
+		var label := (
+			"DOWN  %d/%d" % [int(actor["downed_rounds"]), HllBattleEngine.CALM_AFTER_ROUNDS]
+		)
+		_text(at, label, 20, Palette.MISS, 5)
+
+
+## The enemy's plate: what it will do this round and whether its guard is up.
+func _draw_intent() -> void:
+	if intent_text == "" or enemy == null or state.get("outcome", &"") != &"":
+		return
+	var box := Rect2(Vector2(666, 82), Vector2(280, 52))
+	draw_rect(box, Color(Palette.INK, 0.78))
+	draw_rect(box, Palette.NIGHT_HAUNT, false, 2.0)
+	draw_string(
+		_font,
+		box.position + Vector2(10, 17),
+		"NEXT",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		80.0,
+		13,
+		Palette.UI_HIGHLIGHT
+	)
+	HllBattleArt.draw_fit_text(
+		self,
+		_font,
+		box.position + Vector2(10, 35),
+		intent_text,
+		15,
+		box.size.x - 20.0,
+		Palette.UI_TEXT_NIGHT,
+		3
+	)
+	if enemy.guard_mult < 1.0:
+		var open := int(state.get("guard_open_rounds", 0))
+		var guard := "GUARD OPEN %d" % open if open > 0 else "GUARDED x%.2f" % enemy.guard_mult
+		var color: Color = Palette.GOOD if open > 0 else Palette.MISS
+		draw_string(
+			_font,
+			box.position + Vector2(box.size.x - 140.0, 17),
+			guard,
+			HORIZONTAL_ALIGNMENT_RIGHT,
+			130.0,
+			13,
+			color
+		)
 
 
 func _draw_fx(f: Dictionary) -> void:

@@ -71,6 +71,7 @@ func _ledger() -> HllItemLedger:
 	ledger.add_item(&"wall_switch", &"switch", &"hall")
 	return ledger
 
+
 func _assert_sound(ledger: HllItemLedger) -> void:
 	assert_array(ledger.check_invariants()).is_empty()
 
@@ -162,7 +163,9 @@ func test_the_effects_of_a_use_cannot_be_changed_through_the_result() -> void:
 func test_an_item_that_works_where_it_lies_can_be_used_in_the_world() -> void:
 	var ledger := _ledger()
 	assert_bool(ledger.use(&"ana", &"wall_switch", 20.0, Phase.Id.DAY, _req()).ok()).is_true()
-	assert_int(ledger.use(&"ana", &"wall_switch", 500.0, Phase.Id.DAY, _req()).code).is_equal(Code.TOO_FAR)
+	assert_int(ledger.use(&"ana", &"wall_switch", 500.0, Phase.Id.DAY, _req()).code).is_equal(
+		Code.TOO_FAR
+	)
 	assert_int(ledger.pick_up(&"ana", &"wall_switch", 0.0, _req()).code).is_equal(Code.NOT_ALLOWED)
 
 
@@ -183,9 +186,13 @@ func test_unknown_actors_items_and_spots_are_refused() -> void:
 	assert_int(ledger.pick_up(&"ghost", &"bear", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
 	assert_int(ledger.pick_up(&"ana", &"nothing", 0.0, _req()).code).is_equal(Code.UNKNOWN_ITEM)
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
-	assert_int(ledger.put_down(&"ana", &"bear", &"nowhere", _req()).code).is_equal(Code.UNKNOWN_SPOT)
+	assert_int(ledger.put_down(&"ana", &"bear", &"nowhere", _req()).code).is_equal(
+		Code.UNKNOWN_SPOT
+	)
 	assert_array(ledger.held_by(&"ana")).is_equal([&"bear"])
-	assert_int(ledger.give(&"ana", &"bear", &"ghost", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
+	assert_int(ledger.give(&"ana", &"bear", &"ghost", 0.0, _req()).code).is_equal(
+		Code.UNKNOWN_ACTOR
+	)
 	assert_int(ledger.give(&"ana", &"bear", &"ana", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
 
 
@@ -234,7 +241,9 @@ func test_only_the_holder_can_use_put_down_or_give() -> void:
 func test_an_item_can_only_be_used_in_its_phases() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"torch", 0.0, _req())
-	assert_int(ledger.use(&"ana", &"torch", 0.0, Phase.Id.DAY, _req()).code).is_equal(Code.NOT_ALLOWED)
+	assert_int(ledger.use(&"ana", &"torch", 0.0, Phase.Id.DAY, _req()).code).is_equal(
+		Code.NOT_ALLOWED
+	)
 	assert_bool(ledger.use(&"ana", &"torch", 0.0, Phase.Id.NIGHT, _req()).ok()).is_true()
 
 
@@ -392,8 +401,21 @@ func test_a_bad_save_changes_nothing() -> void:
 		{"items": {"x": {"kind": "toy", "place": "world:nowhere"}}},
 		{"items": {"x": {"kind": "toy", "place": "held:Bad Id"}}},
 		{"items": {"x": {"kind": "toy", "place": "somewhere"}}},
-		{"items": {"a": {"kind": "toy", "place": "world:shelf"}, "b": {"kind": "toy", "place": "world:shelf"}}},
-		{"items": {"a": {"kind": "toy", "place": "held:ana"}, "b": {"kind": "toy", "place": "held:ana"}, "c": {"kind": "toy", "place": "held:ana"}}},
+		{
+			"items":
+			{
+				"a": {"kind": "toy", "place": "world:shelf"},
+				"b": {"kind": "toy", "place": "world:shelf"}
+			}
+		},
+		{
+			"items":
+			{
+				"a": {"kind": "toy", "place": "held:ana"},
+				"b": {"kind": "toy", "place": "held:ana"},
+				"c": {"kind": "toy", "place": "held:ana"}
+			}
+		},
 	]
 	for data: Variant in bad:
 		assert_str(ledger.restore(data)).is_not_empty()
@@ -495,3 +517,12 @@ func test_random_requests_never_duplicate_or_lose_an_item() -> void:
 					total += 1
 			assert_int(total).is_equal(items.size())
 	_assert_sound(ledger)
+
+
+func test_has_actor_follows_seating_and_removal() -> void:
+	var ledger := _ledger()
+	assert_bool(ledger.has_actor(&"newcomer")).is_false()
+	assert_str(ledger.add_actor(&"newcomer")).is_empty()
+	assert_bool(ledger.has_actor(&"newcomer")).is_true()
+	assert_str(ledger.remove_actor(&"newcomer", &"hall")).is_empty()
+	assert_bool(ledger.has_actor(&"newcomer")).is_false()

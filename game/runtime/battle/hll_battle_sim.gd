@@ -10,6 +10,7 @@ enum Persona { ACTIVE, FLAKY, IDLE }
 const HOSTILE_CHANCE := 0.25
 const MAX_STEPS := HllBattleEngine.MAX_ROUNDS + 5
 
+
 ## Builds the engine for `seed_value` (party size, enemy and moves all derive
 ## from it) and plays it to the end. Use `engine_for` to rebuild the same
 ## battle for inspection.
@@ -50,10 +51,11 @@ static func run(seed_value: int) -> HllBattleSimReport:
 static func engine_for(seed_value: int) -> HllBattleEngine:
 	var rng := HllBattleRng.from_seed(seed_value * 31 + 5)
 	var size := rng.range_int(HllBattleEngine.MIN_PARTY, HllBattleEngine.MAX_PARTY)
-	var enemy_id := HllBattleData.ENEMY_IDS[rng.range_int(0, HllBattleData.ENEMY_IDS.size() - 1)]
+	var enemies := HllBattleData.enemy_ids()
+	var enemy_id := enemies[rng.range_int(0, enemies.size() - 1)]
 	var party: Array[HllBattleParticipant] = []
 	for i in size:
-		var pool: Array[StringName] = HllBattleData.BABY_MOVE_IDS.duplicate()
+		var pool: Array[StringName] = HllBattleData.baby_move_ids()
 		var picks: Array[StringName] = []
 		while picks.size() < 4:
 			picks.append(pool.pop_at(rng.range_int(0, pool.size() - 1)))
@@ -160,16 +162,31 @@ static func _hostile(
 	var receipt: HllBattleReceipt
 	match rng.range_int(0, 4):
 		0:
-			receipt = engine.submit(actor_id, engine.round_number, &"no_such_move", actor_id, 0.5, 0.5, false, at)
+			receipt = engine.submit(
+				actor_id, engine.round_number, &"no_such_move", actor_id, 0.5, 0.5, false, at
+			)
 		1:
-			receipt = engine.submit(actor_id, engine.round_number, move_id, &"nobody", 0.5, 0.5, false, at)
+			receipt = engine.submit(
+				actor_id, engine.round_number, move_id, &"nobody", 0.5, 0.5, false, at
+			)
 		2:
-			receipt = engine.submit(actor_id, engine.round_number, move_id, actor_id, NAN, 0.5, false, at)
+			receipt = engine.submit(
+				actor_id, engine.round_number, move_id, actor_id, NAN, 0.5, false, at
+			)
 		3:
-			receipt = engine.submit(actor_id, engine.round_number - 1, move_id, actor_id, 0.5, 0.5, false, at)
+			receipt = engine.submit(
+				actor_id, engine.round_number - 1, move_id, actor_id, 0.5, 0.5, false, at
+			)
 		_:
 			receipt = engine.submit(
-				actor_id, engine.round_number, move_id, actor_id, 0.5, 0.5, false, engine.round_deadline_msec + 1
+				actor_id,
+				engine.round_number,
+				move_id,
+				actor_id,
+				0.5,
+				0.5,
+				false,
+				engine.round_deadline_msec + 1
 			)
 	_count(report, receipt)
 	if receipt.accepted:

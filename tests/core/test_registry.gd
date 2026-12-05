@@ -94,7 +94,9 @@ func _fill(order: Array) -> HllRegistry:
 
 
 func test_the_registry_does_not_depend_on_the_order_of_loading() -> void:
-	var orders: Array[Array] = [[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [2, 0, 5, 1, 4, 3], [1, 2, 3, 0, 5, 4]]
+	var orders: Array[Array] = [
+		[0, 1, 2, 3, 4, 5], [5, 4, 3, 2, 1, 0], [2, 0, 5, 1, 4, 3], [1, 2, 3, 0, 5, 4]
+	]
 	var baseline := _fill(orders[0])
 	for order in orders:
 		var other := _fill(order)
@@ -130,7 +132,9 @@ func test_a_third_claimant_stays_out_too() -> void:
 
 func test_ids_must_be_lower_snake_case() -> void:
 	var registry := _registry()
-	for bad: String in ["", "Upper", "has space", "1leading", "dash-ed", "x".repeat(65), "caf\u00e9"]:
+	for bad: String in [
+		"", "Upper", "has space", "1leading", "dash-ed", "x".repeat(65), "caf\u00e9"
+	]:
 		assert_str(registry.add(HllContent.KIND_MOVE, _move(StringName(bad)))).is_not_empty()
 	assert_int(registry.count(HllContent.KIND_MOVE)).is_equal(0)
 	assert_str(registry.add(HllContent.KIND_MOVE, _move(StringName("x".repeat(64))))).is_empty()
@@ -206,7 +210,9 @@ func test_scan_dir_reads_tres_files_and_ignores_the_rest() -> void:
 	registry.scan_dir(HllContent.KIND_MOVE, DIR)
 	assert_array(registry.ids(HllContent.KIND_MOVE)).is_equal([&"file_move", &"other_move"])
 	assert_array(registry.validate()).is_empty()
-	assert_str(registry.get_entry(HllContent.KIND_MOVE, &"file_move").path).is_equal(DIR + "/file_move.tres")
+	assert_str(registry.get_entry(HllContent.KIND_MOVE, &"file_move").path).is_equal(
+		DIR + "/file_move.tres"
+	)
 
 
 func test_scan_dir_reports_a_file_of_the_wrong_kind() -> void:
@@ -228,7 +234,9 @@ func test_scan_dir_of_a_missing_folder_adds_nothing() -> void:
 
 
 func test_localization_keys_are_kind_id_field() -> void:
-	assert_str(HllRegistry.loc_key(&"move", &"binky_blast", "name")).is_equal("move.binky_blast.name")
+	assert_str(HllRegistry.loc_key(&"move", &"binky_blast", "name")).is_equal(
+		"move.binky_blast.name"
+	)
 
 
 func test_source_texts_cover_names_and_story_lines() -> void:
@@ -290,13 +298,15 @@ func test_the_shipped_content_is_consistent_and_localized() -> void:
 
 func test_the_content_registry_finds_everything_the_battle_code_names() -> void:
 	var registry := HllContent.load_all()
-	for id in HllBattleData.BABY_MOVE_IDS:
-		assert_bool(registry.has(HllContent.KIND_MOVE, id)).is_true()
-	for id in HllBattleData.STATUS_IDS:
+	for member: Dictionary in HllBattle.DEMO_PARTY:
+		for id: StringName in member["moves"]:
+			assert_bool(registry.has(HllContent.KIND_MOVE, id)).is_true()
+	for id: StringName in HllBattleStage.STATUS_COLORS:
 		assert_bool(registry.has(HllContent.KIND_STATUS, id)).is_true()
-	for id in HllBattleData.ENEMY_IDS:
-		assert_bool(registry.has(HllContent.KIND_ENEMY, id)).is_true()
-	for id in HllLoopRules.MOVE_SETS.reduce(func(all: Array, set: Array) -> Array: return all + set, []):
+	assert_bool(registry.has(HllContent.KIND_ENEMY, HllGame.DEFAULT_ENEMY)).is_true()
+	for id in HllLoopRules.MOVE_SETS.reduce(
+		func(all: Array, moves: Array) -> Array: return all + moves, []
+	):
 		assert_bool(registry.has(HllContent.KIND_MOVE, id)).is_true()
 
 
@@ -305,4 +315,34 @@ func test_the_registry_holds_every_storylet_the_selector_loads() -> void:
 	var selector := HllStorySelector.load_dir(HllContent.STORY_DIR)
 	assert_int(registry.count(HllContent.KIND_STORYLET)).is_equal(selector.storylets.size())
 	for storylet in selector.storylets:
-		assert_object(registry.get_resource(HllContent.KIND_STORYLET, storylet.id)).is_same(storylet)
+		assert_object(registry.get_resource(HllContent.KIND_STORYLET, storylet.id)).is_same(
+			storylet
+		)
+
+
+func test_extra_texts_are_checked_with_the_catalogue() -> void:
+	var registry := _registry()
+	registry.add(HllContent.KIND_MOVE, _move(&"zap"))
+	var locale := _locale_for(registry)
+	var extra := {"battle.test.line": "Hello"}
+	assert_str("\n".join(registry.check_locale(locale, extra))).contains(
+		"battle.test.line: missing from en"
+	)
+	var strings := registry.source_texts()
+	strings.merge(extra)
+	var full := HllLocale.new()
+	assert_str(full.set_strings(&"en", strings)).is_empty()
+	assert_array(registry.check_locale(full, extra)).is_empty()
+	assert_str("\n".join(registry.check_locale(full))).contains(
+		"battle.test.line: no resource uses this key"
+	)
+
+
+func test_the_shipped_catalogue_covers_the_ui_texts_and_combos() -> void:
+	var registry := HllContent.load_all()
+	assert_int(registry.count(HllContent.KIND_COMBO)).is_equal(3)
+	var strings := registry.source_texts()
+	assert_bool(strings.has("combo.wail_and_bomb.name")).is_true()
+	assert_bool(strings.has("enemy.sock_monster.surge_name")).is_true()
+	for key: String in HllContent.UI_TEXTS:
+		assert_bool(HllContent.locale().has(key)).is_true()

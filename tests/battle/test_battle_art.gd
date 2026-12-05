@@ -29,7 +29,24 @@ func test_lane_and_grade_art_exists() -> void:
 func test_stage_poses_follow_hp_and_finale() -> void:
 	var stage: HllBattleStage = auto_free(HllBattleStage.new())
 	var enemy := HllBattleData.enemy(&"sock_monster")
-	var state := HllBattleResolver.make_state(HllBattle.DEMO_PARTY, enemy)
+	var seats := HllBattleParty.participants(HllBattle.DEMO_PARTY, CampaignState.new(), null)
+	var engine := HllBattleEngine.new()
+	(
+		assert_str(
+			String(
+				engine.setup(
+					1,
+					seats,
+					enemy,
+					HllBattleData.all_moves(),
+					HllBattleData.statuses(),
+					HllBattleData.combos()
+				)
+			)
+		)
+		. is_empty()
+	)
+	var state := HllBattleView.build(engine)
 	stage.setup(state, enemy, HllBattleData.statuses(), {})
 	assert_str(String(stage.pose_for(&"ana"))).is_equal("idle")
 	stage.set_pose(&"ana", &"attack", 1.0)

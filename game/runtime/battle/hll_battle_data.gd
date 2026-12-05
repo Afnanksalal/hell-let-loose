@@ -1,25 +1,10 @@
 class_name HllBattleData
 extends RefCounted
-## Loads the authored battle Resources from game/data/moves/.
+## The authored battle Resources, read through the content registry: found by
+## stable id, never by file order, and checked before play.
 
-const MOVE_DIR := "res://game/data/moves/"
-const STATUS_DIR := "res://game/data/moves/statuses/"
-const ENEMY_DIR := "res://game/data/moves/enemies/"
-
-const BABY_MOVE_IDS: Array[StringName] = [
-	&"tantrum_wail",
-	&"diaper_bomb",
-	&"binky_blast",
-	&"nap_shield",
-	&"teething_chomp",
-	&"rattle_rush",
-	&"spit_up_splash",
-	&"cuddle_heal",
-]
-const STATUS_IDS: Array[StringName] = [&"sticky", &"sleepy", &"hyped", &"spooked", &"cozy"]
-const ENEMY_IDS: Array[StringName] = [&"sock_monster", &"haunted_mobile"]
-const COMBO_IDS: Array[StringName] = [&"wail_and_bomb", &"wet_chomp", &"snuggle_pile"]
-const COMBO_DIR := "res://game/data/moves/combos/"
+## A baby created for checking the content in check.
+const CHECK_SEAT_HP := 60
 
 ## A move chart shorter than this many notes is topped up from the track chart.
 const MIN_NOTES := 8
@@ -52,33 +37,97 @@ static func chart_for(for_move: HllMove, turn_id: int) -> Array:
 
 
 static func move(id: StringName) -> HllMove:
-	return load(MOVE_DIR + "%s.tres" % id) as HllMove
+	return HllContent.shared().get_resource(HllContent.KIND_MOVE, id) as HllMove
 
 
 static func enemy(id: StringName) -> HllEnemy:
-	return load(ENEMY_DIR + "%s.tres" % id) as HllEnemy
+	return HllContent.shared().get_resource(HllContent.KIND_ENEMY, id) as HllEnemy
 
 
-## Every baby move and every enemy move, keyed by id.
+static func enemy_ids() -> Array[StringName]:
+	return HllContent.shared().ids(HllContent.KIND_ENEMY)
+
+
+## Every move, keyed by id: baby moves and enemy moves.
 static func all_moves() -> Dictionary:
-	var moves := {}
-	for id in BABY_MOVE_IDS:
-		moves[id] = move(id)
-	for enemy_id in ENEMY_IDS:
-		for enemy_move: HllMove in enemy(enemy_id).moves:
-			moves[enemy_move.id] = enemy_move
-	return moves
+	return _table(HllContent.shared(), HllContent.KIND_MOVE)
 
 
-static func combos() -> Array[HllCombo]:
-	var out: Array[HllCombo] = []
-	for id in COMBO_IDS:
-		out.append(load(COMBO_DIR + "%s.tres" % id) as HllCombo)
+## The moves a baby can learn: every move that no enemy uses. Sorted.
+static func baby_move_ids(registry: HllRegistry = null) -> Array[StringName]:
+	var source := registry if registry != null else HllContent.shared()
+	var enemy_moves: Dictionary = {}
+	for enemy_id in source.ids(HllContent.KIND_ENEMY):
+		var foe := source.get_resource(HllContent.KIND_ENEMY, enemy_id) as HllEnemy
+		for enemy_move in foe.moves:
+			if enemy_move != null:
+				enemy_moves[enemy_move.id] = true
+	var out: Array[StringName] = []
+	for id in source.ids(HllContent.KIND_MOVE):
+		if not enemy_moves.has(id):
+			out.append(id)
 	return out
 
 
+## Team combos, sorted by id.
+static func combos() -> Array[HllCombo]:
+	return _combos_of(HllContent.shared())
+
+
 static func statuses() -> Dictionary:
-	var defs := {}
-	for id in STATUS_IDS:
-		defs[id] = load(STATUS_DIR + "%s.tres" % id)
-	return defs
+	return _table(HllContent.shared(), HllContent.KIND_STATUS)
+
+
+## Problems in the shipped content, or in `registry`: the registry and
+## localization checks plus `trial_battles`. Empty when all is well. The smoke
+## test fails when this is not empty.
+static func check(registry: HllRegistry = null) -> Array[String]:
+	var source := registry if registry != null else HllContent.shared()
+	var problems := HllContent.check(source)
+	problems.append_array(trial_battles(source))
+	problems.sort()
+	return problems
+
+
+## Starts a battle against every enemy of `registry` with a baby that knows every
+## baby move, so content the engine would refuse fails here and not in the middle
+## of a night. Returns the problems.
+static func trial_battles(registry: HllRegistry) -> Array[String]:
+	var problems: Array[String] = []
+	var enemies := registry.ids(HllContent.KIND_ENEMY)
+	var baby_moves := baby_move_ids(registry)
+	if enemies.is_empty():
+		problems.append("battle: there are no enemies")
+	if baby_moves.is_empty():
+		problems.append("battle: there are no baby moves")
+		return problems
+	var seats: Array[HllBattleParticipant] = [
+		HllBattleParticipant.make(&"check_baby", "Check", CHECK_SEAT_HP, baby_moves)
+	]
+	for enemy_id in enemies:
+		var engine := HllBattleEngine.new()
+		var error := engine.setup(
+			0,
+			seats,
+			registry.get_resource(HllContent.KIND_ENEMY, enemy_id) as HllEnemy,
+			_table(registry, HllContent.KIND_MOVE),
+			_table(registry, HllContent.KIND_STATUS),
+			_combos_of(registry)
+		)
+		if error != &"":
+			problems.append("battle: enemy '%s' cannot start a battle (%s)" % [enemy_id, error])
+	return problems
+
+
+static func _combos_of(registry: HllRegistry) -> Array[HllCombo]:
+	var out: Array[HllCombo] = []
+	for id in registry.ids(HllContent.KIND_COMBO):
+		out.append(registry.get_resource(HllContent.KIND_COMBO, id) as HllCombo)
+	return out
+
+
+static func _table(registry: HllRegistry, kind: StringName) -> Dictionary:
+	var out: Dictionary = {}
+	for id in registry.ids(kind):
+		out[id] = registry.get_resource(kind, id)
+	return out

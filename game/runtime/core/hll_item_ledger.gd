@@ -200,6 +200,10 @@ func release_absent(spot: StringName) -> String:
 # --- reading ----------------------------------------------------------------------
 
 
+func has_actor(actor: StringName) -> bool:
+	return _actors.has(actor)
+
+
 func has_item(item: StringName) -> bool:
 	return _items.has(item)
 
@@ -255,11 +259,15 @@ func items_at(spot: StringName) -> Array[StringName]:
 # --- operations -------------------------------------------------------------------
 
 
-func inspect(actor: StringName, item: StringName, distance: float, request_id: StringName) -> Result:
+func inspect(
+	actor: StringName, item: StringName, distance: float, request_id: StringName
+) -> Result:
 	return _run(actor, request_id, VERB_INSPECT, item, &"", &"", distance, Phase.Id.DAY)
 
 
-func pick_up(actor: StringName, item: StringName, distance: float, request_id: StringName) -> Result:
+func pick_up(
+	actor: StringName, item: StringName, distance: float, request_id: StringName
+) -> Result:
 	return _run(actor, request_id, VERB_PICK_UP, item, &"", &"", distance, Phase.Id.DAY)
 
 
@@ -269,12 +277,18 @@ func use(
 	return _run(actor, request_id, VERB_USE, item, &"", &"", distance, phase)
 
 
-func put_down(actor: StringName, item: StringName, spot: StringName, request_id: StringName) -> Result:
+func put_down(
+	actor: StringName, item: StringName, spot: StringName, request_id: StringName
+) -> Result:
 	return _run(actor, request_id, VERB_PUT_DOWN, item, spot, &"", 0.0, Phase.Id.DAY)
 
 
 func give(
-	actor: StringName, item: StringName, to_actor: StringName, distance: float, request_id: StringName
+	actor: StringName,
+	item: StringName,
+	to_actor: StringName,
+	distance: float,
+	request_id: StringName
 ) -> Result:
 	return _run(actor, request_id, VERB_GIVE, item, &"", to_actor, distance, Phase.Id.DAY)
 
@@ -362,7 +376,9 @@ func restore(data: Variant) -> String:
 			held_counts[holder] = int(held_counts.get(holder, 0)) + 1
 		elif place != GONE:
 			return "item '%s' has an unknown place" % raw_id
-		loaded[StringName(raw_id as String)] = {"kind": StringName(raw_kind as String), "place": place}
+		loaded[StringName(raw_id as String)] = {
+			"kind": StringName(raw_kind as String), "place": place
+		}
 	for spot: StringName in spot_counts:
 		var room: int = _spots[spot]
 		if room != UNLIMITED and int(spot_counts[spot]) > room:

@@ -5,7 +5,9 @@ extends GdUnitTestSuite
 const F := preload("res://tests/battle/battle_fixture.gd")
 
 
-func _setup_error(party: Array[HllBattleParticipant], enemy_id: StringName = &"sock_monster") -> StringName:
+func _setup_error(
+	party: Array[HllBattleParticipant], enemy_id: StringName = &"sock_monster"
+) -> StringName:
 	return HllBattleEngine.new().setup(
 		1,
 		party,
@@ -54,21 +56,36 @@ func test_setup_rejects_bad_enemy_and_missing_statuses() -> void:
 	var moves := HllBattleData.all_moves()
 	var statuses := HllBattleData.statuses()
 	var combos := HllBattleData.combos()
-	assert_str(String(engine.setup(1, F.party(1), null, moves, statuses, combos))).is_equal("bad_enemy")
+	assert_str(String(engine.setup(1, F.party(1), null, moves, statuses, combos))).is_equal(
+		"bad_enemy"
+	)
 	var surge_one := HllBattleData.enemy(&"sock_monster").duplicate() as HllEnemy
 	surge_one.surge_every = 1
-	assert_str(String(engine.setup(1, F.party(1), surge_one, moves, statuses, combos))).is_equal("bad_enemy")
+	assert_str(String(engine.setup(1, F.party(1), surge_one, moves, statuses, combos))).is_equal(
+		"bad_enemy"
+	)
 	var no_name := HllBattleData.enemy(&"sock_monster").duplicate() as HllEnemy
 	no_name.surge_name = ""
-	assert_str(String(engine.setup(1, F.party(1), no_name, moves, statuses, combos))).is_equal("bad_enemy")
+	assert_str(String(engine.setup(1, F.party(1), no_name, moves, statuses, combos))).is_equal(
+		"bad_enemy"
+	)
 	var bad_guard := HllBattleData.enemy(&"sock_monster").duplicate() as HllEnemy
 	bad_guard.guard_mult = 0.0
-	assert_str(String(engine.setup(1, F.party(1), bad_guard, moves, statuses, combos))).is_equal("bad_enemy")
+	assert_str(String(engine.setup(1, F.party(1), bad_guard, moves, statuses, combos))).is_equal(
+		"bad_enemy"
+	)
 	var fewer := statuses.duplicate()
 	fewer.erase(&"sticky")
-	assert_str(
-		String(engine.setup(1, F.party(1), HllBattleData.enemy(&"sock_monster"), moves, fewer, combos))
-	).is_equal("unknown_status")
+	(
+		assert_str(
+			String(
+				engine.setup(
+					1, F.party(1), HllBattleData.enemy(&"sock_monster"), moves, fewer, combos
+				)
+			)
+		)
+		. is_equal("unknown_status")
+	)
 	assert_int(engine.phase).is_equal(HllBattleEngine.Phase.FINISHED)
 
 
@@ -86,8 +103,8 @@ func test_fresh_engine_state() -> void:
 func test_data_loaders_cover_combos_and_enemy_behavior() -> void:
 	assert_int(HllBattleData.combos().size()).is_equal(3)
 	for combo in HllBattleData.combos():
-		assert_bool(HllBattleData.BABY_MOVE_IDS.has(combo.move_a)).is_true()
-		assert_bool(HllBattleData.BABY_MOVE_IDS.has(combo.move_b)).is_true()
+		assert_bool(HllBattleData.baby_move_ids().has(combo.move_a)).is_true()
+		assert_bool(HllBattleData.baby_move_ids().has(combo.move_b)).is_true()
 	var sock := HllBattleData.enemy(&"sock_monster")
 	assert_float(sock.guard_mult).is_equal_approx(0.35, 0.0001)
 	assert_int(sock.surge_every).is_equal(3)
@@ -138,26 +155,88 @@ func test_accepts_a_valid_action_and_logs_it() -> void:
 func test_rejects_unknown_actor_enemy_actor_and_illegal_move() -> void:
 	var engine := F.engine(1, 2)
 	var t := HllBattleFixture.at(engine, &"binky_blast")
-	assert_str(String(engine.submit(&"ghost", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, t).reason)).is_equal("unknown_actor")
-	assert_str(String(engine.submit(&"sock_monster", 1, &"binky_blast", &"baby_0", 1.0, 1.0, false, t).reason)).is_equal("unknown_actor")
-	assert_str(String(engine.submit(&"baby_0", 1, &"sock_slam", &"baby_1", 1.0, 1.0, false, t).reason)).is_equal("illegal_move")
-	assert_str(String(engine.submit(&"baby_0", 1, &"", &"baby_1", 1.0, 1.0, false, t).reason)).is_equal("illegal_move")
+	(
+		assert_str(
+			String(
+				(
+					engine
+					. submit(&"ghost", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, t)
+					. reason
+				)
+			)
+		)
+		. is_equal("unknown_actor")
+	)
+	(
+		assert_str(
+			String(
+				(
+					engine
+					. submit(&"sock_monster", 1, &"binky_blast", &"baby_0", 1.0, 1.0, false, t)
+					. reason
+				)
+			)
+		)
+		. is_equal("unknown_actor")
+	)
+	(
+		assert_str(
+			String(engine.submit(&"baby_0", 1, &"sock_slam", &"baby_1", 1.0, 1.0, false, t).reason)
+		)
+		. is_equal("illegal_move")
+	)
+	(
+		assert_str(String(engine.submit(&"baby_0", 1, &"", &"baby_1", 1.0, 1.0, false, t).reason))
+		. is_equal("illegal_move")
+	)
 
 
 func test_rejects_bad_targets() -> void:
 	var engine := F.engine(1, 2)
 	var t := HllBattleFixture.at(engine, &"cuddle_heal")
-	assert_str(String(engine.submit(&"baby_0", 1, &"binky_blast", &"baby_1", 1.0, 1.0, false, t).reason)).is_equal("bad_target")
-	assert_str(String(engine.submit(&"baby_0", 1, &"cuddle_heal", &"sock_monster", 1.0, 1.0, false, t).reason)).is_equal("bad_target")
-	assert_str(String(engine.submit(&"baby_0", 1, &"nap_shield", &"baby_1", 1.0, 1.0, false, t).reason)).is_equal("bad_target")
-	assert_str(String(engine.submit(&"baby_0", 1, &"binky_blast", &"nobody", 1.0, 1.0, false, t).reason)).is_equal("bad_target")
+	(
+		assert_str(
+			String(
+				engine.submit(&"baby_0", 1, &"binky_blast", &"baby_1", 1.0, 1.0, false, t).reason
+			)
+		)
+		. is_equal("bad_target")
+	)
+	(
+		assert_str(
+			String(
+				(
+					engine
+					. submit(&"baby_0", 1, &"cuddle_heal", &"sock_monster", 1.0, 1.0, false, t)
+					. reason
+				)
+			)
+		)
+		. is_equal("bad_target")
+	)
+	(
+		assert_str(
+			String(engine.submit(&"baby_0", 1, &"nap_shield", &"baby_1", 1.0, 1.0, false, t).reason)
+		)
+		. is_equal("bad_target")
+	)
+	(
+		assert_str(
+			String(
+				engine.submit(&"baby_0", 1, &"binky_blast", &"nobody", 1.0, 1.0, false, t).reason
+			)
+		)
+		. is_equal("bad_target")
+	)
 
 
 func test_rejects_out_of_bounds_accuracy() -> void:
 	var engine := F.engine(1, 2)
 	var t := HllBattleFixture.at(engine, &"binky_blast")
 	for bad in [NAN, INF, -INF, -0.01, 1.01, 50.0]:
-		var receipt := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", bad, 0.5, false, t)
+		var receipt := engine.submit(
+			&"baby_0", 1, &"binky_blast", &"sock_monster", bad, 0.5, false, t
+		)
 		assert_str(String(receipt.reason)).is_equal("bad_accuracy")
 		receipt = engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 0.5, bad, false, t)
 		assert_str(String(receipt.reason)).is_equal("bad_accuracy")
@@ -173,27 +252,39 @@ func test_rejects_requests_faster_than_the_chart_allows() -> void:
 	var early := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 0.9, 0.5, false, 100)
 	assert_str(String(early.reason)).is_equal("too_early")
 	var minimum := int(engine.move_data(&"binky_blast").length_beats * HllBattleEngine.BEAT_MSEC)
-	var one_short := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 0.9, 0.5, false, minimum - 1)
+	var one_short := engine.submit(
+		&"baby_0", 1, &"binky_blast", &"sock_monster", 0.9, 0.5, false, minimum - 1
+	)
 	assert_str(String(one_short.reason)).is_equal("too_early")
 	var zero := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 0.0, 0.5, false, 100)
 	assert_bool(zero.accepted).is_true()
-	var exact := engine.submit(&"baby_1", 1, &"binky_blast", &"sock_monster", 0.9, 0.5, false, minimum)
+	var exact := engine.submit(
+		&"baby_1", 1, &"binky_blast", &"sock_monster", 0.9, 0.5, false, minimum
+	)
 	assert_bool(exact.accepted).is_true()
 
 
 func test_rejects_late_stale_future_and_backwards_clock() -> void:
 	var engine := F.engine(1, 2)
 	var deadline := engine.round_deadline_msec
-	var late := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline + 1)
+	var late := engine.submit(
+		&"baby_0", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline + 1
+	)
 	assert_str(String(late.reason)).is_equal("late")
 	var clock := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, -1)
 	assert_str(String(clock.reason)).is_equal("bad_clock")
-	var future := engine.submit(&"baby_0", 2, &"binky_blast", &"sock_monster", 1.0, 1.0, false, 5000)
+	var future := engine.submit(
+		&"baby_0", 2, &"binky_blast", &"sock_monster", 1.0, 1.0, false, 5000
+	)
 	assert_str(String(future.reason)).is_equal("future_round")
-	var on_time := engine.submit(&"baby_0", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline)
+	var on_time := engine.submit(
+		&"baby_0", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline
+	)
 	assert_bool(on_time.accepted).is_true()
 	assert_bool(F.expire(engine)).is_true()
-	var stale := engine.submit(&"baby_1", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline + 5000)
+	var stale := engine.submit(
+		&"baby_1", 1, &"binky_blast", &"sock_monster", 1.0, 1.0, false, deadline + 5000
+	)
 	assert_str(String(stale.reason)).is_equal("stale_round")
 
 
