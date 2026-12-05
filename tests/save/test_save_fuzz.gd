@@ -111,7 +111,30 @@ func test_random_bytes_are_never_a_save() -> void:
 
 
 func test_random_text_that_looks_like_json_is_never_a_save() -> void:
-	var pieces := ["{", "}", "[", "]", ":", ",", "\"format\"", "\"hll.save\"", "\"version\"", "2", "1", "null", "true", "\"payload\"", "\"kind\"", "\"campaign\"", "\"sha256\"", "0", "-1", "1e999", "\"", "\\"]
+	var pieces := [
+		"{",
+		"}",
+		"[",
+		"]",
+		":",
+		",",
+		'"format"',
+		'"hll.save"',
+		'"version"',
+		"2",
+		"1",
+		"null",
+		"true",
+		'"payload"',
+		'"kind"',
+		'"campaign"',
+		'"sha256"',
+		"0",
+		"-1",
+		"1e999",
+		'"',
+		"\\"
+	]
 	for round in ROUNDS:
 		var text := ""
 		for i in 1 + _rng.randi() % 40:
@@ -164,7 +187,9 @@ func test_a_valid_envelope_around_wrong_data_is_caught_by_the_schema() -> void:
 				var keys: Array = (inner as Dictionary).keys()
 				(inner as Dictionary)[keys[_rng.randi() % keys.size()]] = _random_value(3)
 		var text := JSON.stringify(HllSaveCodec.plain_data(body), "", true)
-		var loaded := _codec.decode(HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN)
+		var loaded := _codec.decode(
+			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
+		)
 		_assert_safe(loaded, HllSaveCodec.KIND_CAMPAIGN)
 		if loaded.status == Status.INVALID:
 			invalid += 1
@@ -176,32 +201,48 @@ func test_deeply_nested_data_is_refused_without_a_crash() -> void:
 		var nested := "1"
 		for i in depth:
 			nested = "[" + nested + "]"
-		var text := "{\"campaign\": %s, \"memory\": {}, \"habits\": {}, \"items\": {}}" % nested
-		var loaded := _codec.decode(HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN)
+		var text := '{"campaign": %s, "memory": {}, "habits": {}, "items": {}}' % nested
+		var loaded := _codec.decode(
+			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
+		)
 		assert_bool(loaded.ok()).is_false()
 
 
 func test_extreme_numbers_are_refused_or_kept_in_range() -> void:
-	var extremes: Array = [1.0e308, -1.0e308, 1.0e-320, 9007199254740993.0, 1.0e15, -0.0, 0.1, 4294967296.0]
+	var extremes: Array = [
+		1.0e308, -1.0e308, 1.0e-320, 9007199254740993.0, 1.0e15, -0.0, 0.1, 4294967296.0
+	]
 	for number: float in extremes:
 		var body := HllSaveSamples.payload()
 		body["campaign"]["day_index"] = number
 		body["campaign"]["rng_seed"] = number
 		body["memory"]["entries"]["binky_blast"]["strength"] = number
 		var text := JSON.stringify(HllSaveCodec.plain_data(body), "", true)
-		var loaded := _codec.decode(HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN)
+		var loaded := _codec.decode(
+			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
+		)
 		_assert_safe(loaded, HllSaveCodec.KIND_CAMPAIGN)
 
 
 func test_literal_non_numbers_in_text_are_refused() -> void:
 	# The JSON reader is lenient about "01", "+1" and ".5"; those are plain numbers once read.
 	for token: String in ["01", "+1", ".5"]:
-		var number_text := "{\"campaign\": {\"qualities\": {\"x\": %s}, \"journal\": [], \"rng_seed\": 1, \"day_index\": 0}, \"memory\": {\"entries\": {}}, \"habits\": {\"entries\": {}}, \"items\": {\"items\": {}}}" % token
-		var lenient := _codec.decode(HllSaveSamples.envelope("campaign", number_text), HllSaveCodec.KIND_CAMPAIGN)
+		var number_text := (
+			'{"campaign": {"qualities": {"x": %s}, "journal": [], "rng_seed": 1, "day_index": 0}, "memory": {"entries": {}}, "habits": {"entries": {}}, "items": {"items": {}}}'
+			% token
+		)
+		var lenient := _codec.decode(
+			HllSaveSamples.envelope("campaign", number_text), HllSaveCodec.KIND_CAMPAIGN
+		)
 		_assert_safe(lenient, HllSaveCodec.KIND_CAMPAIGN)
 	for token: String in ["NaN", "Infinity", "-Infinity", "1e999", "-1e999", "0x10"]:
-		var text := "{\"campaign\": {\"qualities\": {\"x\": %s}, \"journal\": [], \"rng_seed\": 1, \"day_index\": 0}, \"memory\": {\"entries\": {}}, \"habits\": {\"entries\": {}}, \"items\": {\"items\": {}}}" % token
-		var loaded := _codec.decode(HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN)
+		var text := (
+			'{"campaign": {"qualities": {"x": %s}, "journal": [], "rng_seed": 1, "day_index": 0}, "memory": {"entries": {}}, "habits": {"entries": {}}, "items": {"items": {}}}'
+			% token
+		)
+		var loaded := _codec.decode(
+			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
+		)
 		_assert_safe(loaded, HllSaveCodec.KIND_CAMPAIGN)
 		assert_bool(loaded.ok()).override_failure_message(token).is_false()
 

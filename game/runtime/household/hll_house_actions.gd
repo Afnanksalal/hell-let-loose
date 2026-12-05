@@ -106,7 +106,9 @@ static func _sunset(out: Dictionary, kind: StringName, held: Array, view: Dictio
 			_use(out, steps)
 
 
-static func _step(verb: StringName, kind: StringName, at: StringName, spot: StringName = &"") -> Dictionary:
+static func _step(
+	verb: StringName, kind: StringName, at: StringName, spot: StringName = &""
+) -> Dictionary:
 	var step: Dictionary = {"verb": String(verb), "at": String(at)}
 	if kind != &"":
 		step["kind"] = String(kind)

@@ -534,8 +534,6 @@ func _judged(grade: int, lane: int) -> void:
 		_shake = maxf(_shake, 0.25)
 
 
-
-
 # --- co-op ------------------------------------------------------------------
 
 

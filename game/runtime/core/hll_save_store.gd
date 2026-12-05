@@ -61,7 +61,10 @@ func write(path: String, kind: StringName, payload: Dictionary) -> Written:
 		return _written(ERR_INVALID_DATA, encoded.error)
 	var bytes := encoded.text.to_utf8_buffer()
 	var current := _read_file(path, kind)
-	if current.status == HllSaveCodec.Status.UNSUPPORTED or current.status == HllSaveCodec.Status.WRONG_KIND:
+	if (
+		current.status == HllSaveCodec.Status.UNSUPPORTED
+		or current.status == HllSaveCodec.Status.WRONG_KIND
+	):
 		return _written(ERR_FILE_UNRECOGNIZED, "will not replace this file: %s" % current.message)
 	var made := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	if made != OK and not DirAccess.dir_exists_absolute(path.get_base_dir()):
@@ -95,7 +98,10 @@ func read(path: String, kind: StringName) -> HllSaveCodec.Loaded:
 	if main.ok():
 		main.source = &"main"
 		return main
-	if main.status == HllSaveCodec.Status.UNSUPPORTED or main.status == HllSaveCodec.Status.WRONG_KIND:
+	if (
+		main.status == HllSaveCodec.Status.UNSUPPORTED
+		or main.status == HllSaveCodec.Status.WRONG_KIND
+	):
 		return main
 	var fallbacks: Array[Array] = [[path + TEMP_SUFFIX, &"temp"], [path + BACKUP_SUFFIX, &"backup"]]
 	var first_bad: HllSaveCodec.Loaded = main
@@ -105,9 +111,14 @@ func read(path: String, kind: StringName) -> HllSaveCodec.Loaded:
 			other.source = entry[1]
 			other.recovered = main.status != HllSaveCodec.Status.MISSING
 			if other.recovered:
-				other.message = "the save was unusable (%s); loaded the %s" % [main.message, entry[1]]
+				other.message = (
+					"the save was unusable (%s); loaded the %s" % [main.message, entry[1]]
+				)
 			return other
-		if first_bad.status == HllSaveCodec.Status.MISSING and other.status != HllSaveCodec.Status.MISSING:
+		if (
+			first_bad.status == HllSaveCodec.Status.MISSING
+			and other.status != HllSaveCodec.Status.MISSING
+		):
 			first_bad = other
 	return first_bad
 

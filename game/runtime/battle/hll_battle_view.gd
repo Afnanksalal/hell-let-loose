@@ -114,6 +114,7 @@ static func defense_move(intent: Dictionary, enemy: HllEnemy) -> HllMove:
 		return null
 	return planned
 
+
 ## The enemy's announced action as a sentence, from the view of a battle.
 static func intent_text(view: Dictionary, enemy: HllEnemy, locale: HllLocale) -> String:
 	var intent: Dictionary = view.get("intent", {})

@@ -22,7 +22,12 @@ func after_test() -> void:
 func _save_day(day: int) -> void:
 	var state := CampaignState.new()
 	state.day_index = day
-	assert_int(HllSave.save_game(state, HllMemory.new(), HllMemory.new(HllLoopRules.habit_config()))).is_equal(OK)
+	(
+		assert_int(
+			HllSave.save_game(state, HllMemory.new(), HllMemory.new(HllLoopRules.habit_config()))
+		)
+		. is_equal(OK)
+	)
 
 
 func test_continuing_with_no_save_starts_a_new_game_without_a_notice() -> void:

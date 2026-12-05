@@ -70,7 +70,9 @@ func test_the_host_refuses_a_house_request_when_no_game_runs() -> void:
 	assert_int(Net.host(25100 + randi() % 90)).is_equal(OK)
 	_front.register(Net)
 	var refusals: Array[String] = []
-	Net.action_rejected.connect(func(_kind: StringName, reason: String) -> void: refusals.append(reason))
+	Net.action_rejected.connect(
+		func(_kind: StringName, reason: String) -> void: refusals.append(reason)
+	)
 	assert_bool(Net.request_action(HllHomeFront.ACT_KIND, _act_payload("take"))).is_false()
 	assert_array(refusals).contains(["no game is running"])
 
@@ -102,7 +104,9 @@ func test_a_refused_request_is_answered_and_changes_nothing() -> void:
 
 func test_feeding_the_dog_practises_the_dog_habit() -> void:
 	_front.host.place(CLIENT_BABY, Vector2(2150, 120))
-	var take := _act_payload("take", {"kind": "cookie", "at": "cookie_jar", "x": 2150.0, "y": 120.0})
+	var take := _act_payload(
+		"take", {"kind": "cookie", "at": "cookie_jar", "x": 2150.0, "y": 120.0}
+	)
 	_front._on_act(2, take)
 	_front.host.place(CLIENT_BABY, Vector2(1760, 345))
 	var feed := _act_payload(
@@ -206,7 +210,9 @@ func test_a_helper_without_a_baby_is_told_so_at_once() -> void:
 	var helper := HllHomeFront.new(Net)
 	helper.begin_client(CampaignState.new(), &"")
 	var answers: Array[Dictionary] = []
-	helper.link.request(&"take", {"kind": "cookie"}, Vector2.ZERO, func(a: Dictionary) -> void: answers.append(a))
+	helper.link.request(
+		&"take", {"kind": "cookie"}, Vector2.ZERO, func(a: Dictionary) -> void: answers.append(a)
+	)
 	assert_int(answers.size()).is_equal(1)
 	assert_bool(answers[0]["ok"]).is_false()
 

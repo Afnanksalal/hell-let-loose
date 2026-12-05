@@ -384,10 +384,14 @@ func adopt_story(state: CampaignState, actor: StringName) -> HllHouseholdResult:
 	var wanted: float = float(state.get_q(&"suspicion", suspicion.value))
 	if is_finite(wanted) and not is_equal_approx(wanted, suspicion.value):
 		var before := tier()
-		var entry := suspicion.add_amount(&"story_choice", wanted - suspicion.value, day, int(phase))
+		var entry := suspicion.add_amount(
+			&"story_choice", wanted - suspicion.value, day, int(phase)
+		)
 		result.events.append({"type": &"suspicion", "entry": entry})
 		if tier() != before:
-			result.events.append({"type": &"tier", "from": before, "to": tier(), "reason": entry["reason"]})
+			result.events.append(
+				{"type": &"tier", "from": before, "to": tier(), "reason": entry["reason"]}
+			)
 	dog_friend = state.has_flag(&"dog_friend")
 	cookies_eaten = maxi(int(state.get_q(&"cookies_eaten", cookies_eaten)), 0)
 	if not _needs.has(actor):

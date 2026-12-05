@@ -13,7 +13,9 @@ func _damage_to(engine: HllBattleEngine, target: StringName, ref: StringName = &
 
 
 ## Plays one solo round: the first baby acts, everyone else idles to the deadline.
-func _solo_round(engine: HllBattleEngine, move_id: StringName, accuracy: float = 1.0, crit: bool = false) -> void:
+func _solo_round(
+	engine: HllBattleEngine, move_id: StringName, accuracy: float = 1.0, crit: bool = false
+) -> void:
 	F.act(engine, &"baby_0", move_id, &"", accuracy, 1.0, crit)
 	F.expire(engine)
 
@@ -116,7 +118,8 @@ func test_damage_over_time_ticks_then_expires() -> void:
 	var burn := F.make_status(&"s_burn", 2)
 	burn.per_turn_damage = 5
 	var engine := _status_engine(
-		[burn], [F.make_move(&"m_burn", HllMove.Kind.DEBUFF, 0, HllMove.Target.ENEMY, &"s_burn", 1.0)]
+		[burn],
+		[F.make_move(&"m_burn", HllMove.Kind.DEBUFF, 0, HllMove.Target.ENEMY, &"s_burn", 1.0)]
 	)
 	_apply_each_round(engine, &"m_burn", 1)
 	_apply_each_round(engine, &"m_wait", 2)
@@ -132,7 +135,9 @@ func test_a_new_status_cancels_its_opposite() -> void:
 	var engine := _status_engine(
 		[F.make_status(&"s_jitter", 3), calm],
 		[
-			F.make_move(&"m_jitter", HllMove.Kind.DEBUFF, 0, HllMove.Target.ENEMY, &"s_jitter", 1.0),
+			F.make_move(
+				&"m_jitter", HllMove.Kind.DEBUFF, 0, HllMove.Target.ENEMY, &"s_jitter", 1.0
+			),
 			F.make_move(&"m_calm", HllMove.Kind.DEBUFF, 0, HllMove.Target.ENEMY, &"s_calm", 1.0),
 		]
 	)
@@ -177,7 +182,9 @@ func test_heal_cannot_exceed_max_hp() -> void:
 # --- Team combos and the cooperative objective -------------------------------
 
 
-func _combo_round(engine: HllBattleEngine, first: StringName, second: StringName, accuracy: float = 1.0) -> void:
+func _combo_round(
+	engine: HllBattleEngine, first: StringName, second: StringName, accuracy: float = 1.0
+) -> void:
 	F.act(engine, &"baby_0", first, &"", accuracy)
 	F.act(engine, &"baby_1", second, &"", accuracy)
 	assert_bool(engine.tick(engine.round_started_msec + 6000)).is_true()

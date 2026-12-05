@@ -63,7 +63,9 @@ func test_many_writes_keep_exactly_one_backup_of_the_last_good_save() -> void:
 	for day in range(1, 8):
 		_write_day(day)
 	assert_int(_day_on_disk()).is_equal(7)
-	var backup := _store.codec.decode(HllSaveSamples.read_bytes(PATH + HllSaveStore.BACKUP_SUFFIX), CAMPAIGN)
+	var backup := _store.codec.decode(
+		HllSaveSamples.read_bytes(PATH + HllSaveStore.BACKUP_SUFFIX), CAMPAIGN
+	)
 	assert_int(int(backup.payload["campaign"]["day_index"])).is_equal(6)
 
 
@@ -75,7 +77,9 @@ func test_exists_and_delete_cover_every_file_of_a_save() -> void:
 	HllSaveSamples.write_bytes(PATH + HllSaveStore.CORRUPT_SUFFIX, "x".to_utf8_buffer())
 	HllSaveStore.delete(PATH)
 	assert_bool(HllSaveStore.exists(PATH)).is_false()
-	for suffix in ["", HllSaveStore.BACKUP_SUFFIX, HllSaveStore.TEMP_SUFFIX, HllSaveStore.CORRUPT_SUFFIX]:
+	for suffix in [
+		"", HllSaveStore.BACKUP_SUFFIX, HllSaveStore.TEMP_SUFFIX, HllSaveStore.CORRUPT_SUFFIX
+	]:
 		assert_bool(FileAccess.file_exists(PATH + suffix)).is_false()
 
 
@@ -180,7 +184,9 @@ func test_a_crash_between_the_two_renames_loses_nothing() -> void:
 
 func test_a_half_written_temp_file_is_ignored_while_the_save_is_good() -> void:
 	_write_day(1)
-	HllSaveSamples.write_bytes(PATH + HllSaveStore.TEMP_SUFFIX, "{\"format\": \"hll.sa".to_utf8_buffer())
+	HllSaveSamples.write_bytes(
+		PATH + HllSaveStore.TEMP_SUFFIX, '{"format": "hll.sa'.to_utf8_buffer()
+	)
 	assert_int(_day_on_disk()).is_equal(1)
 	_write_day(2)
 	assert_int(_day_on_disk()).is_equal(2)
@@ -195,7 +201,9 @@ func test_a_damaged_save_is_set_aside_and_the_backup_is_kept() -> void:
 	_write_day(3)
 	assert_int(_day_on_disk()).is_equal(3)
 	assert_array(HllSaveSamples.read_bytes(PATH + HllSaveStore.CORRUPT_SUFFIX)).is_equal(damaged)
-	var backup := _store.codec.decode(HllSaveSamples.read_bytes(PATH + HllSaveStore.BACKUP_SUFFIX), CAMPAIGN)
+	var backup := _store.codec.decode(
+		HllSaveSamples.read_bytes(PATH + HllSaveStore.BACKUP_SUFFIX), CAMPAIGN
+	)
 	assert_int(int(backup.payload["campaign"]["day_index"])).is_equal(1)
 
 
@@ -256,11 +264,15 @@ func test_campaign_and_player_files_are_independent() -> void:
 func test_a_missing_or_damaged_player_file_gives_a_default_player() -> void:
 	var path := "user://test_store/player_missing.json"
 	HllSaveStore.delete(path)
-	assert_str(HllPlayerData.load_or_default(path).display_name).is_equal(HllPlayerData.DEFAULT_NAME)
+	assert_str(HllPlayerData.load_or_default(path).display_name).is_equal(
+		HllPlayerData.DEFAULT_NAME
+	)
 	HllSaveSamples.write_bytes(path, "garbage".to_utf8_buffer())
 	var loaded := HllPlayerData.load_result(path)
 	assert_int(loaded.status).is_equal(Status.CORRUPT)
-	assert_str(HllPlayerData.load_or_default(path).display_name).is_equal(HllPlayerData.DEFAULT_NAME)
+	assert_str(HllPlayerData.load_or_default(path).display_name).is_equal(
+		HllPlayerData.DEFAULT_NAME
+	)
 	HllSaveStore.delete(path)
 
 

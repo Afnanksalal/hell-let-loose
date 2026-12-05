@@ -97,7 +97,10 @@ func babies() -> Array[StringName]:
 ## an unusable clock (backwards, or too far ahead) is put right instead of refused.
 func tick() -> HllHouseholdResult:
 	var result := engine.advance(_now())
-	if result.code == HllHouseholdResult.Code.BAD_CLOCK or result.code == HllHouseholdResult.Code.INVALID:
+	if (
+		result.code == HllHouseholdResult.Code.BAD_CLOCK
+		or result.code == HllHouseholdResult.Code.INVALID
+	):
 		engine.rebase_clock(_now())
 		return HllHouseholdResult.new()
 	return result
@@ -150,7 +153,10 @@ func _start_bodies(target: Phase.Id) -> void:
 	_caught.clear()
 	_failed.clear()
 	for baby in engine.babies():
-		place(baby, HllHouseLayout.FRONT_DOOR if target == Phase.Id.DAWN else HllHouseLayout.BABY_START)
+		place(
+			baby,
+			HllHouseLayout.FRONT_DOOR if target == Phase.Id.DAWN else HllHouseLayout.BABY_START
+		)
 
 
 func place(actor: StringName, pos: Vector2) -> void:
@@ -202,7 +208,9 @@ func act(actor: StringName, payload: Variant) -> HllHouseholdResult:
 		report_position(actor, Vector2(float(data["x"]), float(data["y"])))
 	var request := _engine_request(actor, data)
 	if request.has("problem"):
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, String(request["problem"]))
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.INVALID, String(request["problem"])
+		)
 	var distance := _distance_to(actor, StringName(data.get("at", "")))
 	return engine.handle(actor, _now(), room_of(actor), distance, request)
 
@@ -288,7 +296,8 @@ func snapshot(actor: StringName) -> Dictionary:
 		"stage": int(engine.escape.stage_of(actor)) if engine.escape.stages.has(actor) else 0,
 		"dog_friend": engine.dog_friend,
 		"vase_gone": engine.ledger.is_gone(HllHouseItems.VASE),
-		"flashlight_free": engine.ledger.spot_of(HllHouseItems.FLASHLIGHT) == HllHouseItems.SPOT_SHELF,
+		"flashlight_free":
+		engine.ledger.spot_of(HllHouseItems.FLASHLIGHT) == HllHouseItems.SPOT_SHELF,
 		"caught": caught_of(actor),
 		"dawn": _dawn_of(actor),
 	}
@@ -346,18 +355,27 @@ func _shape_problem(payload: Variant) -> String:
 		return "That request makes no sense."
 	var data: Dictionary = payload
 	for key: Variant in data:
-		if not key is String or not ["id", "verb", "kind", "at", "spot", "target", "x", "y"].has(key):
+		if (
+			not key is String
+			or not ["id", "verb", "kind", "at", "spot", "target", "x", "y"].has(key)
+		):
 			return "That request makes no sense."
 	for key: String in ["id", "verb"]:
 		if not data.get(key) is String:
 			return "That request makes no sense."
 	for key: String in ["kind", "at", "spot", "target"]:
-		if data.has(key) and (not data[key] is String or (data[key] as String).length() > MAX_KIND_LENGTH):
+		if (
+			data.has(key)
+			and (not data[key] is String or (data[key] as String).length() > MAX_KIND_LENGTH)
+		):
 			return "That request makes no sense."
 	if data.has("x") != data.has("y"):
 		return "That place makes no sense."
 	for key: String in ["x", "y"]:
-		if data.has(key) and (not (data[key] is float or data[key] is int) or not is_finite(float(data[key]))):
+		if (
+			data.has(key)
+			and (not (data[key] is float or data[key] is int) or not is_finite(float(data[key])))
+		):
 			return "That place makes no sense."
 	return ""
 
@@ -432,14 +450,17 @@ func _distance_to(actor: StringName, at: StringName) -> float:
 func _needs_lines(actor: StringName) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for row in engine.needs_report(actor):
-		out.append(
-			{
-				"need": String(row["need"]),
-				"level": float(row["level"]),
-				"state": String(row["state"]),
-				"label": _short(String(row["label"])),
-				"hint": _short(String(row["hint"])),
-			}
+		(
+			out
+			. append(
+				{
+					"need": String(row["need"]),
+					"level": float(row["level"]),
+					"state": String(row["state"]),
+					"label": _short(String(row["label"])),
+					"hint": _short(String(row["hint"])),
+				}
+			)
 		)
 	return out
 

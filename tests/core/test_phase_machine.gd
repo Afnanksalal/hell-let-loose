@@ -36,7 +36,9 @@ func test_start_enters_day_of_the_given_day() -> void:
 func test_a_full_cycle_visits_every_phase_and_counts_the_day_once() -> void:
 	var machine := _running()
 	var seen: Array[int] = []
-	machine.phase_changed.connect(func(_f: Phase.Id, to: Phase.Id, _d: int) -> void: seen.append(to))
+	machine.phase_changed.connect(
+		func(_f: Phase.Id, to: Phase.Id, _d: int) -> void: seen.append(to)
+	)
 	for i in 5:
 		assert_bool(machine.advance().applied()).is_true()
 	assert_array(seen).is_equal(
@@ -111,7 +113,10 @@ func test_a_rejected_request_id_can_be_retried() -> void:
 	assert_int(machine.request(Phase.Id.NIGHT, HllPhaseMachine.ANY_SERIAL, &"r").code).is_equal(
 		Code.NOT_ALLOWED
 	)
-	assert_bool(machine.request(Phase.Id.SUNSET, HllPhaseMachine.ANY_SERIAL, &"r").applied()).is_true()
+	(
+		assert_bool(machine.request(Phase.Id.SUNSET, HllPhaseMachine.ANY_SERIAL, &"r").applied())
+		. is_true()
+	)
 
 
 func test_old_request_ids_are_forgotten_after_the_limit() -> void:
@@ -175,7 +180,9 @@ func test_the_day_limit_stops_the_wrap() -> void:
 
 func test_a_guard_blocks_a_move_with_its_reason() -> void:
 	var machine := _running()
-	machine.add_guard(Phase.Id.DAY, Phase.Id.SUNSET, func(_c: Dictionary) -> String: return "chores undone")
+	machine.add_guard(
+		Phase.Id.DAY, Phase.Id.SUNSET, func(_c: Dictionary) -> String: return "chores undone"
+	)
 	var out := machine.advance()
 	assert_int(out.code).is_equal(Code.GUARD_FAILED)
 	assert_str(out.reason).is_equal("chores undone")
@@ -201,7 +208,9 @@ func test_a_guard_sees_the_move_and_can_allow_it() -> void:
 func test_every_guard_must_allow_and_guards_only_apply_to_their_edge() -> void:
 	var machine := _running()
 	machine.add_guard(Phase.Id.SUNSET, Phase.Id.NIGHT, func(_c: Dictionary) -> String: return "")
-	machine.add_guard(Phase.Id.SUNSET, Phase.Id.NIGHT, func(_c: Dictionary) -> String: return "second says no")
+	machine.add_guard(
+		Phase.Id.SUNSET, Phase.Id.NIGHT, func(_c: Dictionary) -> String: return "second says no"
+	)
 	assert_bool(machine.advance().applied()).is_true()
 	assert_int(machine.advance().code).is_equal(Code.GUARD_FAILED)
 	assert_bool(machine.request(Phase.Id.DAWN).applied()).is_true()
@@ -260,7 +269,9 @@ func test_resume_without_an_interruption_is_a_duplicate() -> void:
 func test_a_very_long_interruption_reason_is_cut() -> void:
 	var machine := _running()
 	machine.interrupt(StringName("x".repeat(500)))
-	assert_int(String(machine.interrupt_reason).length()).is_equal(HllPhaseMachine.MAX_REASON_LENGTH)
+	assert_int(String(machine.interrupt_reason).length()).is_equal(
+		HllPhaseMachine.MAX_REASON_LENGTH
+	)
 
 
 func test_a_request_made_before_an_interruption_cannot_land_after_resume_twice() -> void:
@@ -288,7 +299,9 @@ func test_reset_stops_the_run() -> void:
 func test_sync_starts_a_client_and_announces_each_change_once() -> void:
 	var machine := HllPhaseMachine.new()
 	var seen: Array[int] = []
-	machine.phase_changed.connect(func(_f: Phase.Id, to: Phase.Id, _d: int) -> void: seen.append(to))
+	machine.phase_changed.connect(
+		func(_f: Phase.Id, to: Phase.Id, _d: int) -> void: seen.append(to)
+	)
 	assert_bool(machine.sync(0, 0).applied()).is_true()
 	assert_int(machine.sync(0, 0).code).is_equal(Code.DUPLICATE)
 	assert_bool(machine.sync(1, 0).applied()).is_true()
@@ -299,7 +312,9 @@ func test_sync_starts_a_client_and_announces_each_change_once() -> void:
 
 func test_sync_rejects_anything_that_is_not_a_phase_and_a_day() -> void:
 	var machine := HllPhaseMachine.new()
-	var bad: Array = [[null, 0], ["1", 0], [1.5, 0], [-1, 0], [5, 0], [0, -1], [0, "x"], [0, null], [0, 1.0e12]]
+	var bad: Array = [
+		[null, 0], ["1", 0], [1.5, 0], [-1, 0], [5, 0], [0, -1], [0, "x"], [0, null], [0, 1.0e12]
+	]
 	for pair: Array in bad:
 		assert_int(machine.sync(pair[0], pair[1]).code).is_equal(Code.INVALID_TARGET)
 	assert_bool(machine.running).is_false()

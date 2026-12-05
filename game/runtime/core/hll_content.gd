@@ -185,6 +185,8 @@ static func _combo_refs(resource: Resource) -> Array[Dictionary]:
 static func _combo_texts(resource: Resource) -> Dictionary:
 	var combo := resource as HllCombo
 	return {"name": combo.display_name, "flavor": combo.flavor}
+
+
 static func _clue_refs(resource: Resource) -> Array[Dictionary]:
 	var clue := resource as HllClue
 	var out: Array[Dictionary] = []

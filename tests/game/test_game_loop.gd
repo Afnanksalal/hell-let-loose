@@ -55,15 +55,21 @@ func _play_day_and_bedtime(game: HllGame, set_up: Callable, last: bool = false) 
 
 ## Climbs out of the crib (one step a household second) and reaches the front door.
 func _sneak_out(game: HllGame) -> void:
-	assert_bool(
-		await _until(
-			func() -> bool: return game.household.process_mode != Node.PROCESS_MODE_DISABLED
+	(
+		assert_bool(
+			await _until(
+				func() -> bool: return game.household.process_mode != Node.PROCESS_MODE_DISABLED
+			)
 		)
-	).is_true()
+		. is_true()
+	)
 	for i in HllHouseholdTuning.load_default().climb_steps:
 		game.home.advance(1.0)
 		game.home.host.act(game.home.actor, {"id": "climb_%d" % i, "verb": "climb", "at": "crib"})
-	assert_bool(game.home.host.snapshot(game.home.actor)["stage"] >= HllEscape.Stage.FLOOR).is_true()
+	(
+		assert_bool(game.home.host.snapshot(game.home.actor)["stage"] >= HllEscape.Stage.FLOOR)
+		. is_true()
+	)
 	_put(game, HllHouseLayout.FRONT_DOOR)
 
 

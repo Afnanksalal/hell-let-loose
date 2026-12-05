@@ -125,7 +125,9 @@ func wait(seconds: float) -> bool:
 ## Settles the choice from the votes so far. Returns the outcome as plain data.
 func settle() -> Dictionary:
 	var before := current
-	var out: Dictionary = {"serial": 0, "index": -1, "status": int(HllStoryEngine.ChoiceStatus.NO_STORYLET)}
+	var out: Dictionary = {
+		"serial": 0, "index": -1, "status": int(HllStoryEngine.ChoiceStatus.NO_STORYLET)
+	}
 	out["next"] = {}
 	if before == null:
 		return out

@@ -100,7 +100,9 @@ func _ready() -> void:
 		Session.setup(Net)
 	Net.state_event.connect(_on_net_event)
 	Net.peers_changed.connect(_on_peers_changed)
-	var problem := Net.register_action(STORY_CHOICE_KIND, _story_choice_spec(), _on_story_choice_request)
+	var problem := Net.register_action(
+		STORY_CHOICE_KIND, _story_choice_spec(), _on_story_choice_request
+	)
 	assert(problem.is_empty(), problem)
 	home.register(Net)
 	problem = HllCheckpoint.declare_memory(Net, _memory_tables)
@@ -656,7 +658,9 @@ func _show_offer(offer: Dictionary) -> bool:
 	_story_serial = int(offer.get("serial", 0))
 	var text := storylet.render_text(campaign)
 	var cues: Array = offer.get("cues", [])
-	_last_echo = "\n".join(cues) if not cues.is_empty() else HllNarrator.narrate(campaign, storylet.phase)
+	_last_echo = (
+		"\n".join(cues) if not cues.is_empty() else HllNarrator.narrate(campaign, storylet.phase)
+	)
 	if _last_echo != "":
 		text += "\n\n[i]%s[/i]" % _last_echo
 	var labels: Array[String] = []
@@ -712,17 +716,20 @@ func choose(button: int) -> void:
 
 ## What a story vote must look like, and when it may come.
 static func _story_choice_spec() -> HllActionSpec:
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["index", "serial"],
-			"fields":
+	var spec := (
+		HllActionSpec
+		. with_schema(
 			{
-				"index": {"type": "int", "min": 0, "max": HllStoryValidator.MAX_CHOICES - 1},
-				"serial": {"type": "int", "min": 0, "max": 1 << 40},
-			},
-		}
+				"type": "dict",
+				"strict": true,
+				"required": ["index", "serial"],
+				"fields":
+				{
+					"index": {"type": "int", "min": 0, "max": HllStoryValidator.MAX_CHOICES - 1},
+					"serial": {"type": "int", "min": 0, "max": 1 << 40},
+				},
+			}
+		)
 	)
 	spec.require_running = true
 	spec.phases = STORY_PHASES
@@ -915,6 +922,7 @@ func _cheer_scores(accuracy: float, perfect: Dictionary) -> float:
 	if bonus > 0.0:
 		Net.broadcast_event(&"cheer", {"bonus": bonus})
 	return scores[&"fighter"]
+
 
 func _show_cheer(bonus: float) -> void:
 	var note := HllUi.label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)

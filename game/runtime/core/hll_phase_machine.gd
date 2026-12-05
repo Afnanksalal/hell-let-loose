@@ -247,7 +247,9 @@ func _check(target: int, expected_serial: int) -> Outcome:
 	if to == phase:
 		return _outcome(Code.DUPLICATE, "already in this phase")
 	if not (EDGES[phase] as Array).has(to):
-		return _outcome(Code.NOT_ALLOWED, "%s cannot follow %s" % [Phase.label(to), Phase.label(phase)])
+		return _outcome(
+			Code.NOT_ALLOWED, "%s cannot follow %s" % [Phase.label(to), Phase.label(phase)]
+		)
 	if counts_days and phase == Phase.Id.RESULT and day >= MAX_DAY:
 		return _outcome(Code.GUARD_FAILED, "day limit reached")
 	var context := {"from": phase, "to": to, "day": day}

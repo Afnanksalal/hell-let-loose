@@ -369,7 +369,9 @@ func _send_position(pos: Vector2) -> void:
 
 
 func _on_position(_sender: int, payload: Dictionary) -> Variant:
-	host.report_position(StringName(payload["actor"]), Vector2(float(payload["x"]), float(payload["y"])))
+	host.report_position(
+		StringName(payload["actor"]), Vector2(float(payload["x"]), float(payload["y"]))
+	)
 	return true
 
 
@@ -393,80 +395,92 @@ func _owner_check(pid: int, value: Variant) -> bool:
 
 func _act_spec() -> HllActionSpec:
 	var short := {"type": "string", "max": HllHouseHost.MAX_KIND_LENGTH}
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["actor", "id", "verb", "x", "y"],
-			"fields":
+	var spec := (
+		HllActionSpec
+		. with_schema(
 			{
-				"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
-				"id": {"type": "string", "min": 1, "max": HllHouseholdEngine.MAX_ID_LENGTH},
-				"verb": {"type": "string", "max": HllHouseHost.MAX_KIND_LENGTH},
-				"kind": short,
-				"at": short,
-				"spot": short,
-				"target": short,
-				"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-				"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-			},
-		}
+				"type": "dict",
+				"strict": true,
+				"required": ["actor", "id", "verb", "x", "y"],
+				"fields":
+				{
+					"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
+					"id": {"type": "string", "min": 1, "max": HllHouseholdEngine.MAX_ID_LENGTH},
+					"verb": {"type": "string", "max": HllHouseHost.MAX_KIND_LENGTH},
+					"kind": short,
+					"at": short,
+					"spot": short,
+					"target": short,
+					"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+					"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+				},
+			}
+		)
 	)
 	_shape(spec, HOUSE_PHASES, ACT_GAP_MSEC)
 	return spec
 
 
 func _seen_spec() -> HllActionSpec:
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["actor", "bedtime", "x", "y"],
-			"fields":
+	var spec := (
+		HllActionSpec
+		. with_schema(
 			{
-				"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
-				"bedtime": {"type": "bool"},
-				"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-				"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-			},
-		}
+				"type": "dict",
+				"strict": true,
+				"required": ["actor", "bedtime", "x", "y"],
+				"fields":
+				{
+					"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
+					"bedtime": {"type": "bool"},
+					"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+					"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+				},
+			}
+		)
 	)
 	_shape(spec, SEEN_PHASES, SEEN_GAP_MSEC)
 	return spec
 
 
 func _position_spec() -> HllActionSpec:
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["actor", "x", "y"],
-			"fields":
+	var spec := (
+		HllActionSpec
+		. with_schema(
 			{
-				"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
-				"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-				"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-			},
-		}
+				"type": "dict",
+				"strict": true,
+				"required": ["actor", "x", "y"],
+				"fields":
+				{
+					"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
+					"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+					"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+				},
+			}
+		)
 	)
 	_shape(spec, HOUSE_PHASES, POSITION_EVERY_MSEC / 2)
 	return spec
 
 
 func _bedtime_spec() -> HllActionSpec:
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["actor", "escaped", "x", "y"],
-			"fields":
+	var spec := (
+		HllActionSpec
+		. with_schema(
 			{
-				"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
-				"escaped": {"type": "bool"},
-				"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-				"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
-			},
-		}
+				"type": "dict",
+				"strict": true,
+				"required": ["actor", "escaped", "x", "y"],
+				"fields":
+				{
+					"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
+					"escaped": {"type": "bool"},
+					"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+					"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+				},
+			}
+		)
 	)
 	_shape(spec, BEDTIME_PHASES, 0)
 	return spec

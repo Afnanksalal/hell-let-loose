@@ -79,7 +79,14 @@ func _draw() -> void:
 func _draw_blanket() -> void:
 	var tint: Color = Palette.ONESIE[2].lerp(Color.WHITE, 0.35)
 	var corners := PackedVector2Array(
-		[Vector2(-26, -6), Vector2(-14, -16), Vector2(18, -14), Vector2(28, -2), Vector2(22, 12), Vector2(-20, 14)]
+		[
+			Vector2(-26, -6),
+			Vector2(-14, -16),
+			Vector2(18, -14),
+			Vector2(28, -2),
+			Vector2(22, 12),
+			Vector2(-20, 14)
+		]
 	)
 	draw_colored_polygon(corners, tint)
 	draw_polyline(corners + PackedVector2Array([corners[0]]), Palette.INK_SOFT, 2.0)

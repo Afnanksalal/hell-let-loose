@@ -37,7 +37,10 @@ func test_a_version_two_fixture_gains_the_household_and_the_story() -> void:
 	assert_bool(loaded.migrated).is_true()
 	assert_int(loaded.version).is_equal(2)
 	_assert_both_sections(loaded.payload)
-	assert_int((HllSave.from_payload(loaded.payload)["campaign"] as CampaignState).day_index).is_equal(6)
+	(
+		assert_int((HllSave.from_payload(loaded.payload)["campaign"] as CampaignState).day_index)
+		. is_equal(6)
+	)
 
 
 func test_a_version_one_file_passes_through_the_single_step() -> void:

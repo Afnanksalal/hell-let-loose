@@ -13,7 +13,9 @@ func _codec() -> HllSaveCodec:
 func _mutated_payload(change: Callable) -> PackedByteArray:
 	var body := HllSaveSamples.payload()
 	change.call(body)
-	return HllSaveSamples.envelope("campaign", JSON.stringify(HllSaveCodec.plain_data(body), "", true))
+	return HllSaveSamples.envelope(
+		"campaign", JSON.stringify(HllSaveCodec.plain_data(body), "", true)
+	)
 
 
 func _status_of(bytes: PackedByteArray, kind: StringName = CAMPAIGN) -> Status:
@@ -37,12 +39,16 @@ func test_a_campaign_round_trips_through_the_codec() -> void:
 	assert_bool(state.has_flag(&"vase_broken")).is_true()
 	assert_str(str(state.get_q(&"night_enemy"))).is_equal("haunted_mobile")
 	assert_int(state.journal.size()).is_equal(2)
-	assert_float((back["memory"] as HllMemory).strength_of(&"binky_blast")).is_equal_approx(0.7, 0.0001)
+	assert_float((back["memory"] as HllMemory).strength_of(&"binky_blast")).is_equal_approx(
+		0.7, 0.0001
+	)
 	assert_float((back["habits"] as HllMemory).strength_of(&"dog")).is_equal_approx(0.6, 0.0001)
 
 
 func test_the_file_is_an_envelope_with_a_checksum_of_the_payload() -> void:
-	var data: Dictionary = JSON.parse_string(HllSaveSamples.encode_campaign().get_string_from_utf8())
+	var data: Dictionary = JSON.parse_string(
+		HllSaveSamples.encode_campaign().get_string_from_utf8()
+	)
 	assert_str(data["format"]).is_equal("hll.save")
 	assert_int(int(data["version"])).is_equal(HllSaveCodec.CURRENT_VERSION)
 	assert_str(data["kind"]).is_equal("campaign")
@@ -67,7 +73,7 @@ func test_a_player_file_round_trips() -> void:
 
 
 func test_data_that_is_not_a_save_is_corrupt() -> void:
-	for text: String in ["", "   ", "garbage", "[]", "42", "null", "{", "{\"a\":", "{}", "\"text\""]:
+	for text: String in ["", "   ", "garbage", "[]", "42", "null", "{", '{"a":', "{}", '"text"']:
 		assert_int(_status_of(text.to_utf8_buffer())).is_equal(Status.CORRUPT)
 
 
@@ -84,7 +90,7 @@ func test_a_truncated_file_is_corrupt() -> void:
 
 func test_a_changed_payload_fails_the_checksum() -> void:
 	var text := HllSaveSamples.encode_campaign().get_string_from_utf8()
-	var tampered := text.replace("day_index\\\":6", "day_index\\\":7")
+	var tampered := text.replace('day_index\\":6', 'day_index\\":7')
 	assert_str(tampered).is_not_equal(text)
 	var loaded := _codec().decode(tampered.to_utf8_buffer(), CAMPAIGN)
 	assert_int(loaded.status).is_equal(Status.CORRUPT)
@@ -93,7 +99,9 @@ func test_a_changed_payload_fails_the_checksum() -> void:
 
 func test_envelope_parts_must_be_present_and_of_the_right_type() -> void:
 	var body := JSON.stringify(HllSaveSamples.payload())
-	var good: Dictionary = JSON.parse_string(HllSaveSamples.envelope("campaign", body).get_string_from_utf8())
+	var good: Dictionary = JSON.parse_string(
+		HllSaveSamples.envelope("campaign", body).get_string_from_utf8()
+	)
 	for key: String in good:
 		var missing := good.duplicate()
 		missing.erase(key)
@@ -140,7 +148,9 @@ func test_a_newer_legacy_style_file_is_unsupported_too() -> void:
 func test_version_zero_negative_or_unknown_is_not_accepted() -> void:
 	var body := JSON.stringify(HllSaveSamples.payload())
 	for version: int in [0, -1, -999]:
-		assert_int(_status_of(HllSaveSamples.envelope("campaign", body, version))).is_equal(Status.UNSUPPORTED)
+		assert_int(_status_of(HllSaveSamples.envelope("campaign", body, version))).is_equal(
+			Status.UNSUPPORTED
+		)
 	for version: int in [0, 7, -1]:
 		var bytes := JSON.stringify({"version": version, "campaign": {}}).to_utf8_buffer()
 		assert_int(_status_of(bytes)).is_not_equal(Status.OK)
@@ -215,8 +225,12 @@ func test_a_codec_of_the_new_version_writes_the_new_version() -> void:
 
 func test_a_step_that_fails_makes_the_save_corrupt() -> void:
 	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
-	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(_payload: Dictionary) -> Variant: return null)
-	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(Status.CORRUPT)
+	codec.register_migration(
+		HllSaveCodec.CURRENT_VERSION, func(_payload: Dictionary) -> Variant: return null
+	)
+	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(
+		Status.CORRUPT
+	)
 
 
 func test_a_missing_step_makes_the_save_unsupported() -> void:
@@ -228,18 +242,26 @@ func test_a_missing_step_makes_the_save_unsupported() -> void:
 
 func test_a_step_that_returns_data_the_schema_refuses_is_invalid() -> void:
 	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
-	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(payload: Dictionary) -> Variant:
-		payload["surprise"] = 1
-		return payload)
-	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(Status.INVALID)
+	codec.register_migration(
+		HllSaveCodec.CURRENT_VERSION,
+		func(payload: Dictionary) -> Variant:
+			payload["surprise"] = 1
+			return payload
+	)
+	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(
+		Status.INVALID
+	)
 
 
 func test_a_step_receives_a_copy_so_it_cannot_change_the_input() -> void:
 	var seen: Array = []
 	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
-	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(payload: Dictionary) -> Variant:
-		seen.append(payload)
-		return null)
+	codec.register_migration(
+		HllSaveCodec.CURRENT_VERSION,
+		func(payload: Dictionary) -> Variant:
+			seen.append(payload)
+			return null
+	)
 	var raw := HllSaveSamples.encode_campaign()
 	codec.decode(raw, CAMPAIGN)
 	codec.decode(raw, CAMPAIGN)
@@ -267,7 +289,10 @@ func test_campaign_data_cannot_hide_in_a_player_file_or_the_reverse() -> void:
 	var campaign_body := HllSaveSamples.payload()
 	campaign_body["player"] = HllSaveSamples.player().to_dict()
 	assert_bool(_codec().encode(CAMPAIGN, campaign_body).ok()).is_false()
-	assert_int(_status_of(_mutated_payload(func(b: Dictionary) -> void: b["player"] = {}))).is_equal(Status.INVALID)
+	(
+		assert_int(_status_of(_mutated_payload(func(b: Dictionary) -> void: b["player"] = {})))
+		. is_equal(Status.INVALID)
+	)
 
 
 # --- size --------------------------------------------------------------------
@@ -300,39 +325,43 @@ func test_a_save_that_would_exceed_the_cap_is_not_written() -> void:
 
 
 func test_every_field_has_limits() -> void:
-	var cases: Dictionary = {
-		"negative day": func(b: Dictionary) -> void: b["campaign"]["day_index"] = -1,
-		"day too far": func(b: Dictionary) -> void: b["campaign"]["day_index"] = HllSaveCodec.MAX_DAY + 1,
-		"fractional day": func(b: Dictionary) -> void: b["campaign"]["day_index"] = 1.5,
-		"text day": func(b: Dictionary) -> void: b["campaign"]["day_index"] = "3",
-		"seed text": func(b: Dictionary) -> void: b["campaign"]["rng_seed"] = "x",
-		"qualities list": func(b: Dictionary) -> void: b["campaign"]["qualities"] = [],
-		"quality object value deep": func(b: Dictionary) -> void: b["campaign"]["qualities"]["x"] = {"a": {"b": {"c": {"d": {"e": 1}}}}},
-		"quality long text": func(b: Dictionary) -> void: b["campaign"]["qualities"]["x"] = "y".repeat(600),
-		"quality key long": func(b: Dictionary) -> void: b["campaign"]["qualities"]["k".repeat(65)] = 1,
-		"journal not list": func(b: Dictionary) -> void: b["campaign"]["journal"] = {},
-		"journal entry text": func(b: Dictionary) -> void: b["campaign"]["journal"] = ["x"],
-		"journal missing id": func(b: Dictionary) -> void: b["campaign"]["journal"] = [{"day": 0, "kind": "a"}],
-		"journal extra": func(b: Dictionary) -> void: b["campaign"]["journal"][0]["extra"] = 1,
-		"journal day": func(b: Dictionary) -> void: b["campaign"]["journal"][0]["day"] = -3,
-		"memory strength high": func(b: Dictionary) -> void: b["memory"]["entries"]["binky_blast"]["strength"] = 1.5,
-		"memory strength low": func(b: Dictionary) -> void: b["memory"]["entries"]["binky_blast"]["strength"] = -0.1,
-		"memory strength text": func(b: Dictionary) -> void: b["memory"]["entries"]["binky_blast"]["strength"] = "1",
-		"memory entry list": func(b: Dictionary) -> void: b["memory"]["entries"]["binky_blast"] = [],
-		"memory entries list": func(b: Dictionary) -> void: b["memory"]["entries"] = [],
-		"memory extra": func(b: Dictionary) -> void: b["memory"]["secret"] = 1,
-		"habits missing": func(b: Dictionary) -> void: b.erase("habits"),
-		"items missing": func(b: Dictionary) -> void: b.erase("items"),
-		"items bad kind": func(b: Dictionary) -> void: b["items"]["items"]["a"] = {"kind": "Bad Kind", "place": "gone"},
-		"items long place": func(b: Dictionary) -> void: b["items"]["items"]["a"] = {"kind": "toy", "place": "p".repeat(90)},
-		"extra top level": func(b: Dictionary) -> void: b["extra"] = 1,
-	}
-	for label: String in cases:
+	var cases: Array[String] = [
+		"negative day",
+		"day too far",
+		"fractional day",
+		"text day",
+		"seed text",
+		"qualities list",
+		"quality object value deep",
+		"quality long text",
+		"quality key long",
+		"journal not list",
+		"journal entry text",
+		"journal missing id",
+		"journal extra",
+		"journal day",
+		"memory strength high",
+		"memory strength low",
+		"memory strength text",
+		"memory entry list",
+		"memory entries list",
+		"memory extra",
+		"habits missing",
+		"items missing",
+		"items bad kind",
+		"items long place",
+		"extra top level",
+	]
+	for label in cases:
 		var body := HllSaveSamples.payload()
-		(cases[label] as Callable).call(body)
-		var bytes := HllSaveSamples.envelope("campaign", JSON.stringify(HllSaveCodec.plain_data(body), "", true))
+		_damage(label, body)
+		var bytes := HllSaveSamples.envelope(
+			"campaign", JSON.stringify(HllSaveCodec.plain_data(body), "", true)
+		)
 		var loaded := _codec().decode(bytes, CAMPAIGN)
-		assert_int(loaded.status).override_failure_message("%s was accepted" % label).is_equal(Status.INVALID)
+		assert_int(loaded.status).override_failure_message("%s was accepted" % label).is_equal(
+			Status.INVALID
+		)
 		assert_str(loaded.message).is_not_empty()
 		assert_dict(loaded.payload).is_empty()
 
@@ -354,14 +383,22 @@ func test_the_player_file_has_limits_too() -> void:
 	for patch in cases:
 		var body := HllSaveSamples.player().to_dict()
 		body.merge(patch, true)
-		assert_bool(_codec().encode(PLAYER, body).ok()).override_failure_message(str(patch)).is_false()
+		(
+			assert_bool(_codec().encode(PLAYER, body).ok())
+			. override_failure_message(str(patch))
+			. is_false()
+		)
 
 
 func test_encoding_refuses_values_that_json_cannot_hold() -> void:
 	for bad: Variant in [NAN, INF, -INF, Vector2(1, 2), Callable(), RID()]:
 		var body := HllSaveSamples.payload()
 		body["campaign"]["qualities"]["x"] = bad
-		assert_bool(_codec().encode(CAMPAIGN, body).ok()).override_failure_message(str(bad)).is_false()
+		(
+			assert_bool(_codec().encode(CAMPAIGN, body).ok())
+			. override_failure_message(str(bad))
+			. is_false()
+		)
 
 
 func test_keys_and_values_that_are_string_names_are_written_as_text() -> void:
@@ -404,3 +441,58 @@ func test_plain_values_are_bounded_in_depth_size_and_kind() -> void:
 	assert_str(HllSchema.validate(NAN, spec)).contains("finite")
 	assert_str(HllSchema.validate({5: 1}, spec)).contains("keys")
 	assert_str(HllSchema.validate(Vector2.ONE, spec)).contains("not plain")
+
+
+## Breaks one field of a save body the way the case `label` names.
+func _damage(label: String, b: Dictionary) -> void:
+	match label:
+		"negative day":
+			b["campaign"]["day_index"] = -1
+		"day too far":
+			b["campaign"]["day_index"] = HllSaveCodec.MAX_DAY + 1
+		"fractional day":
+			b["campaign"]["day_index"] = 1.5
+		"text day":
+			b["campaign"]["day_index"] = "3"
+		"seed text":
+			b["campaign"]["rng_seed"] = "x"
+		"qualities list":
+			b["campaign"]["qualities"] = []
+		"quality object value deep":
+			b["campaign"]["qualities"]["x"] = {"a": {"b": {"c": {"d": {"e": 1}}}}}
+		"quality long text":
+			b["campaign"]["qualities"]["x"] = "y".repeat(600)
+		"quality key long":
+			b["campaign"]["qualities"]["k".repeat(65)] = 1
+		"journal not list":
+			b["campaign"]["journal"] = {}
+		"journal entry text":
+			b["campaign"]["journal"] = ["x"]
+		"journal missing id":
+			b["campaign"]["journal"] = [{"day": 0, "kind": "a"}]
+		"journal extra":
+			b["campaign"]["journal"][0]["extra"] = 1
+		"journal day":
+			b["campaign"]["journal"][0]["day"] = -3
+		"memory strength high":
+			b["memory"]["entries"]["binky_blast"]["strength"] = 1.5
+		"memory strength low":
+			b["memory"]["entries"]["binky_blast"]["strength"] = -0.1
+		"memory strength text":
+			b["memory"]["entries"]["binky_blast"]["strength"] = "1"
+		"memory entry list":
+			b["memory"]["entries"]["binky_blast"] = []
+		"memory entries list":
+			b["memory"]["entries"] = []
+		"memory extra":
+			b["memory"]["secret"] = 1
+		"habits missing":
+			b.erase("habits")
+		"items missing":
+			b.erase("items")
+		"items bad kind":
+			b["items"]["items"]["a"] = {"kind": "Bad Kind", "place": "gone"}
+		"items long place":
+			b["items"]["items"]["a"] = {"kind": "toy", "place": "p".repeat(90)}
+		"extra top level":
+			b["extra"] = 1

@@ -32,9 +32,7 @@ var _then: Dictionary = {}
 
 ## `send_request(payload: Dictionary)`, `send_position(pos: Vector2)` and
 ## `send_seen(bedtime: bool, pos: Vector2)` carry the scene's messages to the household.
-func _init(
-	p_send_request: Callable, p_send_position: Callable, p_send_seen: Callable
-) -> void:
+func _init(p_send_request: Callable, p_send_position: Callable, p_send_seen: Callable) -> void:
 	_send_request = p_send_request
 	_send_position = p_send_position
 	_send_seen = p_send_seen
@@ -43,7 +41,9 @@ func _init(
 ## Asks the household to do `verb`. `fields` adds "kind", "at", "spot" or "target"; the
 ## baby's position goes with it. `then` is called with the answer (the answer may come
 ## before this returns, or a moment later over the network). Returns the request's id.
-func request(verb: StringName, fields: Dictionary, pos: Vector2, then: Callable = Callable()) -> String:
+func request(
+	verb: StringName, fields: Dictionary, pos: Vector2, then: Callable = Callable()
+) -> String:
 	_counter += 1
 	var id := "r%d" % _counter
 	var payload: Dictionary = fields.duplicate()
@@ -65,6 +65,7 @@ func report_position(pos: Vector2) -> void:
 ## Says the parent saw the baby where it last reported being.
 func claim_seen(bedtime: bool) -> void:
 	_send_seen.call(bedtime, _last_pos)
+
 
 ## Where the baby last said it was.
 func last_position() -> Vector2:

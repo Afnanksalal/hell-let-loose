@@ -53,7 +53,9 @@ func test_at_sunset_the_chest_hides_and_unhides() -> void:
 
 func test_a_toy_is_taken_before_it_is_thrown() -> void:
 	assert_array(_verbs(_plan(&"toy_pile", Phase.Id.SUNSET))).is_equal(["take", "distract"])
-	assert_array(_verbs(_plan(&"toy_pile", Phase.Id.SUNSET, {"held": ["toy"]}))).is_equal(["distract"])
+	assert_array(_verbs(_plan(&"toy_pile", Phase.Id.SUNSET, {"held": ["toy"]}))).is_equal(
+		["distract"]
+	)
 
 
 func test_a_held_blanket_can_be_left_in_the_crib_as_a_decoy() -> void:

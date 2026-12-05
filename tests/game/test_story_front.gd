@@ -112,7 +112,9 @@ func test_the_journal_is_the_engines_and_goes_into_the_save() -> void:
 func test_the_vote_request_spec_fixes_shape_and_phases() -> void:
 	var spec := HllGame._story_choice_spec()
 	assert_str(spec.check_payload({"index": 0, "serial": 3})).is_empty()
-	for bad: Dictionary in [{"index": 0}, {"index": -1, "serial": 1}, {"index": 0, "serial": 1, "x": 2}]:
+	for bad: Dictionary in [
+		{"index": 0}, {"index": -1, "serial": 1}, {"index": 0, "serial": 1, "x": 2}
+	]:
 		assert_str(spec.check_payload(bad)).is_not_empty()
 	assert_bool(spec.require_running).is_true()
 	assert_bool(spec.phases.has(Phase.Id.RESULT)).is_false()

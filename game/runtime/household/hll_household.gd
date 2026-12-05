@@ -454,7 +454,9 @@ func _follow_household(delta: float) -> void:
 ## Two stops in a room, so the parent paces it while they are there.
 static func _patrol_in(room: StringName) -> Array[Dictionary]:
 	var at := HllHouseLayout.room_anchor(room)
-	return [{"pos": at + Vector2(-140, -20), "pause": 1.5}, {"pos": at + Vector2(140, 30), "pause": 1.5}]
+	return [
+		{"pos": at + Vector2(-140, -20), "pause": 1.5}, {"pos": at + Vector2(140, 30), "pause": 1.5}
+	]
 
 
 ## Bedtime starts in the crib. The baby climbs out one step a second; the household counts
@@ -464,7 +466,11 @@ func _climb_out(delta: float, stage: int) -> void:
 	if out_of_crib:
 		baby.input_enabled = true
 		return
-	if stage == HllEscape.Stage.IN_CRIB and baby.input_enabled and baby.position != HllHouseLayout.BABY_START:
+	if (
+		stage == HllEscape.Stage.IN_CRIB
+		and baby.input_enabled
+		and baby.position != HllHouseLayout.BABY_START
+	):
 		baby.position = HllHouseLayout.BABY_START
 		camera.reset_smoothing()
 		_popup(baby.position + Vector2(0, -70), "Back in the crib!", Palette.UI_HIGHLIGHT)
@@ -632,7 +638,10 @@ func _celebrate(answer: Dictionary, it: HllInteractable, verb: StringName) -> vo
 		return
 	baby.pop(1.0)
 	baby.show_face(&"happy", 1.4)
-	if verb in [&"take", &"eat", &"break_vase"] and it.kind in [&"flashlight", &"cookie_jar", &"vase"]:
+	if (
+		verb in [&"take", &"eat", &"break_vase"]
+		and it.kind in [&"flashlight", &"cookie_jar", &"vase"]
+	):
 		baby.mischief_left = MISCHIEF_WINDOW
 	match verb:
 		&"eat":
@@ -670,7 +679,12 @@ func _react(events: Array) -> void:
 				hud.show_banner("The household is watching more closely.", 2.6)
 			"suspicion":
 				if float(event.get("delta", 0.0)) >= 10.0:
-					_popup(baby.position + Vector2(0, -90), String(event.get("reason", "")), Palette.MISS, 22)
+					_popup(
+						baby.position + Vector2(0, -90),
+						String(event.get("reason", "")),
+						Palette.MISS,
+						22
+					)
 
 
 func _toggle_hide(it: HllInteractable) -> void:

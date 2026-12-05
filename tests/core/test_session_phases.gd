@@ -28,10 +28,22 @@ func test_the_host_walks_the_full_cycle_and_the_client_follows() -> void:
 		rig.host_session.advance()
 	assert_bool(await rig.wait_until(func() -> bool: return seen.size() >= 6)).is_true()
 	assert_array(seen).is_equal(
-		[Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.NIGHT, Phase.Id.DAWN, Phase.Id.RESULT, Phase.Id.DAY]
+		[
+			Phase.Id.DAY,
+			Phase.Id.SUNSET,
+			Phase.Id.NIGHT,
+			Phase.Id.DAWN,
+			Phase.Id.RESULT,
+			Phase.Id.DAY
+		]
 	)
 	assert_int(rig.host_net.state.day_index).is_equal(1)
-	assert_bool(await rig.wait_until(func() -> bool: return rig.client_nets[0].state.day_index == 1)).is_true()
+	(
+		assert_bool(
+			await rig.wait_until(func() -> bool: return rig.client_nets[0].state.day_index == 1)
+		)
+		. is_true()
+	)
 	assert_int(client_session.phase).is_equal(Phase.Id.DAY)
 
 
@@ -97,7 +109,12 @@ func test_losing_the_host_stops_the_run_and_a_new_connection_starts_fresh() -> v
 	var client_session: HllSession = rig.client_sessions[0]
 	rig.host_session.start()
 	rig.host_session.advance()
-	assert_bool(await rig.wait_until(func() -> bool: return client_session.phase == Phase.Id.SUNSET)).is_true()
+	(
+		assert_bool(
+			await rig.wait_until(func() -> bool: return client_session.phase == Phase.Id.SUNSET)
+		)
+		. is_true()
+	)
 	client_session._on_host_lost()
 	assert_bool(client_session.running).is_false()
 	assert_int(client_session.phase).is_equal(Phase.Id.DAY)

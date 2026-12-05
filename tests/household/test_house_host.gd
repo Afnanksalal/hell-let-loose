@@ -53,7 +53,9 @@ func test_with_time_the_baby_gets_where_it_says() -> void:
 func test_a_position_that_is_not_a_number_changes_nothing() -> void:
 	var start := _host.position_of(BABY)
 	assert_vector(_host.report_position(BABY, Vector2(NAN, 3.0))).is_equal(start)
-	assert_vector(_host.report_position(&"nobody", Vector2(1, 1))).is_equal(HllHouseLayout.BABY_START)
+	assert_vector(_host.report_position(&"nobody", Vector2(1, 1))).is_equal(
+		HllHouseLayout.BABY_START
+	)
 
 
 func test_the_flashlight_is_taken_once_and_only_from_within_reach() -> void:
@@ -245,7 +247,9 @@ func test_the_story_can_break_the_vase_befriend_the_dog_and_hand_over_the_light(
 	_host.engine.adopt_story(state, BABY)
 	assert_bool(_host.engine.ledger.is_gone(HllHouseItems.VASE)).is_true()
 	assert_bool(_host.engine.dog_friend).is_true()
-	assert_str(String(_host.engine.ledger.holder_of(HllHouseItems.FLASHLIGHT))).is_equal(String(BABY))
+	assert_str(String(_host.engine.ledger.holder_of(HllHouseItems.FLASHLIGHT))).is_equal(
+		String(BABY)
+	)
 	var again := CampaignState.new()
 	_host.engine.mirror_to(again)
 	assert_bool(again.has_flag(&"has_flashlight")).is_true()

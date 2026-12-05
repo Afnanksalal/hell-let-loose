@@ -38,6 +38,8 @@ var phase_time_limit: float = 0.0
 var _timer: Timer
 ## The machine serial the running timer was started for.
 var _timer_serial: int = 0
+
+
 func _ready() -> void:
 	_timer = Timer.new()
 	_timer.one_shot = true

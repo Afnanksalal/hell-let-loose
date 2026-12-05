@@ -260,9 +260,7 @@ func request_act(
 
 ## What a seat sends to wake a downed friend with its bottle.
 func request_bottle(round_number: int, target_id: StringName) -> bool:
-	return net.request_action(
-		BOTTLE_KIND, {"round": round_number, "target": String(target_id)}
-	)
+	return net.request_action(BOTTLE_KIND, {"round": round_number, "target": String(target_id)})
 
 
 ## What a helper (a player without a seat) sends: its hit log of the round's defense chart.

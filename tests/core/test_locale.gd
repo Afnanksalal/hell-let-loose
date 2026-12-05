@@ -25,11 +25,11 @@ func test_a_valid_catalogue_loads() -> void:
 
 func test_a_catalogue_survives_a_round_trip() -> void:
 	var locale := HllLocale.new()
-	locale.set_strings(&"de", {"b.key": "Zwei", "a.key": "Eins \"zitiert\"\nZeile"})
+	locale.set_strings(&"de", {"b.key": "Zwei", "a.key": 'Eins "zitiert"\nZeile'})
 	var again := HllLocale.parse(locale.to_json())
 	assert_bool(again.ok()).is_true()
 	assert_array(again.locale.keys()).is_equal(["a.key", "b.key"])
-	assert_str(again.locale.text("a.key")).is_equal("Eins \"zitiert\"\nZeile")
+	assert_str(again.locale.text("a.key")).is_equal('Eins "zitiert"\nZeile')
 
 
 func test_the_file_loader_reads_a_file_and_reports_a_missing_one() -> void:
@@ -49,7 +49,7 @@ func test_the_shipped_base_catalogue_loads() -> void:
 
 
 func test_text_that_is_not_a_catalogue_is_refused() -> void:
-	for raw: String in ["", "not json", "[]", "42", "null", "{}", "{\"format\": 1}"]:
+	for raw: String in ["", "not json", "[]", "42", "null", "{}", '{"format": 1}']:
 		assert_bool(HllLocale.parse(raw).ok()).is_false()
 
 
@@ -68,7 +68,9 @@ func test_a_bad_language_code_is_refused() -> void:
 
 
 func test_bad_keys_are_refused() -> void:
-	for key: String in ["", "nodot", "Upper.case", "a..b", ".a", "a.", "has space.x", "x".repeat(200) + ".y"]:
+	for key: String in [
+		"", "nodot", "Upper.case", "a..b", ".a", "a.", "has space.x", "x".repeat(200) + ".y"
+	]:
 		var loaded := HllLocale.parse(_json({"strings": {key: "t"}}))
 		assert_bool(loaded.ok()).is_false()
 

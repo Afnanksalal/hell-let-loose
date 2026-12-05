@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
 ## Household scene rules: the three-strikes count and the parent's vision.
 
-
 # --- being caught -------------------------------------------------------
 
 

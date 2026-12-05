@@ -24,7 +24,9 @@ static func party(size: int, hp: int = 900) -> Array[HllBattleParticipant]:
 
 
 ## Real data, real enemy. Babies get 900 hp so a test controls who falls.
-static func engine(seed_value: int, size: int, enemy_id: StringName = &"sock_monster") -> HllBattleEngine:
+static func engine(
+	seed_value: int, size: int, enemy_id: StringName = &"sock_monster"
+) -> HllBattleEngine:
 	return HllBattleEngine.create_default(seed_value, party(size), enemy_id, 0)
 
 
@@ -98,7 +100,10 @@ static func make_status(
 
 ## Earliest valid request time for `move_id` this round.
 static func at(engine: HllBattleEngine, move_id: StringName) -> int:
-	return engine.round_started_msec + int(engine.move_data(move_id).length_beats * HllBattleEngine.BEAT_MSEC)
+	return (
+		engine.round_started_msec
+		+ int(engine.move_data(move_id).length_beats * HllBattleEngine.BEAT_MSEC)
+	)
 
 
 ## Submits with the first legal target unless one is named.
@@ -133,7 +138,9 @@ static func expire(engine: HllBattleEngine) -> bool:
 	return engine.tick(engine.round_deadline_msec)
 
 
-static func events(engine: HllBattleEngine, type: StringName, round_filter: int = -1) -> Array[Dictionary]:
+static func events(
+	engine: HllBattleEngine, type: StringName, round_filter: int = -1
+) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for event in engine.event_log:
 		if event["type"] == type and (round_filter < 0 or int(event["round"]) == round_filter):

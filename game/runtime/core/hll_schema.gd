@@ -165,7 +165,9 @@ static func _check_plain(
 		if list.size() > max_items:
 			return "%s: list is too long" % path
 		for i in list.size():
-			var problem := _check_plain(list[i], "%s[%d]" % [path, i], depth_left - 1, max_items, max_string)
+			var problem := _check_plain(
+				list[i], "%s[%d]" % [path, i], depth_left - 1, max_items, max_string
+			)
 			if not problem.is_empty():
 				return problem
 		return ""
