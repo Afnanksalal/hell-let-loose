@@ -268,7 +268,7 @@ func _repair(look: HllLook, repairs: Array[String]) -> HllLook:
 		var part := part_of(StringName(current.parts[slot]))
 		if part == null or part.slot != slot:
 			var missing := String(current.parts[slot])
-			var fallback := _fallback_for(slot)
+			var fallback := _fallback_for(slot) if HllPart.REQUIRED_SLOTS.has(slot) else null
 			if fallback != null:
 				current.parts[slot] = fallback.id
 				repairs.append("Part '%s' is not available; used %s." % [missing, _name(fallback)])

@@ -301,9 +301,8 @@ static func _migrate_v2_to_v3(payload: Dictionary) -> Variant:
 ## `onesie` and `skin` numbers. The old numbers become the clothing and skin colours of a
 ## look with the default parts, wrapped into their palettes as they always were when drawn.
 static func _migrate_player_v3_to_v4(payload: Dictionary) -> Variant:
-	for field: String in ["name", "onesie", "skin", "unlocked"]:
-		if not payload.has(field):
-			return null
+	if not HllSchema.validate(payload, _player_v3_schema()).is_empty():
+		return null
 	return {
 		"name": payload["name"],
 		"look": HllLook.from_legacy(payload["onesie"], payload["skin"]).to_wire(),
@@ -312,6 +311,23 @@ static func _migrate_player_v3_to_v4(payload: Dictionary) -> Variant:
 
 
 # --- schemas ----------------------------------------------------------------------
+
+
+## What a version 3 player payload had to be. Checked before it is migrated, so a damaged
+## old file is refused and not turned into a default look.
+static func _player_v3_schema() -> Dictionary:
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["name", "onesie", "skin", "unlocked"],
+		"fields":
+		{
+			"name": {"type": "string", "min": 1, "max": 24},
+			"onesie": {"type": "int", "min": 0, "max": 15},
+			"skin": {"type": "int", "min": 0, "max": 15},
+			"unlocked": {"type": "array", "max": 256, "items": {"type": "string", "pattern": ID_PATTERN}},
+		},
+	}
 
 
 static func campaign_schema() -> Dictionary:

@@ -10,6 +10,7 @@ extends RefCounted
 const HOST_BOUND: Array[Dictionary] = [
 	{"side": "net", "name": "_srv_hello", "arity": 4},
 	{"side": "net", "name": "_srv_ready", "arity": 1},
+	{"side": "net", "name": "_srv_look", "arity": 1},
 	{"side": "net", "name": "_srv_request", "arity": 3},
 	{"side": "net", "name": "_srv_repl", "arity": 1},
 ]
@@ -71,16 +72,18 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 		"_srv_hello":
 			return [
 				HllFuzz.mutate_variant(rng, "Baby", 0.5),
-				HllFuzz.mutate_variant(rng, {"onesie": 1, "skin": 2}, 0.5),
+				HllFuzz.mutate_variant(rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.5),
 				HllFuzz.mutate_variant(rng, "0123456789abcdef0123456789abcdef", 0.5),
 				HllFuzz.mutate_variant(rng, HllNet.PROTOCOL_VERSION, 0.5),
 			]
+		"_srv_look":
+			return [HllFuzz.mutate_variant(rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.4)]
 		"_srv_repl":
 			return [HllFuzz.mutate_variant(rng, {"k": "resync", "e": 1, "domains": ["flags"]}, 0.4)]
 		"_cl_repl":
 			return [HllFuzz.mutate_variant(rng, _replica_sample(rng), 0.4)]
 		"_cl_peers":
-			var peer := {"name": "Kid", "color": 1, "ready": false, "pid": 2}
+			var peer := {"name": "Kid", "color": 1, "ready": false, "pid": 2, "look": _sample_look()}
 			return [HllFuzz.mutate_variant(rng, {"1": peer, "2": peer}, 0.4)]
 		"_cl_welcome":
 			var welcome := {"ok": true, "reason": "", "pid": 2, "epoch": 5, "resumed": false}
@@ -94,6 +97,10 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 				)
 			]
 	return []
+
+
+static func _sample_look() -> Dictionary:
+	return HllLook.default_look().with_part(&"hair", &"hair_tuft_1").to_wire()
 
 
 static func _replica_sample(rng: HllTestRng) -> Dictionary:
