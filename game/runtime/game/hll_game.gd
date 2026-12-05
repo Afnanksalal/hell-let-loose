@@ -91,7 +91,6 @@ func _ready() -> void:
 	Net.register_handler(&"house_decay", _on_decay_request)
 	HllSettings.load_settings()
 	HllSettings.apply()
-	phase_entered.connect(_reapply_settings)
 	Session.phase_changed.connect(_on_phase_changed)
 	Session.returned_to_lobby.connect(_on_returned_to_lobby)
 	var args := OS.get_cmdline_user_args()
@@ -169,14 +168,6 @@ func _on_pause_title() -> void:
 	if coop:
 		Net.leave()
 	show_title()
-
-
-## The Audio autoload ducks and restores the Music bus on its own, so put the
-## volume the player chose back after each phase change.
-func _reapply_settings(_phase: Phase.Id) -> void:
-	HllSettings.apply()
-	if not instant:
-		get_tree().create_timer(1.0).timeout.connect(HllSettings.apply)
 
 
 func _build_layers() -> void:

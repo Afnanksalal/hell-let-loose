@@ -64,3 +64,34 @@ Saving a checkpoint on host loss is not implemented. The host's `CampaignState` 
 ## Tests
 
 `tests/net/` runs a host and clients in one process on 127.0.0.1. It covers joining, refused requests, quality replication with a late joiner, phase advance on all-ready, score checks, client drop, host loss, and two lobby scenes connecting.
+
+## Two-process check
+
+This runs a host and a client as two separate Godot processes on 127.0.0.1 and plays a whole day with `HllAutoplay` (`game/runtime/game/hll_autoplay.gd`). Run it from the project root in PowerShell. Set `$g` to the Godot console executable.
+
+```powershell
+$g = "D:\Development Tools\Godot\4.7.2\Godot_v4.7.2-stable_win64_console.exe"
+$d = "$env:TEMP\hll"; New-Item -ItemType Directory -Force $d | Out-Null
+$h = Start-Process $g -PassThru -NoNewWindow -RedirectStandardOutput "$d\host.log" -RedirectStandardError "$d\host.err" -ArgumentList '--headless','--path','.','--','--auto-host','--port=24650','--autoplay'
+Start-Sleep 2
+$c = Start-Process $g -PassThru -NoNewWindow -RedirectStandardOutput "$d\client.log" -RedirectStandardError "$d\client.err" -ArgumentList '--headless','--path','.','--','--auto-join=127.0.0.1','--port=24650','--autoplay'
+Wait-Process -Id $h.Id,$c.Id -Timeout 300
+foreach ($p in $h, $c) { if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force } }
+Select-String -Path "$d\host.log","$d\client.log" -Pattern 'COOP|ERROR'
+```
+
+Both processes exit by themselves after day 2 begins. The host binds 127.0.0.1 only and saves to `user://autoplay_coop_save.json`, so a real save is untouched. The options are listed at the top of `hll_autoplay.gd`.
+
+Pass when:
+
+- Both logs contain `COOP done day=2` and no `ERROR` line.
+- Both logs list the same `COOP story id=` lines.
+- The `COOP final day=1 ... qhash=` line is identical in both logs.
+- The host log has a `COOP score turn=N peer=P` line for the host and the client on every turn, and no `score_rejected`.
+
+A `COOP action_rejected kind=story_choice` line on the client is expected. Both players answer the same storylet and the host keeps the first answer.
+
+Failure runs use the same commands with extra arguments:
+
+- Client drops mid-battle: add `--drop-at-night=5` to the client. The host log continues to day 2 and the missing peer scores 0.6.
+- Host quits: add `--quit-at-night=5` to the host and `--expect-host-loss` to the client. The client log ends with `COOP lobby message=The host left the game. Back to the lobby.`

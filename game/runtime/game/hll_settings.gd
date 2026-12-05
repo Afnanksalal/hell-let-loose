@@ -38,7 +38,14 @@ static func apply() -> void:
 	_set_bus(HllAudio.BUS_SFX, sfx_volume)
 
 
+## The Music bus level: the chosen volume plus the Audio autoload's current duck.
+static func music_bus_db() -> float:
+	return maxf(volume_to_db(music_volume) + HllAudio.music_duck_db, SILENT_DB)
+
+
 static func _set_bus(bus_name: StringName, volume: float) -> void:
 	var index := AudioServer.get_bus_index(bus_name)
-	if index != -1:
-		AudioServer.set_bus_volume_db(index, volume_to_db(volume))
+	if index == -1:
+		return
+	var db := music_bus_db() if bus_name == HllAudio.BUS_MUSIC else volume_to_db(volume)
+	AudioServer.set_bus_volume_db(index, db)
