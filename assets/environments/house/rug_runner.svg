@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="48" viewBox="0 0 680 48" stroke-linejoin="round" stroke-linecap="round">
+<rect x="4" y="4" width="672" height="40" rx="10" fill="#9b5de5" stroke="#1d1330" stroke-width="5"/>
+<rect x="14" y="12" width="652" height="24" rx="6" fill="#c9a0ff"/>
+<path d="M20 8 L40 24 L20 40 L0 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M60 8 L80 24 L60 40 L40 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M100 8 L120 24 L100 40 L80 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M140 8 L160 24 L140 40 L120 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M180 8 L200 24 L180 40 L160 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M220 8 L240 24 L220 40 L200 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M260 8 L280 24 L260 40 L240 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M300 8 L320 24 L300 40 L280 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M340 8 L360 24 L340 40 L320 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M380 8 L400 24 L380 40 L360 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M420 8 L440 24 L420 40 L400 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M460 8 L480 24 L460 40 L440 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M500 8 L520 24 L500 40 L480 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M540 8 L560 24 L540 40 L520 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M580 8 L600 24 L580 40 L560 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+<path d="M620 8 L640 24 L620 40 L600 24Z" fill="#ffd23f" stroke="#d9884a" stroke-width="2"/>
+</svg>

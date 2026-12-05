@@ -43,6 +43,36 @@ const INTERACTABLES: Array[Array] = [
 	[&"door", "Reach the front door", Vector2(2850, 330), 60.0],
 ]
 
+## Floor props: [art, floor point, scale, flipped]. Walkable, y-sorted with the babies.
+const DECOR: Array[Array] = [
+	[&"bookshelf", Vector2(520, 132), 0.85, false],
+	[&"plant", Vector2(905, 178), 0.85, false],
+	[&"blocks", Vector2(385, 446), 0.9, false],
+	[&"plant", Vector2(1040, 262), 0.85, false],
+	[&"plant", Vector2(1880, 262), 0.85, true],
+	[&"counter", Vector2(2190, 118), 0.75, false],
+	[&"fridge", Vector2(2425, 118), 0.75, false],
+	[&"table", Vector2(2330, 410), 0.9, false],
+	[&"chair", Vector2(2215, 420), 0.8, false],
+	[&"chair", Vector2(2445, 420), 0.8, true],
+	[&"plant", Vector2(2810, 150), 0.85, false],
+]
+## Wall windows: centers in the back wall band.
+const WINDOWS: Array[Vector2] = [Vector2(330, 46), Vector2(700, 46), Vector2(2540, 46)]
+const FRAMES: Array[Vector2] = [
+	Vector2(880, 44),
+	Vector2(1085, 176),
+	Vector2(1195, 176),
+	Vector2(1700, 176),
+	Vector2(1810, 176),
+	Vector2(2700, 44),
+]
+const FRONT_DOOR: Vector2 = Vector2(2842, 330)
+const CLOCK: Vector2 = Vector2(1500, 172)
+const RUG_ROUND: Vector2 = Vector2(560, 352)
+const RUG_KITCHEN: Vector2 = Vector2(2330, 395)
+const RUG_RUNNER: Vector2 = Vector2(1500, 320)
+
 const ROUTE: Array[Array] = [
 	[Vector2(520, 400), 2.5],
 	[Vector2(820, 250), 1.0],

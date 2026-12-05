@@ -18,7 +18,9 @@ const MISCHIEF_WINDOW: float = 4.0
 const SEEN_COOLDOWN: float = 2.5
 const SNEAK_SKILL_MIN: float = 0.2
 const CALM_BEFORE_DECAY: float = 4.0
-const NIGHT_TINT: Color = Color(0.42, 0.36, 0.7)
+const NIGHT_TINT: Color = Color(0.58, 0.52, 0.92)
+## Screen y below which popups stay clear of the HUD banner.
+const POPUP_MIN_SCREEN_Y: float = 120.0
 const SEEN_LINES: Array[String] = [
 	"I SAW that!",
 	"Hey! Little gremlin!",
@@ -48,10 +50,14 @@ var _view: HllHouseView
 var _actors: Node2D
 var _interactables: Dictionary = {}
 var _modulate: CanvasModulate
+var _moon_lights: Array[PointLight2D] = []
+var _exit_lights: Array[PointLight2D] = []
 var _flash_light: PointLight2D
 var _glow_light: PointLight2D
 var _seen_cooldown: float = 0.0
 var _since_seen: float = 0.0
+## Hides the prompt bubble while a popup shows at the same spot.
+var _prompt_quiet: float = 0.0
 var _hitstopping: bool = false
 var _rng := RandomNumberGenerator.new()
 
@@ -102,6 +108,7 @@ func _physics_process(delta: float) -> void:
 	if mode == Mode.IDLE:
 		return
 	_seen_cooldown = maxf(_seen_cooldown - delta, 0.0)
+	_prompt_quiet = maxf(_prompt_quiet - delta, 0.0)
 	_since_seen += delta
 	if mode == Mode.DAY:
 		time_left -= delta
@@ -145,6 +152,10 @@ func _ensure_built() -> void:
 		it.position = row[2]
 		_actors.add_child(it)
 		_interactables[row[0]] = it
+	for row: Array in HllHouseLayout.DECOR:
+		var prop := HllDecor.new().setup(row[0], row[2], row[3])
+		prop.position = row[1]
+		_actors.add_child(prop)
 	baby = HllBaby.new()
 	baby.position = HllHouseLayout.BABY_START
 	_actors.add_child(baby)
@@ -211,6 +222,27 @@ func _build_lights() -> void:
 	_glow_light.enabled = false
 	_glow_light.position = Vector2(0, -10)
 	baby.add_child(_glow_light)
+	var halo: GradientTexture2D = _glow_light.texture
+	for pos: Vector2 in HllHouseLayout.WINDOWS:
+		var moon := PointLight2D.new()
+		moon.texture = halo
+		moon.texture_scale = 3.4
+		moon.color = Palette.MOONLIGHT
+		moon.energy = 0.55
+		moon.enabled = false
+		moon.position = pos + Vector2(40, 150)
+		add_child(moon)
+		_moon_lights.append(moon)
+	for pos: Vector2 in [Vector2(2540, 112), Vector2(2850, 330)]:
+		var beacon := PointLight2D.new()
+		beacon.texture = halo
+		beacon.texture_scale = 1.2
+		beacon.color = Palette.NIGHT_GLOW
+		beacon.energy = 0.9
+		beacon.enabled = false
+		beacon.position = pos
+		add_child(beacon)
+		_exit_lights.append(beacon)
 
 
 ## Soft wedge of light, apex at the left middle, used for the flashlight.
@@ -322,9 +354,9 @@ func _on_seen() -> void:
 	var res: Dictionary = HllHouseholdRules.register_caught(state, mode == Mode.BEDTIME)
 	state.log_event(&"household", &"caught", {"caught": res["caught"]})
 	parent_npc.alert(1.6)
-	var line: String = SEEN_LINES[_rng.randi() % SEEN_LINES.size()]
-	hud.show_banner(line)
-	HllHouseFx.pop_text(_actors, parent_npc.position + Vector2(0, -150), "!", Palette.MISS, 44)
+	parent_npc.say(SEEN_LINES[_rng.randi() % SEEN_LINES.size()], 2.4)
+	baby.show_face(&"scared", 1.8)
+	baby.pop(1.0)
 	_shake(7.0, 0.25)
 	_hitstop(0.09)
 	if res["failed"]:
@@ -338,11 +370,12 @@ func _plop_baby() -> void:
 	baby.hiding = false
 	baby.frozen_left = 1.4
 	baby.mischief_left = 0.0
+	baby.show_face(&"scared", 1.4)
 	baby.pop(1.0)
 	(_interactables[&"toy_chest"] as HllInteractable).occupied = false
 	camera.reset_smoothing()
 	HllHouseFx.puff(_actors, baby.position + Vector2(0, 20), Palette.UI_PANEL, 14, 90.0, 0.6)
-	HllHouseFx.pop_text(_actors, baby.position + Vector2(0, -70), "PLOP!", Palette.UI_HIGHLIGHT)
+	_popup(baby.position + Vector2(0, -70), "PLOP!", Palette.UI_HIGHLIGHT)
 
 
 func _nearest_usable() -> HllInteractable:
@@ -364,22 +397,26 @@ func _update_interaction() -> void:
 	for key: StringName in _interactables:
 		(_interactables[key] as HllInteractable).highlighted = false
 	hud.prompt = ""
+	hud.prompt_anchor = Vector2(-1.0, -1.0)
 	if target == null or baby.frozen_left > 0.0:
 		return
 	if target.kind == &"window" or target.kind == &"door":
 		return
 	target.highlighted = true
-	hud.prompt = "E  Leave the hiding spot" if target.occupied else target.prompt
+	if _prompt_quiet <= 0.0:
+		hud.prompt_anchor = target.get_global_transform_with_canvas().origin + Vector2(0, -70)
+		hud.prompt = "E  Leave the hiding spot" if target.occupied else target.prompt
 	if Input.is_action_just_pressed("interact"):
 		_interact(target)
 
 
 func _interact(it: HllInteractable) -> void:
+	_prompt_quiet = 1.3
 	match it.kind:
 		&"toy_chest":
 			_toggle_hide(it)
 		&"crib":
-			HllHouseFx.pop_text(_actors, baby.position + Vector2(0, -70), "Nap time!")
+			_popup(baby.position + Vector2(0, -70), "Nap time!")
 			_finish_day()
 		&"vase":
 			_vase_sequence(it)
@@ -392,12 +429,14 @@ func _run_interaction(it: HllInteractable) -> void:
 	if it.kind == &"dog" and state.has_flag(&"dog_friend"):
 		habit_used.emit(&"dog")
 	var color: Color = Palette.GOOD if res["ok"] else Palette.OK
-	HllHouseFx.pop_text(_actors, it.position + Vector2(0, -60), res["line"], color)
+	_popup(it.position + Vector2(0, -60), res["line"], color)
 	if not res["ok"]:
 		baby.pop(0.4)
+		baby.show_face(&"sneaky", 0.8)
 		return
 	state.log_event(&"household", it.kind)
 	baby.pop(1.0)
+	baby.show_face(&"happy", 1.4)
 	if res["mischief"]:
 		baby.mischief_left = MISCHIEF_WINDOW
 	if res["rush"]:
@@ -419,7 +458,7 @@ func _toggle_hide(it: HllInteractable) -> void:
 	it.occupied = baby.hiding
 	baby.pop(1.0)
 	HllHouseFx.puff(_actors, it.position, Palette.ONESIE[2], 8, 60.0)
-	HllHouseFx.pop_text(_actors, it.position + Vector2(0, -60), "Shh..." if baby.hiding else "Boo!")
+	_popup(it.position + Vector2(0, -60), "Shh..." if baby.hiding else "Boo!")
 
 
 ## Slow-motion wobble, then the crash. The parent rushes in.
@@ -443,8 +482,10 @@ func _vase_sequence(it: HllInteractable) -> void:
 	it.busy = false
 	state.log_event(&"household", &"vase_broken")
 	baby.mischief_left = MISCHIEF_WINDOW
+	baby.show_face(&"happy", 2.0)
+	baby.pop(1.0)
 	HllHouseFx.puff(_actors, it.position + Vector2(0, -20), Palette.GOOD, 22, 150.0, 0.7)
-	HllHouseFx.pop_text(_actors, it.position + Vector2(0, -90), res["line"], Palette.MISS, 40)
+	_popup(it.position + Vector2(0, -90), res["line"], Palette.MISS, 40)
 	_shake(12.0, 0.4)
 	_hitstop(0.12)
 	parent_npc.investigate(it.position + Vector2(-60, 40))
@@ -455,6 +496,12 @@ func _update_lights() -> void:
 	var has_light: bool = state.has_flag(&"has_flashlight")
 	_flash_light.enabled = night and has_light
 	_glow_light.enabled = night
+	var pulse: float = 0.75 + 0.25 * sin(Time.get_ticks_msec() * 0.005)
+	for moon: PointLight2D in _moon_lights:
+		moon.enabled = night
+	for beacon: PointLight2D in _exit_lights:
+		beacon.enabled = night
+		beacon.energy = 0.6 + 0.5 * pulse
 	_glow_light.texture_scale = 0.9 if not has_light else 0.55
 	if baby.facing.length_squared() > 0.01:
 		_flash_light.rotation = baby.facing.angle()
@@ -505,6 +552,16 @@ func _escape(success: bool) -> void:
 
 
 # --- feel -----------------------------------------------------------------
+
+
+## Floating text, kept below the HUD banner so it is never clipped behind it.
+func _popup(
+	pos: Vector2, text: String, color: Color = Palette.UI_HIGHLIGHT, size: int = 26
+) -> void:
+	var to_screen: Transform2D = get_canvas_transform()
+	var on_screen: Vector2 = to_screen * pos
+	on_screen.y = maxf(on_screen.y, POPUP_MIN_SCREEN_Y)
+	HllHouseFx.pop_text(_actors, to_screen.affine_inverse() * on_screen, text, color, size)
 
 
 func _shake(amount: float, seconds: float) -> void:
