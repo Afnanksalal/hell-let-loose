@@ -9,7 +9,8 @@ extends Control
 signal game_started
 signal back_pressed
 
-const TILE_SIZE := Vector2(170, 210)
+const TILE_SIZE := Vector2(160, 150)
+const ROOM := "res://assets/environments/room_nursery_day.svg"
 
 ## Off for tests that run two lobbies in one process with their own Net and Session.
 var use_autoloads: bool = true
@@ -32,6 +33,8 @@ var _grid: HFlowContainer
 
 
 func _ready() -> void:
+	if theme == null:
+		theme = HllUi.THEME
 	_resolve_net()
 	_build_ui()
 	net.peers_changed.connect(_refresh_peers)
@@ -72,30 +75,34 @@ func _resolve_net() -> void:
 
 
 func _build_ui() -> void:
-	var bg := ColorRect.new()
-	bg.color = Palette.DAY_BG
+	var bg := TextureRect.new()
+	bg.texture = HllHouseArt.texture(ROOM)
+	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	bg.stretch_mode = TextureRect.STRETCH_SCALE
+	bg.modulate = Color(0.85, 0.8, 0.9)
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 40)
+		margin.add_theme_constant_override("margin_" + side, 10)
 	add_child(margin)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 22)
+	column.add_theme_constant_override("separation", 8)
 	margin.add_child(column)
 
-	var title := _label("HELL LET LOOSE", 64, Palette.DAY_ACCENT)
-	title.add_theme_color_override("font_outline_color", Palette.INK)
-	title.add_theme_constant_override("outline_size", 14)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(title)
+	var header := HBoxContainer.new()
+	header.alignment = BoxContainer.ALIGNMENT_CENTER
+	header.add_theme_constant_override("separation", 14)
+	header.add_child(HllUi.icon("players", 48.0))
+	header.add_child(HllUi.label("LOBBY", 48, Palette.DAY_ACCENT, 12))
+	column.add_child(header)
 	column.add_child(_connect_panel())
-	_status = _label("Pick a name, then host or join.", 26, Palette.INK)
+	_status = _label("Pick a name, then host or join.", 22, Palette.INK)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(_status)
 
-	var roster := _panel(Palette.UI_PANEL)
+	var roster := _panel(-14.0)
 	roster.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	column.add_child(roster)
 	_grid = HFlowContainer.new()
@@ -107,7 +114,7 @@ func _build_ui() -> void:
 
 
 func _connect_panel() -> Control:
-	var panel := _panel(Palette.UI_PANEL)
+	var panel := _panel()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
@@ -121,13 +128,13 @@ func _connect_panel() -> Control:
 	_connect_row.add_child(_address_edit)
 	_port_edit = _line_edit(str(HllNet.DEFAULT_PORT), 130)
 	_connect_row.add_child(_port_edit)
-	_host_button = _button("HOST", Palette.DAY_ACCENT)
+	_host_button = _button("HOST", Palette.DAY_ACCENT, "play")
 	_host_button.pressed.connect(_on_host_pressed)
 	_connect_row.add_child(_host_button)
-	_join_button = _button("JOIN", Palette.ONESIE[0])
+	_join_button = _button("JOIN", Palette.ONESIE[0], "players")
 	_join_button.pressed.connect(_on_join_pressed)
 	_connect_row.add_child(_join_button)
-	_leave_button = _button("LEAVE", Palette.MISS)
+	_leave_button = _button("LEAVE", Palette.MISS, "back")
 	_leave_button.pressed.connect(_on_leave_pressed)
 	row.add_child(_leave_button)
 	return panel
@@ -137,32 +144,22 @@ func _action_row() -> Control:
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 24)
-	_ready_button = _button("READY!", Palette.GOOD)
+	_ready_button = _button("READY!", Palette.GOOD, "heart")
 	_ready_button.toggle_mode = true
 	_ready_button.toggled.connect(func(on: bool) -> void: net.set_ready(on))
 	row.add_child(_ready_button)
-	_start_button = _button("START", Palette.UI_HIGHLIGHT)
+	_start_button = _button("START", Palette.UI_HIGHLIGHT, "play")
 	_start_button.pressed.connect(_on_start_pressed)
 	row.add_child(_start_button)
-	_back_button = _button("BACK", Palette.DAY_SHADOW)
+	_back_button = _button("BACK", Palette.DAY_SHADOW, "back")
 	_back_button.pressed.connect(_on_back_pressed)
 	row.add_child(_back_button)
 	return row
 
 
-func _panel(fill: Color) -> PanelContainer:
+func _panel(pad: float = -10.0) -> PanelContainer:
 	var panel := PanelContainer.new()
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.set_border_width_all(int(Palette.OUTLINE_PX))
-	box.border_color = Palette.INK
-	box.set_corner_radius_all(28)
-	box.set_content_margin_all(22)
-	box.shadow_color = Color(Palette.INK, 0.35)
-	box.shadow_size = 0
-	box.shadow_offset = Vector2(0, 8)
-	box.shadow_size = 1
-	panel.add_theme_stylebox_override("panel", box)
+	panel.add_theme_stylebox_override("panel", HllUi.panel_box(false, pad))
 	return panel
 
 
@@ -171,6 +168,7 @@ func _label(text: String, font_size: int, color: Color) -> Label:
 	label.text = text
 	label.add_theme_font_size_override("font_size", font_size)
 	label.add_theme_color_override("font_color", color)
+	label.add_theme_constant_override("outline_size", 0)
 	return label
 
 
@@ -191,45 +189,8 @@ func _line_edit(text: String, width: float) -> LineEdit:
 	return edit
 
 
-func _button(text: String, color: Color) -> Button:
-	var button := Button.new()
-	button.text = text
-	button.custom_minimum_size = Vector2(190, 70)
-	button.add_theme_font_size_override("font_size", 32)
-	button.add_theme_color_override("font_color", Palette.INK)
-	button.add_theme_color_override("font_hover_color", Palette.INK)
-	button.add_theme_color_override("font_pressed_color", Palette.INK)
-	button.add_theme_color_override("font_hover_pressed_color", Palette.INK)
-	button.add_theme_color_override("font_disabled_color", Color(Palette.INK, 0.4))
-	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
-		var box := StyleBoxFlat.new()
-		var shade := color
-		if state == "hover" or state == "hover_pressed":
-			shade = color.lightened(0.2)
-		elif state == "pressed":
-			shade = color.darkened(0.15)
-		elif state == "disabled":
-			shade = color.darkened(0.1).lerp(Color.GRAY, 0.6)
-		box.bg_color = shade
-		box.set_border_width_all(int(Palette.OUTLINE_PX))
-		box.border_color = Palette.INK
-		box.set_corner_radius_all(22)
-		box.set_content_margin_all(10)
-		box.shadow_color = Color(Palette.INK, 0.4)
-		box.shadow_offset = Vector2(0, 0 if state == "pressed" else 6)
-		box.shadow_size = 1
-		button.add_theme_stylebox_override(state, box)
-	button.button_down.connect(_squish.bind(button, 0.92))
-	button.button_up.connect(_squish.bind(button, 1.0))
-	button.mouse_entered.connect(_squish.bind(button, 1.06))
-	button.mouse_exited.connect(_squish.bind(button, 1.0))
-	button.resized.connect(func() -> void: button.pivot_offset = button.size * 0.5)
-	return button
-
-
-func _squish(button: Button, target: float) -> void:
-	var tween := button.create_tween()
-	tween.tween_property(button, "scale", Vector2.ONE * target, 0.12).set_trans(Tween.TRANS_BACK)
+func _button(text: String, color: Color, icon_name: String = "") -> Button:
+	return HllUi.button(text, color, Vector2(190, 60), icon_name)
 
 
 # ---------------------------------------------------------------- behavior
@@ -334,13 +295,7 @@ func _make_tile() -> Dictionary:
 	var root := PanelContainer.new()
 	root.custom_minimum_size = TILE_SIZE
 	root.pivot_offset = TILE_SIZE * 0.5
-	var box := StyleBoxFlat.new()
-	box.bg_color = Color.WHITE
-	box.set_border_width_all(int(Palette.OUTLINE_PX))
-	box.border_color = Palette.INK
-	box.set_corner_radius_all(24)
-	box.set_content_margin_all(10)
-	root.add_theme_stylebox_override("panel", box)
+	root.add_theme_stylebox_override("panel", HllUi.panel_box(false, -18.0))
 	var column := VBoxContainer.new()
 	column.alignment = BoxContainer.ALIGNMENT_CENTER
 	root.add_child(column)
