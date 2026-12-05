@@ -175,3 +175,16 @@ static func _random_key(rng: HllTestRng) -> Variant:
 			return rng.pick(
 				["version", "campaign", "qualities", "journal", "day_index", "rng_seed"]
 			)
+
+
+## Seed for a fuzz run. Set HLL_FUZZ_SEED to replay a failure or to explore a new stream.
+static func env_seed(default_seed: int) -> int:
+	var raw: String = OS.get_environment("HLL_FUZZ_SEED")
+	return raw.to_int() if raw.is_valid_int() else default_seed
+
+
+## Iteration count for a fuzz loop. HLL_FUZZ_ITERATIONS overrides it, for example for a
+## long local run. Keep the default small enough for every pull request.
+static func env_iterations(default_count: int) -> int:
+	var raw: String = OS.get_environment("HLL_FUZZ_ITERATIONS")
+	return raw.to_int() if raw.is_valid_int() and raw.to_int() > 0 else default_count
