@@ -216,3 +216,28 @@ func test_the_dog_forgets_in_the_household_when_the_campaign_says_so() -> void:
 	_campaign.set_q(&"dog_friend", false)
 	_front.adopt_campaign()
 	assert_bool(_front.host.engine.dog_friend).is_false()
+
+
+func test_a_clients_position_report_moves_its_baby_no_faster_than_a_walk() -> void:
+	var spec := _front._position_spec()
+	var payload := {"actor": String(CLIENT_BABY), "x": 2850.0, "y": 330.0}
+	assert_str(spec.check_payload(payload)).is_empty()
+	assert_str(spec.check_payload({"actor": String(CLIENT_BABY), "x": "far"})).is_not_empty()
+	assert_bool(spec.owner_check.call(2, String(HOST_BABY))).is_false()
+	var start := _front.host.position_of(CLIENT_BABY)
+	assert_bool(_front._on_position(2, payload)).is_true()
+	var moved := _front.host.position_of(CLIENT_BABY)
+	assert_float(moved.distance_to(start)).is_less_equal(HllHouseHost.POSITION_SLACK + 0.01)
+
+
+func test_a_client_reports_its_position_a_few_times_a_second_at_most() -> void:
+	var client := HllHomeFront.new(Net)
+	client.begin_client(CampaignState.new(), CLIENT_BABY)
+	client.link.report_position(Vector2(300, 300))
+	assert_int(client._position_at).is_equal(0)
+	client.advance(0.1)
+	client.link.report_position(Vector2(310, 300))
+	assert_int(client._position_at).is_equal(0)
+	client.advance(0.4)
+	client.link.report_position(Vector2(320, 300))
+	assert_int(client._position_at).is_equal(500)

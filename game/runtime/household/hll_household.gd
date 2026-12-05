@@ -26,6 +26,7 @@ const CLIMB_EVERY: float = 1.0
 const NIGHT_TINT: Color = Color(0.58, 0.52, 0.92)
 const DAWN_TINT: Color = Color(0.95, 0.8, 0.78)
 const SUGAR_RUSH_SECONDS: float = 4.0
+const UNKNOWN_ROOM: StringName = &"unknown"
 ## What the banner says when the household has decided the walk home.
 const DAWN_BANNERS: Dictionary = {
 	"clean": "Back in bed. Nobody noticed!",
@@ -92,7 +93,8 @@ var _rng := RandomNumberGenerator.new()
 var _standalone: HllLocalHouse
 var _report_clock: float = 0.0
 var _climb_clock: float = 0.0
-var _parent_room: StringName = &""
+## Where the household last said the parent is. UNKNOWN_ROOM until it says.
+var _parent_room: StringName = UNKNOWN_ROOM
 var _sent_dawn: bool = false
 var _day_ending: bool = false
 
@@ -341,7 +343,7 @@ func _begin(p_mode: Mode) -> void:
 	parent_npc.speed_mult = 1.0
 	parent_npc.position = HllHouseLayout.PARENT_START
 	parent_npc.visible = p_mode != Mode.DAWN
-	_parent_room = &""
+	_parent_room = UNKNOWN_ROOM
 	baby.position = HllHouseLayout.FRONT_DOOR if p_mode == Mode.DAWN else HllHouseLayout.BABY_START
 	baby.hiding = false
 	baby.input_enabled = p_mode != Mode.BEDTIME
@@ -436,7 +438,10 @@ func _follow_household(delta: float) -> void:
 	var room := StringName(view.get("parent_room", "hall"))
 	if room != _parent_room and mode != Mode.DAWN:
 		_parent_room = room
-		parent_npc.set_route(_patrol_in(room))
+		# A parent in the bedroom is off the floor plan: asleep, and seeing nobody.
+		parent_npc.visible = room != &""
+		if room != &"":
+			parent_npc.set_route(_patrol_in(room))
 	parent_npc.view_range = _base_view_range() * float(view.get("view_mult", 1.0))
 	parent_npc.speed_mult = float(view.get("parent_speed", 1.0))
 	if mode == Mode.BEDTIME:
@@ -475,7 +480,7 @@ func _climb_out(delta: float, stage: int) -> void:
 
 
 func _check_vision() -> void:
-	if _seen_cooldown > 0.0 or mode == Mode.DAWN:
+	if _seen_cooldown > 0.0 or mode == Mode.DAWN or not parent_npc.visible:
 		return
 	var in_bed: bool = mode == Mode.BEDTIME
 	if in_bed and int(link.view.get("stage", 0)) < HllEscape.Stage.FLOOR:

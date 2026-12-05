@@ -25,6 +25,9 @@ const DAY_PLAY_SEC := 6.5
 const NOTE_JITTER := 0.05
 ## How fast the driver walks the baby, in pixels a second (a baby walks 150, rushes 270).
 const WALK_SPEED := 260.0
+## The way out to the kitchen window and the way back to the crib, around the walls.
+const OUT_PATH: Array[Vector2] = [Vector2(900, 320), Vector2(1960, 320), Vector2(2587, 150)]
+const HOME_PATH: Array[Vector2] = [Vector2(1960, 320), Vector2(900, 320), Vector2(170, 240)]
 const RETRY_SEC := 0.5
 const MAX_JOIN_TRIES := 40
 
@@ -51,8 +54,10 @@ var _jitter: Dictionary = {}
 var _battle_since: int = -1
 var _delta: float = 0.0
 ## The things the baby uses by day, in order, and how far it got.
-var _day_plan: Array[StringName] = [&"flashlight", &"blanket", &"blanket"]
+## No mischief: the day stays calm, so the parent sleeps through the escape.
+var _day_plan: Array[StringName] = [&"blanket", &"blanket"]
 var _day_step: int = 0
+var _path_step: int = 0
 
 
 static func wants(args: PackedStringArray) -> bool:
@@ -144,6 +149,7 @@ func _on_phase_entered(next: Phase.Id) -> void:
 		print("COOP done day=%d" % day)
 		get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
 	_day_step = 0
+	_path_step = 0
 	_day_since = Time.get_ticks_msec()
 
 
@@ -249,7 +255,10 @@ func _drive_story() -> void:
 		return
 	if Time.get_ticks_msec() - _story_since >= STORY_DELAY_MSEC:
 		_story_since = Time.get_ticks_msec()
-		game.choose(0)
+		# The last choice is the careful one in the shipped stories, so the babies keep
+		# suspicion low enough to get out of bed and play the night.
+		var shown: Array = game._offer.get("choices", [])
+		game.choose(maxi(shown.size() - 1, 0))
 
 
 func _house_ready(mode: HllHousehold.Mode) -> bool:
@@ -263,6 +272,14 @@ func _house_ready(mode: HllHousehold.Mode) -> bool:
 
 
 ## Walks the baby toward `target` no faster than a baby runs. Returns true once there.
+## Walks the baby along points, from the first one it has not reached yet. Returns true at
+## the last one. The progress starts again at each phase.
+func _walk_path(points: Array[Vector2]) -> bool:
+	while _path_step < points.size() and _walk_to(points[_path_step]):
+		_path_step += 1
+	return _path_step >= points.size()
+
+
 func _walk_to(target: Vector2) -> bool:
 	var house := game.household
 	house.baby.position = house.baby.position.move_toward(target, WALK_SPEED * _delta)
@@ -285,14 +302,23 @@ func _drive_day() -> void:
 				print("COOP house actions done")
 	elif float(Time.get_ticks_msec() - _day_since) / 1000.0 >= DAY_PLAY_SEC:
 		house.time_left = 0.0
-		_day_step = 0
 
 
 ## Waits in the crib while the baby climbs out, then walks to the window.
 func _drive_bedtime() -> void:
-	if not _house_ready(HllHousehold.Mode.BEDTIME) or not game.household.baby.input_enabled:
+	if not _house_ready(HllHousehold.Mode.BEDTIME):
 		return
-	_walk_to(game.household.position_of(&"window"))
+	var house := game.household
+	if not house.escaped.is_connected(_on_escaped):
+		house.escaped.connect(_on_escaped)
+	if not house.baby.input_enabled:
+		return
+	_walk_path(OUT_PATH)
+
+
+func _on_escaped(success: bool) -> void:
+	var stage: int = int(game.household.link.view.get("stage", -1))
+	print("COOP bedtime escaped=%s stage=%d" % [success, stage])
 
 
 ## Walks back to the crib and climbs in.
@@ -300,7 +326,7 @@ func _drive_dawn() -> void:
 	if not _house_ready(HllHousehold.Mode.DAWN):
 		_drive_morning()
 		return
-	if _walk_to(game.household.position_of(&"crib")):
+	if _walk_path(HOME_PATH):
 		game.household.interact_with(&"crib")
 
 

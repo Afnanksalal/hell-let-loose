@@ -826,6 +826,8 @@ func _finish_morning() -> void:
 	)
 	if coop:
 		_save_coop()
+		# The clients get the day's last changes before the card that sums them up.
+		Net.replication.flush()
 		Net.broadcast_event(&"morning_results", {"summary": summary})
 		return
 	campaign.day_index += 1

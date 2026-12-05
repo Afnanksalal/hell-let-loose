@@ -222,7 +222,7 @@ func claim_seen(actor: StringName, bedtime: bool) -> Dictionary:
 	if now - int(_seen_at.get(actor, -SEEN_GAP_MSEC)) < SEEN_GAP_MSEC:
 		out["reason"] = "Already seen."
 		return out
-	var parent_room := visible_room(engine.supervision()["parent_room"])
+	var parent_room := floor_room(engine.supervision()["parent_room"])
 	if parent_room != room_of(actor):
 		out["reason"] = "The parent is not in this room."
 		return out
@@ -241,9 +241,10 @@ func claim_seen(actor: StringName, bedtime: bool) -> Dictionary:
 	return out
 
 
-## The household's parent room as a room on the floor plan (the bedroom is the hall).
-static func visible_room(room: StringName) -> StringName:
-	return &"hall" if not [&"nursery", &"kitchen"].has(room) else room
+## The household's parent room as a room of the floor plan, or &"" when the parent is in
+## the bedroom, which the floor plan does not have: a parent asleep there sees nobody.
+static func floor_room(room: StringName) -> StringName:
+	return room if HllHouseLayout.FLOOR_ROOMS.has(room) else &""
 
 
 func caught_of(actor: StringName) -> int:
@@ -277,7 +278,7 @@ func snapshot(actor: StringName) -> Dictionary:
 		"suspicion": engine.suspicion.value,
 		"tier": int(supervision["tier"]),
 		"label": _short(String(supervision["label"])),
-		"parent_room": String(visible_room(supervision["parent_room"])),
+		"parent_room": String(floor_room(supervision["parent_room"])),
 		"activity": _short(String(supervision["activity"])),
 		"parent_speed": float(supervision["parent_speed"]),
 		"view_mult": float(supervision["view_mult"]),

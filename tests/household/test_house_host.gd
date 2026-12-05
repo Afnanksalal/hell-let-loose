@@ -145,12 +145,12 @@ func test_malformed_requests_are_refused_and_change_nothing() -> void:
 
 
 func _stand_with_parent() -> void:
-	var room := HllHouseHost.visible_room(_host.engine.supervision()["parent_room"])
+	var room := HllHouseHost.floor_room(_host.engine.supervision()["parent_room"])
 	_host.place(BABY, HllHouseLayout.room_anchor(room))
 
 
 func test_a_sighting_counts_only_where_the_parent_is() -> void:
-	var room := HllHouseHost.visible_room(_host.engine.supervision()["parent_room"])
+	var room := HllHouseHost.floor_room(_host.engine.supervision()["parent_room"])
 	var elsewhere: StringName = &"kitchen" if room != &"kitchen" else &"nursery"
 	_host.place(BABY, HllHouseLayout.room_anchor(elsewhere))
 	var before := _host.engine.suspicion.value

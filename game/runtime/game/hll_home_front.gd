@@ -20,6 +20,7 @@ extends RefCounted
 const ACT_KIND: StringName = &"house_act"
 const SEEN_KIND: StringName = &"house_seen"
 const BEDTIME_KIND: StringName = &"bedtime_result"
+const POSITION_KIND: StringName = &"house_pos"
 const VIEW_KIND: StringName = &"house_view"
 const EVENTS_KIND: StringName = &"house_events"
 const HOUSE_PHASES: Array[int] = [Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.DAWN]
@@ -30,6 +31,8 @@ const DOG_VERBS: Array[StringName] = [&"feed_dog", &"pet_dog"]
 const ACT_GAP_MSEC: int = 60
 const SEEN_GAP_MSEC: int = 1500
 const VIEW_EVERY_MSEC: int = 500
+## A client tells the host where its baby is this often (household time).
+const POSITION_EVERY_MSEC: int = 400
 const MAX_WORLD: float = 4000.0
 
 var host: HllHouseHost
@@ -52,6 +55,7 @@ var _pid_actor: Dictionary = {}
 var _reports: Dictionary = {}
 var _view_at: int = -VIEW_EVERY_MSEC
 var _dirty: bool = false
+var _position_at: int = -POSITION_EVERY_MSEC
 
 
 func _init(p_net: HllNet) -> void:
@@ -122,7 +126,7 @@ func begin_client(p_campaign: CampaignState, p_actor: StringName) -> void:
 	actor = p_actor
 	host = null
 	_local = null
-	link = HllHouseLink.new(_send_act, _ignore_position, _send_seen)
+	link = HllHouseLink.new(_send_act, _send_position, _send_seen)
 
 
 ## Who plays which baby: peers (peer id -> {pid, ...}) and owners (baby id -> peer id).
@@ -143,6 +147,7 @@ func register(net: HllNet) -> void:
 	_register(net, ACT_KIND, _act_spec(), _on_act)
 	_register(net, SEEN_KIND, _seen_spec(), _on_seen)
 	_register(net, BEDTIME_KIND, _bedtime_spec(), _on_bedtime)
+	_register(net, POSITION_KIND, _position_spec(), _on_position)
 
 
 func _register(net: HllNet, kind: StringName, spec: HllActionSpec, handler: Callable) -> void:
@@ -314,6 +319,8 @@ func on_net_event(kind: StringName, payload: Dictionary) -> bool:
 				if mine is Dictionary:
 					link.receive_view(mine)
 			return true
+		POSITION_KIND:
+			return true
 		EVENTS_KIND:
 			if not authority and link != null:
 				link.receive_events(_mine(payload.get("events", [])))
@@ -352,8 +359,18 @@ func _send_seen(bedtime: bool, pos: Vector2) -> void:
 	)
 
 
-func _ignore_position(_pos: Vector2) -> void:
-	pass
+## A client's baby moved. The host is told a few times a second, which is enough for the
+## rooms and the reach it measures (and it clamps every report to a walk anyway).
+func _send_position(pos: Vector2) -> void:
+	if actor == &"" or _clock_msec - _position_at < POSITION_EVERY_MSEC:
+		return
+	_position_at = _clock_msec
+	_net.request_action(POSITION_KIND, {"actor": String(actor), "x": pos.x, "y": pos.y})
+
+
+func _on_position(_sender: int, payload: Dictionary) -> Variant:
+	host.report_position(StringName(payload["actor"]), Vector2(float(payload["x"]), float(payload["y"])))
+	return true
 
 
 ## Tells the host how bedtime went for this baby. A solo game and the host decide on the
@@ -415,6 +432,24 @@ func _seen_spec() -> HllActionSpec:
 		}
 	)
 	_shape(spec, SEEN_PHASES, SEEN_GAP_MSEC)
+	return spec
+
+
+func _position_spec() -> HllActionSpec:
+	var spec := HllActionSpec.with_schema(
+		{
+			"type": "dict",
+			"strict": true,
+			"required": ["actor", "x", "y"],
+			"fields":
+			{
+				"actor": {"type": "string", "pattern": HllHouseholdEngine.ID_PATTERN},
+				"x": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+				"y": {"type": "number", "min": -MAX_WORLD, "max": MAX_WORLD},
+			},
+		}
+	)
+	_shape(spec, HOUSE_PHASES, POSITION_EVERY_MSEC / 2)
 	return spec
 
 

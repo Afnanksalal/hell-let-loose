@@ -65,8 +65,11 @@ func setup(
 		_disp[id] = {"front": 1.0, "lag": 1.0, "hold": 0.0}
 
 
+## Where to show something that happens to id. An event with no one in the party as its
+## target (a surge, an enemy's own move) shows at the enemy.
 func actor_pos(id: StringName) -> Vector2:
-	if state.is_empty() or state["actors"][id]["side"] == &"enemy":
+	var actors: Dictionary = state.get("actors", {})
+	if not actors.has(id) or actors[id]["side"] == &"enemy":
 		return ENEMY_FEET + Vector2(0, -110)
 	return _slot(_party_index(id)) + Vector2(0, -95)
 

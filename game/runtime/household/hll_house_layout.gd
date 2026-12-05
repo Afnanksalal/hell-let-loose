@@ -11,6 +11,9 @@ const KITCHEN: Rect2 = Rect2(1920, 0, 960, 540)
 const BACK_WALL: float = 90.0
 const HALL_BACK_WALL: float = 104.0
 
+## The household's rooms this floor plan has. The bedroom is off the plan.
+const FLOOR_ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen"]
+
 const BABY_START: Vector2 = Vector2(280, 340)
 const CRIB_POS: Vector2 = Vector2(160, 190)
 const CRIB_PLOP: Vector2 = Vector2(150, 285)

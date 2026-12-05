@@ -240,3 +240,19 @@ func test_without_a_bottle_a_downed_baby_stays_down_and_no_card_is_offered() -> 
 	assert_bool(await _until(func() -> bool: return menu.is_open and menu.title == "Ana")).is_true()
 	assert_int(menu.entries.size()).is_equal(4)
 	assert_bool(bo.downed).is_true()
+
+
+func test_at_bedtime_the_baby_climbs_out_of_the_crib_on_its_own() -> void:
+	var game := _game()
+	game.start_solo(false, 8)
+	assert_bool(await _until(func() -> bool: return game.household != null)).is_true()
+	await _answer_stories(game)
+	game.household.time_left = 0.0
+	assert_bool(await _in_phase(game, Phase.Id.BEDTIME)).is_true()
+	await _answer_stories(game)
+	var climbed := func() -> bool:
+		return game.household != null and game.household.baby.input_enabled
+	assert_bool(await _until(climbed, 10.0)).is_true()
+	assert_int(int(game.home.host.snapshot(game.home.actor)["stage"])).is_greater_equal(
+		HllEscape.Stage.FLOOR
+	)

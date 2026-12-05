@@ -173,6 +173,7 @@ func host(port: int = DEFAULT_PORT, max_peers: int = 8) -> Error:
 	replication.start_host(epoch, _send_replica, now_msec)
 	_last_poll = int(now_msec.call())
 	_add_peer(HOST_ID, local_name, local_look, "", 0)
+	local_pid = pid_of(HOST_ID)
 	_broadcast_peers()
 	replication.flush()
 	return OK
