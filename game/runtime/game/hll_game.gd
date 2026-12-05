@@ -57,6 +57,9 @@ var owners: Dictionary = {}
 var pause_menu: HllPauseMenu
 ## Where the host of a co-op game saves each morning.
 var coop_save_path: String = HllSave.COOP_PATH
+## Why the last "continue" did not load the save as it was ("" when it did), for example
+## a damaged file, a recovered backup or a save from a newer version.
+var load_notice: String = ""
 
 var _world: Node2D
 var _ui_root: Control
@@ -170,7 +173,7 @@ func close_pause() -> void:
 ## Solo saves first. Co-op just leaves the game, which the others see as a drop.
 func _on_pause_title() -> void:
 	if in_game and not coop:
-		HllSave.save_game(campaign, memory, habits)
+		_save_solo()
 	close_pause()
 	if coop:
 		Net.leave()
@@ -204,6 +207,11 @@ func _smoke_test() -> void:
 			return
 	if selector.storylets.size() < 10:
 		push_error("Story content did not load")
+		get_tree().quit(1)
+		return
+	var problems := HllContent.check()
+	if not problems.is_empty():
+		push_error("Content problems:\n%s" % "\n".join(problems))
 		get_tree().quit(1)
 		return
 	print("Game ready")
@@ -282,7 +290,17 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 	_reset_world()
 	coop = false
 	in_game = true
-	var saved: Dictionary = HllSave.load_game() if load_save else {}
+	var saved: Dictionary = {}
+	load_notice = ""
+	if load_save:
+		var result := HllSave.load_result()
+		if result.ok():
+			saved = HllSave.from_payload(result.payload)
+			load_notice = result.message
+		elif result.status != HllSaveCodec.Status.MISSING:
+			load_notice = result.message
+		if not load_notice.is_empty():
+			push_warning("HllGame: %s" % load_notice)
 	if saved.is_empty():
 		campaign = CampaignState.new()
 		campaign.rng_seed = randi() if seed_value < 0 else seed_value
@@ -660,8 +678,16 @@ func _finish_morning() -> void:
 		Net.broadcast_event(&"morning_results", {"summary": summary})
 		return
 	campaign.day_index += 1
-	HllSave.save_game(campaign, memory, habits)
+	_save_solo()
 	_show_results(summary)
+
+
+## A solo save that fails (a save from a newer version is never replaced) is reported and
+## the game carries on.
+func _save_solo() -> void:
+	var err := HllSave.save_game(campaign, memory, habits)
+	if err != OK:
+		push_warning("HllGame: solo save failed: %s" % error_string(err))
 
 
 ## The host keeps the co-op campaign. The day counter only rises when the next DAY
