@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"night_open_haunted_mobile"
+phase = 2
+conditions = Array[Dictionary]([{"quality": &"night_opened", "op": "not_flag"}, {"quality": &"vase_broken", "op": "flag"}])
+weight = 1.0
+priority = 5
+once = false
+text = "The baby mobile above the crib begins spinning on its own. Its tiny giraffes have grim faces. It remembers the vase. It has powerful friends."
+choices = Array[Dictionary]([{"label": "Glare right back.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"haunted_mobile"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"haunt_level", "op": "add", "value": 2}])}, {"label": "Apologize to the giraffes.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"haunted_mobile"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": -3}])}])

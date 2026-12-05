@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllAgingConfig" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/memory/hll_aging_config.gd" id="1_cfg"]
+
+[resource]
+script = ExtResource("1_cfg")
+gain_base = 0.3
+fade_base = 0.04
+age_fade_per_day = 0.05
+strength_resist = 0.7
+forget_below = 0.02
+start_strength = 0.5

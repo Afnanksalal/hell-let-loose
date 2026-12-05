@@ -4,7 +4,7 @@ The adults think everyone is asleep. The babies are climbing out of their cribs 
 
 Hell Let Loose is a cooperative supernatural comedy about growing up with a secret. During the day, you explore your home, make friends, and try to get away with small acts of mischief. After bedtime, you meet up with the other babies, investigate hauntings, and fight whatever turns up. Then you have to get home before your parents wake up.
 
-**Current build:** a runnable Godot room preview. The campaign and cooperative play are planned. [Run the preview](#run-the-preview)
+**Current build:** a playable prototype of the full session loop. Title, Day, Bedtime, a rhythm-battle Night and a Morning report run in a row, solo or with friends over the lobby. Memory fades moves and habits between days. [Run the preview](#run-the-preview)
 
 ## How a session plays
 
@@ -21,7 +21,7 @@ The neighborhood mystery runs across sessions. Friendships change, new places op
 
 The visual direction is hand-drawn cartoon art with strong outlines, bright colors, and exaggerated expressions. The narration follows the kids as they take their very small lives and very large responsibilities seriously.
 
-[Game design](docs/vision.md) · [Session and campaign sequence](docs/continuity.md) · [Visual direction](docs/art/direction.md)
+[Game design](docs/vision.md) Â· [Session and campaign sequence](docs/continuity.md) Â· [Visual direction](docs/art/direction.md)
 
 ## Run the preview
 
@@ -35,8 +35,15 @@ godot --path .
 
 | Key | Action |
 | --- | --- |
-| **WASD** | Move the marker |
-| **E** | Switch the room light |
+| **WASD** | Move your baby (Day and Bedtime) |
+| **Shift** | Sneak |
+| **E** | Interact, hide in the toy chest |
+| **1 to 4** or click | Pick a story choice |
+| **Space** | Skip the typewriter, confirm |
+| **Left / Right** | Browse battle moves |
+| **D F J K** or arrows | Hit notes in the four lanes |
+
+Solo play saves each morning to `user://save_v1.json` and the title screen then offers **Continue**. To record the review screenshots, run `godot --path . -- --shots=<folder>` in a real window.
 
 To open the editor, run `godot --editor --path .`. [Godot downloads](https://godotengine.org/download/archive/4.7.2-stable/)
 
@@ -51,7 +58,7 @@ To open the editor, run `godot --editor --path .`. [Godot downloads](https://god
 | Art and audio | Krita for drawn art, Inkscape for vector assets, Audacity for recording and editing |
 | CI | GitHub Actions runs Markdown lint, local link checks, and a headless Godot import and startup check |
 
-A host that owns the shared game state is the current networking candidate. The transport, battle timing, and gameplay test runner are open decisions. [Architecture](docs/architecture/godot.md) · [Technical evaluation](docs/production/technical-candidates.md) · [Decision register](decisions/register.md)
+A host that owns the shared game state is the current networking candidate. The transport, battle timing, and gameplay test runner are open decisions. [Architecture](docs/architecture/godot.md) Â· [Technical evaluation](docs/production/technical-candidates.md) Â· [Decision register](decisions/register.md)
 
 ### Check or export a build
 
@@ -80,7 +87,7 @@ Keep the generated executable and its `.pck` file together.
 | Vertical slice | Play one complete authored episode with representative art, narration, save/load, and reconnect behavior. Test it with players outside the development team. |
 | Later production | Expand the neighborhood and campaign, test the target party size, and develop aging, memory loss, and the handoff to the next generation. |
 
-[Project board](https://github.com/users/Afnanksalal/projects/3) · [Implementation plan](planning/implementation-plan.md) · [Release gates](docs/process/release-gates.md)
+[Project board](https://github.com/users/Afnanksalal/projects/3) Â· [Implementation plan](planning/implementation-plan.md) Â· [Release gates](docs/process/release-gates.md)
 
 ## Repository layout
 
@@ -96,6 +103,6 @@ Keep the generated executable and its `.pck` file together.
 
 ## Feedback and rights
 
-Bug reports and design feedback are welcome through [GitHub Issues](https://github.com/Afnanksalal/hell-let-loose/issues). Contact the maintainer before preparing code or asset contributions. [Contribution guide](CONTRIBUTING.md) · [Security reporting](SECURITY.md)
+Bug reports and design feedback are welcome through [GitHub Issues](https://github.com/Afnanksalal/hell-let-loose/issues). Contact the maintainer before preparing code or asset contributions. [Contribution guide](CONTRIBUTING.md) Â· [Security reporting](SECURITY.md)
 
 The repository is **source-available, all rights reserved**. You may study the material and draw inspiration for independently created work. Reuse, redistribution, and sale require permission under the terms of the [rights notice](LICENSE), which also describes the GitHub platform exception. [Third-party notices](THIRD_PARTY.md)

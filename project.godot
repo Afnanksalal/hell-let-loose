@@ -2,8 +2,18 @@ config_version=5
 
 [application]
 config/name="Hell Let Loose"
-run/main_scene="res://game/scenes/first_room.tscn"
+run/main_scene="res://game/scenes/main.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
+
+[autoload]
+
+Audio="*res://game/runtime/audio/hll_audio.gd"
+Net="*res://game/runtime/net/hll_net.gd"
+Session="*res://game/runtime/session/hll_session.gd"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 
 [display]
 window/size/viewport_width=960
@@ -40,4 +50,39 @@ move_down={
 interact={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"physical_keycode":69)]
+}
+
+lane_left={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194319), Object(InputEventKey,"physical_keycode":68)]
+}
+
+lane_down={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194322), Object(InputEventKey,"physical_keycode":70)]
+}
+
+lane_up={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194320), Object(InputEventKey,"physical_keycode":74)]
+}
+
+lane_right={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194321), Object(InputEventKey,"physical_keycode":75)]
+}
+
+sneak={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194325)]
+}
+
+confirm={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":32), Object(InputEventKey,"physical_keycode":4194309)]
+}
+
+cancel={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"physical_keycode":4194305)]
 }

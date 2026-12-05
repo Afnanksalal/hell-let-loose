@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/hll_household.gd" id="1_house"]
+
+[node name="House" type="Node2D"]
+script = ExtResource("1_house")
+auto_start = true
+demo_keys = true

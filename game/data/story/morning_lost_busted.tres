@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"morning_lost_busted"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"night_lost", "op": "flag"}, {"quality": &"suspicion", "op": ">=", "value": 41}])
+weight = 1.0
+priority = 5
+once = false
+text = "A losing night plus {suspicion} suspicion means one thing: an early bedtime, in daylight. Dad has a clipboard."
+choices = Array[Dictionary]([{"label": "Accept grounding with dignity.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": -15}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Blame the haunted mobile.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": 5}])}])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"bed_lullaby"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"suspicion", "op": "<=", "value": 39}])
+weight = 1.0
+priority = 1
+once = false
+text = "Lights dim. A lullaby floats over the crib. You nod along, a professional pretending to be asleep, as the grown-ups tiptoe out."
+choices = Array[Dictionary]([{"label": "Fake sleep. Perfect form.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -5}])}, {"label": "Yawn too loudly.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 5}])}])

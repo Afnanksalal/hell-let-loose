@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"night_clue_scrawl"
+phase = 2
+conditions = Array[Dictionary]([{"quality": &"night_opened", "op": "flag"}, {"quality": &"clue_count", "op": ">=", "value": 2}, {"quality": &"night_clue_read", "op": "not_flag"}])
+weight = 1.0
+priority = 1
+once = false
+text = "On the wall, a crayon scrawl glows: 'IT STARTED WITH {clue_count} CLUES.' Someone has been here before. Someone small."
+choices = Array[Dictionary]([{"label": "Read it aloud, badly.", "effects": Array[Dictionary]([{"quality": &"night_clue_read", "op": "set", "value": true}, {"quality": &"clue_count", "op": "add", "value": 1}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Add your own doodle.", "effects": Array[Dictionary]([{"quality": &"night_clue_read", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 3}])}])

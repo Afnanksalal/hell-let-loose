@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"morning_slept_in"
+phase = 3
+conditions = Array[Dictionary]([])
+weight = 1.0
+priority = 0
+once = false
+text = "A calm morning. You do not recall any monsters. The babies slept the whole night, because nobody went anywhere. Probably."
+choices = Array[Dictionary]([{"label": "Wake up and yawn.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}])}])

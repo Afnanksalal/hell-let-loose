@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_cookie_heist"
+phase = 0
+conditions = Array[Dictionary]([])
+weight = 1.0
+priority = 0
+once = false
+text = "The cookie jar sits on the counter like a locked vault. You have {cookies_eaten} cookies on your record. Mom is in the next room, folding laundry very loudly."
+choices = Array[Dictionary]([{"label": "Eat one. Quietly. Crunch slowly.", "effects": Array[Dictionary]([{"quality": &"cookies_eaten", "op": "add", "value": 1}, {"quality": &"suspicion", "op": "add", "value": 8}])}, {"label": "Split the loot with the dog.", "effects": Array[Dictionary]([{"quality": &"cookies_eaten", "op": "add", "value": 1}, {"quality": &"dog_friend", "op": "set", "value": true}])}, {"label": "Salute the jar and walk away.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -5}])}])

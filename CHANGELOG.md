@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Integrated the prototype loop: main scene with title, Day, Bedtime, Night battle and Morning report, phase wipes with title cards, solo save and continue, memory fading for moves and habits, and co-op over the lobby (host-run story and battle, every peer plays every chart). Audio, Net and Session are now autoloads.
 - Selected Godot and documented the runtime architecture and bootstrap requirements.
 - Expanded planning into linked epics and implementation tasks.
 - Established the game repository layout for runtime source, scenes, data, interface code, original assets and tests.

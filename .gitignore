@@ -22,3 +22,6 @@ lychee/
 *.translation
 export.cfg
 export_credentials.cfg
+
+# Test reports
+reports/

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"bed_parent_check"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"suspicion", "op": ">=", "value": 40}])
+weight = 1.0
+priority = 5
+once = false
+text = "The door creaks. A giant shadow checks the crib. Suspicion is {suspicion}. This is not a drill."
+choices = Array[Dictionary]([{"label": "Play dead loaf.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -15}])}, {"label": "Whisper 'not asleep'.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 10}, {"quality": &"haunt_level", "op": "add", "value": 1}])}])

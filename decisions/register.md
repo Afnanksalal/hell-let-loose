@@ -7,19 +7,19 @@ Accepted direction guides implementation. Open choices require a recorded outcom
 | D001 | Accepted | Hell Let Loose is the working title; final naming is unresolved. |
 | D002 | Accepted | Daytime social care and household mischief connect to secret nighttime demon battles. |
 | D003 | Target | Cooperative play for 2 to 8 players; sessions roughly 20 to 30 minutes. |
-| D004 | Accepted | Story events respond to player choices rather than a fixed chore list. |
+| D004 | Accepted | Player actions decide how the plot progresses. There is no fixed storyline; authored incidents are chosen and shaped by campaign state. |
 | D005 | Accepted | The campaign reaches adulthood, fading identity and a new generation. |
 | D006 | Retired | Pixel-grid art production. |
 | D007 | Accepted | Colorful drawn characters with bold outlines and exaggerated acting. |
 | D008 | Accepted | Extensive character customization is a central system. |
 | D009 | Accepted | Battles emphasize distinct moves, status effects and team tactics. |
-| D010 | Open | Battle turn structure and multiplayer action resolution. |
+| D010 | Accepted | Battles are turn-based like classic Pokemon (pick a move, status effects, party tactics) with a rhythm-lane timing step like Friday Night Funkin' to execute the move. Timing accuracy changes move strength. Lane count, song source and 8-player turn order remain open. |
 | D011 | Accepted | Comic plots and narration accompany an authored supernatural mystery. |
 | D012 | Accepted | Household stealth uses readable routines, distractions and physical comedy. |
 | D013 | Accepted | Daytime behavior can produce absurd nighttime powers; individual moves remain drafts. |
 | D014 | Draft | Setting names, mythology and chapter outline. |
-| D015 | Open | Camera, networking stack and production scope. |
-| D016 | Open | Aging rules, ending and next-generation placement. |
+| D015 | Partial | Networking: Godot high-level multiplayer over ENet with an authoritative host. Each client judges its own rhythm input against a host-synced clock and sends the score to the host. Camera and production scope remain open. |
+| D016 | Accepted | Aging and memory fade progressively. Reinforcement slows the fade: skills, friends and habits that a player keeps using are remembered longer; unused ones fade first. Age bands, ending and next-generation placement remain open. |
 | D017 | Accepted | One repository contains the full game codebase, assets, tests and documentation. |
 | D018 | Accepted | Public GitHub repository, issue board, pull-request workflow and release gates. |
 | D019 | Open | Hackathon category selection. |

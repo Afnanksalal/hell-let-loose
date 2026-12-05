@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"nap_shield"
+display_name = "Nap Shield"
+kind = 2
+power = 0
+status_id = &"cozy"
+status_chance = 1.0
+target = 2
+chart = [{"beat": 0.0, "lane": 1}, {"beat": 2.0, "lane": 2}, {"beat": 4.0, "lane": 1}, {"beat": 6.0, "lane": 2}]
+length_beats = 8.0
+flavor = "Curl up under a blanket. Nothing can reach you in there."

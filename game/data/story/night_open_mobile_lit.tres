@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"night_open_mobile_lit"
+phase = 2
+conditions = Array[Dictionary]([{"quality": &"night_opened", "op": "not_flag"}, {"quality": &"has_flashlight", "op": "flag"}])
+weight = 1.0
+priority = 3
+once = false
+text = "You click the flashlight. Its beam finds the mobile, and the mobile finds you. The giraffes spin faster. This is now a mobile problem."
+choices = Array[Dictionary]([{"label": "Shine. Fear nothing.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"haunted_mobile"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"clue_count", "op": "add", "value": 1}])}, {"label": "Hold the beam under your chin.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"haunted_mobile"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"haunt_level", "op": "add", "value": 1}])}])

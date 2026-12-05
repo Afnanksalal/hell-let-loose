@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_flashlight_find"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"has_flashlight", "op": "not_flag"}])
+weight = 1.5
+priority = 0
+once = false
+text = "A flashlight lies in the junk drawer, shining with destiny and one weak battery. This is the most important object you have ever seen."
+choices = Array[Dictionary]([{"label": "Claim it. Hold it with both hands.", "effects": Array[Dictionary]([{"quality": &"has_flashlight", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 5}])}, {"label": "Leave it. Play it cool.", "effects": Array[Dictionary]([{"quality": &"clue_count", "op": "add", "value": 1}])}])

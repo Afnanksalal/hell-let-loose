@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "Decision register check",
+  "description": "When the register changes, check IDs, statuses and conflicts.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["decisions/register.md"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "decisions/register.md changed. Check that every row has a unique Dxxx ID and a status of Open, Draft, Target, Partial, Accepted or Retired. Check no two rows conflict. Follow the decision-record skill. Say nothing if clean."
+  }
+}
