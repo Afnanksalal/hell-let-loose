@@ -1,0 +1,249 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("2_move")
+id = &"msm_pair_pressure"
+display_name = "Pair Pressure"
+kind = 0
+power = 11
+status_id = &"spooked"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "A stare so lonely it hurts."
+
+[sub_resource type="Resource" id="bmove_3"]
+script = ExtResource("3_bmove")
+id = &"pair_pressure"
+kind = 0
+move = SubResource("move_2")
+telegraph = "Pair Pressure! %s feels very, very unpaired."
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"tantrum_wail"])
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("2_move")
+id = &"msm_fuzz_fling"
+display_name = "Fuzz Fling"
+kind = 0
+power = 9
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Dryer lint, aimed with love."
+
+[sub_resource type="Resource" id="bmove_5"]
+script = ExtResource("3_bmove")
+id = &"fuzz_fling"
+kind = 0
+move = SubResource("move_4")
+telegraph = "A wad of fuzz is flung at %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="move_6"]
+script = ExtResource("2_move")
+id = &"msm_toe_stub"
+display_name = "Toe Stub"
+kind = 0
+power = 13
+status_id = &""
+status_chance = 0.0
+target = 0
+length_beats = 1.0
+flavor = "Somehow the sock has a heel to stub with."
+
+[sub_resource type="Resource" id="bmove_7"]
+script = ExtResource("3_bmove")
+id = &"toe_stub"
+kind = 0
+move = SubResource("move_6")
+telegraph = "The sock lunges at the toes of %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="phase_8"]
+script = ExtResource("4_phase")
+id = &"fresh_from_the_dryer"
+display_name = "Fresh From The Dryer"
+enter_below = 1.0
+enter_line = "The hamper lid pops open. Two socks stand in a trench coat, still warm."
+guard_mult = 0.5
+guard_break_rounds = 2
+weakness = &"spit_up_splash"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_3"), SubResource("bmove_5"), SubResource("bmove_7")])
+sequence_ids = Array[StringName]([&"match_pairs", &"rhythm_lanes"])
+params = {"alt_weakness": "teething_chomp"}
+
+[sub_resource type="Resource" id="move_9"]
+script = ExtResource("2_move")
+id = &"msm_static_cling"
+display_name = "Static Cling"
+kind = 0
+power = 12
+status_id = &"sticky"
+status_chance = 0.6
+target = 0
+length_beats = 1.0
+flavor = "It will not let go. It will never let go."
+
+[sub_resource type="Resource" id="bmove_10"]
+script = ExtResource("3_bmove")
+id = &"static_cling"
+kind = 0
+move = SubResource("move_9")
+telegraph = "Static Cling is crackling toward %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"diaper_bomb"])
+
+[sub_resource type="Resource" id="move_11"]
+script = ExtResource("2_move")
+id = &"msm_sleeve_slap"
+display_name = "Sleeve Slap"
+kind = 0
+power = 14
+status_id = &""
+status_chance = 0.0
+target = 0
+length_beats = 1.0
+flavor = "Where did it even get a sleeve?"
+
+[sub_resource type="Resource" id="bmove_12"]
+script = ExtResource("3_bmove")
+id = &"sleeve_slap"
+kind = 0
+move = SubResource("move_11")
+telegraph = "A wet sleeve winds up for %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_13"]
+script = ExtResource("3_bmove")
+id = &"static_surge"
+kind = 1
+surge_power = 16
+surge_name = "Static Surge"
+telegraph = "Static builds up in the whole room! Everyone is about to get zapped."
+weight = 2
+
+[sub_resource type="Resource" id="phase_14"]
+script = ExtResource("4_phase")
+id = &"static_overload"
+display_name = "Static Overload"
+enter_below = 0.65
+enter_line = "Crackle! The sock rubs itself against the carpet and goes full static."
+guard_mult = 0.45
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_10"), SubResource("bmove_12"), SubResource("bmove_13")])
+sequence_ids = Array[StringName]([&"tug_of_war", &"rhythm_lanes"])
+params = {"alt_weakness": "binky_blast"}
+
+[sub_resource type="Resource" id="move_15"]
+script = ExtResource("2_move")
+id = &"msm_spin_cycle"
+display_name = "Spin Cycle Stomp"
+kind = 0
+power = 16
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Seven hundred rotations per minute of feelings."
+
+[sub_resource type="Resource" id="bmove_16"]
+script = ExtResource("3_bmove")
+id = &"spin_cycle_stomp"
+kind = 0
+move = SubResource("move_15")
+telegraph = "The sock spins in a frenzy and charges %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"teething_chomp"])
+
+[sub_resource type="Resource" id="move_17"]
+script = ExtResource("2_move")
+id = &"msm_hamper_slam"
+display_name = "Hamper Slam"
+kind = 0
+power = 15
+status_id = &"sticky"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Lid down. Sock up."
+
+[sub_resource type="Resource" id="bmove_18"]
+script = ExtResource("3_bmove")
+id = &"hamper_slam"
+kind = 0
+move = SubResource("move_17")
+telegraph = "A hamper lid is raised high over %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_19"]
+script = ExtResource("3_bmove")
+id = &"panic_surge"
+kind = 1
+surge_power = 20
+surge_name = "Laundry Panic"
+telegraph = "Laundry Panic! The hamper spins and everyone gets a sock in the face."
+weight = 2
+
+[sub_resource type="Resource" id="phase_20"]
+script = ExtResource("4_phase")
+id = &"laundry_day_panic"
+display_name = "Laundry Day Panic"
+enter_below = 0.3
+enter_line = "A washing machine starts rumbling somewhere. The sock monster screams: LAUNDRY DAY!"
+guard_mult = 0.6
+guard_break_rounds = 2
+weakness = &"teething_chomp"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_16"), SubResource("bmove_18"), SubResource("bmove_19")])
+sequence_ids = Array[StringName]([&"match_pairs", &"mash_to_wail", &"rhythm_lanes"])
+params = {"alt_weakness": "spit_up_splash"}
+
+[resource]
+script = ExtResource("5_def")
+id = &"mismatched_sock_monster"
+display_name = "The Mismatched Sock Monster"
+look = &"sock"
+tier = 1
+base_hp = 140
+unlock_id = &""
+mechanic = &"pair_swap"
+mechanic_name = "Left Sock, Right Sock"
+mechanic_text = "It is two socks in a trench coat and only one sock is out at a time. They swap every round, and the hint names the move the sock out is scared of."
+weak_point_text = "When two babies land Wail and Bomb or Wet Chomp in the same round, the trench coat flaps open and the real sock is exposed. A lone baby only needs to hit the sock's fear."
+flavor = "The lost half of a pair, twice over, and furious about it. Afraid of anything that smells like laundry day."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_8"), SubResource("phase_14"), SubResource("phase_20")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1")])
+barks = {"open": ["Which one of you took my other sock?", "I am two socks. Neither of us is happy.", "You will fold under pressure! Like a fitted sheet!"], "phase": ["Static! I feel so... charged!", "The machine! The MACHINE is coming!"], "exposed": ["My trench coat! You opened my trench coat!", "Don't look at my little heel!", "That's my soft toe!"], "hurt": ["I'm coming apart at the seams!", "One more hit and I'll be just a rag!"], "downed": ["Another baby, folded into the drawer!", "Down you go, into the sock drawer of shame."], "adapt": ["I know that move. I wore it last week.", "You always do that. Predictable, like laundry day."], "defeat": ["Finally... my other half... is under the couch...", "Tell the dryer... I forgive it...", "Fold me... gently..."], "victory": ["Another pair, mismatched forever!", "Into the hamper with you!"]}
+lines = {"swap_hint": "The sock out right now flinches at {move}."}

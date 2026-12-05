@@ -46,6 +46,8 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_CLUE, CLUE_DIR)
 	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
+	registry.scan_dir(HllBossData.KIND_BOSS, HllBossData.BOSS_DIR)
+	registry.scan_dir(HllBossData.KIND_PART, HllBossData.PART_DIR)
 	return registry
 
 
@@ -68,6 +70,12 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_CLUE, &"HllClue", _clue_refs, _clue_texts)
 	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
+	registry.declare(
+		HllBossData.KIND_BOSS, &"HllBossDef", HllBossData.references, HllBossData.texts
+	)
+	registry.declare(
+		HllBossData.KIND_PART, &"HllBossPart", HllBossData.part_references, HllBossData.part_texts
+	)
 	return registry
 
 
@@ -92,6 +100,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 		registry = load_all()
 	var problems := registry.validate()
 	problems.append_array(HllStoryValidator.validate(registry))
+	problems.append_array(HllBossData.check(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])

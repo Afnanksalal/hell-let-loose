@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"gen_stinky"
+display_name = "Stinky"
+icon_text = "PEW"
+turns = 3
+per_turn_damage = 0
+damage_out_mult = 0.8
+damage_in_mult = 1.0
+stacking = 0
+max_turns = 5
+flavor = "A smell you can see. Hits come out weak."
+
+[resource]
+script = ExtResource("2_part")
+id = &"trait_smelly"
+kind = 1
+word = "Smelly"
+unlock_id = &""
+hp_mult = 1.0
+power_mult = 1.1
+bark = "Don't sniff there! It's a... personal smell!"
+status = SubResource("status_1")

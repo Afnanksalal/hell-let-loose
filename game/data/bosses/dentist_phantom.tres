@@ -1,0 +1,323 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=32 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("2_move")
+id = &"dp_drill_hum"
+display_name = "Drill Hum"
+kind = 0
+power = 13
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "BZZZZZZ. A sound with teeth."
+
+[sub_resource type="Resource" id="bmove_3"]
+script = ExtResource("3_bmove")
+id = &"dp_drill_hum"
+kind = 0
+move = SubResource("move_2")
+telegraph = "The drill whirrs toward %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_on"
+counters = Array[StringName]([&"tantrum_wail"])
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("2_move")
+id = &"dp_lamp_glare"
+display_name = "Lamp Glare"
+kind = 0
+power = 11
+status_id = &"sleepy"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "He asks you to look right into it."
+
+[sub_resource type="Resource" id="bmove_5"]
+script = ExtResource("3_bmove")
+id = &"dp_lamp_glare"
+kind = 0
+move = SubResource("move_4")
+telegraph = "A blinding lamp is turning toward %s!"
+weight = 2
+min_party = 1
+tag = &"lamp_on"
+
+[sub_resource type="Resource" id="move_6"]
+script = ExtResource("2_move")
+id = &"dp_floss_flail"
+display_name = "Floss Flail"
+kind = 0
+power = 12
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Mint-flavored and angry."
+
+[sub_resource type="Resource" id="bmove_7"]
+script = ExtResource("3_bmove")
+id = &"dp_floss_flail"
+kind = 0
+move = SubResource("move_6")
+telegraph = "A ribbon of floss flails at %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_off"
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="move_8"]
+script = ExtResource("2_move")
+id = &"dp_polish"
+display_name = "Polish Poke"
+kind = 0
+power = 10
+status_id = &""
+status_chance = 0.0
+target = 0
+length_beats = 1.0
+flavor = "Squeaky clean and very, very personal."
+
+[sub_resource type="Resource" id="bmove_9"]
+script = ExtResource("3_bmove")
+id = &"dp_polish"
+kind = 0
+move = SubResource("move_8")
+telegraph = "A polishing wand is poking toward %s!"
+weight = 2
+min_party = 1
+tag = &"lamp_off"
+
+[sub_resource type="Resource" id="phase_10"]
+script = ExtResource("4_phase")
+id = &"checkup"
+display_name = "Routine Checkup"
+enter_below = 1.0
+enter_line = "The bathroom cabinet swings open. A ghost in a white coat floats out, holding a tiny mirror."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"teething_chomp"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_3"), SubResource("bmove_5"), SubResource("bmove_7"), SubResource("bmove_9")])
+sequence_ids = Array[StringName]([&"steady_hand", &"rhythm_lanes"])
+params = {"lamp_guard": 0.35}
+
+[sub_resource type="Resource" id="move_11"]
+script = ExtResource("2_move")
+id = &"dp_scrape"
+display_name = "Scaler Scrape"
+kind = 0
+power = 15
+status_id = &"spooked"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Scrape. Scrape. Scrape."
+
+[sub_resource type="Resource" id="bmove_12"]
+script = ExtResource("3_bmove")
+id = &"dp_scrape"
+kind = 0
+move = SubResource("move_11")
+telegraph = "A tiny hook scrapes toward %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_on"
+
+[sub_resource type="Resource" id="move_13"]
+script = ExtResource("2_move")
+id = &"dp_spit_sink"
+display_name = "Spit Sink Splash"
+kind = 0
+power = 13
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Swish. Rinse. Spit. Splash."
+
+[sub_resource type="Resource" id="bmove_14"]
+script = ExtResource("3_bmove")
+id = &"dp_spit_sink"
+kind = 0
+move = SubResource("move_13")
+telegraph = "Pink rinse is being spat at %s!"
+weight = 2
+min_party = 1
+tag = &"lamp_on"
+
+[sub_resource type="Resource" id="move_15"]
+script = ExtResource("2_move")
+id = &"dp_x_ray"
+display_name = "X-Ray Stare"
+kind = 0
+power = 12
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "You can see right through him and he can see right through you."
+
+[sub_resource type="Resource" id="bmove_16"]
+script = ExtResource("3_bmove")
+id = &"dp_x_ray"
+kind = 0
+move = SubResource("move_15")
+telegraph = "An X-ray stare is aimed at %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_off"
+
+[sub_resource type="Resource" id="bmove_17"]
+script = ExtResource("3_bmove")
+id = &"bite_down"
+kind = 1
+surge_power = 17
+surge_name = "Bite Down"
+telegraph = "Everyone is told to bite down hard! A big bite hits everyone. A duet can stagger it."
+weight = 2
+tag = &"lamp_off"
+
+[sub_resource type="Resource" id="phase_18"]
+script = ExtResource("4_phase")
+id = &"deep_clean"
+display_name = "Deep Clean"
+enter_below = 0.65
+enter_line = "The ghost flips a switch. Everything turns green, minty and terrifying."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_12"), SubResource("bmove_14"), SubResource("bmove_16"), SubResource("bmove_17")])
+sequence_ids = Array[StringName]([&"steady_hand", &"hide_and_seek"])
+params = {"lamp_guard": 0.3, "on_rounds": 1, "off_rounds": 1}
+
+[sub_resource type="Resource" id="move_19"]
+script = ExtResource("2_move")
+id = &"dp_numbing"
+display_name = "Numbing Needle"
+kind = 0
+power = 17
+status_id = &"sleepy"
+status_chance = 0.6
+target = 0
+length_beats = 1.0
+flavor = "Little pinch. Big pinch."
+
+[sub_resource type="Resource" id="bmove_20"]
+script = ExtResource("3_bmove")
+id = &"dp_numbing"
+kind = 0
+move = SubResource("move_19")
+telegraph = "A needle is being lined up toward %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_on"
+
+[sub_resource type="Resource" id="move_21"]
+script = ExtResource("2_move")
+id = &"dp_gas"
+display_name = "Giggle Gas"
+kind = 0
+power = 15
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "It is not funny. They giggle anyway."
+
+[sub_resource type="Resource" id="bmove_22"]
+script = ExtResource("3_bmove")
+id = &"dp_gas"
+kind = 0
+move = SubResource("move_21")
+telegraph = "Giggle gas hisses toward %s!"
+weight = 2
+min_party = 1
+tag = &"lamp_on"
+
+[sub_resource type="Resource" id="move_23"]
+script = ExtResource("2_move")
+id = &"dp_wiggle"
+display_name = "Wiggly Tooth Yank"
+kind = 0
+power = 16
+status_id = &"sticky"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Rooted deep. Wiggly. Spooky."
+
+[sub_resource type="Resource" id="bmove_24"]
+script = ExtResource("3_bmove")
+id = &"dp_wiggle"
+kind = 0
+move = SubResource("move_23")
+telegraph = "A tiny pair of pliers lunges at %s!"
+weight = 3
+min_party = 1
+tag = &"lamp_off"
+
+[sub_resource type="Resource" id="bmove_25"]
+script = ExtResource("3_bmove")
+id = &"cavity_creep"
+kind = 1
+surge_power = 19
+surge_name = "Cavity Creep"
+telegraph = "A cavity creeps through the room! Everyone is hit."
+weight = 2
+tag = &"lamp_off"
+
+[sub_resource type="Resource" id="phase_26"]
+script = ExtResource("4_phase")
+id = &"root_canal"
+display_name = "Root Canal"
+enter_below = 0.3
+enter_line = "The ghost snaps on a mask. 'Open wide', he says. His voice sounds like three voices."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"binky_blast"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_20"), SubResource("bmove_22"), SubResource("bmove_24"), SubResource("bmove_25")])
+sequence_ids = Array[StringName]([&"steady_hand", &"mash_to_wail", &"rhythm_lanes"])
+params = {"lamp_guard": 0.25, "on_rounds": 2, "off_rounds": 1}
+
+[resource]
+script = ExtResource("5_def")
+id = &"dentist_phantom"
+display_name = "The Dentist Phantom"
+look = &"dentist"
+tier = 3
+base_hp = 200
+unlock_id = &"beat_bathtime_kraken"
+mechanic = &"lamp_cycle"
+mechanic_name = "The Exam Lamp"
+mechanic_text = "His exam lamp switches on and off. While it is on his guard is heavy and he drills. While it is off he flosses and his guard is wide open."
+weak_point_text = "A Wail and Bomb or Wet Chomp duet smashes the lamp and opens his weak point. A lone baby strikes in the dark and hits what he fears."
+flavor = "He haunts the bathroom cabinet. Every night he asks if you flossed. Every night, you did not."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_10"), SubResource("phase_18"), SubResource("phase_26")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1")])
+barks = {"open": ["Open wiiide. Wider. Wider!", "Did you floss? DID YOU?", "Don't worry. This will only hurt for... ever."], "phase": ["Time for the deep clean!", "Open wide. Say aaaaaah. And sign this form."], "exposed": ["My lamp! It was my favorite lamp!", "Ooh, a hole in my plan.", "Ow! That's the weak spot! That's... my elbow!"], "hurt": ["I'm all... plaque and pain...", "I need to lie down. In a chair. Tilted."], "downed": ["Spit. Rinse. Faint.", "Another patient. Out cold."], "adapt": ["I have seen those teeth. That move is full of cavities.", "I know what you do after meals."], "defeat": ["No more... fillings...", "Floss... in... peace...", "My mirror... it's... clean..."], "victory": ["Your next appointment is tomorrow. And forever.", "Rinse and spit! Rinse and spit!"]}
+lines = {"lamp_on": "The lamp is ON: his guard is heavy.", "lamp_off": "The lamp is OFF: he is wide open."}
+params = {"lamp_guard": 0.3, "on_rounds": 1, "off_rounds": 1}
