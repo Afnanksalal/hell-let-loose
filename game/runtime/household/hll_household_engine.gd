@@ -1159,7 +1159,8 @@ static func fresh_save(babies: Array[StringName] = [&"baby_1"]) -> Dictionary:
 
 ## Replaces the whole household from saved data and the saved ledger. Both are untrusted:
 ## the data must fit `save_schema`, name the same babies as this household, and agree with
-## the ledger. Returns "" or the problem; nothing changes on a problem.
+## the ledger. Returns "" or the problem; nothing changes on a problem. Call `rebase_clock`
+## afterwards so time carries on from the saved second.
 func restore(data: Variant, items: Variant) -> String:
 	if not data is Dictionary:
 		return "household is not a dictionary"
