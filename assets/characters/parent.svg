@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="320" viewBox="0 0 256 320" stroke-linejoin="round" stroke-linecap="round">
+
+<ellipse cx="128" cy="300" rx="70" ry="10" fill="#1d1330" opacity="0.18"/>
+<rect x="92" y="236" width="30" height="58" rx="12" fill="#3b4cca" stroke="#1d1330" stroke-width="6"/>
+<rect x="134" y="236" width="30" height="58" rx="12" fill="#3b4cca" stroke="#1d1330" stroke-width="6"/>
+<ellipse cx="106" cy="296" rx="22" ry="9" fill="#6b3b2a" stroke="#1d1330" stroke-width="6"/>
+<ellipse cx="150" cy="296" rx="22" ry="9" fill="#6b3b2a" stroke="#1d1330" stroke-width="6"/>
+<path d="M82 130 Q128 110 174 130 L184 250 Q128 270 72 250Z" fill="#ff7a59" stroke="#1d1330" stroke-width="6"/>
+<path d="M76 220 Q128 250 180 220 L184 250 Q128 270 72 250Z" fill="#d95b3d"/>
+<ellipse cx="66" cy="200" rx="14" ry="42" transform="rotate(12 66 200)" fill="#ff7a59" stroke="#1d1330" stroke-width="6"/>
+<ellipse cx="190" cy="200" rx="14" ry="42" transform="rotate(-12 190 200)" fill="#ff7a59" stroke="#1d1330" stroke-width="6"/>
+<circle cx="56" cy="240" r="14" fill="#ffd9b8" stroke="#1d1330" stroke-width="6"/>
+<circle cx="200" cy="240" r="14" fill="#ffd9b8" stroke="#1d1330" stroke-width="6"/>
+<ellipse cx="128" cy="76" rx="50" ry="52" fill="#ffd9b8" stroke="#1d1330" stroke-width="6"/>
+<path d="M76 70 Q80 14 128 18 Q176 14 180 70 Q160 40 128 44 Q96 40 76 70Z" fill="#7a3b1e" stroke="#1d1330" stroke-width="6"/>
+<circle cx="128" cy="16" r="16" fill="#7a3b1e" stroke="#1d1330" stroke-width="6"/>
+<ellipse cx="108" cy="82" rx="8" ry="11" fill="#fff" stroke="#1d1330" stroke-width="4"/>
+<ellipse cx="148" cy="82" rx="8" ry="11" fill="#fff" stroke="#1d1330" stroke-width="4"/>
+<circle cx="108" cy="84" r="4" fill="#1d1330"/><circle cx="148" cy="84" r="4" fill="#1d1330"/>
+<path d="M98 62 Q108 56 118 62 M138 62 Q148 56 158 62" fill="none" stroke="#1d1330" stroke-width="5"/>
+<path d="M112 104 Q128 116 144 104" fill="none" stroke="#1d1330" stroke-width="5"/>
+<path d="M84 104 Q78 128 92 140 M172 104 Q178 128 164 140" fill="none" stroke="#6ad0ff" stroke-width="0"/>
+<ellipse cx="86" cy="94" rx="9" ry="6" fill="#ff8aa8" opacity="0.5"/>
+<ellipse cx="170" cy="94" rx="9" ry="6" fill="#ff8aa8" opacity="0.5"/>
+<ellipse cx="118" cy="148" rx="5" ry="4" fill="#fff4e0" stroke="#1d1330" stroke-width="3" opacity="0"/>
+
+</svg>
