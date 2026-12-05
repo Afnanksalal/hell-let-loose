@@ -1,6 +1,6 @@
 # Battle engine
 
-The prototype battle core lives in `game/runtime/battle/hll_battle_engine.gd` (`HllBattleEngine`). It is authoritative and has no scene or animation dependency. Decisions: [D028, D029, D030](../../decisions/register.md). The older single-player scene still uses `HllBattleResolver`; the engine reuses that class's damage formulas.
+The prototype battle core lives in `game/runtime/battle/hll_battle_engine.gd` (`HllBattleEngine`). It is authoritative and has no scene or animation dependency. Decisions: [D028, D029, D030](../../decisions/register.md) and, for the scene wiring, [D040 to D044](../../decisions/register.md). Damage formulas and bounds live in `HllBattleRules`.
 
 ## Determinism
 
@@ -65,8 +65,21 @@ Two different babies landing the paired moves in one round (each at 0.4 accuracy
 
 `HllBattleSim.run(seed)` plays a whole battle with simulated active, flaky and idle players and hostile requests (unknown move, bad target, NaN accuracy, stale round, late request). It checks hp bounds, downed flags, status durations, no double party action per round, a gapless event sequence, exactly one `battle_end`, and that rejected requests leave no trace. `tests/battle/test_battle_sim.gd` runs 2000 seeds and replays 150 seeds to compare logs. Run one seed in a test to reproduce a failure.
 
+## Scene wiring
+
+`HllBattle` (`game/scenes/battle/battle.tscn`) presents the engine; it holds no rules.
+
+- **Round in the scene:** the stage shows the enemy plate (intent text, guard state), then each standing baby opens the move menu and plays the move's chart, then the party plays one defense chart for the announced enemy move (a surge uses the enemy's first move; an enemy self-buff needs none). The scene submits every pick with `HllBattleRules.bounded_accuracy` values and ticks the engine. Solo time is virtual: the engine clock moves by chart lengths (`length_beats` x `BEAT_MSEC`), so a night replays from its seed and accuracies.
+- **Feedback:** the engine's event log drives popups, hit stop and sounds: team combo (burst on both babies, combo name), guard broken and restored, surge and stagger, status applied or resisted, downed (label with the calm-down count), revived and calmed.
+- **Outcome:** `take_outcome_state()` is applied with `CampaignState.set_q`.
+- **Forgotten moves:** `HllBattleParty` builds each seat from the party entry. A move is forgotten below 0.2 strength (the `HllMemory` entry, else the replicated `mem_<id>` quality). The menu still lists forgotten moves greyed out. A baby with nothing left keeps `tantrum_wail`.
+- **Warm bottle:** a baby holding a bottle sees an extra card per downed friend. The card is a free action: `HllBattleItems.revive` asks the engine, spends the bottle through the `HllItemLedger` and the engine revives the friend with `ITEM_REVIVE_FRACTION` (50%) of max hp. The friend acts in the same round. Babies without a bottle get one at the start of each night. `HllGame.items` is saved with the campaign.
+- **Intent text:** `HllBattleView.intent_text` fills the `battle.intent.*` templates and the localized move, target and surge names (`HllContent.UI_TEXTS`, `en.json`).
+- **Co-op:** the host runs the engine and sends `battle_round`, `battle_ask`, `battle_move`, `battle_enemy`, `battle_result` and `battle_end` events. Clients draw the `HllBattleView` they receive. A player's request (`battle_move`) is either a move or a bottle and is checked against the engine and the ledger.
+- **Data:** `HllBattleData` reads moves, statuses, enemies and combos from the `HllRegistry`; `HllBattleData.check()` adds a trial battle per enemy to the content check that the smoke test runs.
+
 ## Not done here
 
-- The battle scene still runs the older resolver; wiring it to the engine is a presentation task.
 - Pacing and readability numbers (issue #30) need playtests. The values above are starting points.
-- Item-based revives, enemy intent localization keys and battle replication over the network need their own work.
+- Battle replication over a real two-process network is not covered by an automated test here.
+- One bottle per baby per night is a prototype rule; item rewards and where bottles come from in the house are open.
