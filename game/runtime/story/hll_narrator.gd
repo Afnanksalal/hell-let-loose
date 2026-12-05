@@ -9,6 +9,7 @@ extends RefCounted
 const RULES: Array = [
 	{
 		"phases": [Phase.Id.MORNING],
+		"topic": &"vase_broken",
 		"conditions": [{"quality": &"vase_broken", "op": "flag"}],
 		"lines":
 		[
@@ -19,6 +20,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.MORNING],
+		"topic": &"cookies_eaten",
 		"conditions": [{"quality": &"cookies_eaten", "op": ">=", "value": 2}],
 		"lines":
 		[
@@ -28,6 +30,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.MORNING],
+		"topic": &"suspicion",
 		"conditions": [{"quality": &"suspicion", "op": ">=", "value": 60}],
 		"lines":
 		[
@@ -37,6 +40,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.MORNING],
+		"topic": &"night_won",
 		"conditions": [{"quality": &"night_won", "op": "flag"}],
 		"lines":
 		[
@@ -46,6 +50,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.MORNING],
+		"topic": &"night_lost",
 		"conditions": [{"quality": &"night_lost", "op": "flag"}],
 		"lines":
 		[
@@ -55,6 +60,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.NIGHT, Phase.Id.BEDTIME],
+		"topic": &"dog_friend",
 		"conditions": [{"quality": &"dog_friend", "op": "flag"}],
 		"lines":
 		[
@@ -64,6 +70,7 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.NIGHT],
+		"topic": &"has_flashlight",
 		"conditions": [{"quality": &"has_flashlight", "op": "flag"}],
 		"lines":
 		[
@@ -73,11 +80,13 @@ const RULES: Array = [
 	},
 	{
 		"phases": [Phase.Id.DAY],
+		"topic": &"day_vase_wobble",
 		"fired": &"day_vase_wobble",
 		"lines": ["Somewhere, a vase remembers what you did."],
 	},
 	{
 		"phases": [Phase.Id.DAY, Phase.Id.BEDTIME],
+		"topic": &"suspicion",
 		"conditions": [{"quality": &"suspicion", "op": ">=", "value": 40}],
 		"lines":
 		[
@@ -90,13 +99,22 @@ const RULES: Array = [
 
 ## Every matching callback line for the phase. One line per rule, picked with a
 ## seed from the state so the same state always reads the same.
-static func callbacks(state: CampaignState, phase: Phase.Id) -> Array[String]:
+## With a `variety` engine each matching rule is spoken by the grammar instead of its
+## fixed lines: a fresh line about the rule's topic, never repeated until it runs out.
+static func callbacks(
+	state: CampaignState, phase: Phase.Id, variety: HllVariety = null
+) -> Array[String]:
 	var out: Array[String] = []
 	var index := 0
 	for rule: Dictionary in RULES:
 		index += 1
 		if not _rule_matches(rule, state, phase):
 			continue
+		if variety != null:
+			var spoken := variety.compose(&"narrator", phase, state, StringName(rule["topic"]))
+			if spoken != null:
+				out.append(spoken.text)
+				continue
 		var lines: Array = rule["lines"]
 		var rng := RandomNumberGenerator.new()
 		rng.seed = state.rng_seed + state.day_index + index * 31
@@ -105,8 +123,8 @@ static func callbacks(state: CampaignState, phase: Phase.Id) -> Array[String]:
 
 
 ## Callback lines joined for display. Empty when nothing applies.
-static func narrate(state: CampaignState, phase: Phase.Id) -> String:
-	return "\n".join(callbacks(state, phase))
+static func narrate(state: CampaignState, phase: Phase.Id, variety: HllVariety = null) -> String:
+	return "\n".join(callbacks(state, phase, variety))
 
 
 static func _rule_matches(rule: Dictionary, state: CampaignState, phase: Phase.Id) -> bool:

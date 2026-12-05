@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="HllLinePack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/variety/hll_line_pack.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"dog"
+label = "Biscuit"
+fragments = Array[Dictionary]([{"id": "dog_open_01", "role": "open", "tone": "dry", "text": "*sniff sniff*"},
+{"id": "dog_open_02", "role": "open", "tone": "dramatic", "text": "*howls at nothing*"},
+{"id": "dog_open_03", "role": "open", "tone": "worried", "text": "*whine*"},
+{"id": "dog_open_04", "role": "open", "tone": "smug", "text": "*proud tail thump*"},
+{"id": "dog_open_05", "role": "open", "tone": "sleepy", "text": "*yawn*"},
+{"id": "dog_open_06", "role": "open", "tone": "giddy", "text": "*zoomies*"},
+{"id": "dog_open_07", "role": "open", "tone": "gross", "text": "*rolls in something*"},
+{"id": "dog_close_01", "role": "close", "tone": "dry", "text": "Woof."},
+{"id": "dog_close_02", "role": "close", "tone": "dramatic", "text": "Awoooo."},
+{"id": "dog_close_03", "role": "close", "tone": "worried", "text": "*hides under the couch*"},
+{"id": "dog_close_04", "role": "close", "tone": "smug", "text": "Good dog. Best dog."},
+{"id": "dog_close_05", "role": "close", "tone": "sleepy", "text": "*curls up on {item}*"},
+{"id": "dog_close_06", "role": "close", "tone": "giddy", "text": "Again! Again!"},
+{"id": "dog_close_07", "role": "close", "tone": "gross", "text": "*licks self, then you*"},
+{"id": "dog_core_01", "role": "core", "tone": "dry", "text": "Hello. I have found {item}. It is mine now. This is the law of dogs."},
+{"id": "dog_core_02", "role": "core", "tone": "dry", "text": "I have been sitting {place} for an hour. I am guarding nothing. Very important."},
+{"id": "dog_core_03", "role": "core", "tone": "dry", "text": "The squirrel knows what it did."},
+{"id": "dog_core_04", "role": "core", "tone": "dry", "text": "You have food? No? You have a face. Face is okay."},
+{"id": "dog_core_05", "role": "core", "tone": "dry", "text": "I counted my toys. There are four. There were five. I have questions."},
+{"id": "dog_core_06", "role": "core", "tone": "dramatic", "text": "I heard a sound {place}. It was probably me. I will bark at it anyway."},
+{"id": "dog_core_07", "role": "core", "tone": "dramatic", "text": "The vacuum comes. We all know what the vacuum is. We do not speak of {boss}."},
+{"id": "dog_core_08", "role": "core", "tone": "dramatic", "text": "The mail arrives. This time it is personal."},
+{"id": "dog_core_09", "role": "core", "tone": "worried", "text": "Something is wrong. The big people are using the quiet voice."},
+{"id": "dog_core_10", "role": "core", "tone": "worried", "text": "{boss} is near. My tail has gone small."},
+{"id": "dog_core_11", "role": "core", "tone": "worried", "text": "Who put {item} {place}? Is it a trap? It is a trap."},
+{"id": "dog_core_12", "role": "core", "tone": "smug", "text": "I did not eat {item}. It was already inside me."},
+{"id": "dog_core_13", "role": "core", "tone": "smug", "text": "I am a good boy. The evidence is the {action}. Please ignore the evidence."},
+{"id": "dog_core_14", "role": "core", "tone": "smug", "text": "I have known about the cookies {callback}. I said nothing. I am loyal."},
+{"id": "dog_core_15", "role": "core", "tone": "sleepy", "text": "Nap {place}. Nap again. Nap with {name}. Best day."},
+{"id": "dog_core_16", "role": "core", "tone": "sleepy", "text": "Dreaming of {item}. In the dream I am enormous."},
+{"id": "dog_core_17", "role": "core", "tone": "giddy", "text": "{name}! {name}! {name}! I love you! Also {item}!"},
+{"id": "dog_core_18", "role": "core", "tone": "giddy", "text": "A ball! Where? Where? Oh, it is a grape. Still good!"},
+{"id": "dog_core_19", "role": "core", "tone": "giddy", "text": "Everything is the best thing. This day is the best thing."},
+{"id": "dog_core_20", "role": "core", "tone": "gross", "text": "I have rolled in something that smells like {item}. I am wearing it proudly."},
+{"id": "dog_core_21", "role": "core", "tone": "gross", "text": "Something smells amazing {place}. Everyone else says it is awful. They are wrong."},
+{"id": "dog_core_22", "role": "core", "tone": "giddy", "text": "The tea party was great. I wore the hat. The hat wears me now.", "event": "day_dog_tea_party"},
+{"id": "dog_core_23", "role": "core", "tone": "dramatic", "text": "I barked at the night. The night did not back down. Respect.", "event": "night_dog_bark"},
+{"id": "dog_core_24", "role": "core", "tone": "smug", "text": "We made a deal about cookies. I forgot the deal. I remember cookies.", "event": "day_dog_negotiation"},
+{"id": "dog_core_25", "role": "core", "tone": "dry", "text": "I know where the sock went. I will not say. A dog has secrets.", "event": "ep1_day_sock_trail"},
+{"id": "dog_core_26", "role": "core", "tone": "dramatic", "text": "The mailman again. I will get him this time.", "gag": "dog_mail", "stage": 0},
+{"id": "dog_core_27", "role": "core", "tone": "smug", "text": "I have a plan for the mailman. It is to bark louder.", "gag": "dog_mail", "stage": 1},
+{"id": "dog_core_28", "role": "core", "tone": "giddy", "text": "The mailman waved. I think we are friends now. I am still barking.", "gag": "dog_mail", "stage": 2},
+{"id": "dog_core_29", "role": "core", "tone": "dry", "text": "A squirrel stares at me through the window. We are enemies.", "gag": "dog_squirrel", "stage": 0},
+{"id": "dog_core_30", "role": "core", "tone": "worried", "text": "The squirrel has a nut. I have a bone. The window is between us. It is tense.", "gag": "dog_squirrel", "stage": 1},
+{"id": "dog_core_31", "role": "core", "tone": "sleepy", "text": "The squirrel and I have reached an understanding. It is a mutual stare.", "gag": "dog_squirrel", "stage": 2}])

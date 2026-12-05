@@ -45,6 +45,9 @@ var items: HllItemLedger = HllBattleItems.new_ledger()
 var selector: HllStorySelector
 ## The authority's story: the engine, the narration and the party's votes.
 var story: HllStoryFront = HllStoryFront.new()
+## What the narrator, the household and the neighbours have already said, so a line is
+## not repeated until the pool is used up. Saved in the campaign section `variety`.
+var variety: HllVariety = HllVariety.new()
 ## The household, on every peer: the authority's household or a client's link to it.
 var home: HllHomeFront
 var phase: Phase.Id = Phase.Id.DAY
@@ -323,6 +326,8 @@ func _begin_coop() -> void:
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
 		story.begin(campaign)
+		variety = HllVariety.new()
+		story.narration.variety = variety
 		_refresh_voters()
 	else:
 		home.begin_client(campaign, mine)
@@ -406,6 +411,8 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		push_warning("HllGame: the saved household was not used: %s" % refused)
 	items = home.host.engine.ledger
 	story.begin(campaign, journal)
+	variety = HllVariety.new()
+	story.narration.variety = variety
 	story.set_voters([SOLO_ACTOR])
 	_phase_serial = _solo.start(campaign.day_index).serial
 	_enter_phase(Phase.Id.DAY)
@@ -659,16 +666,24 @@ func _show_offer(offer: Dictionary) -> bool:
 	var text := storylet.render_text(campaign)
 	var cues: Array = offer.get("cues", [])
 	_last_echo = (
-		"\n".join(cues) if not cues.is_empty() else HllNarrator.narrate(campaign, storylet.phase)
+		"\n".join(cues)
+		if not cues.is_empty()
+		else HllNarrator.narrate(campaign, storylet.phase, variety)
 	)
 	if _last_echo != "":
 		text += "\n\n[i]%s[/i]" % _last_echo
+	var portrait := _speaker_for(storylet)
+	var aside := variety.compose(
+		variety.ambient_speaker(storylet.phase, campaign, portrait), storylet.phase, campaign
+	)
+	if aside != null:
+		text += "\n\n[b]%s:[/b] %s" % [aside.label, aside.text]
 	var labels: Array[String] = []
 	for index: Variant in offer.get("choices", []):
 		labels.append(String(storylet.choices[int(index)].get("label", "...")))
 	bubble.instant = instant
 	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
-	bubble.show_story(text, labels, night, _speaker_for(storylet))
+	bubble.show_story(text, labels, night, portrait)
 	Audio.play_sfx(&"ui_confirm")
 	story_shown.emit(storylet)
 	return true
