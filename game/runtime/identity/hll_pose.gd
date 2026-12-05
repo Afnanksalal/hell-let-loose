@@ -49,6 +49,7 @@ func sample(elapsed: float) -> Dictionary:
 			return _blend(prev, next, (phase - prev.time) / width if width > 0.0 else 1.0)
 	return _blend(keys[keys.size() - 1], keys[keys.size() - 1], 0.0)
 
+
 ## What is wrong with this pose, or an empty list.
 func problems() -> Array[String]:
 	var out: Array[String] = []
@@ -94,7 +95,9 @@ func _key_problems(index: int, key: HllPoseKey) -> Array[String]:
 	if key.torso_offset.length() > MAX_TORSO_REACH:
 		out.append("%s: torso moves more than %d pixels" % [where, int(MAX_TORSO_REACH)])
 	if (key.head_offset - key.torso_offset).length() > MAX_HEAD_REACH:
-		out.append("%s: head leaves the torso by more than %d pixels" % [where, int(MAX_HEAD_REACH)])
+		out.append(
+			"%s: head leaves the torso by more than %d pixels" % [where, int(MAX_HEAD_REACH)]
+		)
 	if absf(key.torso_rotation) > MAX_ROTATION or absf(key.head_rotation) > MAX_ROTATION:
 		out.append("%s: rotation is past %d degrees" % [where, int(MAX_ROTATION)])
 	for s in [key.torso_scale, key.head_scale]:

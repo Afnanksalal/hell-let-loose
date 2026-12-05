@@ -43,7 +43,9 @@ func test_every_layer_art_has_a_file_and_every_part_has_a_localized_name() -> vo
 	var locale := HllContent.locale()
 	for id in registry.ids(HllIdentityCatalog.KIND_PART):
 		var part: HllPart = registry.get_resource(HllIdentityCatalog.KIND_PART, id)
-		assert_str(locale.text(HllRegistry.loc_key(&"part", id, "name"), "")).is_equal(part.display_name)
+		assert_str(locale.text(HllRegistry.loc_key(&"part", id, "name"), "")).is_equal(
+			part.display_name
+		)
 		for layer in part.layers:
 			assert_bool(ResourceLoader.exists(HllIdentityCatalog.art_path(layer.art))).is_true()
 
@@ -88,7 +90,9 @@ func test_a_missing_default_part_is_reported() -> void:
 func test_art_that_has_no_file_is_reported() -> void:
 	var parts := HllIdentityFixture.defaults()
 	parts.append(
-		HllIdentityFixture.part(&"hat_ghost", HllPart.SLOT_HEADWEAR, [], [], [], &"art_that_is_gone")
+		HllIdentityFixture.part(
+			&"hat_ghost", HllPart.SLOT_HEADWEAR, [], [], [], &"art_that_is_gone"
+		)
 	)
 	assert_bool(_has_problem(_problems_of(parts), "art 'art_that_is_gone' has no file")).is_true()
 
@@ -109,7 +113,10 @@ func test_a_part_that_every_other_part_forbids_is_reported() -> void:
 	parts.append(HllIdentityFixture.part(&"hat_x", HllPart.SLOT_HEADWEAR, [&"x"], [], [&"y"]))
 	parts.append(HllIdentityFixture.part(&"hair_y", HllPart.SLOT_HAIR, [&"y"], [&"x"]))
 	var problems := _problems_of(parts)
-	assert_bool(_has_problem(problems, "part 'hat_x': cannot be worn in any allowed character")).is_true()
+	(
+		assert_bool(_has_problem(problems, "part 'hat_x': cannot be worn in any allowed character"))
+		. is_true()
+	)
 	assert_bool(_has_problem(problems, "part 'hair_y'")).is_false()
 
 
@@ -144,7 +151,9 @@ func test_layer_values_outside_their_limits_are_reported() -> void:
 	layer.tint = &"purple"
 	layer.group = &"leg"
 	var text := " | ".join(layer.problems())
-	for needle in ["art id", "z 100", "attach 'elbow'", "offset", "scale", "tint 'purple'", "group 'leg'"]:
+	for needle in [
+		"art id", "z 100", "attach 'elbow'", "offset", "scale", "tint 'purple'", "group 'leg'"
+	]:
 		assert_str(text).contains(needle)
 	layer.offset = Vector2(NAN, 0)
 	assert_bool(_has_problem(layer.problems(), "offset")).is_true()

@@ -324,7 +324,7 @@ func _on_dress_up_pressed() -> void:
 func _on_look_finished(look: HllLook) -> void:
 	net.local_look = look.to_wire()
 	if net.mode != HllNet.Mode.OFFLINE:
-		net.set_look(look)
+		net.request_action(HllNet.LOOK_KIND, net.local_look)
 	profile_save_error = _customize.save_error if _customize != null else OK
 	_close_customize()
 	show_message("Your baby looks great.")

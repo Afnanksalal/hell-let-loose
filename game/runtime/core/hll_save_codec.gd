@@ -325,7 +325,8 @@ static func _player_v3_schema() -> Dictionary:
 			"name": {"type": "string", "min": 1, "max": 24},
 			"onesie": {"type": "int", "min": 0, "max": 15},
 			"skin": {"type": "int", "min": 0, "max": 15},
-			"unlocked": {"type": "array", "max": 256, "items": {"type": "string", "pattern": ID_PATTERN}},
+			"unlocked":
+			{"type": "array", "max": 256, "items": {"type": "string", "pattern": ID_PATTERN}},
 		},
 	}
 

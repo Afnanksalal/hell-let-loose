@@ -2,7 +2,7 @@ extends GdUnitTestSuite
 ## The player's character in their own file: version 4 holds a look, version 3 files
 ## (onesie and skin numbers) migrate into one, and the campaign version never moves.
 
-const Status := HllSaveCodec.Status
+const STATUS := HllSaveCodec.Status
 const PLAYER := HllSaveCodec.KIND_PLAYER
 const CAMPAIGN := HllSaveCodec.KIND_CAMPAIGN
 const FIXTURES: String = "res://tests/identity/fixtures/"
@@ -29,9 +29,13 @@ func test_only_the_player_version_moved() -> void:
 	assert_int(HllSaveCodec.PLAYER_VERSION).is_equal(4)
 	assert_int(codec.version_for(PLAYER)).is_equal(4)
 	assert_int(codec.version_for(CAMPAIGN)).is_equal(HllSaveCodec.CURRENT_VERSION)
-	var data: Dictionary = JSON.parse_string(HllSaveSamples.encode_campaign().get_string_from_utf8())
+	var data: Dictionary = JSON.parse_string(
+		HllSaveSamples.encode_campaign().get_string_from_utf8()
+	)
 	assert_int(int(data["version"])).is_equal(HllSaveCodec.CURRENT_VERSION)
-	var player: Dictionary = JSON.parse_string(HllSaveSamples.encode_player().get_string_from_utf8())
+	var player: Dictionary = JSON.parse_string(
+		HllSaveSamples.encode_player().get_string_from_utf8()
+	)
 	assert_int(int(player["version"])).is_equal(HllSaveCodec.PLAYER_VERSION)
 
 
@@ -41,23 +45,25 @@ func test_a_campaign_version_change_does_not_change_the_player_file() -> void:
 	assert_bool(encoded.ok()).is_true()
 	var data: Dictionary = JSON.parse_string(encoded.text)
 	assert_int(int(data["version"])).is_equal(HllSaveCodec.PLAYER_VERSION)
-	assert_int(future.decode(encoded.text.to_utf8_buffer(), PLAYER).status).is_equal(Status.OK)
+	assert_int(future.decode(encoded.text.to_utf8_buffer(), PLAYER).status).is_equal(STATUS.OK)
 
 
 func test_a_player_file_from_a_newer_game_is_reported_and_never_replaced() -> void:
 	var body := JSON.stringify(HllSaveSamples.player().to_dict())
 	var newer := HllSaveSamples.envelope("player", body, HllSaveCodec.PLAYER_VERSION + 1)
-	assert_int(_decode(newer).status).is_equal(Status.UNSUPPORTED)
+	assert_int(_decode(newer).status).is_equal(STATUS.UNSUPPORTED)
 	HllSaveSamples.write_bytes(PATH, newer)
 	assert_int(HllSaveSamples.player().save(PATH)).is_equal(ERR_FILE_UNRECOGNIZED)
 	assert_array(HllSaveSamples.read_bytes(PATH)).is_equal(newer)
-	assert_str(HllPlayerData.load_or_default(PATH).display_name).is_equal(HllPlayerData.DEFAULT_NAME)
+	assert_str(HllPlayerData.load_or_default(PATH).display_name).is_equal(
+		HllPlayerData.DEFAULT_NAME
+	)
 
 
 func test_a_file_of_the_other_kind_is_named_before_its_version_is_compared() -> void:
-	assert_int(_decode(HllSaveSamples.encode_campaign()).status).is_equal(Status.WRONG_KIND)
+	assert_int(_decode(HllSaveSamples.encode_campaign()).status).is_equal(STATUS.WRONG_KIND)
 	var campaign := HllSaveCodec.new().decode(HllSaveSamples.encode_player(), CAMPAIGN)
-	assert_int(campaign.status).is_equal(Status.WRONG_KIND)
+	assert_int(campaign.status).is_equal(STATUS.WRONG_KIND)
 
 
 # --- migration from version 3 -------------------------------------------------------
@@ -65,7 +71,7 @@ func test_a_file_of_the_other_kind_is_named_before_its_version_is_compared() -> 
 
 func test_a_version_three_file_becomes_a_look_with_the_same_colours() -> void:
 	var loaded := _decode(_fixture("player_v3_plain.json"))
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(STATUS.OK)
 	assert_bool(loaded.migrated).is_true()
 	assert_int(loaded.version).is_equal(3)
 	var player := HllPlayerData.from_dict(loaded.payload)
@@ -81,7 +87,7 @@ func test_a_version_three_file_becomes_a_look_with_the_same_colours() -> void:
 
 func test_old_colour_numbers_past_a_palette_wrap_as_they_did_when_drawn() -> void:
 	var loaded := _decode(_fixture("player_v3_wrapping.json"))
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(STATUS.OK)
 	var player := HllPlayerData.from_dict(loaded.payload)
 	assert_int(player.look.colors[&"clothing"]).is_equal(15 % HllLookColors.count(&"clothing"))
 	assert_int(player.look.colors[&"skin"]).is_equal(15 % HllLookColors.count(&"skin"))
@@ -90,7 +96,7 @@ func test_old_colour_numbers_past_a_palette_wrap_as_they_did_when_drawn() -> voi
 
 func test_a_version_three_file_missing_a_field_is_corrupt_not_defaulted() -> void:
 	var loaded := _decode(_fixture("player_v3_missing_field.json"))
-	assert_int(loaded.status).is_equal(Status.CORRUPT)
+	assert_int(loaded.status).is_equal(STATUS.CORRUPT)
 	assert_dict(loaded.payload).is_empty()
 
 
@@ -102,7 +108,11 @@ func test_a_version_three_file_with_a_bad_value_is_refused_after_migration() -> 
 	]:
 		var bytes := HllSaveSamples.envelope("player", body, 3)
 		var loaded := _decode(bytes)
-		assert_bool(loaded.status in [Status.INVALID, Status.CORRUPT]).override_failure_message(body).is_true()
+		(
+			assert_bool(loaded.status in [STATUS.INVALID, STATUS.CORRUPT])
+			. override_failure_message(body)
+			. is_true()
+		)
 		assert_dict(loaded.payload).is_empty()
 
 
@@ -112,13 +122,13 @@ func test_the_game_reads_a_version_three_file_and_writes_version_four() -> void:
 	assert_int(player.look.colors[&"clothing"]).is_equal(3)
 	assert_int(player.save(PATH)).is_equal(OK)
 	var again := HllPlayerData.load_result(PATH)
-	assert_int(again.status).is_equal(Status.OK)
+	assert_int(again.status).is_equal(STATUS.OK)
 	assert_bool(again.migrated).is_false()
 	assert_int(again.version).is_equal(HllSaveCodec.PLAYER_VERSION)
 	assert_bool(HllPlayerData.from_dict(again.payload).look.equals(player.look)).is_true()
 	# The version 3 file is kept as the backup.
 	var backup := HllSaveStore.new().read(PATH + ".bak", PLAYER)
-	assert_int(backup.status).is_equal(Status.OK)
+	assert_int(backup.status).is_equal(STATUS.OK)
 	assert_int(backup.version).is_equal(3)
 
 
@@ -181,8 +191,11 @@ func test_a_saved_look_names_parts_not_file_order_or_art() -> void:
 
 func test_a_saved_look_that_names_parts_this_build_lacks_is_kept_and_drawn_repaired() -> void:
 	var player := HllPlayerData.new()
-	player.look = HllLook.default_look().with_part(&"outfit", &"outfit_from_a_later_build").with_part(
-		&"hair", &"hair_from_a_later_build"
+	player.look = (
+		HllLook
+		. default_look()
+		. with_part(&"outfit", &"outfit_from_a_later_build")
+		. with_part(&"hair", &"hair_from_a_later_build")
 	)
 	assert_int(player.save(PATH)).is_equal(OK)
 	var back := HllPlayerData.load_or_default(PATH)
@@ -193,7 +206,9 @@ func test_a_saved_look_that_names_parts_this_build_lacks_is_kept_and_drawn_repai
 	assert_str(built.plan.look.part_id(&"outfit")).is_equal("outfit_onesie")
 	assert_str(built.plan.look.part_id(&"hair")).is_empty()
 	# Drawing it did not rewrite what the player saved.
-	assert_str(HllPlayerData.load_or_default(PATH).look.part_id(&"outfit")).is_equal("outfit_from_a_later_build")
+	assert_str(HllPlayerData.load_or_default(PATH).look.part_id(&"outfit")).is_equal(
+		"outfit_from_a_later_build"
+	)
 
 
 func test_a_damaged_player_file_falls_back_to_the_backup_look() -> void:

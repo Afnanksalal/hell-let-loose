@@ -75,7 +75,9 @@ static func _slot_problems(registry: HllRegistry, composer: HllComposer) -> Arra
 	for slot: StringName in HllLook.DEFAULT_PARTS:
 		var part := composer.part_of(HllLook.DEFAULT_PARTS[slot])
 		if part == null or part.slot != slot:
-			out.append("default %s '%s' is not a %s part" % [slot, HllLook.DEFAULT_PARTS[slot], slot])
+			out.append(
+				"default %s '%s' is not a %s part" % [slot, HllLook.DEFAULT_PARTS[slot], slot]
+			)
 	var defaults := composer.check(HllLook.default_look())
 	for line in defaults.messages():
 		out.append("default look: %s" % line)

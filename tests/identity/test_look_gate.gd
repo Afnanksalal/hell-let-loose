@@ -62,7 +62,11 @@ func test_a_look_of_the_wrong_shape_is_refused_before_the_registry_is_asked() ->
 		{"v": 3, "parts": {}, "colors": {"skin": 0, "clothing": 0, "hair": 0}},
 		{"parts": {}},
 		{"colors": {"skin": 0, "clothing": 0, "hair": 0}},
-		{"v": 1, "parts": {"body": "x".repeat(200)}, "colors": {"skin": 0, "clothing": 0, "hair": 0}},
+		{
+			"v": 1,
+			"parts": {"body": "x".repeat(200)},
+			"colors": {"skin": 0, "clothing": 0, "hair": 0}
+		},
 	]
 	for raw in bad_shapes:
 		assert_bool(_gate().admit(raw).ok()).override_failure_message(str(raw)).is_false()
@@ -118,7 +122,11 @@ func test_property_whatever_is_admitted_is_allowed_and_whatever_is_refused_has_a
 		if admission.ok():
 			admitted += 1
 			assert_str(admission.reason).override_failure_message(where).is_empty()
-			assert_bool(composer.check(admission.look).ok()).override_failure_message(where).is_true()
+			(
+				assert_bool(composer.check(admission.look).ok())
+				. override_failure_message(where)
+				. is_true()
+			)
 		else:
 			assert_str(admission.reason).override_failure_message(where).is_not_empty()
 			assert_object(admission.look).is_null()

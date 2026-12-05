@@ -70,7 +70,7 @@ func _ready() -> void:
 	_focus_first.call_deferred()
 
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if _view == null or _view.pose_id in [HllPose.IDLE, HllPose.MOVE]:
 		return
 	if _view.elapsed > REPLAY_SEC:
@@ -203,7 +203,7 @@ func _refusal(slot: StringName, part_id: StringName) -> String:
 		return "There is nowhere to wear that."
 	if part_id == &"":
 		if HllPart.REQUIRED_SLOTS.has(slot):
-			return "A character needs a %s." % SLOT_TITLES.get(slot, slot)
+			return "A character needs its %s." % slot
 		for problem in composer.check(look.with_part(slot, &"")).problems:
 			if problem.code in [HllComposer.Code.BLOCKED, HllComposer.Code.MISSING_REQUIREMENT]:
 				return problem.message
@@ -333,7 +333,8 @@ func _slot_row(slot: StringName) -> Control:
 		var button := _option_button(_label_of(part), slot, part.id)
 		flow.add_child(button)
 		row.append(button)
-	_focus_rows.append(row)
+	if not row.is_empty():
+		_focus_rows.append(row)
 	return box
 
 

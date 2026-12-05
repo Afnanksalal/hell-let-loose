@@ -10,7 +10,6 @@ extends RefCounted
 const HOST_BOUND: Array[Dictionary] = [
 	{"side": "net", "name": "_srv_hello", "arity": 4},
 	{"side": "net", "name": "_srv_ready", "arity": 1},
-	{"side": "net", "name": "_srv_look", "arity": 1},
 	{"side": "net", "name": "_srv_request", "arity": 3},
 	{"side": "net", "name": "_srv_repl", "arity": 1},
 ]
@@ -65,25 +64,38 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 	match message_name:
 		"_srv_request":
 			return [
-				rng.pick([PROBE_KIND, HllNetBattle.KIND, &"story_choice", "unknown_kind", &""]),
-				HllFuzz.mutate_variant(rng, {"id": 1, "choice": 0, "t": 0.5}, 0.4),
+				rng.pick(
+					[
+						PROBE_KIND,
+						HllNetBattle.KIND,
+						&"story_choice",
+						HllNet.LOOK_KIND,
+						"unknown_kind",
+						&""
+					]
+				),
+				HllFuzz.mutate_variant(
+					rng, rng.pick([{"id": 1, "choice": 0, "t": 0.5}, _sample_look()]), 0.4
+				),
 				HllFuzz.mutate_variant(rng, rng.int_in(1, 50), 0.5),
 			]
 		"_srv_hello":
 			return [
 				HllFuzz.mutate_variant(rng, "Baby", 0.5),
-				HllFuzz.mutate_variant(rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.5),
+				HllFuzz.mutate_variant(
+					rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.5
+				),
 				HllFuzz.mutate_variant(rng, "0123456789abcdef0123456789abcdef", 0.5),
 				HllFuzz.mutate_variant(rng, HllNet.PROTOCOL_VERSION, 0.5),
 			]
-		"_srv_look":
-			return [HllFuzz.mutate_variant(rng, rng.pick([_sample_look(), {"onesie": 1, "skin": 2}]), 0.4)]
 		"_srv_repl":
 			return [HllFuzz.mutate_variant(rng, {"k": "resync", "e": 1, "domains": ["flags"]}, 0.4)]
 		"_cl_repl":
 			return [HllFuzz.mutate_variant(rng, _replica_sample(rng), 0.4)]
 		"_cl_peers":
-			var peer := {"name": "Kid", "color": 1, "ready": false, "pid": 2, "look": _sample_look()}
+			var peer := {
+				"name": "Kid", "color": 1, "ready": false, "pid": 2, "look": _sample_look()
+			}
 			return [HllFuzz.mutate_variant(rng, {"1": peer, "2": peer}, 0.4)]
 		"_cl_welcome":
 			var welcome := {"ok": true, "reason": "", "pid": 2, "epoch": 5, "resumed": false}

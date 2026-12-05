@@ -20,7 +20,11 @@ func test_the_default_look_has_the_three_required_parts() -> void:
 
 func test_a_look_survives_the_wire_and_is_equal_to_itself() -> void:
 	var look := (
-		HllLook.default_look().with_part(&"headwear", &"hat_dino").with_color(&"skin", 3).with_color(&"hair", 4)
+		HllLook
+		. default_look()
+		. with_part(&"headwear", &"hat_dino")
+		. with_color(&"skin", 3)
+		. with_color(&"hair", 4)
 	)
 	var back := HllLook.parse(look.to_wire())
 	assert_bool(back.ok()).is_true()
@@ -70,13 +74,25 @@ func test_parse_refuses_the_wrong_shape_with_a_reason() -> void:
 		"no parts": {"v": 1, "colors": {"skin": 0, "clothing": 0, "hair": 0}},
 		"no colors": {"v": 1, "parts": {}},
 		"wrong version": {"v": 2, "parts": {}, "colors": {"skin": 0, "clothing": 0, "hair": 0}},
-		"extra field": {"v": 1, "parts": {}, "colors": {"skin": 0, "clothing": 0, "hair": 0}, "x": 1},
+		"extra field":
+		{"v": 1, "parts": {}, "colors": {"skin": 0, "clothing": 0, "hair": 0}, "x": 1},
 		"parts is a list": _wire().merged({"parts": []}, true),
 		"bad part id": _wire({"body": "Bad Id"}),
 		"part id not text": _wire({"body": 5}),
 		"unknown slot": _wire({"tail": "tail_long"}),
-		"too many parts": _wire(
-			{"a": "x", "b": "x", "c": "x", "d": "x", "e": "x", "f": "x", "g": "x", "h": "x", "i": "x"}
+		"too many parts":
+		_wire(
+			{
+				"a": "x",
+				"b": "x",
+				"c": "x",
+				"d": "x",
+				"e": "x",
+				"f": "x",
+				"g": "x",
+				"h": "x",
+				"i": "x"
+			}
 		),
 		"colour is text": _wire({}, {"skin": "red"}),
 		"colour is fractional": _wire({}, {"skin": 1.5}),
@@ -149,8 +165,12 @@ func test_the_old_form_becomes_default_parts_in_those_colours() -> void:
 
 
 func test_old_indices_wrap_as_they_always_did_and_hostile_ones_become_zero() -> void:
-	assert_int(HllLook.from_legacy(11, 6).colors[&"clothing"]).is_equal(11 % HllLookColors.count(&"clothing"))
-	assert_int(HllLook.from_legacy(11, 6).colors[&"skin"]).is_equal(6 % HllLookColors.count(&"skin"))
+	assert_int(HllLook.from_legacy(11, 6).colors[&"clothing"]).is_equal(
+		11 % HllLookColors.count(&"clothing")
+	)
+	assert_int(HllLook.from_legacy(11, 6).colors[&"skin"]).is_equal(
+		6 % HllLookColors.count(&"skin")
+	)
 	assert_int(HllLook.from_legacy(5.0, 2.0).colors[&"clothing"]).is_equal(5)
 	for hostile: Variant in [-1, 16, 99, "red", 2.5, null, NAN, INF, [], {}, true]:
 		var look := HllLook.from_legacy(hostile, hostile)

@@ -63,7 +63,9 @@ func test_check_event_limits_depth_size_and_types() -> void:
 
 
 func _look(clothing: int, skin: int) -> Dictionary:
-	return HllLook.default_look().with_color(&"clothing", clothing).with_color(&"skin", skin).to_wire()
+	return (
+		HllLook.default_look().with_color(&"clothing", clothing).with_color(&"skin", skin).to_wire()
+	)
 
 
 func test_peers_survive_the_wire_and_damaged_lists_are_refused() -> void:
@@ -86,7 +88,10 @@ func test_peers_survive_the_wire_and_damaged_lists_are_refused() -> void:
 		{"1": {"name": "n", "color": 0, "ready": false, "pid": 0, "look": _look(0, 0)}},
 		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "look": _look(0, 0), "extra": 1}},
 		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1}},
-		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "look": {"onesie": 1, "skin": 1}}},
+		{
+			"1":
+			{"name": "n", "color": 0, "ready": false, "pid": 1, "look": {"onesie": 1, "skin": 1}}
+		},
 		{"1": {"name": "n", "color": 0, "ready": false, "pid": 1, "look": _look(99, 0)}},
 		{"1": 5},
 	]

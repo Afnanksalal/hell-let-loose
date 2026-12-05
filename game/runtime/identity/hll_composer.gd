@@ -113,7 +113,9 @@ func check(look: HllLook) -> Checked:
 		var id := StringName(look.parts[key])
 		if not HllPart.SLOTS.has(slot):
 			out.problems.append(
-				_problem(Code.UNKNOWN_SLOT, slot, id, &"", "'%s' is not a place to wear a part." % slot)
+				_problem(
+					Code.UNKNOWN_SLOT, slot, id, &"", "'%s' is not a place to wear a part." % slot
+				)
 			)
 			continue
 		var part := part_of(id)
@@ -136,13 +138,15 @@ func check(look: HllLook) -> Checked:
 	for slot in HllPart.REQUIRED_SLOTS:
 		if not look.parts.has(slot):
 			out.problems.append(
-				_problem(Code.MISSING_SLOT, slot, &"", &"", "A character needs a %s." % slot)
+				_problem(Code.MISSING_SLOT, slot, &"", &"", "A character needs its %s." % slot)
 			)
 	for role in HllLookColors.ROLES:
 		var index := int(look.colors.get(role, 0))
 		if index < 0 or index >= HllLookColors.count(role):
 			out.problems.append(
-				_problem(Code.BAD_COLOR, role, &"", &"", "There is no %s colour %d." % [role, index])
+				_problem(
+					Code.BAD_COLOR, role, &"", &"", "There is no %s colour %d." % [role, index]
+				)
 			)
 	resolved.sort_custom(_by_slot_order)
 	_check_pairs(resolved, out)
@@ -368,7 +372,9 @@ func _plan_of(look: HllLook) -> HllCharacterPlan:
 		layer.slot = part.slot
 		layer.art = source.art
 		layer.z = source.z
-		layer.position = (body.anchor(source.attach) if body != null else Vector2.ZERO) + source.offset
+		layer.position = (
+			(body.anchor(source.attach) if body != null else Vector2.ZERO) + source.offset
+		)
 		layer.scale = source.scale
 		layer.tint = HllLookColors.tint_color(source.tint, look.colors)
 		layer.group = source.group
@@ -527,7 +533,9 @@ func _name(part: HllPart) -> String:
 	)
 
 
-func _problem(code: Code, slot: StringName, id: StringName, other: StringName, text: String) -> Problem:
+func _problem(
+	code: Code, slot: StringName, id: StringName, other: StringName, text: String
+) -> Problem:
 	var out := Problem.new()
 	out.code = code
 	out.slot = slot

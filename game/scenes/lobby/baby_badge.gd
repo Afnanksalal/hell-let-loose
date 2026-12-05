@@ -56,6 +56,9 @@ func _hop() -> void:
 		_hop_tween.kill()
 	_holder.scale = Vector2(1.25, 0.75)
 	_hop_tween = create_tween()
-	_hop_tween.tween_property(_holder, "scale", Vector2.ONE, 0.5).set_trans(
-		Tween.TRANS_ELASTIC
-	).set_ease(Tween.EASE_OUT)
+	(
+		_hop_tween
+		. tween_property(_holder, "scale", Vector2.ONE, 0.5)
+		. set_trans(Tween.TRANS_ELASTIC)
+		. set_ease(Tween.EASE_OUT)
+	)

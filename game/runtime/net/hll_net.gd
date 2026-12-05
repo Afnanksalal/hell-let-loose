@@ -44,6 +44,8 @@ enum LobbyState { OPEN, STARTED }
 const DEFAULT_PORT: int = 24565
 const HOST_ID: int = 1
 const PROTOCOL_VERSION: int = 3
+## The action a player sends to change the look it presents in the lobby.
+const LOOK_KIND: StringName = &"look"
 const MAX_NAME_LENGTH: int = 16
 const MAX_PAYLOAD_KEYS: int = 64
 const HELLO_TIMEOUT: float = 5.0
@@ -120,6 +122,7 @@ func _init() -> void:
 	replication.declare(&"campaign", _check_campaign_meta, _campaign_domain)
 	replication.declare(&"flags", _check_flags, _flags_domain)
 	replication.declare(&"journal", HllNetCodec.check_journal_domain, _journal_domain)
+	router.register(LOOK_KIND, HllActionSpec.with_schema(HllLook.wire_spec()), _on_look_request)
 
 
 func _exit_tree() -> void:
@@ -292,20 +295,6 @@ func set_ready(is_ready: bool) -> void:
 		rpc_id(HOST_ID, "_srv_ready", is_ready)
 
 
-## Presents a new look to the lobby. The host checks it like any other client's, and a
-## refusal arrives as `action_rejected` with kind `look`. Returns false when there is
-## nobody to tell.
-func set_look(look: HllLook) -> bool:
-	local_look = look.to_wire()
-	if mode == Mode.HOST:
-		_change_look(HOST_ID, local_look)
-		return true
-	if mode == Mode.CLIENT and _connected_to_host():
-		rpc_id(HOST_ID, "_srv_look", local_look)
-		return true
-	return false
-
-
 ## Host only: clear every ready flag (the session does this on each phase change).
 func clear_ready() -> void:
 	if mode != Mode.HOST:
@@ -464,6 +453,23 @@ func _sanitize_name(raw: Variant) -> String:
 			clean += ch
 	clean = clean.substr(0, MAX_NAME_LENGTH).strip_edges()
 	return clean if not clean.is_empty() else "Baby"
+
+
+## The `look` action: a player changes the look it presents. The host checks it like the look
+## in a hello and keeps it only while the lobby is open, so a game in progress never changes
+## faces. Returns true, or the reason it was refused.
+func _on_look_request(sender: int, payload: Dictionary) -> Variant:
+	if lobby_state != LobbyState.OPEN:
+		return "The game has already started."
+	var admission := _admit_look(payload)
+	if not admission.ok():
+		return admission.reason
+	var pid := pid_of(sender)
+	if not peers.has(sender) or not roster.set_look(pid, admission.look):
+		return "not in the lobby"
+	peers[sender]["look"] = roster.record(pid)["look"]
+	_broadcast_peers()
+	return true
 
 
 func _admit_look(raw: Variant) -> HllLookGate.Admission:
@@ -793,30 +799,6 @@ func _newcomer_refusal() -> String:
 	if peers.size() >= HllNetCodec.MAX_PEERS:
 		return "The lobby is full."
 	return ""
-
-
-@rpc("any_peer", "call_remote", "reliable")
-func _srv_look(raw_look: Variant) -> void:
-	var sender: int = multiplayer.get_remote_sender_id()
-	if mode != Mode.HOST or not peers.has(sender) or not admit(sender):
-		return
-	_change_look(sender, raw_look)
-
-
-## Host: checks `raw_look` for the peer and, when it is allowed, keeps it and tells everyone.
-## Looks change only while the lobby is open, so a game in progress never changes faces.
-func _change_look(id: int, raw_look: Variant) -> void:
-	if lobby_state != LobbyState.OPEN:
-		_reject(id, "look", "The game has already started.")
-		return
-	var admission := _admit_look(raw_look)
-	if not admission.ok():
-		_reject(id, "look", admission.reason)
-		return
-	var pid := pid_of(id)
-	roster.set_look(pid, admission.look)
-	peers[id]["look"] = roster.record(pid)["look"]
-	_broadcast_peers()
 
 
 @rpc("any_peer", "call_remote", "reliable")

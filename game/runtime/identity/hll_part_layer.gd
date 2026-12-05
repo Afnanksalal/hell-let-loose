@@ -44,7 +44,11 @@ func problems() -> Array[String]:
 		out.append("attach '%s' is not an anchor" % attach)
 	if not _finite(offset) or absf(offset.x) > MAX_OFFSET or absf(offset.y) > MAX_OFFSET:
 		out.append("offset is outside %d pixels" % int(MAX_OFFSET))
-	if not _finite(scale) or minf(scale.x, scale.y) < MIN_SCALE or maxf(scale.x, scale.y) > MAX_SCALE:
+	if (
+		not _finite(scale)
+		or minf(scale.x, scale.y) < MIN_SCALE
+		or maxf(scale.x, scale.y) > MAX_SCALE
+	):
 		out.append("scale is outside %s to %s" % [MIN_SCALE, MAX_SCALE])
 	if not TINTS.has(tint):
 		out.append("tint '%s' is not a colour role" % tint)

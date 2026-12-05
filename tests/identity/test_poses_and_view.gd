@@ -29,8 +29,14 @@ func test_a_pose_starts_and_a_loop_ends_at_rest() -> void:
 		var pose := _pose(id)
 		var start := pose.sample(0.0)
 		var end := pose.sample(pose.duration_sec - 0.0001)
-		assert_float((start["torso"]["offset"] as Vector2).distance_to(end["torso"]["offset"])).is_less(0.05)
-		assert_float((start["head"]["offset"] as Vector2).distance_to(end["head"]["offset"])).is_less(0.05)
+		(
+			assert_float((start["torso"]["offset"] as Vector2).distance_to(end["torso"]["offset"]))
+			. is_less(0.05)
+		)
+		(
+			assert_float((start["head"]["offset"] as Vector2).distance_to(end["head"]["offset"]))
+			. is_less(0.05)
+		)
 
 
 func test_a_loop_repeats_and_a_one_shot_holds_its_last_key() -> void:
@@ -39,8 +45,13 @@ func test_a_loop_repeats_and_a_one_shot_holds_its_last_key() -> void:
 	for t in [0.0, 0.07, 0.2, 0.45]:
 		var now := loop.sample(t)
 		var later := loop.sample(t + loop.duration_sec * 3.0)
-		assert_float((now["torso"]["offset"] as Vector2).distance_to(later["torso"]["offset"])).is_less(0.001)
-		assert_float(float(now["head"]["rotation"])).is_equal_approx(float(later["head"]["rotation"]), 0.001)
+		(
+			assert_float((now["torso"]["offset"] as Vector2).distance_to(later["torso"]["offset"]))
+			. is_less(0.001)
+		)
+		assert_float(float(now["head"]["rotation"])).is_equal_approx(
+			float(later["head"]["rotation"]), 0.001
+		)
 	assert_dict(shot.sample(shot.duration_sec)).is_equal(shot.sample(shot.duration_sec * 9.0))
 	assert_dict(shot.sample(-1.0)).is_equal(shot.sample(0.0))
 
@@ -105,17 +116,26 @@ func test_property_no_pose_pushes_a_layer_out_of_the_canvas_or_off_its_body() ->
 				for layer in plan.layers:
 					var group: Dictionary = sampled[String(layer.group)]
 					var at := layer.position + (group["offset"] as Vector2)
-					assert_float(absf(at.x)).override_failure_message(where).is_less_equal(HALF_CANVAS)
-					assert_float(absf(at.y)).override_failure_message(where).is_less_equal(HALF_CANVAS)
+					assert_float(absf(at.x)).override_failure_message(where).is_less_equal(
+						HALF_CANVAS
+					)
+					assert_float(absf(at.y)).override_failure_message(where).is_less_equal(
+						HALF_CANVAS
+					)
 				var torso := plan.layers[0]
 				var head := plan.layer_for(look.part_id(&"body"), &"baby_head")
 				var apart := (
-					(head.position + (sampled["head"]["offset"] as Vector2))
-					- (torso.position + (sampled["torso"]["offset"] as Vector2))
-				).length()
-				assert_float(apart - head.position.distance_to(torso.position)).override_failure_message(
-					where
-				).is_less_equal(HllPose.MAX_HEAD_REACH + 0.001)
+					(
+						(head.position + (sampled["head"]["offset"] as Vector2))
+						- (torso.position + (sampled["torso"]["offset"] as Vector2))
+					)
+					. length()
+				)
+				(
+					assert_float(apart - head.position.distance_to(torso.position))
+					. override_failure_message(where)
+					. is_less_equal(HllPose.MAX_HEAD_REACH + 0.001)
+				)
 
 
 # --- the view -----------------------------------------------------------------------
@@ -138,7 +158,9 @@ func test_the_view_makes_one_sprite_per_layer_in_plan_order() -> void:
 func test_showing_a_new_look_replaces_the_sprites() -> void:
 	var view := _view()
 	var first := view.layer_count()
-	var built := view.show_look(HllLook.default_look().with_part(&"hair", &"hair_tuft_1").with_color(&"skin", 3))
+	var built := view.show_look(
+		HllLook.default_look().with_part(&"hair", &"hair_tuft_1").with_color(&"skin", 3)
+	)
 	await get_tree().process_frame
 	assert_bool(built.ok()).is_true()
 	assert_int(view.layer_count()).is_equal(first + 1)
@@ -205,7 +227,11 @@ func test_the_view_without_the_pose_data_still_draws_at_rest() -> void:
 
 func test_art_with_no_file_draws_a_placeholder_and_the_rest_still_draws() -> void:
 	var parts := HllIdentityFixture.defaults()
-	parts.append(HllIdentityFixture.part(&"hat_ghost", HllPart.SLOT_HEADWEAR, [], [], [], &"art_that_is_gone"))
+	parts.append(
+		HllIdentityFixture.part(
+			&"hat_ghost", HllPart.SLOT_HEADWEAR, [], [], [], &"art_that_is_gone"
+		)
+	)
 	var composer := HllComposer.new(HllIdentityFixture.registry_of(parts))
 	var view: HllCharacterView = auto_free(HllCharacterView.new(composer))
 	view.auto_advance = false
