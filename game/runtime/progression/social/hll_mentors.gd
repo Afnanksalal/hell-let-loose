@@ -631,10 +631,10 @@ func _make_quest(mentor_id: StringName, day: int, seed_value: int) -> Dictionary
 			code = candidate
 			break
 	seen_quests.append(code)
-	while seen_quests.size() > mini(MAX_SEEN, maxi(total / 2, 1)):
+	while seen_quests.size() > mini(MAX_SEEN, maxi(total >> 1, 1)):
 		seen_quests.pop_front()
 	var goal_id: String = goal_ids[code % goal_ids.size()]
-	var reason := code / goal_ids.size()
+	var reason := floori(float(code) / float(goal_ids.size()))
 	var goal: Dictionary = goals[goal_id]
 	var rewards: Dictionary = data.mentors["quest_rewards"]
 	quest_serial += 1

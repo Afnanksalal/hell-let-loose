@@ -4,230 +4,480 @@
 	"seen_per_situation": 48,
 	"situations": {
 		"keepsake_made": {
-			"args": ["thing"],
+			"args": [
+				"thing"
+			],
 			"templates": [
 				"{thing} appears {where}, {mood}.",
 				"Somebody {mood} found {thing} {where}.",
 				"{where}, {thing} turns up and nobody can explain it, {mood}."
 			],
 			"slots": {
-				"where": ["under the sofa", "inside a boot", "behind the dog", "in a puddle of something"],
-				"mood": ["still warm", "smelling of banana", "slightly sticky", "with great drama"]
+				"where": [
+					"under the sofa",
+					"inside a boot",
+					"behind the dog",
+					"in a puddle of something"
+				],
+				"mood": [
+					"still warm",
+					"smelling of banana",
+					"slightly sticky",
+					"with great drama"
+				]
 			}
 		},
 		"keepsake_restore": {
-			"args": ["thing"],
+			"args": [
+				"thing"
+			],
 			"templates": [
 				"{thing} gives a {sound} and the memory comes flooding back, {extra}.",
 				"You {action} {thing} and remember everything, {extra}.",
 				"{thing} {sound}s. The memory is back, {extra}."
 			],
 			"slots": {
-				"sound": ["squeak", "hiccup", "sneeze", "trumpet"],
-				"action": ["sniff", "hug", "gnaw", "wave"],
-				"extra": ["including the smell", "including the bit with the custard", "with sound effects", "with a very small parade"]
+				"sound": [
+					"squeak",
+					"hiccup",
+					"sneeze",
+					"trumpet"
+				],
+				"action": [
+					"sniff",
+					"hug",
+					"gnaw",
+					"wave"
+				],
+				"extra": [
+					"including the smell",
+					"including the bit with the custard",
+					"with sound effects",
+					"with a very small parade"
+				]
 			}
 		},
 		"keepsake_callback": {
-			"args": ["thing"],
+			"args": [
+				"thing"
+			],
 			"templates": [
 				"{thing} whispers an old scene back to life, {extra}.",
 				"Something clicks. {thing} knows a story and tells it {extra}.",
-				"{thing} wobbles; a lost scene crawls out {extra}."
+				"{thing} wobbles; a lost scene crawls out {extra}.",
+				"A memory pops out of {thing}, {extra}."
 			],
 			"slots": {
-				"extra": ["with jazz hands", "in a silly voice", "but gets the ending wrong first", "while the dog supervises"]
+				"extra": [
+					"with jazz hands",
+					"in a silly voice",
+					"but gets the ending wrong first",
+					"while the dog supervises",
+					"wearing a tiny hat",
+					"and takes a bow"
+				]
 			}
 		},
 		"keepsake_bond": {
-			"args": ["thing", "a", "b"],
+			"args": [
+				"thing",
+				"a",
+				"b"
+			],
 			"templates": [
 				"{a} and {b} hold {thing} and sigh, {mood}.",
 				"{thing} makes {a} and {b} feel {mood}.",
-				"One look at {thing} and {a} and {b} get {mood}."
+				"One look at {thing} and {a} and {b} get {mood}.",
+				"{thing} lands in the hands of {a} and {b}, and everyone gets {mood}."
 			],
 			"slots": {
-				"mood": ["unreasonably sentimental", "teary and sticky", "warm and fuzzy", "a bit gooey"]
+				"mood": [
+					"unreasonably sentimental",
+					"teary and sticky",
+					"warm and fuzzy",
+					"a bit gooey",
+					"very wobbly in the knees",
+					"a bit sniffly"
+				]
 			}
 		},
 		"keepsake_heirloom": {
-			"args": ["thing"],
+			"args": [
+				"thing"
+			],
 			"templates": [
 				"{thing} is {rule}, with a {gift}.",
 				"The family {rule} {thing} and adds a {gift}.",
-				"{thing} moves into the next chapter, {rule}, with a {gift}."
+				"{thing} moves into the next chapter, {rule}, with a {gift}.",
+				"{thing} gets a place of honor: {rule}, with a {gift}."
 			],
 			"slots": {
-				"rule": ["passed down", "handed on with a sniffle", "wrapped in a sock", "tucked into a new pocket"],
-				"gift": ["new stain", "extra bit of mystery", "soft tear", "faint smell of biscuits"]
+				"rule": [
+					"passed down",
+					"handed on with a sniffle",
+					"wrapped in a sock",
+					"tucked into a new pocket",
+					"pinned to the fridge",
+					"kept in the good drawer"
+				],
+				"gift": [
+					"new stain",
+					"extra bit of mystery",
+					"soft tear",
+					"faint smell of biscuits",
+					"pinch of glitter",
+					"grandmotherly pat"
+				]
 			}
 		},
 		"keepsake_spent": {
-			"args": ["thing"],
+			"args": [
+				"thing"
+			],
 			"templates": [
 				"{thing} is {state} and needs a {rest}.",
 				"Nothing left in {thing}: {state}, it wants a {rest}.",
 				"{thing} gives its last {sound} and is {state}."
 			],
 			"slots": {
-				"state": ["completely worn out", "droopy and sleepy", "out of magic", "limp as a noodle"],
-				"rest": ["nap", "cuddle", "good long soak", "stern talking-to"],
-				"sound": ["wheeze", "squeak", "yawn", "sigh"]
+				"state": [
+					"completely worn out",
+					"droopy and sleepy",
+					"out of magic",
+					"limp as a noodle"
+				],
+				"rest": [
+					"nap",
+					"cuddle",
+					"good long soak",
+					"stern talking-to"
+				],
+				"sound": [
+					"wheeze",
+					"squeak",
+					"yawn",
+					"sigh"
+				]
 			}
 		},
 		"refused": {
-			"args": ["reason"],
+			"args": [
+				"reason"
+			],
 			"templates": [
 				"Nope: {reason}. The grown-ups {joke}.",
 				"Not now. {reason}. Meanwhile, {joke}.",
-				"{reason}. The universe {joke}."
+				"{reason}. The universe {joke}.",
+				"{reason}. Please hold, {joke}.",
+				"The answer is no: {reason}. Also, {joke}."
 			],
 			"slots": {
-				"joke": ["are laughing in the kitchen", "shrug and eat a cracker", "send a stern look by pigeon", "have formed a committee"]
+				"joke": [
+					"are laughing in the kitchen",
+					"shrug and eat a cracker",
+					"send a stern look by pigeon",
+					"have formed a committee",
+					"a goose honks somewhere",
+					"the dog files a complaint"
+				]
 			}
 		},
 		"trust_up": {
-			"args": ["a", "b", "cause", "delta"],
+			"args": [
+				"a",
+				"b",
+				"cause",
+				"delta"
+			],
 			"templates": [
 				"{a} and {b} {cause}: trust +{delta}, {mood}.",
 				"{mood}: {a} and {b} {cause} (+{delta} trust).",
-				"+{delta} trust. {a} and {b} {cause}, {mood}."
+				"+{delta} trust. {a} and {b} {cause}, {mood}.",
+				"Heartwarming: {a} and {b} {cause} (+{delta} trust), {mood}."
 			],
 			"slots": {
-				"mood": ["and the dog pretends not to cry", "and a cricket applauds", "and the sofa creaks with pride", "and somebody sneezes happily"]
+				"mood": [
+					"and the dog pretends not to cry",
+					"and a cricket applauds",
+					"and the sofa creaks with pride",
+					"and somebody sneezes happily",
+					"and a spoon claps",
+					"and the wallpaper blushes"
+				]
 			}
 		},
 		"trust_down": {
-			"args": ["a", "b", "cause", "delta"],
+			"args": [
+				"a",
+				"b",
+				"cause",
+				"delta"
+			],
 			"templates": [
 				"{a} and {b} {cause}: trust {delta}, {mood}.",
 				"{mood}: {a} and {b} {cause} ({delta} trust).",
-				"{delta} trust. {a} and {b} {cause}, {mood}."
+				"{delta} trust. {a} and {b} {cause}, {mood}.",
+				"Oops: {a} and {b} {cause} ({delta} trust), {mood}."
 			],
 			"slots": {
-				"mood": ["and a vase gasps", "and a curtain twitches", "and the dog hides under the table", "and a gnome falls over"]
+				"mood": [
+					"and a vase gasps",
+					"and a curtain twitches",
+					"and the dog hides under the table",
+					"and a gnome falls over",
+					"and a clock coughs",
+					"and the cat leaves the room"
+				]
 			}
 		},
 		"gate_open": {
-			"args": ["a", "b", "gate"],
+			"args": [
+				"a",
+				"b",
+				"gate"
+			],
 			"templates": [
 				"{gate} opens for {a} and {b}, {mood}.",
 				"Trust unlocks {gate}: {a} and {b} get {mood}.",
-				"{mood}: {gate} is open for {a} and {b}."
+				"{mood}: {gate} is open for {a} and {b}.",
+				"Good news: {gate} opens for {a} and {b}, {mood}."
 			],
 			"slots": {
-				"mood": ["to a little trumpet fanfare", "with a polite cough", "and the door squeaks approvingly", "with a tiny confetti sneeze"]
+				"mood": [
+					"to a little trumpet fanfare",
+					"with a polite cough",
+					"and the door squeaks approvingly",
+					"with a tiny confetti sneeze",
+					"and a kettle whistles in approval",
+					"with a drumroll made of spoons"
+				]
 			}
 		},
 		"gate_close": {
-			"args": ["a", "b", "gate"],
+			"args": [
+				"a",
+				"b",
+				"gate"
+			],
 			"templates": [
 				"{gate} closes for {a} and {b}, {mood}.",
 				"Trust slips: {gate} shuts on {a} and {b} {mood}.",
-				"{mood}: {gate} is closed to {a} and {b}."
+				"{mood}: {gate} is closed to {a} and {b}.",
+				"Uh-oh: {gate} shuts on {a} and {b}, {mood}."
 			],
 			"slots": {
-				"mood": ["with a sad trombone", "and a small cloud of sulk", "slowly and with eye contact", "like a door with opinions"]
+				"mood": [
+					"with a sad trombone",
+					"and a small cloud of sulk",
+					"slowly and with eye contact",
+					"like a door with opinions",
+					"and the hinges mutter",
+					"with a slow, judgmental creak"
+				]
 			}
 		},
 		"mentor_adopted": {
-			"args": ["mentor", "archetype"],
+			"args": [
+				"mentor",
+				"archetype"
+			],
 			"templates": [
 				"{mentor}, the {archetype}, steps in {entry}.",
 				"{entry}, {mentor} the {archetype} arrives to help.",
-				"Look out: {mentor}, a proper {archetype}, turns up {entry}."
+				"Look out: {mentor}, a proper {archetype}, turns up {entry}.",
+				"{mentor} is now your mentor: a {archetype}, {entry}."
 			],
 			"slots": {
-				"entry": ["carrying a casserole", "with a very squeaky shoe", "riding a laundry basket", "holding a bag of mysterious biscuits"]
+				"entry": [
+					"carrying a casserole",
+					"with a very squeaky shoe",
+					"riding a laundry basket",
+					"holding a bag of mysterious biscuits",
+					"wearing a hat that is also a bowl",
+					"pushing a squeaky trolley"
+				]
 			}
 		},
 		"mentor_taught": {
-			"args": ["mentor", "lesson", "mentee"],
+			"args": [
+				"mentor",
+				"lesson",
+				"mentee"
+			],
 			"templates": [
 				"{mentor} teaches {mentee} {lesson}, {style}.",
 				"{style}, {mentor} shows {mentee} {lesson}.",
-				"{mentee} learns {lesson} from {mentor}, {style}."
+				"{mentee} learns {lesson} from {mentor}, {style}.",
+				"{mentor} drills {mentee} on {lesson}, {style}."
 			],
 			"slots": {
-				"style": ["with lots of pointing", "and a dramatic sigh", "using a banana as a prop", "and one long cough"]
+				"style": [
+					"with lots of pointing",
+					"and a dramatic sigh",
+					"using a banana as a prop",
+					"and one long cough",
+					"and ends with a nap",
+					"while a pigeon takes notes"
+				]
 			}
 		},
 		"mentor_quest": {
-			"args": ["mentor", "goal", "reason"],
+			"args": [
+				"mentor",
+				"goal",
+				"reason"
+			],
 			"templates": [
 				"{mentor} has a task: {goal}, {reason}, {extra}.",
 				"Listen up. {goal}, {reason}, {extra} says {mentor}.",
-				"{mentor} leans in: {goal}, {reason}. {extra}."
+				"{mentor} leans in: {goal}, {reason}. {extra}.",
+				"{mentor} whispers: {goal}, {reason}, {extra}."
 			],
 			"slots": {
-				"extra": ["no questions", "and bring snacks", "it is very important", "do not tell the pigeon"]
+				"extra": [
+					"no questions",
+					"and bring snacks",
+					"it is very important",
+					"do not tell the pigeon",
+					"and burn this note",
+					"and wear a disguise"
+				]
 			}
 		},
 		"mentor_quest_done": {
-			"args": ["mentor"],
+			"args": [
+				"mentor"
+			],
 			"templates": [
 				"{mentor} {reaction}: quest done.",
 				"Quest done! {mentor} {reaction}.",
-				"{mentor} {reaction}, and is secretly proud."
+				"{mentor} {reaction}, and is secretly proud.",
+				"{mentor} {reaction}, and quest done."
 			],
 			"slots": {
-				"reaction": ["sheds one dignified tear", "claps with oven gloves on", "honks a party horn", "does a very slow victory lap"]
+				"reaction": [
+					"sheds one dignified tear",
+					"claps with oven gloves on",
+					"honks a party horn",
+					"does a very slow victory lap",
+					"tells everyone at the shops",
+					"eats a celebration biscuit"
+				]
 			}
 		},
 		"mentor_quest_failed": {
-			"args": ["mentor"],
+			"args": [
+				"mentor"
+			],
 			"templates": [
 				"{mentor} {reaction}: quest expired.",
 				"Quest expired. {mentor} {reaction}.",
-				"{mentor} {reaction} and moves on to another plan."
+				"{mentor} {reaction} and moves on to another plan.",
+				"{mentor} {reaction} over the expired quest."
 			],
 			"slots": {
-				"reaction": ["sighs into a teacup", "mutters about kids these days", "reorganises the spice rack in protest", "takes a long, loud nap"]
+				"reaction": [
+					"sighs into a teacup",
+					"mutters about kids these days",
+					"reorganises the spice rack in protest",
+					"takes a long, loud nap",
+					"writes a very polite complaint",
+					"blames the weather"
+				]
 			}
 		},
 		"mentor_assist": {
-			"args": ["mentor", "help"],
+			"args": [
+				"mentor",
+				"help"
+			],
 			"templates": [
 				"{mentor} bursts in {entry} and {help}.",
 				"{entry}, {mentor} {help}.",
-				"Meanwhile, {mentor} {help}, {entry}."
+				"Meanwhile, {mentor} {help}, {entry}.",
+				"{mentor} {help}: {entry}."
 			],
 			"slots": {
-				"entry": ["swinging a slipper", "on a runaway chair", "with a battle cry about dinner", "in a bathrobe and sunglasses"]
+				"entry": [
+					"swinging a slipper",
+					"on a runaway chair",
+					"with a battle cry about dinner",
+					"in a bathrobe and sunglasses",
+					"to cheers from the sofa",
+					"and nobody asks how"
+				]
 			}
 		},
 		"mentor_fade": {
-			"args": ["mentor"],
+			"args": [
+				"mentor"
+			],
 			"templates": [
 				"{mentor} {slows}, but the stories stay {where}.",
 				"{mentor} {slows}. Their stories stay {where}.",
-				"Slowly, {mentor} {slows}; the memory stays {where}."
+				"Slowly, {mentor} {slows}; the memory stays {where}.",
+				"{mentor} {slows}; the stories stay {where}."
 			],
 			"slots": {
-				"slows": ["naps a little longer", "forgets where the glasses are", "leans on the garden fence more", "waves from the porch instead"],
-				"where": ["on the mantelpiece", "in the biscuit tin", "under the old armchair", "in every squeaky stair"]
+				"slows": [
+					"naps a little longer",
+					"forgets where the glasses are",
+					"leans on the garden fence more",
+					"waves from the porch instead",
+					"hums more than talks",
+					"sits in the sun with a smile"
+				],
+				"where": [
+					"on the mantelpiece",
+					"in the biscuit tin",
+					"under the old armchair",
+					"in every squeaky stair",
+					"in the teapot",
+					"under the doormat"
+				]
 			}
 		},
 		"token_earned": {
-			"args": ["amount", "cause"],
+			"args": [
+				"amount",
+				"cause"
+			],
 			"templates": [
 				"+{amount} story token for {cause}, {mood}.",
 				"{mood}: you {cause}, +{amount} token.",
-				"A story token rolls out: +{amount} for {cause}, {mood}."
+				"A story token rolls out: +{amount} for {cause}, {mood}.",
+				"{mood}: +{amount} token for {cause}."
 			],
 			"slots": {
-				"mood": ["and it jingles rudely", "and it smells of coins", "shiny and slightly sticky", "with a tiny fanfare"]
+				"mood": [
+					"and it jingles rudely",
+					"and it smells of coins",
+					"shiny and slightly sticky",
+					"with a tiny fanfare",
+					"it rattles in your pocket",
+					"it hums a little tune"
+				]
 			}
 		},
 		"token_force": {
-			"args": ["storylet"],
+			"args": [
+				"storylet"
+			],
 			"templates": [
 				"You tug the plot sideways: {storylet} is next, {style}.",
 				"The story clears its throat and starts {storylet}, {style}.",
-				"{storylet} jumps the queue, {style}."
+				"{storylet} jumps the queue, {style}.",
+				"Pulling strings, you pick {storylet}, {style}."
 			],
 			"slots": {
-				"style": ["and nobody argues", "with a cheeky wink", "while the dog shushes everyone", "like a cat leaping onto a table"]
+				"style": [
+					"and nobody argues",
+					"with a cheeky wink",
+					"while the dog shushes everyone",
+					"like a cat leaping onto a table",
+					"and the strings squeak",
+					"while the narrator pretends not to notice"
+				]
 			}
 		},
 		"token_reroll": {
@@ -235,21 +485,39 @@
 			"templates": [
 				"You shake the plot and out falls something else, {style}.",
 				"The story rolls its eyes and tries again, {style}.",
-				"New scene, {style}."
+				"New scene, {style}.",
+				"Scene swapped, {style}."
 			],
 			"slots": {
-				"style": ["like a surprised sneeze", "complete with confetti", "and the old one is hidden under the rug", "which is clearly an upgrade"]
+				"style": [
+					"like a surprised sneeze",
+					"complete with confetti",
+					"and the old one is hidden under the rug",
+					"which is clearly an upgrade",
+					"with a wink and a sneeze",
+					"and a gentle shove"
+				]
 			}
 		},
 		"token_call": {
-			"args": ["mentor"],
+			"args": [
+				"mentor"
+			],
 			"templates": [
 				"You pick up the toy phone and {mentor} answers, {style}.",
 				"A very loud ring: {mentor} picks up, {style}.",
-				"{mentor} hears the call and arrives {style}."
+				"{mentor} hears the call and arrives {style}.",
+				"Ring ring: {mentor} answers {style}."
 			],
 			"slots": {
-				"style": ["with biscuits in one hand", "mid-nap and furious", "wearing two slippers on one foot", "from inside the cupboard"]
+				"style": [
+					"with biscuits in one hand",
+					"mid-nap and furious",
+					"wearing two slippers on one foot",
+					"from inside the cupboard",
+					"with a mouthful of toast",
+					"and a very loud sigh"
+				]
 			}
 		}
 	}

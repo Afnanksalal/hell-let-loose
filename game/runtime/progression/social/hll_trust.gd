@@ -140,7 +140,8 @@ func apply(
 	record["value"] = after
 	record["peak"] = maxi(int(record["peak"]), after)
 	record["last_change_day"] = day
-	_add_reason(record, day, String(cause), real)
+	if real != 0:
+		_add_reason(record, day, String(cause), real)
 	var changes := _update_gates(record)
 	var out := {
 		"key": key,

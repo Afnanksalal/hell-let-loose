@@ -222,7 +222,7 @@ func end_day(day: int) -> void:
 		pending = {}
 	_log.prune(day, int(data.tokens["event_window_days"]))
 	var keep_days := int(data.tokens["event_window_days"]) * 4
-	if earned_keys.size() > int(data.tokens["max_earn_keys"]) / 2:
+	if earned_keys.size() > int(data.tokens["max_earn_keys"]) >> 1:
 		for slot: String in earned_keys.keys():
 			if day - int(earned_keys[slot]) > keep_days and not slot.begins_with("grant|"):
 				earned_keys.erase(slot)
