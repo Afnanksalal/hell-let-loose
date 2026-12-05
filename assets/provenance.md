@@ -144,3 +144,34 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/environments/room_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/room_nursery_day.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/room_nursery_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/sock_monster.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Rewritten in art pass 2, replaces the earlier flat row |
+| `assets/characters/haunted_mobile.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Rewritten in art pass 2, replaces the earlier flat row |
+| `assets/characters/enemies/closet_shadow_attack.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/closet_shadow_defeated.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/closet_shadow_hurt.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/closet_shadow_idle.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/dust_bunny_king_attack.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/dust_bunny_king_defeated.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/dust_bunny_king_hurt.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/dust_bunny_king_idle.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/haunted_mobile_attack.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/haunted_mobile_defeated.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/haunted_mobile_hurt.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/haunted_mobile_idle.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/sock_monster_attack.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/sock_monster_defeated.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/sock_monster_hurt.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/characters/enemies/sock_monster_idle.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/battle_closet.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/battle_hallway.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/battle_nursery.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/fog_strip.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/haunt_wisp.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/heal_heart.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/hit_spark.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/moon_big.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/star_burst.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/status_hyped.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/status_sleepy.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/status_spooked.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| `assets/environments/night/fx/status_sticky.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
