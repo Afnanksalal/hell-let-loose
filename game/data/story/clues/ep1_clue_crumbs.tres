@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllClue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_clue.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ep1_clue_crumbs"
+objective = &"ep1_find_source"
+scope = 0
+title = "A trail of fluff"
+text = "Grey fluff leads from the hallway to the laundry basket, in a very deliberate line."

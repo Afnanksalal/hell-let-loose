@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_sunset_laundry_chat"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}])
+weight = 1.0
+priority = 10
+once = true
+text = "Mom folds laundry beside the crib, counting socks aloud. The count comes out one short. She says it twice, in case the sock is listening."
+choices = Array[Dictionary]([{"label": "Listen closely to the count.", "effects": Array[Dictionary]([]), "journal": Array[Dictionary]([{"op": "discover", "id": &"ep1_clue_laundry"}])}, {"label": "Tuck the stray sock into the blanket.", "effects": Array[Dictionary]([{"quality": &"ep1_hidden", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 6}])}, {"label": "Hand the sock back, innocently.", "effects": Array[Dictionary]([{"quality": &"ep1_gifted", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": -6}])}, {"label": "Ask the dog what you missed this morning.", "effects": Array[Dictionary]([]), "journal": Array[Dictionary]([{"op": "discover", "id": &"ep1_clue_crumbs"}]), "conditions": Array[Dictionary]([{"quality": &"clue_ep1_clue_crumbs", "op": "not_flag"}])}])

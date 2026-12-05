@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_dawn_caught"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}, {"quality": &"bedtime_caught", "op": "flag"}])
+weight = 1.0
+priority = 21
+once = false
+text = "Mom's flashlight finds you at the crib rail at the wrong moment. The night ended before it began. The sock gets the last laugh from under the bed."
+choices = Array[Dictionary]([{"label": "Wail innocently.", "effects": Array[Dictionary]([{"quality": &"ep1_done", "op": "set", "value": true}, {"quality": &"ep1_outcome", "op": "set", "value": &"caught"}, {"quality": &"ep1_aftermath", "op": "set", "value": &"wary"}, {"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": 10}]), "journal": Array[Dictionary]([{"op": "fail", "id": &"ep1_find_source"}])}, {"label": "Show Mom the sock you tracked.", "effects": Array[Dictionary]([{"quality": &"ep1_done", "op": "set", "value": true}, {"quality": &"ep1_outcome", "op": "set", "value": &"caught"}, {"quality": &"ep1_aftermath", "op": "set", "value": &"wary"}, {"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": 4}]), "journal": Array[Dictionary]([{"op": "complete", "id": &"ep1_find_source"}]), "conditions": Array[Dictionary]([{"quality": &"ep1_trail", "op": "flag"}])}])

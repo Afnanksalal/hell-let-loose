@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_day_sock_trail_alone"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"@day", "op": ">=", "value": 1}, {"quality": &"ep1_started", "op": "not_flag"}])
+weight = 0.0
+priority = -100
+once = true
+text = "A single mismatched sock lies in the hallway, still warm. A trail of fluff leads toward the laundry basket. Biscuit is nowhere to be found, so the investigation is yours alone."
+choices = Array[Dictionary]([{"label": "Follow the fluff trail alone.", "effects": Array[Dictionary]([{"quality": &"ep1_started", "op": "set", "value": true}, {"quality": &"ep1_trail", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 4}]), "journal": Array[Dictionary]([{"op": "open", "id": &"ep1_find_source"}, {"op": "discover", "id": &"ep1_clue_crumbs"}])}, {"label": "Ignore it and nap.", "effects": Array[Dictionary]([{"quality": &"ep1_started", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": -2}]), "journal": Array[Dictionary]([{"op": "open", "id": &"ep1_find_source"}])}])

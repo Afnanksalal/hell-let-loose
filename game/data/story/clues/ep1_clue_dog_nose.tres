@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllClue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_clue.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ep1_clue_dog_nose"
+objective = &"ep1_find_source"
+scope = 1
+title = "Biscuit's nose"
+text = "Biscuit sniffed the sock and then looked at the ceiling. That means the sock came from something that crawls."

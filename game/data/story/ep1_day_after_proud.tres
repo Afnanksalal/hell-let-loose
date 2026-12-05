@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_day_after_proud"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"ep1_done", "op": "flag"}, {"quality": &"ep1_aftermath", "op": "==", "value": &"proud"}])
+weight = 1.0
+priority = 10
+once = true
+text = "Mom leaves a flashlight on the crib rail with a note: for the sock inspector. Biscuit wags with the confidence of a dog with no plan."
+choices = Array[Dictionary]([{"label": "Accept the badge with dignity.", "effects": Array[Dictionary]([{"quality": &"has_flashlight", "op": "set", "value": true}])}])
