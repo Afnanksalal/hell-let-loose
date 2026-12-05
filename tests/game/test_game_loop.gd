@@ -20,29 +20,67 @@ func _until(condition: Callable, seconds: float = 20.0) -> bool:
 	return false
 
 
-## Answers every storylet of the current phase with its first choice.
-func _answer_stories(game: HllGame) -> void:
+## Answers every storylet of the current phase with its first choice, or with its last one.
+func _answer_stories(game: HllGame, last: bool = false) -> void:
 	for i in 6:
 		await get_tree().process_frame
 		if game.current_story == null:
 			return
-		game.choose(0)
+		game.choose((game._offer["choices"] as Array).size() - 1 if last else 0)
 
 
 func _in_phase(game: HllGame, phase: Phase.Id, seconds: float = 20.0) -> bool:
 	return await _until(func() -> bool: return game.phase == phase, seconds)
 
 
-func _play_day_and_bedtime(game: HllGame, set_up: Callable) -> void:
+## Moves the baby on screen and in the household. The household only believes a walk, so
+## the test puts the baby there the way the host would.
+func _put(game: HllGame, pos: Vector2) -> void:
+	game.household.baby.position = pos
+	game.home.host.place(game.home.actor, pos)
+
+
+## `set_up` changes the campaign the way a story choice would; the household takes it in.
+func _play_day_and_bedtime(game: HllGame, set_up: Callable, last: bool = false) -> void:
 	assert_bool(await _until(func() -> bool: return game.household != null)).is_true()
-	await _answer_stories(game)
+	await _answer_stories(game, last)
 	set_up.call(game.campaign)
+	game.home.adopt_story()
 	game.household.time_left = 0.0
 	assert_bool(await _in_phase(game, Phase.Id.BEDTIME)).is_true()
 	await _answer_stories(game)
-	await get_tree().physics_frame
-	game.household.baby.position = Vector2(2850, 330)
+	await _sneak_out(game)
 	assert_bool(await _in_phase(game, Phase.Id.NIGHT)).is_true()
+
+
+## Climbs out of the crib (one step a household second) and reaches the front door.
+func _sneak_out(game: HllGame) -> void:
+	assert_bool(
+		await _until(
+			func() -> bool: return game.household.process_mode != Node.PROCESS_MODE_DISABLED
+		)
+	).is_true()
+	for i in HllHouseholdTuning.load_default().climb_steps:
+		game.home.advance(1.0)
+		game.home.host.act(game.home.actor, {"id": "climb_%d" % i, "verb": "climb", "at": "crib"})
+	assert_bool(game.home.host.snapshot(game.home.actor)["stage"] >= HllEscape.Stage.FLOOR).is_true()
+	_put(game, HllHouseLayout.FRONT_DOOR)
+
+
+## Answers the dawn's stories, then walks back to the crib so the morning can end.
+func _come_home(game: HllGame) -> void:
+	await _answer_stories(game)
+	assert_bool(await _until(_at_dawn.bind(game))).is_true()
+	_put(game, game.household.position_of(&"crib"))
+	assert_bool(game.household.interact_with(&"crib")).is_true()
+
+
+func _at_dawn(game: HllGame) -> bool:
+	return (
+		game.household != null
+		and game.household.mode == HllHousehold.Mode.DAWN
+		and game.household.process_mode != Node.PROCESS_MODE_DISABLED
+	)
 
 
 ## Waits for `who`'s move menu in the battle, then picks card `index`.
@@ -81,14 +119,14 @@ func test_vase_day_and_dog_day_give_different_nights() -> void:
 	await get_tree().process_frame
 	var dog := _game()
 	dog.start_solo(false, 11)
-	await _play_day_and_bedtime(
-		dog,
-		func(c: CampaignState) -> void:
-			c.set_q(&"dog_friend", true)
-			c.set_q(&"vase_broken", false)
-			c.set_q(&"cookies_eaten", 2)
-			c.set_q(&"suspicion", 0.0)
-	)
+	# A household cannot mend a vase, so this day must leave it standing: the day's story
+	# is answered with its last (careful) choice.
+	var dog_day := func(c: CampaignState) -> void:
+		c.set_q(&"dog_friend", true)
+		c.set_q(&"cookies_eaten", 2)
+		c.set_q(&"suspicion", 0.0)
+	await _play_day_and_bedtime(dog, dog_day, true)
+	assert_bool(dog.campaign.has_flag(&"vase_broken")).is_false()
 	var dog_night := await _night_story_id(dog)
 	assert_str(str(vase_night)).is_not_equal(str(dog_night))
 
@@ -104,7 +142,7 @@ func test_full_solo_loop_reaches_day_two_and_saves() -> void:
 	await _pick(game, "Ana", 2)
 	await _pick(game, "Bo", 2)
 	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
-	await _answer_stories(game)
+	await _come_home(game)
 	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
 	assert_str(game.last_summary["night"]).is_equal("won")
 	assert_int(game.campaign.day_index).is_equal(1)
@@ -129,6 +167,10 @@ func test_getting_caught_at_bedtime_skips_the_night() -> void:
 	game.household.escaped.emit(false)
 	assert_bool(await _in_phase(game, Phase.Id.MORNING)).is_true()
 	assert_bool(game.campaign.has_flag(&"bedtime_caught")).is_true()
+	# Nobody left the crib, so the dawn is over as soon as it starts.
+	await _answer_stories(game)
+	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
+	assert_str(game.last_summary["night"]).is_equal("none")
 
 
 func test_a_lost_night_is_written_and_the_game_goes_on() -> void:
@@ -143,7 +185,7 @@ func test_a_lost_night_is_written_and_the_game_goes_on() -> void:
 	assert_bool(game.campaign.has_flag(&"night_lost")).is_true()
 	assert_bool(game.campaign.has_flag(&"night_won")).is_false()
 	assert_str(String(engine.outcome)).is_equal("lost")
-	await _answer_stories(game)
+	await _come_home(game)
 	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
 	assert_str(game.last_summary["night"]).is_equal("lost")
 	assert_int(game.campaign.day_index).is_equal(1)
@@ -177,7 +219,7 @@ func test_a_downed_baby_is_woken_with_a_bottle_and_the_item_is_saved() -> void:
 	await _pick(game, "Bo", 2)
 	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
 	assert_bool(game.campaign.has_flag(&"night_won")).is_true()
-	await _answer_stories(game)
+	await _come_home(game)
 	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
 	var saved := HllSave.load_game()
 	assert_str(saved["items"]["items"][String(bottle)]["place"]).is_equal("gone")
