@@ -175,7 +175,10 @@ func validate() -> Array[String]:
 				if not has(target_kind, target_id):
 					var source := _where(kind, id, "")
 					out.append(
-						"%s: %s refers to unknown %s '%s'" % [source, ref.get("field", ""), target_kind, target_id]
+						(
+							"%s: %s refers to unknown %s '%s'"
+							% [source, ref.get("field", ""), target_kind, target_id]
+						)
 					)
 	var unique: Array[String] = []
 	out.sort()
@@ -209,12 +212,14 @@ func source_texts() -> Dictionary:
 	return out
 
 
-## Compares the base-language catalogue with the content: keys the content needs and
+## Compares the base-language catalogue with the content (and `extra_texts`, strings the
+## game shows that no Resource holds): keys the content needs and
 ## the catalogue lacks, keys the catalogue keeps for content that is gone, and texts
 ## that no longer match the Resource they were taken from. Sorted.
-func check_locale(locale: HllLocale) -> Array[String]:
+func check_locale(locale: HllLocale, extra_texts: Dictionary = {}) -> Array[String]:
 	var out: Array[String] = []
 	var source := source_texts()
+	source.merge(extra_texts)
 	for key: String in source:
 		if not locale.has(key):
 			out.append("%s: missing from %s" % [key, locale.language])

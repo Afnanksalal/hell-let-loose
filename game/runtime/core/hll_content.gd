@@ -7,11 +7,26 @@ const KIND_MOVE: StringName = &"move"
 const KIND_STATUS: StringName = &"status"
 const KIND_ENEMY: StringName = &"enemy"
 const KIND_STORYLET: StringName = &"storylet"
+const KIND_COMBO: StringName = &"combo"
 
 const MOVE_DIR: String = "res://game/data/moves"
 const STATUS_DIR: String = "res://game/data/moves/statuses"
 const ENEMY_DIR: String = "res://game/data/moves/enemies"
 const STORY_DIR: String = "res://game/data/story"
+const COMBO_DIR: String = "res://game/data/moves/combos"
+
+## Texts the game shows that no authored Resource holds: key -> source text. They
+## are part of the base-language catalogue and checked with it. Intent labels take
+## the move, target and enemy names as arguments, in this order.
+const UI_TEXTS: Dictionary = {
+	"battle.intent.attack": "%s on %s",
+	"battle.intent.self": "%s on itself",
+	"battle.intent.surge": "%s: hits everyone. A team combo staggers it.",
+	"battle.intent.staggered": "%s is staggered",
+}
+
+static var _shared: HllRegistry = null
+static var _locale: HllLocale = null
 
 
 ## Reads every authored Resource. Call `validate` on the result before trusting it.
@@ -21,7 +36,16 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_STATUS, STATUS_DIR)
 	registry.scan_dir(KIND_ENEMY, ENEMY_DIR)
 	registry.scan_dir(KIND_STORYLET, STORY_DIR)
+	registry.scan_dir(KIND_COMBO, COMBO_DIR)
 	return registry
+
+
+## The registry the running game reads, loaded once. Tests that need their own
+## content build one with `load_all` or `declare`.
+static func shared() -> HllRegistry:
+	if _shared == null:
+		_shared = load_all()
+	return _shared
 
 
 ## An empty registry with the game's kinds declared.
@@ -31,26 +55,44 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_STATUS, &"HllStatus", Callable(), _status_texts)
 	registry.declare(KIND_ENEMY, &"HllEnemy", _enemy_refs, _enemy_texts)
 	registry.declare(KIND_STORYLET, &"HllStorylet", _storylet_refs, _storylet_texts)
+	registry.declare(KIND_COMBO, &"HllCombo", _combo_refs, _combo_texts)
 	return registry
 
 
-## The problems of the shipped content and of its base-language catalogue.
-## Empty when everything is consistent.
-static func check() -> Array[String]:
-	var registry := load_all()
+## The base-language catalogue, loaded once. A catalogue that cannot be read gives an
+## empty one, so every lookup falls back to the text the caller passes.
+static func locale() -> HllLocale:
+	if _locale == null:
+		var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
+		_locale = loaded.locale if loaded.ok() else HllLocale.new()
+	return _locale
+
+
+## The text of a `UI_TEXTS` key in the current language.
+static func ui_text(key: String) -> String:
+	return locale().text(key, String(UI_TEXTS.get(key, key)))
+
+
+## The problems of the shipped content (or of `registry`) and of the base-language
+## catalogue. Empty when everything is consistent.
+static func check(registry: HllRegistry = null) -> Array[String]:
+	if registry == null:
+		registry = load_all()
 	var problems := registry.validate()
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
 		return problems
-	problems.append_array(registry.check_locale(loaded.locale))
+	problems.append_array(registry.check_locale(loaded.locale, UI_TEXTS))
 	return problems
 
 
 ## The base-language catalogue the content calls for, as JSON text.
 static func base_catalogue_json(registry: HllRegistry) -> String:
 	var locale := HllLocale.new()
-	locale.set_strings(HllLocale.BASE_LANGUAGE, registry.source_texts())
+	var strings := registry.source_texts()
+	strings.merge(UI_TEXTS)
+	locale.set_strings(HllLocale.BASE_LANGUAGE, strings)
 	return locale.to_json()
 
 
@@ -84,7 +126,7 @@ static func _enemy_refs(resource: Resource) -> Array[Dictionary]:
 
 static func _enemy_texts(resource: Resource) -> Dictionary:
 	var enemy := resource as HllEnemy
-	return {"name": enemy.display_name, "flavor": enemy.flavor}
+	return {"name": enemy.display_name, "flavor": enemy.flavor, "surge_name": enemy.surge_name}
 
 
 static func _storylet_refs(resource: Resource) -> Array[Dictionary]:
@@ -103,3 +145,19 @@ static func _storylet_texts(resource: Resource) -> Dictionary:
 	for i in storylet.choices.size():
 		out["choice_%d_label" % i] = String(storylet.choices[i].get("label", ""))
 	return out
+
+
+static func _combo_refs(resource: Resource) -> Array[Dictionary]:
+	var combo := resource as HllCombo
+	var out: Array[Dictionary] = [
+		{"kind": KIND_MOVE, "id": combo.move_a, "field": "move_a"},
+		{"kind": KIND_MOVE, "id": combo.move_b, "field": "move_b"},
+	]
+	if combo.status_id != &"":
+		out.append({"kind": KIND_STATUS, "id": combo.status_id, "field": "status_id"})
+	return out
+
+
+static func _combo_texts(resource: Resource) -> Dictionary:
+	var combo := resource as HllCombo
+	return {"name": combo.display_name, "flavor": combo.flavor}

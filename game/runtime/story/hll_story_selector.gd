@@ -10,17 +10,21 @@ const JOURNAL_CHOICE := &"choice"
 var storylets: Array[HllStorylet] = []
 
 
-static func load_dir(path: String) -> HllStorySelector:
+## Builds the selector from every storylet of a registry, in id order, so the
+## result does not depend on file order.
+static func from_registry(registry: HllRegistry) -> HllStorySelector:
 	var selector := HllStorySelector.new()
-	for file: String in DirAccess.get_files_at(path):
-		# Exported projects list resources as `name.tres.remap`.
-		var clean := file.trim_suffix(".remap")
-		if not clean.ends_with(".tres"):
-			continue
-		var res := load(path.path_join(clean))
-		if res is HllStorylet:
-			selector.add(res)
+	for id in registry.ids(HllContent.KIND_STORYLET):
+		selector.add(registry.get_resource(HllContent.KIND_STORYLET, id) as HllStorylet)
 	return selector
+
+
+## Reads the storylets of one folder through a registry. Content problems are
+## not hidden: `HllContent.check` reports them (the smoke test fails on them).
+static func load_dir(path: String) -> HllStorySelector:
+	var registry := HllContent.declare()
+	registry.scan_dir(HllContent.KIND_STORYLET, path)
+	return from_registry(registry)
 
 
 func add(storylet: HllStorylet) -> void:
