@@ -40,3 +40,33 @@ Owner direction recorded 2026-12-06. This resolves D088 and D089 and starts wave
 - **Comedy:** humor stays playful and kid-safe in tone, with gross-out and slapstick allowed. No real brands or real people.
 - **Data:** all content is data loaded through `HllRegistry` with localization keys. A smoke test validates it.
 - **Testing:** every system is deterministic from seed and state, the host validates every request, and every system has seeded property tests.
+
+## Progressive engine (owner direction, 2026-12-06)
+
+The game grows like a sandbox. Play unlocks new systems, places, recipes and threats. Content is built from parts by seeded generators, so two campaigns and two days never play the same.
+
+- **Discovery tree:** verbs, rooms, neighborhood areas, crafting recipes, fight types and bosses unlock from what the party did. No unlock comes from day count alone.
+- **Generators over lists:** days, events, dialog lines, items, enemies and boss variants are built from parts by seeded grammars and recipes. Authored pieces are seeds, not the whole pool.
+- **Novelty budget:** a per-save history scores how fresh each pick is. Generators prefer unseen combinations. A test measures that 100 seeded days have no repeated day plan or line.
+- **Escalation:** the world reacts to the party's history. Neighbors remember, threats adapt to favorite tactics, and the house changes over generations.
+
+## Wave 5 split (replaces the four-row table above)
+
+| ID | Area | Owns |
+| --- | --- | --- |
+| W1 | Fight sequence framework and 6+ minigame types | `game/runtime/battle/sequences/`, `tests/battle/sequences/` |
+| W2 | Bosses and enemy generator | `game/data/bosses/`, `game/runtime/battle/bosses/`, `tests/battle/bosses/` |
+| W3 | Daily activity to body states and skills | `game/runtime/household/effects/`, `game/data/effects/`, `tests/effects/` |
+| W4 | Item generator: gear, skills, cosmetics, crafting | `game/runtime/items/`, `game/data/items/`, `tests/items/` |
+| W5 | Life stages, dynamic pacing, generation handoff, fading adults | `game/runtime/progression/stages/`, `game/data/aging/`, `tests/progression/stages/` |
+| W6 | Keepsakes, mentors, trust, story tokens | `game/runtime/progression/social/`, `game/data/social/`, `tests/progression/social/` |
+| W7 | Action-driven endings and reputation | `game/runtime/story/endings/`, `game/data/story/endings/`, `tests/story/endings/` |
+| W8 | Variety engine: novelty history, dialog and narration grammar | `game/runtime/variety/`, `game/data/lines/`, `tests/variety/` |
+| W9 | World and day generator, discovery tree, world memory | `game/runtime/world/`, `game/data/world/`, `tests/world/` |
+
+### Shared interfaces (fixed before work starts)
+
+- **`HllFightSequence`** (W1) exposes `id`, `setup(seed, difficulty, party)`, `input(event)` and `finish() -> {score: 0..1, events}`. Bosses (W2) pick sequences by id.
+- **`HllNovelty`** (W8) exposes `score(kind, key) -> float` and `mark(kind, key)`. The novelty history is saved in a campaign section `variety`. Every generator calls it.
+- **`HllUnlocks`** (W9) exposes `is_unlocked(id)` and `grant(id, cause)`. The unlock list is saved in a campaign section `world`. Other workers gate content by unlock id.
+- **Save sections:** each worker adds one campaign section. The integrator makes one version bump.
