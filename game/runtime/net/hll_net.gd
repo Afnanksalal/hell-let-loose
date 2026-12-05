@@ -47,6 +47,7 @@ const PROTOCOL_VERSION: int = 2
 const MAX_NAME_LENGTH: int = 16
 const MAX_PAYLOAD_KEYS: int = 64
 const HELLO_TIMEOUT: float = 5.0
+const REFUSAL_LINGER_SEC: float = 0.3
 ## How long a disconnected player keeps its slot once the game has started.
 const RECONNECT_GRACE_MSEC: int = 90000
 ## Token bucket for every client RPC: a burst of 30, then 15 per second.
@@ -83,6 +84,8 @@ var phase_provider: Callable = Callable()
 ## When set, a client writes a checkpoint here as soon as the host is lost.
 var checkpoint_path: String = ""
 var reconnect_grace_msec: int = RECONNECT_GRACE_MSEC
+## The protocol version this peer speaks. Only tests change it.
+var protocol_version: int = PROTOCOL_VERSION
 var roster: HllRoster = HllRoster.new()
 var router: HllActionRouter = HllActionRouter.new()
 var replication: HllNetReplication = HllNetReplication.new()
@@ -713,7 +716,7 @@ func _on_peer_disconnected(id: int) -> void:
 
 func _on_connected_to_server() -> void:
 	connected.emit()
-	rpc_id(HOST_ID, "_srv_hello", local_name, local_look, _token, PROTOCOL_VERSION)
+	rpc_id(HOST_ID, "_srv_hello", local_name, local_look, _token, protocol_version)
 
 
 func _on_connection_failed() -> void:
@@ -799,7 +802,8 @@ func _srv_request(kind: Variant, payload: Variant, request_id: Variant) -> void:
 	var id: int = int(request_id) if HllNetCodec.is_whole(request_id) else 0
 	var kind_name := HllNetCodec.kind_text(kind)
 	if not admit(sender):
-		_send_ack(sender, id, {"ok": false, "kind": kind_name, "reason": "rate limited"})
+		if rate.refused(sender) < KICK_AFTER_REFUSALS:
+			_send_ack(sender, id, {"ok": false, "kind": kind_name, "reason": "rate limited"})
 	elif id <= 0:
 		_reject(sender, kind_name, "malformed request")
 	else:
@@ -829,7 +833,8 @@ func _send_welcome(peer_id: int, pid: int, token: String, resumed: bool) -> void
 
 func _refuse_join(peer_id: int, reason: String) -> void:
 	rpc_id(peer_id, "_cl_welcome", {"ok": false, "reason": reason})
-	multiplayer.multiplayer_peer.disconnect_peer(peer_id)
+	# The refusal must reach the client before the connection closes.
+	get_tree().create_timer(REFUSAL_LINGER_SEC).timeout.connect(_kick_if_silent.bind(peer_id))
 
 
 # ---------------------------------------------------------------- RPCs to clients
