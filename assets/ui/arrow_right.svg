@@ -1,3 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="112" height="112" viewBox="0 0 112 112" stroke-linejoin="round" stroke-linecap="round">
-<g transform="translate(56 56) rotate(0)"><path d="M-32 -20 H2 V-42 L42 0 L2 42 V20 H-32Z" fill="none" stroke="#ff5d8f" stroke-width="6" opacity="0.55"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
+<path d="M108 64L64 108L64 84L24 84L24 44L64 44L64 20Z" fill="#1d1330" stroke="#1d1330" stroke-width="18" stroke-linejoin="round" opacity="0.9"/>
+<path d="M108 64L64 108L64 84L24 84L24 44L64 44L64 20Z" fill="#2e2266" stroke="#2e2266" stroke-width="8" stroke-linejoin="round"/>
+<path d="M99.2 64L64 99.2L64 80L32 80L32 48L64 48L64 28.8Z" fill="#ff5d8f" opacity="0.28" stroke="#ff5d8f" stroke-opacity="0.28" stroke-width="8" stroke-linejoin="round"/>
+<path d="M108 64L64 108L64 84L24 84L24 44L64 44L64 20Z" fill="none" stroke="#ff5d8f" stroke-width="4" opacity="0.95" stroke-linejoin="round"/>
+<path d="M108 64L64 108L64 84L24 84L24 44L64 44L64 20Z" fill="none" stroke="#ff5d8f" stroke-width="6" opacity="0.35" stroke-linejoin="round" transform="translate(64 64) scale(0.9) translate(-64 -64)"/>
+<ellipse cx="38" cy="52" rx="8" ry="4" fill="#fff" opacity="0.35" transform="rotate(-35 38 52)"/>
 </svg>
