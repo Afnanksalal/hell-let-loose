@@ -12,7 +12,6 @@ const HOST_BOUND: Array[Dictionary] = [
 	{"side": "net", "name": "_srv_ready", "arity": 1},
 	{"side": "net", "name": "_srv_request", "arity": 3},
 	{"side": "net", "name": "_srv_repl", "arity": 1},
-	{"side": "session", "name": "_srv_score", "arity": 3},
 ]
 
 ## RPCs the host sends and clients parse.
@@ -23,8 +22,6 @@ const CLIENT_BOUND: Array[Dictionary] = [
 	{"side": "net", "name": "_cl_event", "arity": 2},
 	{"side": "net", "name": "_cl_ack", "arity": 1},
 	{"side": "session", "name": "_cl_phase", "arity": 2},
-	{"side": "session", "name": "_cl_turn_resolved", "arity": 2},
-	{"side": "session", "name": "_cl_score_rejected", "arity": 2},
 ]
 
 ## Action kind the harness registers on the host to prove requests still get through.
@@ -67,7 +64,7 @@ static func _shaped(rng: HllTestRng, message_name: String) -> Array:
 	match message_name:
 		"_srv_request":
 			return [
-				rng.pick([PROBE_KIND, &"battle_move", &"story_choice", "unknown_kind", &""]),
+				rng.pick([PROBE_KIND, HllNetBattle.KIND, &"story_choice", "unknown_kind", &""]),
 				HllFuzz.mutate_variant(rng, {"id": 1, "choice": 0, "t": 0.5}, 0.4),
 				HllFuzz.mutate_variant(rng, rng.int_in(1, 50), 0.5),
 			]

@@ -129,7 +129,6 @@ func is_authority() -> bool:
 
 func _process(delta: float) -> void:
 	_flush_decay(delta)
-	_auto_pick_for_gone_owner()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -281,7 +280,6 @@ func _begin_coop() -> void:
 		HllLoopRules.learn_party(memory, campaign, party)
 		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
 		items = HllBattleItems.new_ledger()
-		Session.score_modifier = _cheer_scores
 
 
 # --- starting a solo game ------------------------------------------------------
@@ -422,7 +420,6 @@ func _reset_world() -> void:
 	close_pause()
 	_epoch += 1
 	_solo.interrupt(&"abandoned")
-	Session.score_modifier = Callable()
 	_free_scene()
 	for node: Node in [title, _lobby]:
 		if is_instance_valid(node):
@@ -665,7 +662,7 @@ func _start_battle(enemy: StringName) -> void:
 		var squad := HllLoopRules.party_coop(Net.peers)
 		party = squad["party"]
 		owners = squad["owners"]
-		options.merge({"net": Net, "session": Session, "owners": owners})
+		options.merge({"net": Net, "owners": owners, "cheer": _cheer_scores})
 	if is_authority():
 		var ids: Array[StringName] = []
 		for member: Dictionary in party:
@@ -840,16 +837,14 @@ func _on_decay_request(sender: int, payload: Dictionary) -> bool:
 # --- co-op helpers and dropped players ------------------------------------------
 
 
-## Host: helpers (peers without a baby) lift every front-line score a little.
-func _cheer_scores(scores: Dictionary, perfect: Dictionary) -> void:
-	var helpers: Array = []
-	for id: Variant in scores:
-		if not owners.values().has(id):
-			helpers.append(id)
-	var bonus := HllLoopRules.apply_cheer(scores, perfect, helpers)
+## Host: helpers (players without a baby) lift a front-line accuracy a little. `perfect`
+## maps each cheering helper to its share of perfect notes this round (see HllNetBattle).
+func _cheer_scores(accuracy: float, perfect: Dictionary) -> float:
+	var scores := {&"fighter": accuracy}
+	var bonus := HllLoopRules.apply_cheer(scores, perfect, perfect.keys())
 	if bonus > 0.0:
 		Net.broadcast_event(&"cheer", {"bonus": bonus})
-
+	return scores[&"fighter"]
 
 func _show_cheer(bonus: float) -> void:
 	var note := HllUi.label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
@@ -860,11 +855,3 @@ func _show_cheer(bonus: float) -> void:
 	tween.tween_interval(0.9)
 	tween.tween_property(note, "modulate:a", 0.0, 0.4)
 	tween.tween_callback(note.queue_free)
-
-
-## Host: the battle waits 40 seconds for a baby's owner. When that player has left,
-## pick for them at once (the battle's own auto-pick, called early).
-func _auto_pick_for_gone_owner() -> void:
-	if battle == null or not coop or not Net.is_host() or not battle.coop:
-		return
-	battle.auto_pick_for_absent_owner(Net.peers.keys())

@@ -9,13 +9,6 @@ func _rig(client_count: int) -> HllTestRig:
 	return rig
 
 
-func _good_log(count: int, weight: float = 1.0) -> Array:
-	var entries: Array = []
-	for i in count:
-		entries.append({"t": 0.5 * i, "w": weight})
-	return entries
-
-
 func after_test() -> void:
 	for child in get_children():
 		if child is HllTestRig:
@@ -109,59 +102,6 @@ func test_phase_advances_when_everyone_is_ready() -> void:
 		rig.host_session.advance()
 	assert_int(rig.host_session.phase).is_equal(Phase.Id.DAY)
 	assert_bool(await rig.wait_until(func() -> bool: return client.state.day_index == 1)).is_true()
-
-
-func test_validate_score_rules() -> void:
-	assert_str(HllSession.validate_score(4, 1.0, _good_log(4))).is_empty()
-	assert_str(HllSession.validate_score(4, 0.5, _good_log(4, 0.5))).is_empty()
-	assert_str(HllSession.validate_score(4, 1.0, _good_log(3))).contains("length")
-	assert_str(HllSession.validate_score(4, 0.5, _good_log(4))).contains("match")
-	assert_str(HllSession.validate_score(4, 1.0, _good_log(4, 0.97))).is_empty()
-	assert_str(HllSession.validate_score(4, 1.5, _good_log(4))).contains("range")
-	assert_str(HllSession.validate_score(4, "1.0", _good_log(4))).contains("number")
-	var negative := _good_log(4)
-	negative[0]["t"] = -0.1
-	assert_str(HllSession.validate_score(4, 1.0, negative)).contains("negative")
-	var unordered := _good_log(4)
-	unordered[2]["t"] = 0.1
-	assert_str(HllSession.validate_score(4, 1.0, unordered)).contains("increase")
-	var junk: Array = [1, 2, 3, 4]
-	assert_str(HllSession.validate_score(4, 1.0, junk)).contains("malformed")
-	assert_str(HllSession.validate_score(0, 0.0, [])).is_empty()
-
-
-func test_scores_are_checked_and_dropped_client_auto_scores() -> void:
-	var rig := _rig(2)
-	assert_bool(await rig.connect_all()).is_true()
-	var session: HllSession = rig.host_session
-	var rejected: Array = []
-	var resolved: Array = []
-	session.score_rejected.connect(
-		func(_t: int, _p: int, reason: String) -> void: rejected.append(reason)
-	)
-	session.turn_resolved.connect(
-		func(_t: int, scores: Dictionary) -> void: resolved.append(scores)
-	)
-	assert_bool(session.begin_turn(7, 4)).is_true()
-	assert_bool(session.begin_turn(7, 4)).is_false()
-	var cheater: HllSession = rig.client_sessions[0]
-	var cheater_id: int = rig.client_nets[0].local_id()
-	var dropper_id: int = rig.client_nets[1].local_id()
-	# Wrong length: refused, and the cheater may still send an honest log afterwards.
-	cheater.submit_score(7, 1.0, _good_log(9))
-	assert_bool(await rig.wait_until(func() -> bool: return rejected.size() == 1)).is_true()
-	cheater.submit_score(7, 0.5, _good_log(4, 0.5))
-	rig.host_session.submit_score(7, 1.0, _good_log(4))
-	(
-		assert_bool(await rig.wait_until(func() -> bool: return session.scores_for(7).size() == 2))
-		. is_true()
-	)
-	assert_float(session.scores_for(7)[cheater_id]).is_equal_approx(0.5, 0.001)
-	assert_array(resolved).is_empty()
-	# The third peer leaves mid-turn: it scores AUTO_SCORE and the turn closes.
-	rig.client_nets[1].leave()
-	assert_bool(await rig.wait_until(func() -> bool: return resolved.size() == 1)).is_true()
-	assert_float(resolved[0][dropper_id]).is_equal_approx(HllSession.AUTO_SCORE, 0.001)
 
 
 func test_host_loss_returns_clients_to_lobby() -> void:

@@ -206,6 +206,25 @@ func has_submitted(actor_id: StringName) -> bool:
 	return _pending.has(actor_id)
 
 
+## Marks a standing baby as away at once, so the round stops waiting for it (its player
+## left). It acts again as soon as it submits. A baby that already submitted this round
+## keeps its action. Returns false when nothing changed.
+func mark_away(actor_id: StringName) -> bool:
+	var member := fighter(actor_id)
+	if (
+		phase != HllBattleEngine.Phase.PLANNING
+		or member == null
+		or member.side != &"party"
+		or member.away
+		or not member.alive()
+		or _pending.has(actor_id)
+	):
+		return false
+	member.away = true
+	_emit(&"away", actor_id, actor_id, 0, &"")
+	return true
+
+
 ## Party members the round waits for: alive and not marked away.
 func expected_ids() -> Array[StringName]:
 	var ids: Array[StringName] = []

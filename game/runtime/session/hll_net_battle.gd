@@ -21,6 +21,16 @@ extends RefCounted
 ## `MAX_DEFENSE_NOTES` entries; none means the engine's idle defense. Its length is not
 ## tied to a chart yet, so the weights are checked but a short log can still be sent.
 ##
+## Free actions and helpers:
+## - `battle_bottle` wakes a downed friend with the seat's warm bottle (the host's item
+##   ledger `items`, through `HllBattleItems.revive`). It costs no turn: the seat still
+##   acts, and it can only be asked for before the seat has acted this round.
+## - `battle_cheer` is a helper's hit log for the round's defense chart. A helper is a
+##   player without a seat. `cheer_modifier` (host) lifts the accuracy of each seat's
+##   action by what the helpers' perfect notes have earned so far this round.
+## - A seat whose player is not connected is marked away at once (`tick`), so the round
+##   stops waiting for it. It comes back by acting again.
+##
 ## When the battle ends the host applies `take_outcome_state()` to the campaign through
 ## `set_q` and sets `battle_rewarded_<id>`, so a retry or a second call cannot reward twice.
 ## The battle is replicated in the `battle` domain; clients validate it on arrival.
@@ -29,9 +39,13 @@ signal round_resolved(round_number: int)
 signal finished(outcome: StringName)
 ## A request was refused. `reason` is an engine reject code or a log check.
 signal act_refused(pid: int, reason: String)
+## The host accepted a seat's action (before the round resolves).
+signal act_accepted(pid: int, seat: StringName, move_id: StringName)
 
 const DOMAIN: StringName = &"battle"
 const KIND: StringName = &"battle_act"
+const BOTTLE_KIND: StringName = &"battle_bottle"
+const CHEER_KIND: StringName = &"battle_cheer"
 const MAX_DEFENSE_NOTES: int = 16
 ## How far ahead of the host clock a hit time may be.
 const TIME_SLACK_SEC: float = 0.25
@@ -46,9 +60,18 @@ var battle_id: StringName = &""
 var phases: Array[int] = [Phase.Id.NIGHT]
 ## `func() -> int` (msec). It must be the clock the engine was set up with.
 var clock: Callable
+## Host: where the seats' warm bottles are. Without it a bottle request is refused.
+var items: HllItemLedger = null
+## Host: `func(accuracy: float, perfect: Dictionary) -> float`. `perfect` maps each
+## cheering helper's player id to its share of perfect notes this round. Returns the
+## accuracy to use (the result is clamped to 0..1).
+var cheer_modifier: Callable = Callable()
 ## pid -> seat id (a StringName the engine knows)
 var _seats: Dictionary = {}
 var _done: bool = false
+## helper pid -> {"round": int, "perfect": float}
+var _cheers: Dictionary = {}
+var _revive_serial: int = 0
 
 
 func _init(p_net: HllNet, p_clock: Callable) -> void:
@@ -87,8 +110,35 @@ static func request_spec() -> Dictionary:
 	}
 
 
+static func bottle_spec() -> Dictionary:
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["round", "target"],
+		"fields":
+		{
+			"round": {"type": "int", "min": 1, "max": HllBattleEngine.MAX_ROUNDS},
+			"target": {"type": "string", "pattern": HllItemLedger.ID_PATTERN},
+		},
+	}
+
+
+static func cheer_spec() -> Dictionary:
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["round", "hits"],
+		"fields":
+		{
+			"round": {"type": "int", "min": 1, "max": HllBattleEngine.MAX_ROUNDS},
+			"hits": {"type": "array", "max": HllSession.MAX_NOTES, "items": hit_spec()},
+		},
+	}
+
+
 static func view_spec() -> Dictionary:
 	var loose := {"type": "value", "max_depth": 4, "max_items": 128, "max_string": 256}
+	var id := {"type": "string", "max": 64}
 	return {
 		"type": "dict",
 		"strict": true,
@@ -96,7 +146,7 @@ static func view_spec() -> Dictionary:
 		"fields":
 		{
 			"active": {"type": "bool"},
-			"id": {"type": "string", "max": 64},
+			"id": id,
 			"round": {"type": "int", "min": 1, "max": HllBattleEngine.MAX_ROUNDS + 1},
 			"phase": {"type": "int", "min": 0, "max": 1},
 			"outcome": {"type": "string", "max": 16},
@@ -106,9 +156,16 @@ static func view_spec() -> Dictionary:
 			"intent": loose,
 			"guarded": {"type": "bool"},
 			"guard_open_rounds": {"type": "int", "min": 0, "max": HllBattleEngine.MAX_ROUNDS},
-			"submitted": {"type": "array", "max": 8, "items": {"type": "string", "max": 64}},
-			"seats":
-			{"type": "dict", "max": 8, "key_max": 12, "values": {"type": "string", "max": 64}},
+			"submitted": {"type": "array", "max": 8, "items": id},
+			"seats": {"type": "dict", "max": 8, "key_max": 12, "values": id},
+			"legal":
+			{
+				"type": "dict",
+				"max": 8,
+				"key_max": 64,
+				"values": {"type": "array", "max": 16, "items": id},
+			},
+			"bottles": {"type": "dict", "max": 8, "key_max": 64, "values": id},
 			"log_len": {"type": "int", "min": 0, "max": 100000},
 			"log_digest":
 			{"type": "int", "min": -HllNetCodec.SAFE_INT, "max": HllNetCodec.SAFE_INT},
@@ -117,16 +174,25 @@ static func view_spec() -> Dictionary:
 	}
 
 
-## Registers the domain and the request on this peer. Every peer calls it, so each one
-## accepts the same domain; only the host passes an engine to `begin`.
+## Registers the domain and the requests on this peer. Every peer calls it, so each one
+## accepts the same domain; only the host passes an engine to `begin`. Calling it again
+## (a new battle) replaces the earlier registration.
 func attach() -> String:
-	var problem := net.replication.declare(DOMAIN, _check_view, _view)
+	var problem := net.replication.declare(DOMAIN, _check_view, view)
 	if not problem.is_empty():
 		return problem
-	var spec := HllActionSpec.with_schema(request_spec())
-	spec.require_running = true
-	spec.phases = phases
-	return net.register_action(KIND, spec, _on_act)
+	for entry: Array in [
+		[KIND, request_spec(), _on_act],
+		[BOTTLE_KIND, bottle_spec(), _on_bottle],
+		[CHEER_KIND, cheer_spec(), _on_cheer],
+	]:
+		var spec := HllActionSpec.with_schema(entry[1])
+		spec.require_running = true
+		spec.phases = phases
+		problem = net.register_action(entry[0], spec, entry[2])
+		if not problem.is_empty():
+			return problem
+	return ""
 
 
 ## Host: start a battle. `seats` maps a player id to the engine seat that player controls.
@@ -151,15 +217,18 @@ func begin(p_engine: HllBattleEngine, seats: Dictionary, p_battle_id: StringName
 	battle_id = p_battle_id
 	_seats = seats.duplicate()
 	_done = false
+	_cheers.clear()
 	net.replication.flush()
 	return ""
 
 
-## Host: call every frame (or on a timer). Resolves a round once everyone expected has
-## acted or the planning window is over, then replicates, and settles the result once.
+## Host: call every frame (or on a timer). Marks the seats of absent players away,
+## resolves a round once everyone expected has acted or the planning window is over,
+## then replicates, and settles the result once.
 func tick() -> void:
 	if engine == null or _done:
 		return
+	_mark_absent()
 	var round_before := engine.round_number
 	if engine.tick(int(clock.call())):
 		round_resolved.emit(round_before)
@@ -172,6 +241,11 @@ func seat_of(pid: int) -> StringName:
 	return StringName(_seats.get(pid, &""))
 
 
+## True once the battle has ended and its result was applied.
+func is_done() -> bool:
+	return _done
+
+
 ## What a client sends: the hit log of one move. Weights come from HllRhythmJudge.
 func request_act(
 	round_number: int, move_id: StringName, target_id: StringName, hits: Array, defense: Array = []
@@ -182,6 +256,18 @@ func request_act(
 	if not defense.is_empty():
 		payload["defense"] = defense
 	return net.request_action(KIND, payload)
+
+
+## What a seat sends to wake a downed friend with its bottle.
+func request_bottle(round_number: int, target_id: StringName) -> bool:
+	return net.request_action(
+		BOTTLE_KIND, {"round": round_number, "target": String(target_id)}
+	)
+
+
+## What a helper (a player without a seat) sends: its hit log of the round's defense chart.
+func request_cheer(round_number: int, hits: Array) -> bool:
+	return net.request_action(CHEER_KIND, {"round": round_number, "hits": hits})
 
 
 ## The number of notes a move's chart has in a round (what the hit log must match).
@@ -228,6 +314,44 @@ static func derive_crit(hits: Array) -> bool:
 	)
 
 
+## The replicated view of the battle: what the host publishes and what clients render.
+func view() -> Dictionary:
+	if engine == null:
+		return {"active": false}
+	var snap := engine.snapshot()
+	var seats: Dictionary = {}
+	var legal: Dictionary = {}
+	var bottles: Dictionary = {}
+	for pid: int in _seats:
+		var seat := StringName(_seats[pid])
+		seats[str(pid)] = String(seat)
+		legal[String(seat)] = engine.legal_moves(seat)
+		var bottle := HllBattleItems.bottle_of(items, seat) if items != null else &""
+		if bottle != &"":
+			bottles[String(seat)] = String(bottle)
+	var tail: Array = engine.event_log.slice(maxi(0, engine.event_log.size() - EVENT_TAIL))
+	return {
+		"active": true,
+		"id": String(battle_id),
+		"round": engine.round_number,
+		"phase": int(engine.phase),
+		"outcome": String(engine.outcome),
+		"started_msec": engine.round_started_msec,
+		"deadline_msec": engine.round_deadline_msec,
+		"fighters": snap["fighters"],
+		"intent": snap["intent"],
+		"guarded": snap["guarded"],
+		"guard_open_rounds": snap["guard_open_rounds"],
+		"submitted": snap["submitted"],
+		"seats": seats,
+		"legal": legal,
+		"bottles": bottles,
+		"log_len": engine.event_log.size(),
+		"log_digest": engine.log_digest(),
+		"events": tail,
+	}
+
+
 # ---------------------------------------------------------------- internals
 
 
@@ -236,12 +360,16 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	var checked := _verify(pid, payload)
 	if not String(checked["error"]).is_empty():
 		return _refuse(pid, String(checked["error"]))
+	var accuracy: float = checked["accuracy"]
+	var perfect := _cheer_this_round()
+	if cheer_modifier.is_valid() and not perfect.is_empty():
+		accuracy = clampf(float(cheer_modifier.call(accuracy, perfect)), 0.0, 1.0)
 	var receipt := engine.submit(
 		checked["seat"],
 		payload["round"],
 		StringName(payload["move"]),
 		StringName(payload["target"]),
-		checked["accuracy"],
+		accuracy,
 		checked["defense"],
 		checked["crit"],
 		int(clock.call())
@@ -251,11 +379,88 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	# Clients see the verified numbers, not the log they sent.
 	payload.erase("hits")
 	payload.erase("defense")
-	payload["accuracy"] = checked["accuracy"]
+	payload["accuracy"] = accuracy
 	payload["pid"] = pid
 	payload["seat"] = String(checked["seat"])
+	act_accepted.emit(pid, checked["seat"], StringName(payload["move"]))
 	tick()
 	return true
+
+
+## A seat's free action: its warm bottle wakes a downed friend.
+func _on_bottle(sender: int, payload: Dictionary) -> Variant:
+	var pid := net.pid_of(sender)
+	var seat := seat_of(pid)
+	var problem := ""
+	if engine == null or _done:
+		problem = "no battle is running"
+	elif seat == &"":
+		problem = "you have no seat in this battle"
+	elif items == null:
+		problem = "there are no items in this battle"
+	elif int(payload["round"]) != engine.round_number:
+		problem = String(HllBattleEngine.REJECT_STALE_ROUND)
+	elif engine.has_submitted(seat):
+		problem = "you have already acted this round"
+	if problem.is_empty():
+		_revive_serial += 1
+		var request := StringName("revive_%d_%d" % [engine.round_number, _revive_serial])
+		problem = HllBattleItems.revive(items, engine, seat, StringName(payload["target"]), request)
+	if not problem.is_empty():
+		return _refuse(pid, problem)
+	payload["pid"] = pid
+	payload["seat"] = String(seat)
+	net.replication.flush()
+	return true
+
+
+## A helper's log of the defense chart. It counts for the round it was played in.
+func _on_cheer(sender: int, payload: Dictionary) -> Variant:
+	var pid := net.pid_of(sender)
+	var problem := ""
+	var defense: HllMove = null
+	if engine != null:
+		defense = HllBattleView.defense_move(
+			engine.intent.to_dict(), HllBattleData.enemy(engine.enemy_id)
+		)
+	if engine == null or _done:
+		problem = "no battle is running"
+	elif seat_of(pid) != &"":
+		problem = "a fighter does not cheer"
+	elif int(payload["round"]) != engine.round_number:
+		problem = String(HllBattleEngine.REJECT_STALE_ROUND)
+	elif defense == null:
+		problem = "there is nothing to defend against"
+	elif _cheers.has(pid) and int(_cheers[pid]["round"]) == engine.round_number:
+		problem = String(HllBattleEngine.REJECT_DUPLICATE)
+	else:
+		var hits: Array = payload["hits"]
+		var chart := HllBattleData.chart_for(defense, engine.round_number)
+		var elapsed: float = float(int(clock.call()) - engine.round_started_msec) / 1000.0
+		problem = check_hits(chart, hits, elapsed)
+		if problem.is_empty():
+			_cheers[pid] = {"round": engine.round_number, "perfect": HllSession.perfect_ratio(hits)}
+	if not problem.is_empty():
+		return _refuse(pid, problem)
+	payload.erase("hits")
+	payload["pid"] = pid
+	return true
+
+
+## Helper pid -> share of perfect notes, for the round now open.
+func _cheer_this_round() -> Dictionary:
+	var out: Dictionary = {}
+	for pid: int in _cheers:
+		if int(_cheers[pid]["round"]) == engine.round_number:
+			out[pid] = float(_cheers[pid]["perfect"])
+	return out
+
+
+## Seats whose player has left (or lost its slot) stop holding the round.
+func _mark_absent() -> void:
+	for pid: int in _seats:
+		if net.roster.peer_of(pid) == 0:
+			engine.mark_away(StringName(_seats[pid]))
 
 
 ## Checks a request against everything the host knows. On success `error` is "" and the
@@ -309,31 +514,3 @@ func _settle() -> void:
 
 func _check_view(data: Dictionary) -> String:
 	return HllSchema.validate(data, view_spec())
-
-
-func _view() -> Dictionary:
-	if engine == null:
-		return {"active": false}
-	var snap := engine.snapshot()
-	var seats: Dictionary = {}
-	for pid: int in _seats:
-		seats[str(pid)] = String(_seats[pid])
-	var tail: Array = engine.event_log.slice(maxi(0, engine.event_log.size() - EVENT_TAIL))
-	return {
-		"active": true,
-		"id": String(battle_id),
-		"round": engine.round_number,
-		"phase": int(engine.phase),
-		"outcome": String(engine.outcome),
-		"started_msec": engine.round_started_msec,
-		"deadline_msec": engine.round_deadline_msec,
-		"fighters": snap["fighters"],
-		"intent": snap["intent"],
-		"guarded": snap["guarded"],
-		"guard_open_rounds": snap["guard_open_rounds"],
-		"submitted": snap["submitted"],
-		"seats": seats,
-		"log_len": engine.event_log.size(),
-		"log_digest": engine.log_digest(),
-		"events": tail,
-	}
