@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- Added host-validated networking: a request protocol with rate limit, request ids, schema, phase and ownership checks; stable player ids with reconnect and a grace period; replicated domains for flags, journal, phase, items and battle with divergence detection and recovery; a host-verified network battle that computes accuracy from the hit log and applies its outcome once; checkpoints on host loss with resume from the lobby; the lobby sends the player's own name and looks. Clients now check every message from the host, which fixes the crash found by the fuzz suite.
+
 - Added the foundation core: a resource registry with stable ids, validation and localization keys; a phase machine with day, sunset, night, dawn and result phases, guards, duplicate-request handling and interruption; an item ledger with atomic ownership; and a versioned save system with schema validation, migration, atomic write, backup and recovery, with the host campaign kept apart from personal player data. Saves written by the first version are migrated on load.
 
 - Integrated the prototype loop: main scene with title, Day, Bedtime, Night battle and Morning report, phase wipes with title cards, solo save and continue, memory fading for moves and habits, and co-op over the lobby (host-run story and battle, every peer plays every chart). Audio, Net and Session are now autoloads.

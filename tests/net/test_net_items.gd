@@ -50,7 +50,8 @@ func _setup(clients: int, started: bool = true) -> void:
 	assert_str(_host_items.attach()).is_empty()
 	_effects = []
 	_host_items.effects_ready.connect(
-		func(_pid: int, item: StringName, effects: Array[Dictionary]) -> void: _effects.append({"item": item, "effects": effects})
+		func(_pid: int, item: StringName, effects: Array[Dictionary]) -> void:
+			_effects.append({"item": item, "effects": effects})
 	)
 	_client_ledgers = []
 	_client_items = []
@@ -82,9 +83,23 @@ func test_a_client_picks_up_an_item_and_every_ledger_agrees() -> void:
 	await _setup(2)
 	var actor: StringName = HllNetItems.actor_for(_rig.client_nets[0].local_pid)
 	assert_bool(_client_items[0].request(&"pick_up", &"cookie_one", _next_id())).is_true()
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"cookie_one") == actor)).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _host_ledger.holder_of(&"cookie_one") == actor
+			)
+		)
+		. is_true()
+	)
 	for ledger in _client_ledgers:
-		assert_bool(await _rig.wait_until(func() -> bool: return ledger.holder_of(&"cookie_one") == actor)).is_true()
+		(
+			assert_bool(
+				await _rig.wait_until(
+					func() -> bool: return ledger.holder_of(&"cookie_one") == actor
+				)
+			)
+			. is_true()
+		)
 		assert_array(ledger.check_invariants()).is_empty()
 
 
@@ -94,10 +109,21 @@ func test_two_players_racing_for_one_item_get_one_winner() -> void:
 	var second := _refusals(_rig.client_nets[1])
 	_client_items[0].request(&"pick_up", &"cookie_one", _next_id())
 	_client_items[1].request(&"pick_up", &"cookie_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return first.size() + second.size() == 1)).is_true()
+	(
+		assert_bool(await _rig.wait_until(func() -> bool: return first.size() + second.size() == 1))
+		. is_true()
+	)
 	assert_array(_host_ledger.check_invariants()).is_empty()
 	var holder: StringName = _host_ledger.holder_of(&"cookie_one")
-	assert_bool(holder == HllNetItems.actor_for(_rig.client_nets[0].local_pid) or holder == HllNetItems.actor_for(_rig.client_nets[1].local_pid)).is_true()
+	(
+		assert_bool(
+			(
+				holder == HllNetItems.actor_for(_rig.client_nets[0].local_pid)
+				or holder == HllNetItems.actor_for(_rig.client_nets[1].local_pid)
+			)
+		)
+		. is_true()
+	)
 	assert_int(_host_ledger.held_by(holder).size()).is_equal(1)
 
 
@@ -105,14 +131,23 @@ func test_using_an_item_gives_its_effects_once_even_when_the_request_is_repeated
 	await _setup(1)
 	var client: HllNet = _rig.client_nets[0]
 	_client_items[0].request(&"pick_up", &"cookie_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &"")).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &""
+			)
+		)
+		. is_true()
+	)
 	_client_items[0].request(&"use", &"cookie_one", "eat_it")
 	assert_bool(await _rig.wait_until(func() -> bool: return _effects.size() == 1)).is_true()
 	assert_bool(_host_ledger.is_gone(&"cookie_one")).is_true()
 	# The same ledger request id under a new network id is answered with the first result.
 	_client_items[0].request(&"use", &"cookie_one", "eat_it")
 	# The same network id again, as after a reconnect, is not run at all.
-	client.rpc_id(1, "_srv_request", "item_act", {"id": "eat_it", "verb": "use", "item": "cookie_one"}, 1)
+	client.rpc_id(
+		1, "_srv_request", "item_act", {"id": "eat_it", "verb": "use", "item": "cookie_one"}, 1
+	)
 	await _rig.wait_frames(15)
 	assert_int(_effects.size()).is_equal(1)
 	assert_int(_effects[0]["effects"].size()).is_equal(1)
@@ -131,7 +166,12 @@ func test_an_item_that_works_only_at_night_is_refused_by_day() -> void:
 	await _setup(1)
 	var reasons := _refusals(_rig.client_nets[0])
 	_client_items[0].request(&"pick_up", &"lamp_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"lamp_one") != &"")).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"lamp_one") != &"")
+		)
+		. is_true()
+	)
 	_client_items[0].request(&"use", &"lamp_one", _next_id())
 	assert_bool(await _rig.wait_until(func() -> bool: return reasons.size() == 1)).is_true()
 	assert_bool(_effects.is_empty()).is_true()
@@ -150,7 +190,14 @@ func test_the_host_measures_the_distance_not_the_client() -> void:
 	assert_str(reasons[0]).is_equal("too far away")
 	_host_items.distance_of = func(_pid: int, _item: StringName) -> float: return 5.0
 	_client_items[0].request(&"pick_up", &"cookie_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &"")).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &""
+			)
+		)
+		. is_true()
+	)
 
 
 func test_malformed_item_requests_are_refused_without_touching_the_ledger() -> void:
@@ -171,19 +218,37 @@ func test_malformed_item_requests_are_refused_without_touching_the_ledger() -> v
 	]
 	for payload in bad:
 		client.request_action(HllNetItems.KIND, payload)
-	assert_bool(await _rig.wait_until(func() -> bool: return reasons.size() == bad.size())).is_true()
+	(
+		assert_bool(await _rig.wait_until(func() -> bool: return reasons.size() == bad.size()))
+		. is_true()
+	)
 	assert_str(var_to_str(_host_ledger.to_dict())).is_equal(before)
 
 
 func test_a_player_cannot_act_for_another_players_hands() -> void:
 	await _setup(2)
 	_client_items[0].request(&"pick_up", &"cookie_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &"")).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _host_ledger.holder_of(&"cookie_one") != &""
+			)
+		)
+		. is_true()
+	)
 	var reasons := _refusals(_rig.client_nets[1])
 	_client_items[1].request(&"put_down", &"cookie_one", _next_id(), &"shelf")
 	_client_items[1].request(&"use", &"cookie_one", _next_id())
 	assert_bool(await _rig.wait_until(func() -> bool: return reasons.size() == 2)).is_true()
-	assert_bool(_host_ledger.holder_of(&"cookie_one") == HllNetItems.actor_for(_rig.client_nets[0].local_pid)).is_true()
+	(
+		assert_bool(
+			(
+				_host_ledger.holder_of(&"cookie_one")
+				== HllNetItems.actor_for(_rig.client_nets[0].local_pid)
+			)
+		)
+		. is_true()
+	)
 
 
 func test_items_a_player_holds_stay_through_a_reconnect_and_return_when_the_slot_is_lost() -> void:
@@ -191,20 +256,45 @@ func test_items_a_player_holds_stay_through_a_reconnect_and_return_when_the_slot
 	var client: HllNet = _rig.client_nets[0]
 	var actor: StringName = HllNetItems.actor_for(client.local_pid)
 	_client_items[0].request(&"pick_up", &"cookie_one", _next_id())
-	assert_bool(await _rig.wait_until(func() -> bool: return _host_ledger.holder_of(&"cookie_one") == actor)).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _host_ledger.holder_of(&"cookie_one") == actor
+			)
+		)
+		. is_true()
+	)
 	var old_peer: int = client.local_id()
 	client.leave(false)
-	assert_bool(await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))
+		)
+		. is_true()
+	)
 	assert_bool(_host_ledger.holder_of(&"cookie_one") == actor).is_true()
 	client.reconnect()
-	assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.peers.size() == 2)).is_true()
+	(
+		assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.peers.size() == 2))
+		. is_true()
+	)
 	assert_bool(_host_ledger.holder_of(&"cookie_one") == actor).is_true()
-	assert_bool(await _rig.wait_until(func() -> bool: return _client_ledgers[0].holder_of(&"cookie_one") == actor)).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _client_ledgers[0].holder_of(&"cookie_one") == actor
+			)
+		)
+		. is_true()
+	)
 	# Now the player drops and never comes back.
 	var clock := HllFakeClock.new()
 	_rig.host_net.now_msec = func() -> int: return clock.now_msec
 	client.leave(false)
-	assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.peers.size() == 1)).is_true()
+	(
+		assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.peers.size() == 1))
+		. is_true()
+	)
 	clock.advance(HllNet.RECONNECT_GRACE_MSEC)
 	_rig.host_net._host_tick()
 	assert_bool(_host_ledger.holder_of(&"cookie_one") == &"").is_true()
@@ -226,6 +316,16 @@ func test_a_client_whose_ledger_cannot_hold_the_host_items_reports_it() -> void:
 
 func test_the_replicated_items_must_fit_the_item_schema() -> void:
 	var spec: Dictionary = HllNetItems.items_spec()
-	assert_str(HllSchema.validate({"a_cookie": {"kind": "cookie", "place": "world:nursery"}}, spec)).is_empty()
-	for bad: Variant in [5, {"a": {"kind": "cookie"}}, {"a": {"kind": "Cookie", "place": "gone"}}, {"a": {"kind": "cookie", "place": "gone", "x": 1}}]:
+	(
+		assert_str(
+			HllSchema.validate({"a_cookie": {"kind": "cookie", "place": "world:nursery"}}, spec)
+		)
+		. is_empty()
+	)
+	for bad: Variant in [
+		5,
+		{"a": {"kind": "cookie"}},
+		{"a": {"kind": "Cookie", "place": "gone"}},
+		{"a": {"kind": "cookie", "place": "gone", "x": 1}}
+	]:
 		assert_str(HllSchema.validate(bad, spec)).is_not_empty()

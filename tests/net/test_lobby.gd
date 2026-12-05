@@ -133,8 +133,20 @@ func test_a_refused_join_is_shown_to_the_player() -> void:
 	host_lobby._on_host_pressed()
 	client_lobby.net.protocol_version = 99
 	client_lobby._on_join_pressed()
-	assert_bool(await _wait(func() -> bool: return client_lobby._status.text.contains("different version"))).is_true()
-	assert_bool(await _wait(func() -> bool: return client_lobby.net.mode == HllNet.Mode.OFFLINE)).is_true()
+	(
+		assert_bool(
+			await _wait(
+				func() -> bool: return client_lobby._status.text.contains("different version")
+			)
+		)
+		. is_true()
+	)
+	(
+		assert_bool(
+			await _wait(func() -> bool: return client_lobby.net.mode == HllNet.Mode.OFFLINE)
+		)
+		. is_true()
+	)
 	host_lobby.net.leave()
 
 
@@ -150,10 +162,20 @@ func test_a_saved_game_can_be_resumed_from_the_lobby_after_the_host_is_lost() ->
 	assert_bool(await _wait(func() -> bool: return host_lobby.net.can_begin().is_empty())).is_true()
 	host_lobby._on_start_pressed()
 	assert_bool(await _wait(func() -> bool: return client_lobby.session.running)).is_true()
-	assert_bool(await _wait(func() -> bool: return client_lobby.net.state.get_q(&"cookies") == 7)).is_true()
+	(
+		assert_bool(
+			await _wait(func() -> bool: return client_lobby.net.state.get_q(&"cookies") == 7)
+		)
+		. is_true()
+	)
 	assert_bool(client_lobby._resume_button.visible).is_false()
 	host_lobby.net.leave()
-	assert_bool(await _wait(func() -> bool: return client_lobby._status.text.contains("RESUME"), 8.0)).is_true()
+	(
+		assert_bool(
+			await _wait(func() -> bool: return client_lobby._status.text.contains("RESUME"), 8.0)
+		)
+		. is_true()
+	)
 	assert_bool(client_lobby._resume_button.visible).is_true()
 	var resumed: Array[Dictionary] = []
 	client_lobby.resumed.connect(func(data: Dictionary) -> void: resumed.append(data))

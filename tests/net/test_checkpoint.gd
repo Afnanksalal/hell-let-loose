@@ -57,7 +57,9 @@ func _played_rig() -> HllTestRig:
 		return (
 			mirror.state.get_q(&"cookies") == 4
 			and mirror.replication.data(HllSession.PHASE_DOMAIN).get("phase", -1) == Phase.Id.NIGHT
-			and String((held.get("cookie_one", {}) as Dictionary).get("place", "")).begins_with("held:")
+			and String((held.get("cookie_one", {}) as Dictionary).get("place", "")).begins_with(
+				"held:"
+			)
 			and mirror.state.journal.size() == 1
 		)
 	assert_bool(await rig.wait_until(synced)).is_true()
@@ -97,8 +99,15 @@ func test_a_client_writes_a_checkpoint_the_moment_the_host_is_lost() -> void:
 	var rig: HllTestRig = await _played_rig()
 	var client: HllNet = rig.client_nets[0]
 	client.checkpoint_path = PATH
-	assert_bool(await rig.wait_until(func() -> bool: return client.state.get_q(&"cookies") == 4)).is_true()
-	assert_bool(await rig.wait_until(func() -> bool: return client.replication.data(HllSession.PHASE_DOMAIN).get("phase", -1) == Phase.Id.NIGHT)).is_true()
+	(
+		assert_bool(
+			await rig.wait_until(func() -> bool: return client.state.get_q(&"cookies") == 4)
+		)
+		. is_true()
+	)
+	var cond_1 := func() -> bool:
+		return client.replication.data(HllSession.PHASE_DOMAIN).get("phase", -1) == Phase.Id.NIGHT
+	assert_bool(await rig.wait_until(cond_1)).is_true()
 	var lost: Array[bool] = []
 	client.host_lost.connect(func() -> void: lost.append(true))
 	rig.host_net.leave()
@@ -120,7 +129,12 @@ func test_a_new_host_resumes_from_a_checkpoint_with_the_flags_phase_and_items() 
 	var items := HllNetItems.new(rig.host_net, ledger, &"nursery")
 	items.attach()
 	assert_int(rig.start_host()).is_equal(OK)
-	assert_str(HllCheckpoint.apply_to_host(data, rig.host_net, rig.host_session, ledger, &"nursery")).is_empty()
+	(
+		assert_str(
+			HllCheckpoint.apply_to_host(data, rig.host_net, rig.host_session, ledger, &"nursery")
+		)
+		. is_empty()
+	)
 	assert_int(rig.host_net.state.get_q(&"cookies")).is_equal(4)
 	assert_bool(rig.host_net.state.has_flag(&"door_open")).is_true()
 	assert_int(rig.host_net.state.journal.size()).is_equal(1)
@@ -132,8 +146,20 @@ func test_a_new_host_resumes_from_a_checkpoint_with_the_flags_phase_and_items() 
 	rig.host_net.allow_late_join = true
 	assert_int(rig.join_client(0)).is_equal(OK)
 	var joined: HllNet = rig.client_nets[0]
-	assert_bool(await rig.wait_until(func() -> bool: return joined.state.get_q(&"cookies") == 4)).is_true()
-	assert_bool(await rig.wait_until(func() -> bool: return rig.client_sessions[0].phase == Phase.Id.NIGHT)).is_true()
+	(
+		assert_bool(
+			await rig.wait_until(func() -> bool: return joined.state.get_q(&"cookies") == 4)
+		)
+		. is_true()
+	)
+	(
+		assert_bool(
+			await rig.wait_until(
+				func() -> bool: return rig.client_sessions[0].phase == Phase.Id.NIGHT
+			)
+		)
+		. is_true()
+	)
 
 
 func test_a_checkpoint_that_does_not_fit_is_refused_and_changes_nothing() -> void:
@@ -155,7 +181,12 @@ func test_a_checkpoint_that_does_not_fit_is_refused_and_changes_nothing() -> voi
 	var ledger := _ledger()
 	var before: String = var_to_str(ledger.to_dict())
 	for bad: Dictionary in [bad_phase, bad_day, bad_items, extra, {}]:
-		assert_str(HllCheckpoint.apply_to_host(bad, rig.host_net, rig.host_session, ledger, &"nursery")).is_not_empty()
+		(
+			assert_str(
+				HllCheckpoint.apply_to_host(bad, rig.host_net, rig.host_session, ledger, &"nursery")
+			)
+			. is_not_empty()
+		)
 	assert_int(rig.host_net.state.get_q(&"mine")).is_equal(1)
 	assert_bool(rig.host_session.running).is_false()
 	assert_str(var_to_str(ledger.to_dict())).is_equal(before)
@@ -165,7 +196,10 @@ func test_only_a_host_can_resume() -> void:
 	var rig := _rig(1)
 	assert_bool(await rig.connect_all()).is_true()
 	var data := HllCheckpoint.capture(rig.host_net)
-	assert_str(HllCheckpoint.apply_to_host(data, rig.client_nets[0], rig.client_sessions[0])).is_not_empty()
+	(
+		assert_str(HllCheckpoint.apply_to_host(data, rig.client_nets[0], rig.client_sessions[0]))
+		. is_not_empty()
+	)
 	assert_str(rig.client_sessions[0].resume_from(data["phase"])).is_not_empty()
 
 
@@ -195,8 +229,16 @@ func test_the_phase_is_replicated_and_a_client_that_missed_it_catches_up() -> vo
 	var session: HllSession = rig.client_sessions[0]
 	rig.host_session.start()
 	rig.host_session.advance()
-	assert_bool(await rig.wait_until(func() -> bool: return session.phase == Phase.Id.SUNSET)).is_true()
-	assert_bool(await rig.wait_until(func() -> bool: return rig.client_nets[0].replication.data(HllSession.PHASE_DOMAIN).get("phase", -1) == Phase.Id.SUNSET)).is_true()
+	(
+		assert_bool(await rig.wait_until(func() -> bool: return session.phase == Phase.Id.SUNSET))
+		. is_true()
+	)
+	var cond_2 := func() -> bool:
+		return (
+			rig.client_nets[0].replication.data(HllSession.PHASE_DOMAIN).get("phase", -1)
+			== Phase.Id.SUNSET
+		)
+	assert_bool(await rig.wait_until(cond_2)).is_true()
 	# The client lost its phase (as if the push had been dropped): the replica restores it.
 	session.machine.sync(Phase.Id.DAY, 0)
 	assert_int(session.phase).is_equal(Phase.Id.DAY)
@@ -225,5 +267,12 @@ func test_a_flood_of_scores_is_rate_limited() -> void:
 	var client: HllNet = rig.client_nets[0]
 	for i in 20:
 		rig.client_sessions[0].rpc_id(1, "_srv_score", 1, 2.0, [])
-	assert_bool(await rig.wait_until(func() -> bool: return rig.host_net.rate.refused(client.local_id()) > 0)).is_true()
+	(
+		assert_bool(
+			await rig.wait_until(
+				func() -> bool: return rig.host_net.rate.refused(client.local_id()) > 0
+			)
+		)
+		. is_true()
+	)
 	assert_int(rig.host_net.rate.refused(client.local_id())).is_greater_equal(10)

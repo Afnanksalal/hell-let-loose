@@ -49,7 +49,10 @@ func test_check_event_limits_depth_size_and_types() -> void:
 	for i in 40:
 		deep = [deep]
 	assert_str(HllNetCodec.check_event({"d": deep})).is_not_empty()
-	assert_str(HllNetCodec.check_event({"s": "x".repeat(HllNetCodec.EVENT_MAX_STRING + 1)})).is_not_empty()
+	(
+		assert_str(HllNetCodec.check_event({"s": "x".repeat(HllNetCodec.EVENT_MAX_STRING + 1)}))
+		. is_not_empty()
+	)
 	assert_str(HllNetCodec.check_event({"n": NAN})).is_not_empty()
 	var wide: Array = []
 	wide.resize(HllNetCodec.EVENT_NODE_BUDGET + 10)

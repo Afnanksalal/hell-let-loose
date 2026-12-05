@@ -1,7 +1,6 @@
 extends GdUnitTestSuite
 ## The host's guards on their own: rate limit, request memory, roster, action router.
 
-
 # ---------------------------------------------------------------- rate limiter
 
 
@@ -131,7 +130,12 @@ func test_a_player_away_past_the_grace_period_is_expired_and_the_host_never_is()
 
 func _router(spec: HllActionSpec) -> HllActionRouter:
 	var router := HllActionRouter.new()
-	assert_str(router.register(&"do_it", spec, func(_s: int, _p: Dictionary) -> bool: return true)).is_empty()
+	(
+		assert_str(
+			router.register(&"do_it", spec, func(_s: int, _p: Dictionary) -> bool: return true)
+		)
+		. is_empty()
+	)
 	return router
 
 
@@ -156,17 +160,23 @@ func test_the_router_refuses_malformed_unknown_and_oversized_requests() -> void:
 
 
 func test_a_schema_refuses_wrong_types_ranges_and_extra_fields() -> void:
-	var spec := HllActionSpec.with_schema(
-		{
-			"type": "dict",
-			"strict": true,
-			"required": ["n"],
-			"fields": {"n": {"type": "int", "min": 0, "max": 10}, "s": {"type": "string", "max": 4}},
-		}
+	var spec := (
+		HllActionSpec
+		. with_schema(
+			{
+				"type": "dict",
+				"strict": true,
+				"required": ["n"],
+				"fields":
+				{"n": {"type": "int", "min": 0, "max": 10}, "s": {"type": "string", "max": 4}},
+			}
+		)
 	)
 	var router := _router(spec)
 	assert_str(router.refusal(&"do_it", {"n": 3}, 2, 2, 0, 0)).is_empty()
-	for bad: Dictionary in [{}, {"n": 11}, {"n": -1}, {"n": "3"}, {"n": 3, "z": 1}, {"n": 3, "s": "toolong"}, {"n": NAN}]:
+	for bad: Dictionary in [
+		{}, {"n": 11}, {"n": -1}, {"n": "3"}, {"n": 3, "z": 1}, {"n": 3, "s": "toolong"}, {"n": NAN}
+	]:
 		assert_str(router.refusal(&"do_it", bad, 2, 2, 0, 0)).starts_with("bad payload")
 
 
@@ -176,7 +186,9 @@ func test_the_payload_byte_limit_applies_even_when_the_schema_allows_it() -> voi
 	)
 	var router := _router(spec)
 	var payload: Dictionary = {"a": "x".repeat(HllNetCodec.MAX_PAYLOAD_BYTES + 10)}
-	assert_str(router.refusal(&"do_it", payload, 2, 2, 0, 0)).is_equal("bad payload: payload too large")
+	assert_str(router.refusal(&"do_it", payload, 2, 2, 0, 0)).is_equal(
+		"bad payload: payload too large"
+	)
 
 
 func test_host_only_phase_and_running_rules() -> void:
@@ -190,7 +202,9 @@ func test_host_only_phase_and_running_rules() -> void:
 	phased.phases = [Phase.Id.NIGHT]
 	router = _router(phased)
 	assert_str(router.refusal(&"do_it", {}, 2, 2, -1, 0)).is_equal("no game is running")
-	assert_str(router.refusal(&"do_it", {}, 2, 2, Phase.Id.DAY, 0)).is_equal("not allowed in this phase")
+	assert_str(router.refusal(&"do_it", {}, 2, 2, Phase.Id.DAY, 0)).is_equal(
+		"not allowed in this phase"
+	)
 	assert_str(router.refusal(&"do_it", {}, 2, 2, Phase.Id.NIGHT, 0)).is_empty()
 
 
@@ -200,10 +214,14 @@ func test_ownership_is_checked_against_the_sender_not_the_payload() -> void:
 	spec.owner_check = func(pid: int, value: Variant) -> bool: return value == "seat_%d" % pid
 	var router := _router(spec)
 	assert_str(router.refusal(&"do_it", {"seat": "seat_2"}, 7, 2, 0, 0)).is_empty()
-	assert_str(router.refusal(&"do_it", {"seat": "seat_3"}, 7, 2, 0, 0)).is_equal("not yours to act for")
+	assert_str(router.refusal(&"do_it", {"seat": "seat_3"}, 7, 2, 0, 0)).is_equal(
+		"not yours to act for"
+	)
 	assert_str(router.refusal(&"do_it", {}, 7, 2, 0, 0)).starts_with("bad payload")
 	spec.owner_check = Callable()
-	assert_str(router.refusal(&"do_it", {"seat": "seat_2"}, 7, 2, 0, 0)).is_equal("not yours to act for")
+	assert_str(router.refusal(&"do_it", {"seat": "seat_2"}, 7, 2, 0, 0)).is_equal(
+		"not yours to act for"
+	)
 
 
 func test_a_minimum_interval_applies_per_player_and_per_kind() -> void:

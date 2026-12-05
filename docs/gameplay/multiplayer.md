@@ -15,3 +15,5 @@ Deception can come from a supernatural double, possessed character or false clue
 The current architecture candidate separates a host-owned campaign from personal character unlocks. The host selects the world; visitors retain their own progression. A nursery lobby could use getting into bed as a readiness signal.
 
 Resolve major story votes, missed chapters, reward sharing and different character ages before finalizing persistence. Disconnects must preserve agreed checkpoints rather than silently losing a session.
+
+The implemented rules for host validation, player ids, reconnects and checkpoints after host loss are in [networking](../architecture/networking.md).

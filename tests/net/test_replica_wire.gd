@@ -180,7 +180,11 @@ func test_a_hostile_link_still_converges_for_several_seeds() -> void:
 			_run(rng.int_in(10, 120))
 		# The link stays hostile; the beat and the resync must still bring it home.
 		_run(30000)
-		assert_bool(_in_sync()).override_failure_message("seed %d did not converge" % seed_value).is_true()
+		(
+			assert_bool(_in_sync())
+			. override_failure_message("seed %d did not converge" % seed_value)
+			. is_true()
+		)
 
 
 func test_state_damaged_on_the_client_is_detected_recorded_and_healed() -> void:
@@ -228,7 +232,12 @@ func test_a_message_that_fails_its_schema_changes_nothing() -> void:
 		{},
 		{"k": "delta"},
 		{"k": "delta", "e": 77, "d": "flags", "base": 1, "rev": 2, "set": 5, "del": [], "dg": "x"},
-		{"k": "full", "e": 77, "all": true, "domains": {"flags": {"rev": 9, "data": {"a": 1}, "dg": "no"}}},
+		{
+			"k": "full",
+			"e": 77,
+			"all": true,
+			"domains": {"flags": {"rev": 9, "data": {"a": 1}, "dg": "no"}}
+		},
 		{"k": "beat", "e": 77, "revs": {"flags": "x"}, "dgs": {}},
 		{"k": "resync", "e": 77, "domains": []},
 	]
@@ -271,7 +280,11 @@ func test_random_garbage_is_refused_without_changing_state() -> void:
 	var rng := HllTestRng.new(99)
 	for i in 400:
 		_client.receive(HllFuzz.random_variant(rng, 4))
-		_client.receive(HllFuzz.mutate_variant(rng, {"k": "beat", "e": 77, "revs": {"flags": 1}, "dgs": {}}, 0.4))
+		_client.receive(
+			HllFuzz.mutate_variant(
+				rng, {"k": "beat", "e": 77, "revs": {"flags": 1}, "dgs": {}}, 0.4
+			)
+		)
 	assert_str(var_to_str(_client.data(DOMAIN))).is_equal(before)
 	assert_bool(_client.is_synced()).is_true()
 

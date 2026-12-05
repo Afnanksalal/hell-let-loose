@@ -78,8 +78,14 @@ func _wait(seconds: float) -> void:
 func _digests() -> String:
 	var view: HllReplicaClient = _net.replication.client
 	var host_side: HllReplicaHost = _net.replication.host
-	var battle_digest: String = host_side.digest_of(HllNetBattle.DOMAIN) if host_side != null else view.digest_of(HllNetBattle.DOMAIN)
-	var flags_digest: String = host_side.digest_of(DOMAIN_FLAGS) if host_side != null else view.digest_of(DOMAIN_FLAGS)
+	var battle_digest: String = (
+		host_side.digest_of(HllNetBattle.DOMAIN)
+		if host_side != null
+		else view.digest_of(HllNetBattle.DOMAIN)
+	)
+	var flags_digest: String = (
+		host_side.digest_of(DOMAIN_FLAGS) if host_side != null else view.digest_of(DOMAIN_FLAGS)
+	)
 	return "battle=%s flags=%s" % [battle_digest, flags_digest]
 
 
@@ -95,7 +101,8 @@ func _run_host() -> void:
 	if _net.host(_port) != OK:
 		_fail("could not host")
 		return
-	var others_ready := func() -> bool: return _net.peers.size() == 2 and _net.can_begin().is_empty()
+	var others_ready := func() -> bool:
+		return _net.peers.size() == 2 and _net.can_begin().is_empty()
 	if not await _until(others_ready, 30.0):
 		_fail("the client never became ready")
 		return
@@ -151,59 +158,82 @@ func _set_done() -> bool:
 func _run_client() -> void:
 	_net.local_name = "Junior"
 	var refusals: Array[String] = []
-	_net.action_rejected.connect(func(_k: StringName, reason: String) -> void: refusals.append(reason))
+	_net.action_rejected.connect(
+		func(_k: StringName, reason: String) -> void: refusals.append(reason)
+	)
+	var steps: Array[Callable] = [_client_join, _client_battle.bind(refusals), _client_reconnect]
+	for step in steps:
+		if not await step.call():
+			return
+	_net.request_action(&"client_done", {})
+	await _wait(1.0)
+	print("N2P client done")
+	_net.leave()
+
+
+func _client_join() -> bool:
 	var attempts := 0
 	while _net.mode == HllNet.Mode.OFFLINE and attempts < 100:
 		attempts += 1
 		if _net.join("127.0.0.1", _port) == OK:
-			if not await _until(func() -> bool: return _net.local_pid > 0 or _net.mode == HllNet.Mode.OFFLINE, 3.0):
+			var joined := func() -> bool:
+				return _net.local_pid > 0 or _net.mode == HllNet.Mode.OFFLINE
+			if not await _until(joined, 3.0):
 				_net.leave()
 		await _wait(0.2)
 	if _net.local_pid == 0:
 		_fail("could not join")
-		return
-	var pid: int = _net.local_pid
+		return false
 	_net.set_ready(true)
+	return true
+
+
+## Waits for the battle, sends a forged log (refused), then the honest one (accepted).
+func _client_battle(refusals: Array[String]) -> bool:
 	var battle_active := func() -> bool:
 		return bool(_net.replication.client.data(HllNetBattle.DOMAIN).get("active", false))
 	if not await _until(battle_active, 40.0):
 		_fail("no battle arrived")
-		return
-	print("N2P client battle_seen pid=%d" % pid)
+		return false
+	print("N2P client battle_seen pid=%d" % _net.local_pid)
 	await _wait(PLAY_DELAY_SEC)
 	var chart := HllBattleData.chart_for(HllBattleData.move(&"diaper_bomb"), 1)
 	var weak := HllNetFixture.hits_for(chart, 0.4)
 	_net.request_action(HllNetBattle.KIND, _payload(weak, {"accuracy": 1.0}))
 	if not await _until(func() -> bool: return not refusals.is_empty(), 10.0):
 		_fail("the forged log was not refused")
-		return
+		return false
 	print("N2P client forged_refused reason=%s" % refusals[0])
-	var perfect := HllNetFixture.hits_for(chart, 1.0)
-	_net.request_action(HllNetBattle.KIND, _payload(perfect, {}))
-	var round_two := func() -> bool: return int(_net.replication.client.data(HllNetBattle.DOMAIN).get("round", 0)) == 2
+	_net.request_action(HllNetBattle.KIND, _payload(HllNetFixture.hits_for(chart, 1.0), {}))
+	var round_two := func() -> bool:
+		return int(_net.replication.client.data(HllNetBattle.DOMAIN).get("round", 0)) == 2
 	if not await _until(round_two, 30.0):
 		_fail("round 2 never arrived")
-		return
+		return false
 	await _wait(1.2)
 	print("N2P client digests %s" % _digests())
+	return true
+
+
+## Drops the connection and comes back with the token: same player, same state.
+func _client_reconnect() -> bool:
+	var pid: int = _net.local_pid
 	_net.leave(false)
 	await _wait(0.6)
 	if _net.reconnect() != OK:
 		_fail("reconnect refused locally")
-		return
-	if not await _until(func() -> bool: return _net.local_pid == pid and _net.replication.client.is_synced(), 30.0):
+		return false
+	var back := func() -> bool: return _net.local_pid == pid and _net.replication.client.is_synced()
+	if not await _until(back, 30.0):
 		_fail("the player id changed or the sync never came back")
-		return
+		return false
 	print("N2P client reconnected pid=%d same=%s" % [_net.local_pid, str(_net.local_pid == pid)])
 	if not await _until(func() -> bool: return _net.state.get_q(&"cookies") == 9, 30.0):
 		_fail("the campaign did not follow after the reconnect")
-		return
+		return false
 	await _wait(1.0)
 	print("N2P client digests %s" % _digests())
-	_net.request_action(&"client_done", {})
-	await _wait(1.0)
-	print("N2P client done")
-	_net.leave()
+	return true
 
 
 func _payload(hits: Array, extra: Dictionary) -> Dictionary:

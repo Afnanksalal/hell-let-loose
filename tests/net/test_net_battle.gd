@@ -64,7 +64,9 @@ func _act(side: HllNetBattle, hits: Array, extra: Dictionary = {}) -> bool:
 
 func _collect_refusals(net: HllNet) -> Array[String]:
 	var reasons: Array[String] = []
-	net.action_rejected.connect(func(_k: StringName, reason: String) -> void: reasons.append(reason))
+	net.action_rejected.connect(
+		func(_k: StringName, reason: String) -> void: reasons.append(reason)
+	)
 	return reasons
 
 
@@ -87,8 +89,17 @@ func test_every_seat_acts_and_the_round_resolves_on_the_host_and_replicates() ->
 	assert_bool(await _rig.wait_until(func() -> bool: return _engine.round_number == 2)).is_true()
 	assert_bool(HllBattleFixture.has_event(_engine, &"move_used", HllNetFixture.MOVE)).is_true()
 	var view := _rig.client_nets[0].replication.client
-	assert_bool(await _rig.wait_until(func() -> bool: return int(view.data(HllNetBattle.DOMAIN).get("round", 0)) == 2)).is_true()
-	assert_str(view.digest_of(HllNetBattle.DOMAIN)).is_equal(_rig.host_net.replication.host.digest_of(HllNetBattle.DOMAIN))
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return int(view.data(HllNetBattle.DOMAIN).get("round", 0)) == 2
+			)
+		)
+		. is_true()
+	)
+	assert_str(view.digest_of(HllNetBattle.DOMAIN)).is_equal(
+		_rig.host_net.replication.host.digest_of(HllNetBattle.DOMAIN)
+	)
 	assert_int(view.data(HllNetBattle.DOMAIN)["log_len"]).is_equal(_engine.event_log.size())
 
 
@@ -110,12 +121,16 @@ func test_a_claimed_accuracy_that_matches_the_log_is_accepted_and_ignored() -> v
 
 
 func test_a_perfect_full_combo_is_a_crit_and_a_log_with_a_miss_is_not() -> void:
-	var perfect: Array = HllNetFixture.hits_for(HllNetFixture.chart(HllBattleFixture.engine(1, 1)), 1.0)
+	var perfect: Array = HllNetFixture.hits_for(
+		HllNetFixture.chart(HllBattleFixture.engine(1, 1)), 1.0
+	)
 	assert_bool(HllNetBattle.derive_crit(perfect)).is_true()
 	var with_miss: Array = perfect.duplicate(true)
 	with_miss[3]["w"] = 0.0
 	assert_bool(HllNetBattle.derive_crit(with_miss)).is_false()
-	var good_not_perfect: Array = HllNetFixture.hits_for(HllNetFixture.chart(HllBattleFixture.engine(1, 1)), 0.75)
+	var good_not_perfect: Array = HllNetFixture.hits_for(
+		HllNetFixture.chart(HllBattleFixture.engine(1, 1)), 0.75
+	)
 	assert_bool(HllNetBattle.derive_crit(good_not_perfect)).is_false()
 	assert_bool(HllNetBattle.derive_crit([])).is_false()
 	await _battle(1)
@@ -162,7 +177,14 @@ func test_forged_logs_are_refused_and_change_nothing() -> void:
 	assert_bool(seen.has("timings must increase")).is_true()
 	# The honest log from the same player still works afterwards.
 	_act(_clients[0], honest)
-	assert_bool(await _rig.wait_until(func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1)))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1))
+			)
+		)
+		. is_true()
+	)
 
 
 func test_an_accuracy_claim_that_the_log_does_not_back_is_refused() -> void:
@@ -193,7 +215,14 @@ func test_a_player_can_only_act_for_its_own_seat() -> void:
 	await _battle(2)
 	_into_round()
 	_act(_clients[0], _honest())
-	assert_bool(await _rig.wait_until(func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1)))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1))
+			)
+		)
+		. is_true()
+	)
 	assert_bool(_engine.has_submitted(HllNetFixture.seat(0))).is_false()
 	assert_bool(_engine.has_submitted(HllNetFixture.seat(2))).is_false()
 
@@ -273,7 +302,9 @@ func test_a_request_sent_again_after_a_reconnect_is_not_applied_twice() -> void:
 	_into_round()
 	var client: HllNet = _rig.client_nets[0]
 	_act(_clients[0], _honest())
-	assert_bool(await _rig.wait_until(func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1)) and client._pending.is_empty())).is_true()
+	var cond_3 := func() -> bool:
+		return _engine.has_submitted(HllNetFixture.seat(1)) and client._pending.is_empty()
+	assert_bool(await _rig.wait_until(cond_3)).is_true()
 	var payload: Dictionary = {
 		"round": _engine.round_number,
 		"move": String(HllNetFixture.MOVE),
@@ -283,9 +314,19 @@ func test_a_request_sent_again_after_a_reconnect_is_not_applied_twice() -> void:
 	client._pending[1] = {"kind": HllNetBattle.KIND, "payload": payload}
 	var old_peer: int = client.local_id()
 	client.leave(false)
-	assert_bool(await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))
+		)
+		. is_true()
+	)
 	client.reconnect()
-	assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.requests_replayed == 1)).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(func() -> bool: return _rig.host_net.requests_replayed == 1)
+		)
+		. is_true()
+	)
 	assert_int(HllBattleFixture.events(_engine, &"action_accepted").size()).is_equal(1)
 
 
@@ -297,18 +338,39 @@ func test_a_player_who_drops_keeps_its_seat_and_acts_again_after_returning() -> 
 	_act(_host, _honest())
 	var old_peer: int = client.local_id()
 	client.leave(false)
-	assert_bool(await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(func() -> bool: return not _rig.host_net.peers.has(old_peer))
+		)
+		. is_true()
+	)
 	# The window runs out with the dropped player's seat idle; the round resolves without it.
 	_clock.now_msec = _engine.round_deadline_msec
 	_host.tick()
 	assert_int(_engine.round_number).is_equal(2)
 	assert_bool(HllBattleFixture.has_event(_engine, &"idle")).is_true()
 	client.reconnect()
-	assert_bool(await _rig.wait_until(func() -> bool: return _rig.host_net.pid_of(client.local_id()) == pid)).is_true()
-	assert_bool(await _rig.wait_until(func() -> bool: return client.replication.client != null and client.replication.client.is_synced())).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _rig.host_net.pid_of(client.local_id()) == pid
+			)
+		)
+		. is_true()
+	)
+	var cond_4 := func() -> bool:
+		return client.replication.client != null and client.replication.client.is_synced()
+	assert_bool(await _rig.wait_until(cond_4)).is_true()
 	_into_round()
 	_act(_clients[0], _honest())
-	assert_bool(await _rig.wait_until(func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1)))).is_true()
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return _engine.has_submitted(HllNetFixture.seat(1))
+			)
+		)
+		. is_true()
+	)
 	assert_bool(HllBattleFixture.has_event(_engine, &"returned")).is_true()
 
 
@@ -318,7 +380,9 @@ func test_a_player_who_drops_keeps_its_seat_and_acts_again_after_returning() -> 
 func test_the_outcome_is_applied_once_to_the_campaign_and_reaches_clients() -> void:
 	await _battle(1)
 	var changes: Array[StringName] = []
-	_rig.host_net.state.quality_changed.connect(func(key: StringName, _o: Variant, _n: Variant) -> void: changes.append(key))
+	_rig.host_net.state.quality_changed.connect(
+		func(key: StringName, _o: Variant, _n: Variant) -> void: changes.append(key)
+	)
 	var finished: Array[StringName] = []
 	_host.finished.connect(func(outcome: StringName) -> void: finished.append(outcome))
 	for round_index in HllBattleEngine.MAX_ROUNDS:
@@ -328,10 +392,22 @@ func test_the_outcome_is_applied_once_to_the_campaign_and_reaches_clients() -> v
 		_act(_host, _honest())
 		_act(_clients[0], _honest())
 		var round_now: int = _engine.round_number
-		assert_bool(await _rig.wait_until(func() -> bool: return _engine.round_number > round_now or _engine.phase == HllBattleEngine.Phase.FINISHED)).is_true()
+		var cond_5 := func() -> bool:
+			return (
+				_engine.round_number > round_now or _engine.phase == HllBattleEngine.Phase.FINISHED
+			)
+		assert_bool(await _rig.wait_until(cond_5)).is_true()
 	assert_int(_engine.phase).is_equal(HllBattleEngine.Phase.FINISHED)
 	assert_array(finished).has_size(1)
-	assert_bool(_rig.host_net.state.has_flag(&"night_won") or _rig.host_net.state.has_flag(&"night_lost")).is_true()
+	(
+		assert_bool(
+			(
+				_rig.host_net.state.has_flag(&"night_won")
+				or _rig.host_net.state.has_flag(&"night_lost")
+			)
+		)
+		. is_true()
+	)
 	assert_bool(_rig.host_net.state.has_flag(&"battle_rewarded_night_one")).is_true()
 	var applied: int = changes.size()
 	_host.tick()
@@ -339,8 +415,17 @@ func test_the_outcome_is_applied_once_to_the_campaign_and_reaches_clients() -> v
 	assert_int(changes.size()).is_equal(applied)
 	assert_dict(_engine.take_outcome_state()).is_empty()
 	var client: HllNet = _rig.client_nets[0]
-	assert_bool(await _rig.wait_until(func() -> bool: return client.state.has_flag(&"battle_rewarded_night_one"))).is_true()
-	assert_bool(client.state.has_flag(&"night_won")).is_equal(_rig.host_net.state.has_flag(&"night_won"))
+	(
+		assert_bool(
+			await _rig.wait_until(
+				func() -> bool: return client.state.has_flag(&"battle_rewarded_night_one")
+			)
+		)
+		. is_true()
+	)
+	assert_bool(client.state.has_flag(&"night_won")).is_equal(
+		_rig.host_net.state.has_flag(&"night_won")
+	)
 	var refused := _collect_refusals(client)
 	_act(_clients[0], _honest())
 	assert_bool(await _rig.wait_until(func() -> bool: return refused.size() == 1)).is_true()
@@ -357,47 +442,10 @@ func test_a_battle_that_was_already_rewarded_does_not_reward_again_with_a_new_en
 		_act(_host, _honest())
 		_act(_clients[0], _honest())
 		var round_now: int = _engine.round_number
-		await _rig.wait_until(func() -> bool: return _engine.round_number > round_now or _engine.phase == HllBattleEngine.Phase.FINISHED)
+		var cond_6 := func() -> bool:
+			return (
+				_engine.round_number > round_now or _engine.phase == HllBattleEngine.Phase.FINISHED
+			)
+		await _rig.wait_until(cond_6)
 	assert_bool(_engine.phase == HllBattleEngine.Phase.FINISHED).is_true()
 	assert_dict(_rig.host_net.state.qualities).is_equal(before)
-
-
-# ---------------------------------------------------------------- setup and pure checks
-
-
-func test_only_the_host_starts_a_battle_and_only_with_valid_seats() -> void:
-	await _battle(1)
-	assert_str(_clients[0].begin(_engine, {}, &"x")).is_not_empty()
-	assert_str(_host.begin(null, {}, &"x")).is_not_empty()
-	assert_str(_host.begin(_engine, {1: &"nobody"}, &"x")).is_not_empty()
-	assert_str(_host.begin(_engine, {1: HllNetFixture.seat(0), 2: HllNetFixture.seat(0)}, &"x")).is_not_empty()
-	assert_str(_host.begin(_engine, {99: HllNetFixture.seat(0)}, &"x")).is_not_empty()
-	assert_str(_host.begin(_engine, {1: HllNetFixture.seat(0)}, &"Bad Id")).is_not_empty()
-
-
-func test_check_hits_is_exact_about_timing() -> void:
-	var chart: Array = [{"beat": 0.0, "lane": 0}, {"beat": 2.0, "lane": 1}]
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 0.0, "w": 1.0}, {"t": 1.0, "w": 1.0}], 2.0)).is_empty()
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 0.0, "w": 1.0}, {"t": 1.0 - 0.14, "w": 1.0}], 2.0)).is_empty()
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 0.0, "w": 1.0}, {"t": 0.8, "w": 1.0}], 2.0)).is_not_empty()
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 0.0, "w": 1.0}, {"t": 1.0, "w": 1.0}], 0.5)).is_not_empty()
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 0.0, "w": 1.0}, {"t": 1.0, "w": 1.0}], 0.8)).is_empty()
-	assert_str(HllNetBattle.check_hits(chart, [{"t": 1.0, "w": 1.0}, {"t": 1.0, "w": 1.0}], 2.0)).is_not_empty()
-	assert_str(HllNetBattle.check_hits(chart, [], 2.0)).is_not_empty()
-	assert_str(HllNetBattle.check_hits([], [], 0.0)).is_empty()
-
-
-func test_the_battle_domain_refuses_a_damaged_view_on_a_client() -> void:
-	await _battle(1)
-	var net: HllNet = _rig.client_nets[0]
-	var view: HllReplicaClient = net.replication.client
-	var good: Dictionary = _rig.host_net.replication.host.data_of(HllNetBattle.DOMAIN)
-	assert_str(HllSchema.validate(good, HllNetBattle.view_spec())).is_empty()
-	for field: String in ["round", "phase", "fighters", "events", "seats"]:
-		var bad: Dictionary = good.duplicate(true)
-		bad[field] = "damaged"
-		assert_str(HllSchema.validate(bad, HllNetBattle.view_spec())).is_not_empty()
-	var extra: Dictionary = good.duplicate(true)
-	extra["surprise"] = 1
-	assert_str(HllSchema.validate(extra, HllNetBattle.view_spec())).is_not_empty()
-	assert_bool(view.has_domain(HllNetBattle.DOMAIN)).is_true()

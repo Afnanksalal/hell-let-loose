@@ -82,7 +82,9 @@ func test_two_processes_play_a_battle_refuse_a_forged_log_and_survive_a_reconnec
 	assert_str(_find(host, "N2P host done")).is_not_empty()
 	assert_str(_find(client, "N2P client done")).is_not_empty()
 	# The forged log was refused by the host and the honest one was accepted, once.
-	assert_str(_find(client, "N2P client forged_refused")).contains("accuracy does not match the hit log")
+	assert_str(_find(client, "N2P client forged_refused")).contains(
+		"accuracy does not match the hit log"
+	)
 	assert_str(_find(host, "N2P host round2")).contains("accepted=2")
 	assert_str(_find(host, "N2P host done")).contains("accepted=2")
 	# The same player came back after the connection dropped.
