@@ -7,7 +7,7 @@ Accepted direction is D015: Godot high-level multiplayer over ENet with one auth
 | Class | Node name | Role |
 | --- | --- | --- |
 | `HllNet` | `Net` (future autoload) | Connection, peer list, request and event channel, campaign replication |
-| `HllSession` | `Session` | Phase loop, ready tracking, rhythm score intake |
+| `HllSession` | `Session` | Phase loop (through `HllPhaseMachine`), ready tracking, rhythm score intake |
 | `HllLobby` | `Lobby` scene | Name, host, join, ready, start |
 
 Node names and tree positions must match on every peer, because Godot resolves RPCs by node path. Both classes use the node's own `multiplayer` object, so tests can give each side of a connection its own `SceneMultiplayer` on a subtree and run host and clients in one process.
@@ -38,7 +38,7 @@ The host owns a `CampaignState`. `set_campaign(state)` swaps it in, and every `q
 
 ## Phases
 
-`HllSession.start()` (host) enters DAY of day 0. The host moves to the next `Phase.Id` when every peer in `Net.peers` is ready, when `advance()` is called, or when `phase_time_limit` seconds pass (0 turns the timer off). Each change clears all ready flags, increments `day_index` on the DAY wrap, and goes to clients as `(phase, day_index)`. Everyone emits `phase_changed(phase)`. A late joiner is sent the current phase.
+`HllSession.start()` (host) enters DAY of day 0. The host moves to the next `Phase.Id` (day, sunset, night, dawn, result) when every peer in `Net.peers` is ready, when `advance()` is called, or when `phase_time_limit` seconds pass (0 turns the timer off). The move goes through `Session.machine`, an `HllPhaseMachine`, which checks it; a timer or request made for a phase that has already ended does nothing. Each change clears all ready flags, increments `day_index` when RESULT wraps to DAY, and goes to clients as `(phase, day_index)`. Clients validate it and apply it with `sync`; everyone emits `phase_changed(phase)` once per change. A late joiner is sent the current phase, and a client that connects again starts from a fresh machine. See [foundation core](foundation-core.md).
 
 ## Rhythm scores
 

@@ -19,7 +19,7 @@ The selector takes a `CampaignState`. It has no autoload and holds no state of i
 | Field | Meaning |
 | --- | --- |
 | `id` | Stable `StringName`. Matches the file name. |
-| `phase` | `Phase.Id`: Day, Bedtime, Night or Morning. |
+| `phase` | `Phase.Id`: Day, Sunset (Bedtime), Night or Dawn (Morning). The result phase carries no storylets. |
 | `conditions` | List of `{quality, op, value}`. All must hold. |
 | `weight` | Chance share inside its priority tier. Zero never fires while others exist. |
 | `priority` | Higher tiers win. Only the top eligible tier is drawn from. |

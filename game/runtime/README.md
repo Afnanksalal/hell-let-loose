@@ -1,5 +1,13 @@
 # Runtime
 
-Player actions, phase transitions, battle state, NPC behavior, multiplayer authority and persistence belong in this directory. Implementation has not started.
+Runtime code. Authoritative state is kept apart from presentation, so the same result can be reproduced on every client.
 
-Keep authoritative state separate from presentation so the same result can be reproduced across clients. Define subsystem interfaces around Godot and the selected battle model before creating a class hierarchy.
+| Folder | Holds |
+| --- | --- |
+| `core/` | Phase and phase machine, resource registry and content, locale, item ledger, schema checks, save codec and store, player data, `CampaignState` |
+| `session/` | Host-authoritative phase loop and rhythm score intake |
+| `net/` | Connection, peers, request and event channel |
+| `game/` | The main scene controller, loop rules, save facade, settings and UI cards |
+| `battle/`, `household/`, `story/`, `memory/`, `audio/`, `fx/` | One folder per subsystem |
+
+The [foundation core](../../docs/architecture/foundation-core.md) page describes the shared layer. The [Godot architecture](../../docs/architecture/godot.md) page describes responsibilities.

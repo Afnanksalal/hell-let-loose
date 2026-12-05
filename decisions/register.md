@@ -27,6 +27,10 @@ Accepted direction guides implementation. Open choices require a recorded outcom
 | D021 | Accepted | All rights reserved; viewing and inspiration do not grant redistribution or sale rights. |
 | D022 | Accepted | Standard workflow checks; no standalone repository-check scripts or generated test suite. |
 | D023 | Accepted | Godot 4.7.2 with typed GDScript and the Compatibility renderer. See [Godot architecture](../docs/architecture/godot.md). |
+| D024 | Accepted | The day has five phases: day, sunset, night, dawn and result. An authoritative `HllPhaseMachine` checks every move (allowed edges, guards, duplicates, interruption); scenes only present it. `BEDTIME` and `MORNING` remain aliases of sunset and dawn so authored storylets keep their values. The result phase shows the morning report and writes the save. See [foundation core](../docs/architecture/foundation-core.md). Issue #21. |
+| D025 | Accepted | Authored data is found by a stable `(kind, id)` pair held in an `HllRegistry`; the id equals the file name, a duplicate id drops every claimant, and loading does not depend on file order. Localization keys are `kind.id.field`; `en.json` is checked against the authored text. Issue #22. |
+| D026 | Accepted | An `HllItemLedger` is the only way an item changes hands: each item is in one place, operations are all-or-nothing, and a repeated request id returns the first answer. The host measures distance, actor and phase; clients only name the verb and ids. Issue #20. |
+| D027 | Accepted | Saves are versioned envelopes (format, version, kind, SHA-256) with a schema per kind, a migration chain, a size cap, an atomic write with a backup and a temp-file recovery path. The host campaign and a player's personal data are separate kinds and files. A save from a newer version is reported and never replaced. Issue #43. |
 
 ## Recording a decision
 

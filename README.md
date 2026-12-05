@@ -43,7 +43,7 @@ godot --path .
 | **Left / Right** | Browse battle moves |
 | **D F J K** or arrows | Hit notes in the four lanes |
 
-Solo play saves each morning to `user://save_v1.json` and the title screen then offers **Continue**. To record the review screenshots, run `godot --path . -- --shots=<folder>` in a real window.
+Solo play saves each morning to `user://save_v1.json` (with a `.bak` backup beside it) and the title screen then offers **Continue**. A damaged save falls back to the backup; a save from a newer version is never overwritten. See [foundation core](docs/architecture/foundation-core.md). To record the review screenshots, run `godot --path . -- --shots=<folder>` in a real window.
 
 To open the editor, run `godot --editor --path .`. [Godot downloads](https://godotengine.org/download/archive/4.7.2-stable/)
 

@@ -2,6 +2,8 @@
 
 ## 0.1.0 (unreleased)
 
+- Added the foundation core: a resource registry with stable ids, validation and localization keys; a phase machine with day, sunset, night, dawn and result phases, guards, duplicate-request handling and interruption; an item ledger with atomic ownership; and a versioned save system with schema validation, migration, atomic write, backup and recovery, with the host campaign kept apart from personal player data. Saves written by the first version are migrated on load.
+
 - Integrated the prototype loop: main scene with title, Day, Bedtime, Night battle and Morning report, phase wipes with title cards, solo save and continue, memory fading for moves and habits, and co-op over the lobby (host-run story and battle, every peer plays every chart). Audio, Net and Session are now autoloads.
 - Selected Godot and documented the runtime architecture and bootstrap requirements.
 - Expanded planning into linked epics and implementation tasks.
