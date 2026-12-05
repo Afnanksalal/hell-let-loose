@@ -103,10 +103,28 @@ func begin(state: CampaignState, phase: Phase.Id) -> HllStorylet:
 	return s
 
 
-## Applies a choice, logs it, returns the follow-up id (or &"").
+## The indexes of the choices the state allows, in authored order.
+func visible_choices(state: CampaignState, storylet: HllStorylet) -> Array[int]:
+	var out: Array[int] = []
+	for i in storylet.choices.size():
+		if HllStorylet.choice_visible(storylet.choices[i], state):
+			out.append(i)
+	return out
+
+
+## True when `index` names a choice the state currently offers.
+func choice_available(state: CampaignState, storylet: HllStorylet, index: int) -> bool:
+	return (
+		index >= 0
+		and index < storylet.choices.size()
+		and HllStorylet.choice_visible(storylet.choices[index], state)
+	)
+
+
+## Applies a choice, logs it, returns the follow-up id (or &""). A choice that does
+## not exist or is hidden by its conditions changes nothing.
 func apply_choice(state: CampaignState, storylet: HllStorylet, index: int) -> StringName:
-	if index < 0 or index >= storylet.choices.size():
-		push_warning("HllStorySelector: choice %d out of range for %s" % [index, storylet.id])
+	if not choice_available(state, storylet, index):
 		return &""
 	var choice: Dictionary = storylet.choices[index]
 	HllStorylet.apply_effects(choice.get("effects", []), state)

@@ -27,7 +27,8 @@ static func delete(path: String = PATH) -> void:
 
 
 ## Writes the campaign. `items` is saved when given (the ledger of the game's items) and
-## `household` when given (needs, suspicion, powers and escape state; see HllHouseholdEngine).
+## `household` when given (needs, suspicion, powers and escape state; see HllHouseholdEngine)
+## and `story` when given (the journal of HllStoryEngine).
 ## Returns OK, or why nothing was written; the previous save is untouched on failure.
 static func save_game(
 	campaign: CampaignState,
@@ -35,15 +36,16 @@ static func save_game(
 	habits: HllMemory,
 	path: String = PATH,
 	items: HllItemLedger = null,
-	household: HllHouseholdEngine = null
+	household: HllHouseholdEngine = null,
+	story: HllStoryJournal = null
 ) -> Error:
-	var payload := payload_of(campaign, memory, habits, items, household)
+	var payload := payload_of(campaign, memory, habits, items, household, story)
 	var written := _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload)
 	return written.error
 
 
-## Returns {campaign, memory, habits, items, household} (items is the ledger's saved form,
-## household the engine's), or an
+## Returns {campaign, memory, habits, items, household, story} (items is the ledger's saved
+## form, household the engine's, story an HllStoryJournal), or an
 ## empty dictionary when there is no usable save. `load_result` says why.
 static func load_game(path: String = PATH) -> Dictionary:
 	var loaded := load_result(path)
@@ -64,7 +66,8 @@ static func payload_of(
 	memory: HllMemory,
 	habits: HllMemory,
 	items: HllItemLedger = null,
-	household: HllHouseholdEngine = null
+	household: HllHouseholdEngine = null,
+	story: HllStoryJournal = null
 ) -> Dictionary:
 	if household != null:
 		items = household.ledger
@@ -74,6 +77,7 @@ static func payload_of(
 		"habits": habits.to_dict(),
 		"items": items.to_dict() if items != null else {"items": {}},
 		"household": household.to_dict() if household != null else HllHouseholdEngine.fresh_save(),
+		"story": story.to_dict() if story != null else HllStoryJournal.new().to_dict(),
 	}
 
 
@@ -90,4 +94,5 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 		"habits": HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config()),
 		"items": payload["items"],
 		"household": payload["household"],
+		"story": HllStoryJournal.from_dict(payload["story"]),
 	}

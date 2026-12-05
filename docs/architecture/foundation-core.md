@@ -13,14 +13,17 @@ Decisions: [D024](../../decisions/register.md) to [D027](../../decisions/registe
 | `move` | `HllMove` | `game/data/moves/` | `status_id` is a `status` |
 | `status` | `HllStatus` | `game/data/moves/statuses/` | none |
 | `enemy` | `HllEnemy` | `game/data/moves/enemies/` | `moves` and `weakness` are `move` ids |
-| `storylet` | `HllStorylet` | `game/data/story/` | each choice's `follow_up` is a `storylet` |
+| `storylet` | `HllStorylet` | `game/data/story/` | each choice's `follow_up` and the `fallback_id` are `storylet` ids; journal entries name a `clue` or an `objective` |
+| `clue` | `HllClue` | `game/data/story/clues/` | `objective` is an `objective` |
+| `objective` | `HllObjective` | `game/data/story/objectives/` | none |
+| `narration` | `HllNarrationLine` | `game/data/story/narration/` | `after_clue` is a `clue`, `after_choice` names a `storylet` |
 
 Rules:
 
 - An id is lower snake case, at most 64 characters, and equals its file name.
 - An id used twice in one kind is a conflict. Every Resource that claims it is dropped and the report names each file, so the outcome never depends on which file was read first.
 - Files and `add` calls can come in any order and give the same registry and the same problem list.
-- `validate()` returns sorted problems: unreadable files, wrong class, bad id, conflicts and references to ids that do not exist. `HllContent.check()` adds the localization check. The `--smoke-test` run fails when either finds a problem.
+- `validate()` returns sorted problems: unreadable files, wrong class, bad id, conflicts and references to ids that do not exist. `HllContent.check()` adds the story validation ([story engine](story-engine.md)) and the localization check. The `--smoke-test` run fails when either finds a problem.
 
 ### Localization keys
 
@@ -82,7 +85,7 @@ A file is `{"format": "hll.save", "version": 3, "kind": "campaign", "sha256": ".
 
 | Kind | Owner | Path | Holds |
 | --- | --- | --- | --- |
-| `campaign` | The host (or solo player) | `user://save_v1.json`, `user://save_coop_v1.json` | Campaign qualities and journal, both memories, item ledger, household |
+| `campaign` | The host (or solo player) | `user://save_v1.json`, `user://save_coop_v1.json` | Campaign qualities and journal, both memories, item ledger, household, story journal |
 | `player` | One player on their own machine | `user://player_v1.json` | Name, onesie and skin colour, unlocked cosmetic ids |
 
 The two kinds have different schemas and a file of one kind is refused as the other (`WRONG_KIND`). A co-op client never writes the host campaign.
@@ -103,7 +106,7 @@ A write encodes and validates first, writes `<path>.tmp`, reads it back, keeps a
 
 ### Migration
 
-`HllSaveCodec.CURRENT_VERSION` is 3. A migration is `register_migration(from_version, step)`; the step receives a copy of the payload and returns the payload for the next version, or anything else to fail. Steps run in order until the current version, then the schema of the current version applies. Version 1 files (no envelope) migrate to version 2 by gaining an empty item ledger. Version 2 files migrate to version 3 by gaining the household of a game that has not started (needs, suspicion, powers and escape state, see [household engine](../gameplay/household-engine.md)); the game starts a new household when the saved one does not match its party. To change the format: raise `CURRENT_VERSION`, register the step from the old version, update the schema and add a fixture file of the old version to the tests.
+`HllSaveCodec.CURRENT_VERSION` is 3. A migration is `register_migration(from_version, step)`; the step receives a copy of the payload and returns the payload for the next version, or anything else to fail. Steps run in order until the current version, then the schema of the current version applies. Version 1 files (no envelope) migrate to version 2 by gaining an empty item ledger. Version 2 files migrate to version 3 in one step that adds both new sections: the household of a game that has not started (needs, suspicion, powers and escape state, see [household engine](../gameplay/household-engine.md); the game starts a new household when the saved one does not match its party) and an empty story journal ([story engine](story-engine.md)). A version 1 file therefore passes through both steps. To change the format: raise `CURRENT_VERSION`, register the step from the old version, update the schema and add a fixture file of the old version to the tests.
 
 ## Tests
 

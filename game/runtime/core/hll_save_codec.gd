@@ -257,13 +257,17 @@ static func _migrate_v1_to_v2(payload: Dictionary) -> Variant:
 	return payload
 
 
-## Version 3 added the household (needs, suspicion, powers, escape state). An older save
-## has none, so it gets the household of a game that has not started; the game starts a
-## new household when it cannot match it to the party (see HllHouseholdEngine.restore).
+## Version 3 added the household (needs, suspicion, powers, escape state) and the story
+## journal (objectives, clues, narration told, the storylet waiting for a choice). An older
+## save has neither, so it gets the household of a game that has not started (the game
+## starts a new household when it cannot match it to the party, see
+## HllHouseholdEngine.restore) and the journal of a story not yet told. Campaign qualities
+## and the journal it already has are untouched.
 static func _migrate_v2_to_v3(payload: Dictionary) -> Variant:
 	if not payload.has("campaign"):
 		return null
 	payload["household"] = HllHouseholdEngine.fresh_save()
+	payload["story"] = {"version": 1, "objectives": {}, "clues": [], "narrated": []}
 	return payload
 
 
@@ -314,7 +318,7 @@ static func campaign_schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["campaign", "memory", "habits", "items", "household"],
+		"required": ["campaign", "memory", "habits", "items", "household", "story"],
 		"fields":
 		{
 			"campaign":
@@ -335,6 +339,7 @@ static func campaign_schema() -> Dictionary:
 			"memory": memory,
 			"habits": memory,
 			"household": HllHouseholdEngine.save_schema(),
+			"story": HllStoryJournal.schema(),
 			"items":
 			{
 				"type": "dict",

@@ -8,6 +8,9 @@ const KIND_STATUS: StringName = &"status"
 const KIND_ENEMY: StringName = &"enemy"
 const KIND_STORYLET: StringName = &"storylet"
 const KIND_COMBO: StringName = &"combo"
+const KIND_CLUE: StringName = &"clue"
+const KIND_OBJECTIVE: StringName = &"objective"
+const KIND_NARRATION: StringName = &"narration"
 
 const MOVE_DIR: String = "res://game/data/moves"
 const STATUS_DIR: String = "res://game/data/moves/statuses"
@@ -27,6 +30,9 @@ const UI_TEXTS: Dictionary = {
 
 static var _shared: HllRegistry = null
 static var _locale: HllLocale = null
+const CLUE_DIR: String = "res://game/data/story/clues"
+const OBJECTIVE_DIR: String = "res://game/data/story/objectives"
+const NARRATION_DIR: String = "res://game/data/story/narration"
 
 
 ## Reads every authored Resource. Call `validate` on the result before trusting it.
@@ -37,6 +43,9 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_ENEMY, ENEMY_DIR)
 	registry.scan_dir(KIND_STORYLET, STORY_DIR)
 	registry.scan_dir(KIND_COMBO, COMBO_DIR)
+	registry.scan_dir(KIND_CLUE, CLUE_DIR)
+	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
+	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
 	return registry
 
 
@@ -56,6 +65,9 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_ENEMY, &"HllEnemy", _enemy_refs, _enemy_texts)
 	registry.declare(KIND_STORYLET, &"HllStorylet", _storylet_refs, _storylet_texts)
 	registry.declare(KIND_COMBO, &"HllCombo", _combo_refs, _combo_texts)
+	registry.declare(KIND_CLUE, &"HllClue", _clue_refs, _clue_texts)
+	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
+	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
 	return registry
 
 
@@ -79,6 +91,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	if registry == null:
 		registry = load_all()
 	var problems := registry.validate()
+	problems.append_array(HllStoryValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
@@ -132,10 +145,21 @@ static func _enemy_texts(resource: Resource) -> Dictionary:
 static func _storylet_refs(resource: Resource) -> Array[Dictionary]:
 	var storylet := resource as HllStorylet
 	var out: Array[Dictionary] = []
+	if storylet.fallback_id != &"":
+		out.append({"kind": KIND_STORYLET, "id": storylet.fallback_id, "field": "fallback_id"})
 	for i in storylet.choices.size():
 		var follow_up := StringName(storylet.choices[i].get("follow_up", ""))
 		if follow_up != &"":
 			out.append({"kind": KIND_STORYLET, "id": follow_up, "field": "choice %d" % i})
+		for entry: Variant in storylet.choices[i].get("journal", []):
+			if not entry is Dictionary:
+				continue
+			var op := String((entry as Dictionary).get("op", ""))
+			var target := StringName(str((entry as Dictionary).get("id", "")))
+			if op == "discover":
+				out.append({"kind": KIND_CLUE, "id": target, "field": "choice %d" % i})
+			elif op in ["open", "complete", "fail"]:
+				out.append({"kind": KIND_OBJECTIVE, "id": target, "field": "choice %d" % i})
 	return out
 
 
@@ -161,3 +185,34 @@ static func _combo_refs(resource: Resource) -> Array[Dictionary]:
 static func _combo_texts(resource: Resource) -> Dictionary:
 	var combo := resource as HllCombo
 	return {"name": combo.display_name, "flavor": combo.flavor}
+static func _clue_refs(resource: Resource) -> Array[Dictionary]:
+	var clue := resource as HllClue
+	var out: Array[Dictionary] = []
+	if clue.objective != &"":
+		out.append({"kind": KIND_OBJECTIVE, "id": clue.objective, "field": "objective"})
+	return out
+
+
+static func _clue_texts(resource: Resource) -> Dictionary:
+	var clue := resource as HllClue
+	return {"title": clue.title, "text": clue.text}
+
+
+static func _objective_texts(resource: Resource) -> Dictionary:
+	var objective := resource as HllObjective
+	return {"title": objective.title, "text": objective.text}
+
+
+static func _narration_refs(resource: Resource) -> Array[Dictionary]:
+	var line := resource as HllNarrationLine
+	var out: Array[Dictionary] = []
+	if line.after_clue != &"":
+		out.append({"kind": KIND_CLUE, "id": line.after_clue, "field": "after_clue"})
+	if not line.after_choice.is_empty():
+		var storylet := StringName(line.after_choice.get("storylet", ""))
+		out.append({"kind": KIND_STORYLET, "id": storylet, "field": "after_choice"})
+	return out
+
+
+static func _narration_texts(resource: Resource) -> Dictionary:
+	return {"text": (resource as HllNarrationLine).text}

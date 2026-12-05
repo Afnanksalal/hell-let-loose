@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllClue" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_clue.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ep1_clue_laundry"
+objective = &"ep1_find_source"
+scope = 0
+title = "Mom's count"
+text = "Mom counts one sock fewer every time she folds. She is not the one losing them."
