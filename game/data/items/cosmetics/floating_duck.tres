@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"floating_duck"
+display_name = "Floating Rubber Duck"
+flavor = "Hovers over your shoulder and judges your bathing habits."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("squeaky", "wet")
+weight = 10
+slot = &"buddy"
+shop_cost = 6

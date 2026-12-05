@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_pillow_barrage"
+display_name = "Scribbled Notes: Pillow Barrage"
+flavor = "How to make Pillow Barrage."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"stack"
+inputs = PackedStringArray("pillow_pile", "pillow_fluff")
+result_kind = &"skill"
+result_id = &"pillow_barrage"

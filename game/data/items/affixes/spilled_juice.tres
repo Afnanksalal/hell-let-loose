@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"spilled_juice"
+display_name = "Spilled Juice"
+flavor = "Marks the spot where the juice was, and where it still is."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("wet", "sticky")
+weight = 10
+position = &"suffix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 0
+power_mod = 0
+group = &"wet"

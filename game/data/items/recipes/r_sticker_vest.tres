@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_sticker_vest"
+display_name = "Scribbled Notes: Sticker Vest"
+flavor = "How to make Sticker Vest."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"stir"
+inputs = PackedStringArray("jam_blob", "sticky_sparkle")
+result_kind = &"gear"
+result_id = &"sticker_vest"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"sugar_rush"
+display_name = "Sugar Rush"
+flavor = "Runs at the speed of sprinkles. Crashes at the speed of a sleeping cat."
+min_stage = 2
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("tasty", "fast")
+weight = 10
+scope = &"battle"
+base_power = 7

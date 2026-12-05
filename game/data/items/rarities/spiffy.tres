@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllRarity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_rarity.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"spiffy"
+display_name = "Spiffy"
+flavor = "Polished with a sleeve and a lot of hope."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+rank = 2
+affix_min = 2
+affix_max = 3
+power_pct = 135
+color = "3b82f6"

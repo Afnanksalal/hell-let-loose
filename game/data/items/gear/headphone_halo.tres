@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"headphone_halo"
+display_name = "Headphone Halo"
+flavor = "Blocks out advice. Also blocks out ghosts. Mostly."
+min_stage = 3
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud", "shiny")
+weight = 10
+slot = &"head"
+base_power = 7

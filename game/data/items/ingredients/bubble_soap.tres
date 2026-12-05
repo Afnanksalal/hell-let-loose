@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_ingredient.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"bubble_soap"
+display_name = "Bubble Soap"
+flavor = "Smells like flowers, tastes like regret."
+min_stage = 0
+max_stage = 4
+unlock_id = &"room_bathroom"
+tags = PackedStringArray("wet", "slippery", "shiny")
+weight = 10
+craft_only = false

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_jump_rope_whip"
+display_name = "Scribbled Notes: Jump Rope Whip"
+flavor = "How to make Jump Rope Whip."
+min_stage = 2
+max_stage = 4
+unlock_id = &"area_playground"
+tags = PackedStringArray()
+weight = 10
+verb = &"tie"
+inputs = PackedStringArray("noodle_rope", "plastic_bucket")
+result_kind = &"gear"
+result_id = &"jump_rope_whip"

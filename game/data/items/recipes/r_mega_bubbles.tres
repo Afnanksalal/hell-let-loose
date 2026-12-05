@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_mega_bubbles"
+display_name = "Scribbled Notes: Mega Bubbles"
+flavor = "How to make Mega Bubbles."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"shake"
+inputs = PackedStringArray("bubble_soap", "bath_towel")
+result_kind = &"ingredient"
+result_id = &"mega_bubbles"

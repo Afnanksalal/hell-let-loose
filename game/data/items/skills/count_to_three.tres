@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"count_to_three"
+display_name = "Count to Three"
+flavor = "Reaches two and a half. Everyone panics. Nobody has seen three."
+min_stage = 4
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud", "sharp")
+weight = 10
+scope = &"battle"
+base_power = 11

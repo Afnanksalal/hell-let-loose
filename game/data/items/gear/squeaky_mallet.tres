@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"squeaky_mallet"
+display_name = "Squeaky Mallet"
+flavor = "Every swing says eek. Enemies start saying it back."
+min_stage = 0
+max_stage = 2
+unlock_id = &""
+tags = PackedStringArray("squeaky", "loud", "hard")
+weight = 10
+slot = &"hand"
+base_power = 3

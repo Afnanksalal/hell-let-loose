@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"itchy"
+display_name = "Itchy"
+flavor = "Makes you scratch in unexpected places, to everyone's amusement."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("fluffy")
+weight = 10
+position = &"prefix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 0
+power_mod = 0
+group = &"soft"

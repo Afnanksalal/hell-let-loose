@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"cardboard_sword"
+display_name = "Cardboard Sword"
+flavor = "Sharp as a promise. Folds on contact with a very small cat."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("boxy")
+weight = 10
+slot = &"held"
+shop_cost = 0

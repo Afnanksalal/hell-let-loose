@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_cardboard_robot_suit"
+display_name = "Scribbled Notes: Cardboard Robot Suit"
+flavor = "How to make Cardboard Robot Suit."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"tape"
+inputs = PackedStringArray("cardboard_box", "egg_carton")
+result_kind = &"cosmetic"
+result_id = &"cardboard_robot_suit"

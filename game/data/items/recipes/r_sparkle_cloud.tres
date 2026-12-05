@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_sparkle_cloud"
+display_name = "Scribbled Notes: Faint Sparkle Cloud"
+flavor = "How to make Faint Sparkle Cloud."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"shake"
+inputs = PackedStringArray("glitter_jar", "pillow_fluff")
+result_kind = &"cosmetic"
+result_id = &"sparkle_cloud"
