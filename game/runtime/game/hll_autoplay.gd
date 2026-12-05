@@ -52,6 +52,8 @@ var _day_since: int = 0
 var _results_since: int = 0
 var _jitter: Dictionary = {}
 var _battle_since: int = -1
+## Runner instance id -> the events still to offer.
+var _sequence_logs: Dictionary = {}
 var _delta: float = 0.0
 ## The things the baby uses by day, in order, and how far it got.
 ## No mischief: the day stays calm, so the parent sleeps through the escape.
@@ -124,7 +126,7 @@ func _hook_logging() -> void:
 	)
 	Net.state_event.connect(
 		func(kind: StringName, payload: Dictionary) -> void:
-			if kind == HllNetBattle.KIND:
+			if kind == HllNetBattle.KIND or kind == HllNetBattle.SEQUENCE_KIND:
 				print(
 					(
 						"COOP act pid=%d seat=%s acc=%.3f"
@@ -343,6 +345,21 @@ func _drive_night() -> void:
 				break
 	if battle._in_chart:
 		_play_notes(battle)
+	_play_sequence(battle)
+
+
+## Plays a fight sequence the battle opened: builds a very good player's log once, then
+## offers each event when the runner's time reaches it.
+func _play_sequence(battle: HllBattle) -> void:
+	var runner := battle.get_node_or_null("SequenceRunner") as HllSequenceRunner
+	if runner == null or not runner.is_playing():
+		return
+	var key := runner.get_instance_id()
+	if not _sequence_logs.has(key):
+		_sequence_logs[key] = HllSequenceAutoplayer.perfect_log(runner.sequence)
+	var log: Array = _sequence_logs[key]
+	while not log.is_empty() and float(log[0]["t"]) <= runner.now():
+		runner.offer(log.pop_front())
 
 
 ## Presses each note near its time, a little early or late.
