@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_vase_wobble"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"vase_broken", "op": "not_flag"}])
+weight = 1.5
+priority = 0
+once = false
+text = "Grandma's vase wobbles on a low table. It has done nothing wrong yet. You are a scientist of gravity, and gravity has questions."
+choices = Array[Dictionary]([{"label": "Test gravity. For science.", "effects": Array[Dictionary]([{"quality": &"vase_broken", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 25}])}, {"label": "Stare at it until it feels bad.", "effects": Array[Dictionary]([{"quality": &"clue_count", "op": "add", "value": 1}])}])

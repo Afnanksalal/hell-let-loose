@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"bed_crib_breakout_dark"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"has_flashlight", "op": "not_flag"}])
+weight = 1.0
+priority = 2
+once = false
+text = "No flashlight, no problem. Moonlight does a decent job of lighting a very small escape."
+choices = Array[Dictionary]([{"label": "Squeeze through the slats.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 4}])}, {"label": "Make a rope from blankets.", "effects": Array[Dictionary]([{"quality": &"haunt_level", "op": "add", "value": 1}])}])

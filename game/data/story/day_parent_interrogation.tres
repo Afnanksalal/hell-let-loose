@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"day_parent_interrogation"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"suspicion", "op": ">=", "value": 40}])
+weight = 1.0
+priority = 5
+once = false
+text = "Mom kneels to your level. {suspicion} suspicion hangs in the air. 'Did you touch anything?' she asks. You touched everything."
+choices = Array[Dictionary]([{"label": "Giggle. Giggle harder.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 6}])}, {"label": "Fake a big yawn.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -15}])}, {"label": "Blame the dog.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -10}, {"quality": &"dog_friend", "op": "set", "value": false}])}])

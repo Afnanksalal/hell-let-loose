@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"morning_vase_inquiry"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"vase_broken", "op": "flag"}])
+weight = 1.0
+priority = 3
+once = false
+text = "The vase has been reduced to a legend. Mom lines up the pieces on the table and a baby sits close by, looking innocent."
+choices = Array[Dictionary]([{"label": "Help sweep. Be useful.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": -10}])}, {"label": "Point at Biscuit.", "effects": Array[Dictionary]([{"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": -5}, {"quality": &"dog_friend", "op": "set", "value": false}])}])
