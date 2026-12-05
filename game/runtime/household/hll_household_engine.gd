@@ -403,7 +403,7 @@ func _cry(baby: StringName, needs: HllBabyNeeds, result: HllHouseholdResult) -> 
 	if heard and phase == Phase.Id.DAY:
 		var amount: float = tuning.need_restore.get(&"parent_soothe", 0.0)
 		var soothed: StringName = needs.lowest_need()
-		needs.levels[soothed] = minf(needs.levels[soothed] + amount, 1.0)
+		needs.levels[soothed] = HllHouseholdTuning.quantize(minf(needs.levels[soothed] + amount, 1.0))
 		result.events.append({"type": &"soothed", "actor": baby, "need": soothed})
 
 
@@ -1140,6 +1140,10 @@ func restore(data: Variant, items: Variant) -> String:
 
 
 func _load_parts(saved: Dictionary, items: Variant) -> String:
+	if not items is Dictionary or not (items as Dictionary).get("items") is Dictionary:
+		return "items: there is no household ledger"
+	if not ((items as Dictionary)["items"] as Dictionary).has(String(HllHouseItems.BOTTLE)):
+		return "items: these are not the household items"
 	var problem := ledger.restore(items)
 	if not problem.is_empty():
 		return "items: %s" % problem

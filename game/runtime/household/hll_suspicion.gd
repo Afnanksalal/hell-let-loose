@@ -71,7 +71,7 @@ func calm_tick(day: int, phase: int, extra_decay: float = 0.0) -> Dictionary:
 		return {}
 	var drain: float = _tuning.decay_per_second * (1.0 + extra_decay)
 	var before := value
-	value = maxf(value - drain, 0.0)
+	value = HllHouseholdTuning.quantize(maxf(value - drain, 0.0))
 	if floorf(before) == floorf(value):
 		return {}
 	return _record(&"calm_decay", value - before, day, phase)
@@ -136,20 +136,22 @@ func restore(data: Dictionary) -> String:
 	var problem := HllSchema.validate(data, schema())
 	if not problem.is_empty():
 		return problem
-	value = clampf(float(data["value"]), 0.0, _tuning.suspicion_max)
+	value = HllHouseholdTuning.quantize(clampf(float(data["value"]), 0.0, _tuning.suspicion_max))
 	calm_seconds = int(data["calm_seconds"])
 	seq = int(data["seq"])
 	log.clear()
 	for entry: Dictionary in data["log"]:
 		var copy := entry.duplicate()
 		copy["cause"] = StringName(copy["cause"])
+		copy["delta"] = float(copy["delta"])
+		copy["value"] = float(copy["value"])
 		log.append(copy)
 	return ""
 
 
 func _apply(cause: StringName, amount: float, day: int, phase: int) -> Dictionary:
 	var before := value
-	value = clampf(value + amount, 0.0, _tuning.suspicion_max)
+	value = HllHouseholdTuning.quantize(clampf(value + amount, 0.0, _tuning.suspicion_max))
 	if value > before:
 		calm_seconds = 0
 	return _record(cause, value - before, day, phase)
@@ -162,6 +164,7 @@ func _record(cause: StringName, delta: float, day: int, phase: int) -> Dictionar
 		return merged
 	seq += 1
 	var shown := "%+d" % int(roundf(delta))
+	delta = HllHouseholdTuning.quantize(delta)
 	var entry: Dictionary = {
 		"seq": seq,
 		"day": day,
@@ -188,7 +191,7 @@ func _merge_decay(
 	var last: Dictionary = log[log.size() - 1]
 	if last["cause"] != &"calm_decay" or last["day"] != day or last["phase"] != phase:
 		return {}
-	last["delta"] = float(last["delta"]) + delta
+	last["delta"] = HllHouseholdTuning.quantize(float(last["delta"]) + delta)
 	last["value"] = value
 	last["reason"] = text.format({"delta": "%+d" % int(roundf(last["delta"]))})
 	return last.duplicate()

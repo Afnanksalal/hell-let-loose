@@ -105,6 +105,12 @@ const ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen", &"bedroom"]
 @export var powers: Array[HllPowerDef] = []
 
 
+## Household values are kept to six decimals so a save (which writes numbers as text)
+## brings back exactly what was written, and a restored household continues identically.
+static func quantize(value: float) -> float:
+	return snappedf(value, 0.000001)
+
+
 static func load_default() -> HllHouseholdTuning:
 	return load(DEFAULT_PATH) as HllHouseholdTuning
 

@@ -44,7 +44,7 @@ func test_a_campaign_round_trips_through_the_codec() -> void:
 func test_the_file_is_an_envelope_with_a_checksum_of_the_payload() -> void:
 	var data: Dictionary = JSON.parse_string(HllSaveSamples.encode_campaign().get_string_from_utf8())
 	assert_str(data["format"]).is_equal("hll.save")
-	assert_int(int(data["version"])).is_equal(2)
+	assert_int(int(data["version"])).is_equal(HllSaveCodec.CURRENT_VERSION)
 	assert_str(data["kind"]).is_equal("campaign")
 	assert_str(data["sha256"]).is_equal((data["payload"] as String).sha256_text())
 
@@ -173,10 +173,10 @@ func test_a_player_save_cannot_be_a_version_one_file() -> void:
 # --- migration hook ----------------------------------------------------------
 
 
-func _v3_codec() -> HllSaveCodec:
-	var codec := HllSaveCodec.new(3)
+func _next_codec() -> HllSaveCodec:
+	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
 	codec.register_migration(
-		2,
+		HllSaveCodec.CURRENT_VERSION,
 		func(payload: Dictionary) -> Variant:
 			payload["nickname"] = "Baby"
 			return payload
@@ -189,7 +189,7 @@ func _v3_codec() -> HllSaveCodec:
 
 
 func test_the_hook_upgrades_an_old_save_step_by_step() -> void:
-	var codec := _v3_codec()
+	var codec := _next_codec()
 	var loaded := codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN)
 	assert_int(loaded.status).is_equal(Status.OK)
 	assert_bool(loaded.migrated).is_true()
@@ -201,34 +201,34 @@ func test_the_hook_upgrades_an_old_save_step_by_step() -> void:
 
 
 func test_a_codec_of_the_new_version_writes_the_new_version() -> void:
-	var codec := _v3_codec()
+	var codec := _next_codec()
 	var body := HllSaveSamples.payload()
 	body["nickname"] = "Binky"
 	var encoded := codec.encode(CAMPAIGN, body)
 	assert_bool(encoded.ok()).is_true()
 	var again := codec.decode(encoded.text.to_utf8_buffer(), CAMPAIGN)
-	assert_int(again.version).is_equal(3)
+	assert_int(again.version).is_equal(HllSaveCodec.CURRENT_VERSION + 1)
 	assert_bool(again.migrated).is_false()
-	# The shipped codec (version 2) must refuse what version 3 wrote.
+	# The shipped codec must refuse what the next version wrote.
 	assert_int(_status_of(encoded.text.to_utf8_buffer())).is_equal(Status.UNSUPPORTED)
 
 
 func test_a_step_that_fails_makes_the_save_corrupt() -> void:
-	var codec := HllSaveCodec.new(3)
-	codec.register_migration(2, func(_payload: Dictionary) -> Variant: return null)
+	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
+	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(_payload: Dictionary) -> Variant: return null)
 	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(Status.CORRUPT)
 
 
 func test_a_missing_step_makes_the_save_unsupported() -> void:
-	var codec := HllSaveCodec.new(3)
+	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
 	var loaded := codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN)
 	assert_int(loaded.status).is_equal(Status.UNSUPPORTED)
 	assert_str(loaded.message).contains("upgrade")
 
 
 func test_a_step_that_returns_data_the_schema_refuses_is_invalid() -> void:
-	var codec := HllSaveCodec.new(3)
-	codec.register_migration(2, func(payload: Dictionary) -> Variant:
+	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
+	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(payload: Dictionary) -> Variant:
 		payload["surprise"] = 1
 		return payload)
 	assert_int(codec.decode(HllSaveSamples.encode_campaign(), CAMPAIGN).status).is_equal(Status.INVALID)
@@ -236,8 +236,8 @@ func test_a_step_that_returns_data_the_schema_refuses_is_invalid() -> void:
 
 func test_a_step_receives_a_copy_so_it_cannot_change_the_input() -> void:
 	var seen: Array = []
-	var codec := HllSaveCodec.new(3)
-	codec.register_migration(2, func(payload: Dictionary) -> Variant:
+	var codec := HllSaveCodec.new(HllSaveCodec.CURRENT_VERSION + 1)
+	codec.register_migration(HllSaveCodec.CURRENT_VERSION, func(payload: Dictionary) -> Variant:
 		seen.append(payload)
 		return null)
 	var raw := HllSaveSamples.encode_campaign()
