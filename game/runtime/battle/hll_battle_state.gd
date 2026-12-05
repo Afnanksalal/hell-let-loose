@@ -41,6 +41,8 @@ const IDLE_DEFENSE := 0.3
 const AWAY_AFTER_IDLE_ROUNDS := 2
 const CRIT_MIN_ACCURACY := 0.85
 const COMBO_MIN_ACCURACY := 0.4
+## The function (rattle upgrade) that makes a team combo stagger the enemy.
+const SHOCKWAVE: StringName = &"shockwave"
 const CALM_AFTER_ROUNDS := 3
 const CALM_HP_FRACTION := 0.2
 const REVIVE_MIN_FRACTION := 0.25
@@ -50,6 +52,9 @@ const ITEM_REVIVE_FRACTION := 0.5
 const WAIL_BONUS_PER_DOWNED := 0.1
 const WAIL_BONUS_MAX_DOWNED := 3
 
+## The campaign's equipment (D080). Null means none: the base rules apply. Set by the game
+## after setup; a replay with the same seed needs the same upgrades to give the same log.
+var progress: HllCampaignProgress = null
 var seed_value: int = 0
 var phase: HllBattleState.Phase = HllBattleState.Phase.FINISHED
 var outcome: StringName = &""
@@ -75,6 +80,11 @@ var _seq: int = 0
 ## Per-round scratch: moves that landed this round and combos already fired.
 var _landed: Array[Dictionary] = []
 var _fired: Array[StringName] = []
+
+
+## True when an owned upgrade adds the function `function_id`.
+func has_function(function_id: StringName) -> bool:
+	return progress != null and progress.has_function(function_id)
 
 
 func fighter(id: StringName) -> HllBattleFighter:

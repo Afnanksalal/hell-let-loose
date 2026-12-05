@@ -25,7 +25,7 @@
 		},
 		"carry_extra": {
 			"scope": "household",
-			"summary": "A baby can carry two items at once."
+			"summary": "A baby can carry one more thing: three instead of two."
 		},
 		"night_sight": {
 			"scope": "household",

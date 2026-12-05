@@ -219,7 +219,7 @@ func adopt_story(state: CampaignState, actor: StringName) -> HllHouseholdResult:
 	if (
 		state.has_flag(&"has_flashlight")
 		and ledger.spot_of(HllHouseItems.FLASHLIGHT) == HllHouseItems.SPOT_SHELF
-		and HllHouseItems.carried(ledger, actor) < HllHouseItems.HOLD_LIMIT
+		and HllHouseItems.carried(ledger, actor) < hold_limit()
 	):
 		ledger.pick_up(actor, HllHouseItems.FLASHLIGHT, 0.0, StringName("story_light_%d" % day))
 	return result
@@ -532,10 +532,7 @@ func _verb_take(
 		return _refused(
 			HllHouseholdResult.Code.LOCKED, "The cookie jar is on the high shelf today."
 		)
-	if (
-		ledger.holder_of(item) != actor
-		and HllHouseItems.carried(ledger, actor) >= HllHouseItems.HOLD_LIMIT
-	):
+	if ledger.holder_of(item) != actor and HllHouseItems.carried(ledger, actor) >= hold_limit():
 		return _refused(HllHouseholdResult.Code.NOT_ALLOWED, "Your hands are full.")
 	var answer := ledger.pick_up(actor, item, distance, request["id"])
 	return _from_ledger(answer, "You pick it up.")

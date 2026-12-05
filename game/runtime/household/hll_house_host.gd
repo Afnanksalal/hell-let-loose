@@ -280,7 +280,10 @@ func snapshot(actor: StringName) -> Dictionary:
 		held.append(String(engine.ledger.kind_of(item)))
 	held.sort()
 	var lines: Array[String] = []
-	for line in engine.explain().slice(0, EXPLAIN_LINES):
+	var next_room := floor_room(engine.parent_next_room())
+	if next_room != &"":
+		lines.append(_short("The parent will check the %s next." % next_room))
+	for line in engine.explain().slice(0, EXPLAIN_LINES - lines.size()):
 		lines.append(_short(line))
 	return {
 		"phase": int(engine.phase),
@@ -289,6 +292,7 @@ func snapshot(actor: StringName) -> Dictionary:
 		"tier": int(supervision["tier"]),
 		"label": _short(String(supervision["label"])),
 		"parent_room": String(floor_room(supervision["parent_room"])),
+		"parent_next": String(next_room),
 		"activity": _short(String(supervision["activity"])),
 		"parent_speed": float(supervision["parent_speed"]),
 		"view_mult": float(supervision["view_mult"]),

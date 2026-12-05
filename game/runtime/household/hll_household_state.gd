@@ -59,6 +59,8 @@ const NEXT_NONE: StringName = &"none"
 const NEXT_CLEAN: StringName = &"clean"
 const NEXT_DETECTED: StringName = &"detected"
 const NEXT_STAYED: StringName = &"stayed"
+## The function that shows which room the parent goes to next.
+const NIGHT_SIGHT: StringName = &"night_sight"
 var tuning: HllHouseholdTuning
 var seed_value: int = 0
 var phase: Phase.Id = Phase.Id.DAY
@@ -85,11 +87,48 @@ var watch_bonus: int = 0
 ## While `second` is below this the cookie jar is out of reach.
 var jar_locked_until: int = 0
 var dawn_finished: bool = false
+## The household's equipment (D080). Null means none: the base rules apply. Set by the game
+## after setup and after a load; it is not part of the household's own save, the campaign's
+## progression section holds it.
+var progress: HllCampaignProgress = null
 var _babies: Array[StringName] = []
 var _needs: Dictionary[StringName, HllBabyNeeds] = {}
 var _phase_start_msec: int = 0
 var _recent: Dictionary[StringName, Array] = {}
 var _id_pattern: RegEx
+
+
+## True when an owned upgrade adds the function `function_id`.
+func has_function(function_id: StringName) -> bool:
+	return progress != null and progress.has_function(function_id)
+
+
+## How many household things one baby may carry: two, three with `carry_extra`.
+func hold_limit() -> int:
+	var extra := HllHouseItems.EXTRA_HOLD if has_function(HllHouseItems.CARRY_FUNCTION) else 0
+	return HllHouseItems.HOLD_LIMIT + extra
+
+
+## With `night_sight`, the room the parent goes to after the one they are in, or &"" when
+## the upgrade is not owned or nothing changes soon. By day it is the next room of the
+## routine (after a noise, the room the routine returns to); at night the nursery when a
+## check of the crib is due.
+func parent_next_room() -> StringName:
+	if not has_function(HllHouseholdState.NIGHT_SIGHT):
+		return &""
+	var current := tier()
+	var here := parent.room_at(phase, second, current)
+	if phase == Phase.Id.NIGHT:
+		return &"nursery" if escape.next_check >= 0 and here != &"nursery" else &""
+	if phase != Phase.Id.DAY:
+		return &""
+	var start := parent.investigate_until if parent.investigating(second) else second
+	var cycle := tuning.routine_cycle_seconds
+	for step in range(1, cycle + 1):
+		var room := parent.room_at(phase, start + step, current)
+		if room != here:
+			return room
+	return &""
 
 
 func babies() -> Array[StringName]:

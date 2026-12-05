@@ -496,15 +496,18 @@ func _fire_combo(combo: HllCombo, first: StringName, second: StringName) -> void
 		if intent.kind == HllBattleIntent.Kind.SURGE and not intent.staggered:
 			intent.staggered = true
 			_emit(&"surge_staggered", first, enemy_id, 0, combo.id)
+	# Shockwave (the rattle upgrade): any team combo staggers the enemy for the round.
+	if boss.alive() and not intent.staggered and has_function(SHOCKWAVE):
+		intent.staggered = true
+		_emit(&"shockwave", first, enemy_id, 0, combo.id)
 	_check_end()
 
 
 func _enemy_phase() -> void:
-	if intent.kind == HllBattleIntent.Kind.SURGE:
-		if intent.staggered:
-			_emit(&"enemy_staggered", enemy_id, enemy_id, 0, &"")
-		else:
-			_enemy_surge()
+	if intent.staggered:
+		_emit(&"enemy_staggered", enemy_id, enemy_id, 0, &"")
+	elif intent.kind == HllBattleIntent.Kind.SURGE:
+		_enemy_surge()
 	else:
 		_enemy_attack(_moves[intent.move_id], intent.target_id)
 	for _i in extra_enemy_attacks(party_size):

@@ -11,10 +11,14 @@ const BOTTLE: StringName = &"bottle"
 const BLANKET: StringName = &"blanket"
 const TOY: StringName = &"toy"
 const VASE: StringName = &"vase"
-## What a baby may carry from the household: two things. The ledger holds one more so that
-## the night's battle bottle (see HllBattleItems) always has a free hand.
+## What a baby may carry from the household: two things, three with the `carry_extra`
+## upgrade (HllCampaignProgress.has_function). The ledger holds one more than the most a
+## baby may carry, so that the night's battle bottle (see HllBattleItems) always has a free
+## hand.
 const HOLD_LIMIT: int = 2
-const HAND_SLOTS: int = HOLD_LIMIT + 1
+const EXTRA_HOLD: int = 1
+const CARRY_FUNCTION: StringName = &"carry_extra"
+const HAND_SLOTS: int = HOLD_LIMIT + EXTRA_HOLD + 1
 const COOKIES_IN_JAR: int = 3
 const TOYS_IN_CHEST: int = 2
 
