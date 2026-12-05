@@ -1,11 +1,17 @@
 class_name HllBattleStage
 extends Node2D
-## Draws the battle picture: room, babies, the haunting, HP bars, popups.
+## Draws the battle picture: stage, babies, the haunting, HP bars, popups.
 ## Pure presentation. The controller feeds it state and calls the juice hooks.
 
 const SIZE := Vector2(960, 540)
-const ENEMY_POS := Vector2(790, 330)
-const BABY_SLOTS: Array[Vector2] = [Vector2(150, 290), Vector2(255, 335), Vector2(85, 215)]
+## Where the enemy's feet land, on the stage's pink glow spot.
+const ENEMY_FEET := Vector2(750, 372)
+## Where the haunted mobile's hook ring hangs.
+const MOBILE_HOOK := Vector2(750, 80)
+## Where each baby's feet land. The first slot is the stage's teal glow spot.
+const BABY_SLOTS: Array[Vector2] = [Vector2(150, 458), Vector2(262, 428), Vector2(62, 416)]
+const BABY_SCALE := 0.6
+const ENEMY_SCALE := 0.5
 const STATUS_COLORS := {
 	&"sticky": Color("#80ed99"),
 	&"sleepy": Color("#a9c8ff"),
@@ -13,18 +19,32 @@ const STATUS_COLORS := {
 	&"spooked": Color("#ff4fa3"),
 	&"cozy": Color("#ff7aa2"),
 }
+const BAR_W := 280.0
+const BAR_SCALE := BAR_W / 400.0
+const WISP_COUNT := 4
+const FX_LIFE := {&"hit_spark": 0.4, &"star_burst": 0.7, &"heal_heart": 1.0}
+const FX_SIZE := {&"hit_spark": 120.0, &"star_burst": 170.0, &"heal_heart": 44.0}
+const FX_NATURAL := {
+	&"hit_spark": Vector2(256, 256),
+	&"star_burst": Vector2(256, 256),
+	&"heal_heart": Vector2(192, 192),
+}
 
 var state: Dictionary = {}
 var enemy: HllEnemy
 var defs: Dictionary = {}
 var active_id: StringName = &""
+## &"won" or &"lost" once the battle is over, so babies cheer or flop.
+var finale: StringName = &""
 var party_look: Dictionary = {}
 
 var _time: float = 0.0
 var _squash: Dictionary = {}
 var _flash: Dictionary = {}
+var _poses: Dictionary = {}
 var _disp: Dictionary = {}
 var _popups: Array[Dictionary] = []
+var _fx: Array[Dictionary] = []
 var _caption: String = ""
 var _caption_left: float = 0.0
 var _banner: String = ""
@@ -45,14 +65,43 @@ func setup(
 
 func actor_pos(id: StringName) -> Vector2:
 	if state.is_empty() or state["actors"][id]["side"] == &"enemy":
-		return ENEMY_POS + Vector2(0, -120)
-	var slot := mini(_party_index(id), BABY_SLOTS.size() - 1)
-	return BABY_SLOTS[slot] + Vector2(0, -20)
+		return ENEMY_FEET + Vector2(0, -110)
+	return _slot(_party_index(id)) + Vector2(0, -95)
 
 
 func hit_actor(id: StringName) -> void:
 	_squash[id] = 0.0
 	_flash[id] = 1.0
+	set_pose(id, &"hurt", 0.55)
+	_spawn_fx(&"hit_spark", actor_pos(id))
+
+
+func crit_fx(id: StringName) -> void:
+	_spawn_fx(&"star_burst", actor_pos(id))
+
+
+func heal_fx(id: StringName) -> void:
+	var pos := actor_pos(id)
+	for k in 3:
+		_spawn_fx(&"heal_heart", pos + Vector2((k - 1) * 26.0, 10.0 - k * 6.0), -0.12 * k)
+
+
+## Shows `pose` (idle, attack, hurt, victory, ko, defeated) for `seconds`.
+func set_pose(id: StringName, pose: StringName, seconds: float) -> void:
+	_poses[id] = {"name": pose, "left": seconds, "total": seconds}
+
+
+## The pose an actor shows right now.
+func pose_for(id: StringName) -> StringName:
+	if _poses.has(id):
+		return _poses[id]["name"]
+	var actor: Dictionary = state["actors"][id]
+	var is_enemy: bool = actor["side"] == &"enemy"
+	if actor["hp"] <= 0:
+		return &"defeated" if is_enemy else &"ko"
+	if finale == &"won" and not is_enemy:
+		return &"victory"
+	return &"idle"
 
 
 func popup(text: String, pos: Vector2, color: Color, size: int = 30) -> void:
@@ -77,9 +126,16 @@ func _process(delta: float) -> void:
 			_squash.erase(id)
 	for id: StringName in _flash.keys():
 		_flash[id] = maxf(0.0, _flash[id] - delta * 5.0)
+	for id: StringName in _poses.keys():
+		_poses[id]["left"] -= delta
+		if _poses[id]["left"] <= 0.0:
+			_poses.erase(id)
 	for p in _popups:
 		p["age"] += delta
 	_popups = _popups.filter(func(p: Dictionary) -> bool: return p["age"] < 1.1)
+	for f in _fx:
+		f["age"] += delta
+	_fx = _fx.filter(func(f: Dictionary) -> bool: return f["age"] < FX_LIFE[f["art"]])
 	_caption_left -= delta
 	_banner_age += delta
 	if not state.is_empty():
@@ -113,43 +169,50 @@ func _party_index(id: StringName) -> int:
 	return 0
 
 
+func _slot(index: int) -> Vector2:
+	return BABY_SLOTS[mini(index, BABY_SLOTS.size() - 1)]
+
+
+func _spawn_fx(art: StringName, pos: Vector2, age: float = 0.0) -> void:
+	_fx.append({"art": art, "pos": pos, "age": age, "spin": randf_range(-0.6, 0.6)})
+
+
 # --- drawing ---------------------------------------------------------------
 
 
 func _draw() -> void:
-	_draw_room()
+	var enemy_id: StringName = enemy.id if enemy != null else &""
+	var stage_path := HllBattleArt.stage_path(enemy_id)
+	draw_texture_rect(HllBattleArt.tex(stage_path, 0.5), Rect2(Vector2.ZERO, SIZE), false)
+	_draw_fog(250.0, 1.0, 9.0, 0.5)
+	_draw_wisps()
 	if state.is_empty():
 		return
 	_draw_enemy()
-	var i := 0
+	var babies: Array[Dictionary] = []
 	for id: StringName in state["order"]:
 		if state["actors"][id]["side"] == &"party":
-			_draw_baby(id, i)
-			i += 1
+			babies.append({"id": id, "index": babies.size()})
+	# Back to front, so the baby further up the floor is drawn first.
+	babies.sort_custom(
+		func(a: Dictionary, b: Dictionary) -> bool: return _slot(a["index"]).y < _slot(b["index"]).y
+	)
+	for entry in babies:
+		_draw_baby(entry["id"], entry["index"])
+	_draw_fog(392.0, 0.8, -16.0, 0.28)
+	_draw_statuses()
+	for f in _fx:
+		_draw_fx(f)
 	_draw_panels()
 	for p in _popups:
 		_draw_popup(p)
 	if _caption_left > 0.0:
+		var at := Vector2(330, 38)
 		draw_multiline_string_outline(
-			_font,
-			Vector2(630, 372),
-			_caption,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			310.0,
-			20,
-			3,
-			5,
-			Palette.INK
+			_font, at, _caption, HORIZONTAL_ALIGNMENT_CENTER, 300.0, 18, 2, 4, Palette.INK
 		)
 		draw_multiline_string(
-			_font,
-			Vector2(630, 372),
-			_caption,
-			HORIZONTAL_ALIGNMENT_CENTER,
-			310.0,
-			20,
-			3,
-			Palette.UI_TEXT_NIGHT
+			_font, at, _caption, HORIZONTAL_ALIGNMENT_CENTER, 300.0, 18, 2, Palette.UI_TEXT_NIGHT
 		)
 	if _banner != "":
 		var pop := minf(1.0, _banner_age * 4.0)
@@ -157,48 +220,29 @@ func _draw() -> void:
 		_text(Vector2(480, 250), _banner, s, Palette.PERFECT, 8)
 
 
-func _draw_room() -> void:
-	draw_rect(Rect2(Vector2.ZERO, SIZE), Palette.NIGHT_BG)
-	draw_rect(Rect2(0, 0, SIZE.x, 250), Palette.NIGHT_WALL)
-	for x in range(0, 960, 80):
-		draw_rect(Rect2(x, 0, 40, 250), Palette.NIGHT_WALL.lightened(0.05))
-	draw_rect(Rect2(0, 250, SIZE.x, 290), Palette.NIGHT_FLOOR)
-	for y in [290, 340, 400, 470]:
-		draw_line(Vector2(0, y), Vector2(SIZE.x, y), Palette.NIGHT_BG, 3.0)
-	draw_line(Vector2(0, 250), Vector2(SIZE.x, 250), Palette.INK, 6.0)
-	_ellipse(Vector2(480, 54), 38, 38, Palette.MOONLIGHT, 4.0)
-	_ellipse(Vector2(496, 46), 32, 32, Palette.NIGHT_WALL.lightened(0.05), 0.0)
-	for k in 14:
-		var sx := 40.0 + k * 66.0
-		var sy := 30.0 + fmod(k * 53.0, 170.0)
-		var tw := 0.5 + 0.5 * sin(_time * 2.0 + k)
-		draw_circle(
-			Vector2(sx, sy), 2.0 + tw * 2.0, Palette.PERFECT.lerp(Palette.NIGHT_WALL, 1.0 - tw)
+## A looping band of mist that slides sideways. `speed` is pixels per second.
+func _draw_fog(y: float, band_scale: float, speed: float, alpha: float) -> void:
+	var path := HllBattleArt.fx_path(&"fog_strip")
+	var w := 960.0 * band_scale
+	var tex := HllBattleArt.tex(path, w / 1024.0)
+	var h := 240.0 * band_scale
+	var x := fposmod(_time * speed, w) - w
+	var col := Color(1, 1, 1, alpha)
+	while x < SIZE.x:
+		draw_texture_rect(tex, Rect2(x, y, w, h), false, col)
+		x += w
+
+
+func _draw_wisps() -> void:
+	var path := HllBattleArt.fx_path(&"haunt_wisp")
+	for i in WISP_COUNT:
+		var p := Vector2(
+			150.0 + i * 220.0 + sin(_time * 0.4 + i * 1.7) * 60.0,
+			130.0 + (i % 2) * 70.0 + sin(_time * 0.7 + i) * 24.0
 		)
-	_ellipse(Vector2(200, 330), 190, 60, Palette.NIGHT_GLOW.darkened(0.55), 4.0)
-
-
-func _ellipse(c: Vector2, rx: float, ry: float, fill: Color, outline: float) -> void:
-	var pts := PackedVector2Array()
-	for k in 28:
-		var a := TAU * k / 28.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, fill)
-	if outline > 0.0:
-		pts.append(pts[0])
-		draw_polyline(pts, Palette.INK, outline, true)
-
-
-func _poly(pts: PackedVector2Array, fill: Color, outline: float = Palette.OUTLINE_PX) -> void:
-	draw_colored_polygon(pts, fill)
-	var closed := pts.duplicate()
-	closed.append(pts[0])
-	draw_polyline(closed, Palette.INK, outline, true)
-
-
-func _ball(c: Vector2, r: float, fill: Color, outline: float = Palette.OUTLINE_PX) -> void:
-	draw_circle(c, r + outline, Palette.INK)
-	draw_circle(c, r, fill)
+		var size := 58.0 + sin(_time * 1.3 + i) * 5.0
+		var col := Color(1, 1, 1, 0.55 + 0.25 * sin(_time * 1.1 + i * 2.0))
+		HllBattleArt.draw_centered(self, path, Vector2(256, 256), p, size, col)
 
 
 func _text(pos: Vector2, s: String, size: int, color: Color, outline: int = 5) -> void:
@@ -217,9 +261,17 @@ func _squash_scale(id: StringName) -> Vector2:
 	return Vector2(1.0 + 0.35 * k, 1.0 - 0.35 * k)
 
 
+## 0 to 1 progress through a timed pose.
+func _pose_t(id: StringName) -> float:
+	if not _poses.has(id):
+		return 0.0
+	var p: Dictionary = _poses[id]
+	return 1.0 - float(p["left"]) / maxf(0.001, float(p["total"]))
+
+
 func _draw_baby(id: StringName, index: int) -> void:
-	var actor: Dictionary = state["actors"][id]
-	var down: bool = actor["hp"] <= 0
+	var down: bool = state["actors"][id]["hp"] <= 0
+	var pose := pose_for(id)
 	var look: Dictionary = party_look.get(id, {})
 	var onesie: Color = Palette.ONESIE[int(look.get("onesie", index)) % Palette.ONESIE.size()]
 	var skin: Color = Palette.SKIN[int(look.get("skin", index)) % Palette.SKIN.size()]
@@ -227,150 +279,115 @@ func _draw_baby(id: StringName, index: int) -> void:
 	onesie = onesie.lerp(Color.WHITE, flash)
 	skin = skin.lerp(Color.WHITE, flash)
 	var is_active := id == active_id
-	var bob := sin(_time * (6.0 if is_active else 2.5) + index) * (6.0 if is_active else 2.5)
-	var base := (
-		BABY_SLOTS[mini(index, BABY_SLOTS.size() - 1)] + Vector2(0, bob if not down else 14.0)
+	var rate := 5.0 if is_active else 2.4
+	var breathe := sin(_time * rate + index * 1.3)
+	var amp := 0.035 if is_active else 0.022
+	var wobble := Vector2(1.0 - amp * 0.5 * breathe, 1.0 + amp * breathe)
+	if down:
+		wobble = Vector2.ONE
+	var feet := _slot(index)
+	if pose == &"attack":
+		feet.x += 34.0 * sin(PI * _pose_t(id))
+	elif pose == &"victory":
+		feet.y -= absf(sin(_time * 6.0 + index)) * 16.0
+	elif pose == &"hurt":
+		feet.x -= 8.0 * (1.0 - _pose_t(id)) * sin(_time * 70.0)
+	draw_set_transform(feet, 0.0, wobble * _squash_scale(id))
+	var canvas := HllBattleArt.BABY_CANVAS * BABY_SCALE
+	var rect := Rect2(-HllBattleArt.BABY_FEET * BABY_SCALE, Vector2(canvas, canvas))
+	draw_texture_rect(
+		HllBattleArt.tex(HllBattleArt.baby_path("body", pose), BABY_SCALE), rect, false, skin
 	)
-	_ellipse(
-		BABY_SLOTS[mini(index, BABY_SLOTS.size() - 1)] + Vector2(0, 52),
-		50,
-		12,
-		Palette.INK_SOFT,
-		0.0
+	draw_texture_rect(
+		HllBattleArt.tex(HllBattleArt.baby_path("onesie", pose), BABY_SCALE), rect, false, onesie
 	)
-	draw_set_transform(base + Vector2(0, 50), -0.9 if down else 0.0, _squash_scale(id))
-	var o := Vector2(0, -50)
-	_ball(o + Vector2(-16, 46), 11, skin)
-	_ball(o + Vector2(16, 46), 11, skin)
-	_ball(o + Vector2(0, 22), 30, onesie)
-	_ball(o + Vector2(0, -22), 36, skin)
-	draw_arc(o + Vector2(0, -56), 14, PI, TAU, 10, Palette.INK, 5.0, true)
-	var eye_y := o.y - 22.0
-	var blink := 0.15 if fmod(_time + index * 0.7, 3.0) < 0.12 else 1.0
-	for sx in [-13.0, 13.0]:
-		if down:
-			draw_line(Vector2(sx - 6, eye_y - 6), Vector2(sx + 6, eye_y + 6), Palette.INK, 4.0)
-			draw_line(Vector2(sx - 6, eye_y + 6), Vector2(sx + 6, eye_y - 6), Palette.INK, 4.0)
-		else:
-			_ellipse(Vector2(sx, eye_y), 9, 11 * blink, Color.WHITE, 3.0)
-			draw_circle(Vector2(sx + 2, eye_y + 1), 4.5 * blink, Palette.INK)
-	_ball(o + Vector2(0, -6), 7, Palette.UI_HIGHLIGHT, 3.0)
+	draw_texture_rect(
+		HllBattleArt.tex(HllBattleArt.baby_path("face", pose), BABY_SCALE), rect, false
+	)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 	if is_active and not down:
-		var tip := base + Vector2(0, -98 + sin(_time * 8.0) * 5.0)
-		_poly(
-			PackedVector2Array([tip, tip + Vector2(-13, -18), tip + Vector2(13, -18)]),
-			Palette.UI_HIGHLIGHT
-		)
+		var tip := _slot(index) + Vector2(0, -196 + sin(_time * 8.0) * 5.0)
+		var pts := PackedVector2Array([tip, tip + Vector2(-13, -18), tip + Vector2(13, -18)])
+		draw_colored_polygon(pts, Palette.UI_HIGHLIGHT)
+		pts.append(pts[0])
+		draw_polyline(pts, Palette.INK, 3.0, true)
 
 
 func _draw_enemy() -> void:
 	var id: StringName = enemy.id
-	if state["actors"][id]["hp"] <= 0:
+	var pose := pose_for(id)
+	var path := HllBattleArt.enemy_path(id, pose)
+	if not FileAccess.file_exists(path) and not ResourceLoader.exists(path):
 		return
 	var flash: float = _flash.get(id, 0.0)
-	var sway := sin(_time * 1.8) * 0.04
-	draw_set_transform(ENEMY_POS, sway, _squash_scale(id))
-	_ellipse(Vector2(0, 8), 110, 16, Palette.INK_SOFT, 0.0)
-	if enemy.look == &"mobile":
-		_draw_mobile(flash)
+	var mod := Color(1.0 + flash, 1.0 + flash, 1.0 + flash)
+	var canvas := HllBattleArt.ENEMY_CANVAS * ENEMY_SCALE
+	var size := Vector2(canvas, canvas)
+	var hangs := enemy.look == &"mobile" and pose != &"defeated"
+	var pivot := MOBILE_HOOK if hangs else ENEMY_FEET
+	var anchor := HllBattleArt.ENEMY_HOOK if hangs else HllBattleArt.ENEMY_FEET
+	var rot := 0.0
+	var wobble := Vector2.ONE
+	if hangs:
+		rot = sin(_time * 1.1) * 0.07
 	else:
-		_draw_sock(flash)
+		var w := sin(_time * 1.7)
+		wobble = Vector2(1.0 - 0.018 * w, 1.0 + 0.03 * w)
+		rot = sin(_time * 0.9) * 0.012
+	var shift := Vector2(sin(_time * 70.0) * 9.0 * flash, 0.0)
+	if pose == &"attack":
+		shift.x -= 40.0 * sin(PI * _pose_t(id))
+	draw_set_transform(pivot + shift, rot, wobble * _squash_scale(id))
+	draw_texture_rect(
+		HllBattleArt.tex(path, ENEMY_SCALE), Rect2(-anchor * ENEMY_SCALE, size), false, mod
+	)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-func _draw_sock(flash: float) -> void:
-	var body := Color("#f8f1ff").lerp(Color.WHITE, flash)
-	var pts := PackedVector2Array(
-		[
-			Vector2(-45, -240),
-			Vector2(45, -240),
-			Vector2(48, -90),
-			Vector2(78, -62),
-			Vector2(82, -15),
-			Vector2(40, 0),
-			Vector2(-90, 0),
-			Vector2(-122, -25),
-			Vector2(-100, -62),
-			Vector2(-45, -88),
-		]
-	)
-	_poly(pts, body)
-	draw_rect(Rect2(-45, -240, 90, 26), Palette.NIGHT_HAUNT.lerp(Color.WHITE, flash))
-	draw_rect(Rect2(-45, -190, 92, 16), Palette.UI_HIGHLIGHT.lerp(Color.WHITE, flash))
-	draw_polyline(PackedVector2Array([Vector2(-45, -240), Vector2(-45, -88)]), Palette.INK, 5.0)
-	draw_polyline(PackedVector2Array([Vector2(45, -240), Vector2(48, -90)]), Palette.INK, 5.0)
-	draw_line(Vector2(-45, -214), Vector2(45, -214), Palette.INK, 4.0)
-	var look := Vector2(sin(_time * 2.0), cos(_time * 1.3)) * 4.0
-	_ball(Vector2(-18, -148), 19, Color.WHITE)
-	_ball(Vector2(24, -154), 15, Color.WHITE)
-	draw_circle(Vector2(-18, -148) + look, 8, Palette.INK)
-	draw_circle(Vector2(24, -154) + look, 6, Palette.INK)
-	var teeth := PackedVector2Array()
-	for k in 9:
-		teeth.append(Vector2(-34 + k * 8.5, -108 + (8.0 if k % 2 == 0 else -6.0)))
-	teeth.append(Vector2(34, -90))
-	teeth.append(Vector2(-34, -90))
-	_poly(teeth, Palette.INK_SOFT, 4.0)
-	var wave := sin(_time * 5.0) * 14.0
-	draw_line(Vector2(48, -130), Vector2(95, -170 + wave), Palette.INK, 10.0)
-	draw_line(Vector2(48, -130), Vector2(95, -170 + wave), body, 5.0)
-	_ball(Vector2(98, -172 + wave), 9, body)
-	draw_line(Vector2(-40, -70), Vector2(-75, -105), Palette.INK, 5.0)
-	draw_line(Vector2(-75, -70), Vector2(-60, -85), Palette.INK, 5.0)
-
-
-func _draw_mobile(flash: float) -> void:
-	var c := Vector2(0, -190)
-	draw_line(c, Vector2(0, -420), Palette.INK, 9.0)
-	draw_line(c, Vector2(0, -420), Palette.MOONLIGHT, 4.0)
-	for k in 3:
-		var a := _time * 0.7 + k * TAU / 3.0
-		var tip := c + Vector2(cos(a) * 130.0, sin(a) * 38.0 + 30.0)
-		draw_line(c, tip, Palette.INK, 12.0)
-		draw_line(c, tip, Palette.NIGHT_GLOW.lerp(Color.WHITE, flash), 6.0)
-		var drop := tip + Vector2(0, 34)
-		draw_line(tip, drop, Palette.INK, 4.0)
-		if k == 0:
-			_ghost(drop, flash)
-		elif k == 1:
-			_ball(drop, 19, Palette.MOONLIGHT.lerp(Color.WHITE, flash))
-			draw_circle(drop + Vector2(8, -4), 15, Palette.NIGHT_BG)
-		else:
-			_star(drop, 22, Palette.PERFECT.lerp(Color.WHITE, flash))
-	_ball(c, 56, Palette.NIGHT_FLOOR.lerp(Color.WHITE, flash))
-	var glow := 0.6 + 0.4 * sin(_time * 4.0)
-	for sx in [-20.0, 20.0]:
-		_ellipse(
-			c + Vector2(sx, -8), 11, 14, Palette.NIGHT_HAUNT.lerp(Color.WHITE, glow * 0.4), 3.0
+## Status icons with turns left: above each baby, below the enemy's feet.
+func _draw_statuses() -> void:
+	for id: StringName in state["order"]:
+		var actor: Dictionary = state["actors"][id]
+		var count: int = actor["statuses"].size()
+		if count == 0 or actor["hp"] <= 0:
+			continue
+		var is_enemy: bool = actor["side"] == &"enemy"
+		var base := (
+			ENEMY_FEET + Vector2(0, 26) if is_enemy else _slot(_party_index(id)) + Vector2(0, -176)
 		)
-	var grin := PackedVector2Array()
-	for k in 7:
-		grin.append(c + Vector2(-26 + k * 8.7, 18 + (7.0 if k % 2 == 0 else 0.0)))
-	for k in 7:
-		grin.append(c + Vector2(26 - k * 8.7, 28 + sin(k) * 2.0))
-	_poly(grin, Palette.UI_PANEL, 3.0)
+		var x := base.x - (count - 1) * 22.0
+		for sid: StringName in actor["statuses"]:
+			var art := &"heal_heart" if sid == &"cozy" else StringName("status_%s" % sid)
+			var natural := Vector2(192, 192) if sid == &"cozy" else Vector2(96, 96)
+			var c := Vector2(x, base.y + sin(_time * 3.0 + x) * 2.5)
+			HllBattleArt.draw_centered(self, HllBattleArt.fx_path(art), natural, c, 40.0)
+			var turns := str(actor["statuses"][sid])
+			var at := c + Vector2(6, 26)
+			draw_string_outline(
+				_font, at, turns, HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, 5, Palette.INK
+			)
+			draw_string(_font, at, turns, HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, Palette.PERFECT)
+			x += 44.0
 
 
-func _ghost(c: Vector2, flash: float) -> void:
-	var pts := PackedVector2Array()
-	for k in 11:
-		var a := PI + PI * k / 10.0
-		pts.append(c + Vector2(cos(a) * 22.0, sin(a) * 22.0 - 2.0))
-	for k in 5:
-		pts.append(c + Vector2(22.0 - k * 11.0, 22.0 + (7.0 if k % 2 == 0 else 0.0)))
-	_poly(pts, Color.WHITE.lerp(Palette.PERFECT, flash), 4.0)
-	draw_circle(c + Vector2(-8, -4), 3.5, Palette.INK)
-	draw_circle(c + Vector2(8, -4), 3.5, Palette.INK)
-
-
-func _star(c: Vector2, r: float, fill: Color) -> void:
-	var pts := PackedVector2Array()
-	for k in 10:
-		var a := -PI / 2.0 + k * PI / 5.0 + _time
-		var rr := r if k % 2 == 0 else r * 0.45
-		pts.append(c + Vector2(cos(a), sin(a)) * rr)
-	_poly(pts, fill, 4.0)
+func _draw_fx(f: Dictionary) -> void:
+	var art: StringName = f["art"]
+	var t: float = maxf(0.0, f["age"]) / float(FX_LIFE[art])
+	var size: float = FX_SIZE[art]
+	var pos: Vector2 = f["pos"]
+	var col := Color.WHITE
+	var path := HllBattleArt.fx_path(art)
+	if art == &"heal_heart":
+		pos += Vector2(sin(t * 6.0 + float(f["spin"]) * 9.0) * 8.0, -60.0 * ease(t, 0.5))
+		size *= 0.5 + 0.7 * ease(minf(1.0, t * 4.0), 0.3)
+		col.a = 1.0 - maxf(0.0, (t - 0.6) / 0.4)
+	else:
+		size *= 0.4 + 0.8 * ease(minf(1.0, t * 3.0), 0.25)
+		col.a = 1.0 - maxf(0.0, (t - 0.5) / 0.5)
+		draw_set_transform(pos, float(f["spin"]) + t * 1.5, Vector2.ONE)
+		pos = Vector2.ZERO
+	HllBattleArt.draw_centered(self, path, FX_NATURAL[art], pos, size, col)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_panels() -> void:
@@ -378,57 +395,58 @@ func _draw_panels() -> void:
 	for id: StringName in state["order"]:
 		var actor: Dictionary = state["actors"][id]
 		if actor["side"] == &"enemy":
-			_draw_panel(Rect2(640, 14, 306, 52), id, Palette.NIGHT_HAUNT)
+			_draw_panel(Vector2(666, 12), id, Palette.NIGHT_HAUNT)
 		else:
 			var color: Color = Palette.ONESIE[int(party_look.get(id, {}).get("onesie", i)) % 8]
-			_draw_panel(Rect2(14, 14 + i * 58, 306, 52), id, color)
+			_draw_panel(Vector2(18, 12 + i * 62), id, color)
 			i += 1
 
 
-func _draw_panel(rect: Rect2, id: StringName, accent: Color) -> void:
+func _draw_panel(origin: Vector2, id: StringName, accent: Color) -> void:
 	var actor: Dictionary = state["actors"][id]
 	var d: Dictionary = _disp[id]
-	draw_rect(rect.grow(Palette.OUTLINE_PX * 0.5), Palette.INK)
-	draw_rect(rect, Palette.UI_PANEL_NIGHT)
-	draw_rect(Rect2(rect.position, Vector2(8, rect.size.y)), accent)
 	if id == active_id:
-		draw_rect(rect.grow(2.0), Palette.UI_HIGHLIGHT, false, 3.0)
-	var name_pos := rect.position + Vector2(16, 20)
-	draw_string(
-		_font, name_pos, actor["name"], HORIZONTAL_ALIGNMENT_LEFT, 200.0, 17, Palette.UI_TEXT_NIGHT
+		var tip := origin + Vector2(-4, 9)
+		draw_colored_polygon(
+			PackedVector2Array([tip, tip + Vector2(-9, -8), tip + Vector2(-9, 8)]),
+			Palette.UI_HIGHLIGHT
+		)
+	draw_circle(origin + Vector2(8, 8), 8.0, Palette.INK)
+	draw_circle(origin + Vector2(8, 8), 5.0, accent)
+	var name_pos := origin + Vector2(22, 15)
+	draw_string_outline(
+		_font, name_pos, actor["name"], HORIZONTAL_ALIGNMENT_LEFT, 180.0, 17, 5, Palette.INK
 	)
-	var bar := Rect2(rect.position + Vector2(16, 28), Vector2(rect.size.x - 28, 14))
-	draw_rect(bar.grow(3.0), Palette.INK)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * d["lag"], bar.size.y)), Palette.UI_PANEL)
+	draw_string(
+		_font, name_pos, actor["name"], HORIZONTAL_ALIGNMENT_LEFT, 180.0, 17, Palette.UI_TEXT_NIGHT
+	)
+	var hp_text := "%d/%d" % [actor["hp"], actor["max_hp"]]
+	var hp_pos := origin + Vector2(BAR_W - 120.0, 15)
+	draw_string_outline(
+		_font, hp_pos, hp_text, HORIZONTAL_ALIGNMENT_RIGHT, 120.0, 15, 4, Palette.INK
+	)
+	draw_string(
+		_font, hp_pos, hp_text, HORIZONTAL_ALIGNMENT_RIGHT, 120.0, 15, Palette.UI_TEXT_NIGHT
+	)
+	var frame := HllBattleArt.tex(HllBattleArt.ui_path("bar_frame"), BAR_SCALE)
+	var at := origin + Vector2(0, 20)
+	draw_texture_rect(frame, Rect2(at, Vector2(400, 56) * BAR_SCALE), false)
 	var ratio: float = d["front"]
 	var fill := Palette.GOOD if ratio > 0.5 else (Palette.PERFECT if ratio > 0.25 else Palette.MISS)
-	draw_rect(Rect2(bar.position, Vector2(bar.size.x * ratio, bar.size.y)), fill)
-	var hp_text := "%d/%d" % [actor["hp"], actor["max_hp"]]
-	draw_string(
-		_font,
-		name_pos + Vector2(110, 0),
-		hp_text,
-		HORIZONTAL_ALIGNMENT_RIGHT,
-		160.0,
-		15,
-		Palette.UI_TEXT_NIGHT
-	)
-	var x := rect.position.x + 90.0
-	for sid: StringName in actor["statuses"]:
-		var chip := Rect2(x, rect.position.y + 5.0, 62, 15)
-		draw_rect(chip.grow(2.0), Palette.INK)
-		draw_rect(chip, STATUS_COLORS.get(sid, Palette.OK))
-		var label := "%s %d" % [defs[sid].icon_text, actor["statuses"][sid]]
-		draw_string(
-			_font,
-			chip.position + Vector2(4, 12),
-			label,
-			HORIZONTAL_ALIGNMENT_LEFT,
-			60.0,
-			12,
-			Palette.INK
-		)
-		x += 68.0
+	_draw_bar("bar_lag", at, d["lag"], Palette.UI_PANEL)
+	_draw_bar("bar_fill", at, ratio, fill)
+
+
+## Draws the left `ratio` of a bar layer inside the frame's track.
+func _draw_bar(art: String, frame_at: Vector2, ratio: float, color: Color) -> void:
+	var tex := HllBattleArt.tex(HllBattleArt.ui_path(art), BAR_SCALE)
+	var full := Vector2(368, 24) * BAR_SCALE
+	var r := clampf(ratio, 0.0, 1.0)
+	if r <= 0.0:
+		return
+	var src := Rect2(Vector2.ZERO, Vector2(tex.get_width() * r, tex.get_height()))
+	var dst := Rect2(frame_at + Vector2(16, 16) * BAR_SCALE, Vector2(full.x * r, full.y))
+	draw_texture_rect_region(tex, dst, src, color)
 
 
 func _draw_popup(p: Dictionary) -> void:

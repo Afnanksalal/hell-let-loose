@@ -5,10 +5,15 @@ extends Node2D
 
 signal chosen(move: HllMove)
 
-const CARD_SIZE := Vector2(222, 132)
-const KIND_COLORS: Array[Color] = [
-	Palette.DAY_ACCENT, Palette.GOOD, Palette.UI_HIGHLIGHT, Palette.NIGHT_HAUNT
-]
+## The card art is 400 x 560 svg units; this many pixels per unit on screen.
+const CARD_SCALE := 0.34
+const CARD_NATURAL := Vector2(400, 560)
+const CARD_SIZE := CARD_NATURAL * CARD_SCALE
+const CARD_GAP := 8.0
+const CARD_TOP := 338.0
+## Text slots inside the card art, in svg units.
+const NAME_CENTER := Vector2(200, 331)
+const NAME_WIDTH := 280.0
 
 var entries: Array[Dictionary] = []
 var title: String = ""
@@ -65,11 +70,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if not is_open:
 		return
-	_text(Vector2(480, 372), "%s: pick a move" % title, 22, Palette.UI_HIGHLIGHT)
-	var total := entries.size() * (CARD_SIZE.x + 12.0) - 12.0
+	var move: HllMove = entries[_index]["move"]
+	_text(Vector2(480, 296), "%s: pick a move" % title, 22, Palette.UI_HIGHLIGHT)
+	_text(Vector2(480, 320), move.flavor, 14, Palette.UI_PANEL)
+	var total := entries.size() * (CARD_SIZE.x + CARD_GAP) - CARD_GAP
 	var x0 := 480.0 - total * 0.5
 	for i in entries.size():
-		_draw_card(i, Vector2(x0 + i * (CARD_SIZE.x + 12.0), 384.0))
+		if i != _index:
+			_draw_card(i, Vector2(x0 + i * (CARD_SIZE.x + CARD_GAP), CARD_TOP))
+	# The chosen card is drawn last so it overlaps its neighbours.
+	_draw_card(_index, Vector2(x0 + _index * (CARD_SIZE.x + CARD_GAP), CARD_TOP))
 	_text(Vector2(480, 534), "Left/Right to browse   Space to choose", 15, Palette.UI_PANEL)
 
 
@@ -77,59 +87,55 @@ func _draw_card(i: int, pos: Vector2) -> void:
 	var move: HllMove = entries[i]["move"]
 	var usable: bool = entries[i]["usable"]
 	var selected := i == _index
+	var scale_up := 1.0
 	if selected:
-		pos.y -= 10.0 + sin(_time * 8.0) * 3.0
+		pos.y -= 12.0 + sin(_time * 8.0) * 3.0
 		pos.x += sin(_time * 90.0) * _shake * 6.0
-	var rect := Rect2(pos, CARD_SIZE)
-	var kind_color := KIND_COLORS[move.kind] if usable else Color("#7b7391")
-	draw_rect(rect.grow(Palette.OUTLINE_PX), Palette.UI_HIGHLIGHT if selected else Palette.INK)
-	draw_rect(rect.grow(2.0), Palette.INK)
-	draw_rect(rect, Palette.UI_PANEL if usable else Color("#b9b2c9"))
-	draw_rect(Rect2(pos, Vector2(CARD_SIZE.x, 30)), kind_color)
-	draw_line(pos + Vector2(0, 30), pos + Vector2(CARD_SIZE.x, 30), Palette.INK, 3.0)
-	draw_string(
+		scale_up = 1.06
+	var art := "move_card_selected" if selected else "move_card"
+	if not usable:
+		art = "move_card_forgotten"
+	var path := HllBattleArt.ui_path(art)
+	var size := CARD_SIZE * scale_up
+	var origin := pos - (size - CARD_SIZE) * 0.5
+	var k := CARD_SCALE * scale_up
+	draw_texture_rect(HllBattleArt.tex(path, k), Rect2(origin, size), false)
+	var ink := Palette.INK if usable else Palette.INK_SOFT
+	var name_col := Palette.UI_PANEL if usable else Color("#d9d3e6")
+	HllBattleArt.draw_fit_text(
+		self,
 		_font,
-		pos + Vector2(10, 22),
+		origin + NAME_CENTER * k + Vector2(0, 5),
 		move.display_name,
-		HORIZONTAL_ALIGNMENT_LEFT,
-		200.0,
-		19,
-		Palette.INK
+		14,
+		NAME_WIDTH * k,
+		name_col,
+		4
 	)
+	# A cream patch hides the card's placeholder text bars.
+	var patch := Rect2(origin + Vector2(48.0, 362.0) * k, Vector2(284.0, 72.0) * k)
+	draw_rect(patch, Palette.UI_PANEL if usable else Color("#e6e0ee"))
 	var info := move.kind_label()
 	if move.power > 0:
 		info += "  PWR %d" % move.power
+	var more := "%d notes" % move.chart.size()
 	if move.status_id != &"":
-		info += "  +%s" % String(move.status_id).capitalize()
-	draw_string(
-		_font, pos + Vector2(10, 50), info, HORIZONTAL_ALIGNMENT_LEFT, 205.0, 13, Palette.INK_SOFT
-	)
-	draw_string(
-		_font,
-		pos + Vector2(10, 66),
-		"%d notes" % move.chart.size(),
-		HORIZONTAL_ALIGNMENT_LEFT,
-		205.0,
-		12,
-		Palette.INK_SOFT
-	)
-	draw_multiline_string(
-		_font,
-		pos + Vector2(10, 84),
-		move.flavor,
-		HORIZONTAL_ALIGNMENT_LEFT,
-		204.0,
-		12,
-		3,
-		Palette.INK if usable else Palette.INK_SOFT
-	)
+		more += "  +%s" % String(move.status_id).capitalize()
+	_card_line(patch.position + Vector2(6, 11), patch.size.x - 12.0, info, ink)
+	_card_line(patch.position + Vector2(6, 23), patch.size.x - 12.0, more, ink)
 	if not usable:
-		var band := Rect2(pos + Vector2(0, CARD_SIZE.y - 38.0), Vector2(CARD_SIZE.x, 30.0))
-		draw_rect(band.grow(3.0), Palette.INK)
-		draw_rect(band, Palette.MISS)
-		_text(
-			Vector2(pos.x + CARD_SIZE.x * 0.5, band.position.y + 22.0), "FORGOTTEN", 20, Color.WHITE
-		)
+		var c := origin + Vector2(CARD_SIZE.x * 0.5, 150.0 * k)
+		draw_set_transform(c, -0.25, Vector2.ONE)
+		_text(Vector2.ZERO, "FORGOTTEN", 17, Palette.MISS)
+		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## One line of card text, shrunk to fit `width`.
+func _card_line(at: Vector2, width: float, text: String, color: Color) -> void:
+	var s := 11
+	while s > 8 and _font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x > width:
+		s -= 1
+	draw_string(_font, at, text, HORIZONTAL_ALIGNMENT_LEFT, width, s, color)
 
 
 func _text(pos: Vector2, s: String, size: int, color: Color) -> void:

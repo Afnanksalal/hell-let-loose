@@ -233,6 +233,7 @@ func _player_turn(id: StringName) -> void:
 		var scores := await _await_scores(pick["turn_id"])
 		accuracy = float(scores.get(owners[id], HllSession.AUTO_SCORE))
 		crit = accuracy >= COOP_CRIT_ACCURACY
+	_stage.set_pose(id, &"attack", 0.9)
 	var out := HllBattleResolver.resolve_move(
 		state, id, pick["target"], move, accuracy, _defs, {"crit": crit, "rng": rng}
 	)
@@ -280,6 +281,7 @@ func _enemy_turn(id: StringName) -> void:
 	if coop:
 		var scores := await _await_scores(turn_id)
 		accuracy = _mean(scores.values())
+	_stage.set_pose(id, &"attack", 0.9)
 	var out := HllBattleResolver.resolve_move(
 		state, id, target, move, accuracy, _defs, {"defended": true, "rng": rng}
 	)
@@ -340,6 +342,7 @@ func _finish() -> void:
 
 func _end_scene(won: bool) -> void:
 	_stage.active_id = &""
+	_stage.finale = &"won" if won else &"lost"
 	_stage.show_banner("VICTORY!" if won else "NAP TIME...")
 	_shake = 0.6 if won else 0.2
 	await _wait(2.0)
@@ -551,6 +554,7 @@ func _show_events(events: Array) -> void:
 				_shake = maxf(_shake, 0.3 + 0.6 * big)
 				_play(&"damage")
 			&"crit":
+				_stage.crit_fx(target)
 				_stage.popup("CRIT!", pos + Vector2(0, -50), Palette.PERFECT, 44)
 				_play(&"crit")
 				await _hit_stop(0.14)
@@ -558,6 +562,7 @@ func _show_events(events: Array) -> void:
 				_stage.popup("Weak spot!", pos + Vector2(0, -30), Palette.GOOD, 26)
 			&"heal", &"tick_heal":
 				if ev["amount"] > 0:
+					_stage.heal_fx(target)
 					_stage.popup("+%d" % ev["amount"], pos, Palette.GOOD, 34)
 					_play(&"heal")
 			&"status_applied":

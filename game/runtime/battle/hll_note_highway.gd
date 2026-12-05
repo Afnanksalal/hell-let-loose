@@ -8,8 +8,13 @@ const LANE_W := 66.0
 const TOP_Y := 110.0
 const RECEPTOR_Y := 440.0
 const APPROACH_SEC := 1.5
-const DIRS: Array[Vector2] = [Vector2.LEFT, Vector2.DOWN, Vector2.UP, Vector2.RIGHT]
-const GRADE_COLORS: Array[Color] = [Palette.MISS, Palette.OK, Palette.GOOD, Palette.PERFECT]
+const LANE_ACTIONS: Array[StringName] = [&"lane_left", &"lane_down", &"lane_up", &"lane_right"]
+## Arrow, note and receptor art is 128 svg units, drawn this many pixels wide.
+const ARROW_PX := 64.0
+const ARROW_NATURAL := Vector2(128, 128)
+const GRADE_NATURAL := Vector2(800, 320)
+const GRADE_PX := 150.0
+const SPARK_NATURAL := Vector2(256, 256)
 
 var run: HllChartRun
 var clock: HllBattleClock
@@ -20,9 +25,7 @@ var active: bool = false
 var _time: float = 0.0
 var _lane_flash: Array[float] = [0.0, 0.0, 0.0, 0.0]
 var _bursts: Array[Dictionary] = []
-var _grade_text: String = ""
-var _grade_color: Color = Color.WHITE
-var _grade_age: float = 9.0
+var _held: Array[bool] = [false, false, false, false]
 var _combo_pulse: float = 0.0
 var _font: Font = ThemeDB.fallback_font
 
@@ -35,7 +38,6 @@ func begin(
 	title = new_title
 	defending = defend
 	active = true
-	_grade_age = 9.0
 	_bursts.clear()
 
 
@@ -52,9 +54,6 @@ func flash_lane(lane: int) -> void:
 
 
 func on_judged(grade: int, lane: int) -> void:
-	_grade_text = HllRhythmJudge.grade_name(grade) + ("!" if grade >= 2 else "")
-	_grade_color = GRADE_COLORS[grade]
-	_grade_age = 0.0
 	if grade != HllRhythmJudge.Grade.MISS:
 		_combo_pulse = 1.0
 	_bursts.append({"lane": lane, "age": 0.0, "grade": grade})
@@ -64,7 +63,8 @@ func _process(delta: float) -> void:
 	_time += delta
 	for i in 4:
 		_lane_flash[i] = maxf(0.0, _lane_flash[i] - delta * 6.0)
-	_grade_age += delta
+	for i in 4:
+		_held[i] = Input.is_action_pressed(LANE_ACTIONS[i])
 	_combo_pulse = maxf(0.0, _combo_pulse - delta * 5.0)
 	for b in _bursts:
 		b["age"] += delta
@@ -76,13 +76,15 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if not active:
 		return
-	draw_rect(PANEL.grow(Palette.OUTLINE_PX), Palette.INK)
-	draw_rect(PANEL, Color(Palette.NIGHT_BG, 0.93))
+	_draw_panel_frame()
 	for i in 4:
 		var lane_rect := Rect2(
-			lane_x(i) - LANE_W * 0.5 + 2.0, PANEL.position.y, LANE_W - 4.0, PANEL.size.y
+			lane_x(i) - LANE_W * 0.5 + 2.0,
+			PANEL.position.y + 22.0,
+			LANE_W - 4.0,
+			PANEL.size.y - 44.0
 		)
-		draw_rect(lane_rect, Color(Palette.LANES[i], 0.10 + 0.25 * _lane_flash[i]))
+		draw_rect(lane_rect, Color(Palette.LANES[i], 0.08 + 0.22 * _lane_flash[i]))
 	var now := clock.now()
 	_draw_header(now)
 	for i in 4:
@@ -91,6 +93,19 @@ func _draw() -> void:
 	for b in _bursts:
 		_draw_burst(b)
 	_draw_feedback()
+
+
+## The night panel is nine-sliced at 2x, so its 24 px margins stay sharp.
+func _draw_panel_frame() -> void:
+	var box := StyleBoxTexture.new()
+	box.texture = HllBattleArt.tex(HllBattleArt.ui_path("panel_night"), 0.5)
+	box.texture_margin_left = 48.0
+	box.texture_margin_top = 48.0
+	box.texture_margin_right = 48.0
+	box.texture_margin_bottom = 48.0
+	draw_set_transform(PANEL.position, 0.0, Vector2(0.5, 0.5))
+	draw_style_box(box, Rect2(Vector2.ZERO, PANEL.size * 2.0))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_header(now: float) -> void:
@@ -110,11 +125,15 @@ func _draw_header(now: float) -> void:
 			)
 
 
+## The empty slot, or the lit one while the key is held or just hit.
 func _draw_receptor(lane: int) -> void:
 	var c := Vector2(lane_x(lane), RECEPTOR_Y)
 	var glow := _lane_flash[lane]
-	draw_circle(c, 36.0 + 8.0 * glow, Color(Palette.LANES[lane], 0.25 * glow))
-	_arrow(c, lane, 26.0, Color(Palette.LANES[lane], 0.25 + 0.75 * glow), 4.0)
+	var lit: bool = _held[lane] or glow > 0.25
+	var art := HllBattleArt.DIRS[lane]
+	var path := HllBattleArt.ui_path("receptor_%s_pressed" % art if lit else "arrow_%s" % art)
+	var size := ARROW_PX * (1.0 + 0.12 * glow) * (1.1 if lit else 1.0)
+	HllBattleArt.draw_centered(self, path, ARROW_NATURAL, c, size)
 
 
 func _draw_notes(now: float) -> void:
@@ -126,37 +145,43 @@ func _draw_notes(now: float) -> void:
 			continue
 		var y := RECEPTOR_Y - dt / APPROACH_SEC * (RECEPTOR_Y - TOP_Y)
 		var lane: int = run.lanes[i]
-		var pulse := 1.0 + 0.08 * sin(_time * 14.0 + i)
-		_arrow(Vector2(lane_x(lane), y), lane, 28.0 * pulse, Palette.LANES[lane], 5.0)
+		var pulse := 1.0 + 0.06 * sin(_time * 14.0 + i)
+		var path := HllBattleArt.ui_path("note_%s" % HllBattleArt.DIRS[lane])
+		HllBattleArt.draw_centered(
+			self, path, ARROW_NATURAL, Vector2(lane_x(lane), y), ARROW_PX * pulse
+		)
 
 
 func _draw_burst(b: Dictionary) -> void:
 	var t: float = b["age"] / 0.5
 	var c := Vector2(lane_x(b["lane"]), RECEPTOR_Y)
-	var col: Color = Palette.LANES[b["lane"]]
-	col.a = 1.0 - t
-	var big: bool = b["grade"] == HllRhythmJudge.Grade.PERFECT
-	_draw_grade_word(c, b["grade"], t)
+	_draw_grade_sticker(c, b["grade"], t)
 	if b["grade"] == HllRhythmJudge.Grade.MISS:
 		return
-	draw_arc(c, 30.0 + 60.0 * ease(t, 0.3), 0.0, TAU, 24, col, 8.0 * (1.0 - t) + 1.0)
-	for k in 14 if big else 8:
-		var a: float = TAU * k / (14.0 if big else 8.0) + float(b["lane"])
-		var d := 20.0 + 70.0 * ease(t, 0.25)
-		draw_circle(
-			c + Vector2(cos(a), sin(a)) * d,
-			6.0 * (1.0 - t) + 1.0,
-			Palette.PERFECT if k % 2 == 0 else col
-		)
+	var big: bool = b["grade"] == HllRhythmJudge.Grade.PERFECT
+	var art := "star_burst" if big else "hit_spark"
+	var size := (130.0 if big else 96.0) * (0.5 + 0.7 * ease(minf(1.0, t * 2.5), 0.25))
+	draw_set_transform(c, float(b["lane"]) + t, Vector2.ONE)
+	HllBattleArt.draw_centered(
+		self,
+		HllBattleArt.fx_path(StringName(art)),
+		SPARK_NATURAL,
+		Vector2.ZERO,
+		size,
+		Color(1, 1, 1, 1.0 - t * t)
+	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
-## The grade word rises from the receptor: PERFECT, GOOD, OK or MISS.
-func _draw_grade_word(receptor: Vector2, grade: int, t: float) -> void:
-	var col: Color = GRADE_COLORS[grade]
-	col.a = 1.0 - maxf(0.0, (t - 0.6) / 0.4)
-	var pos := receptor + Vector2(0, -52.0 - 34.0 * ease(t, 0.3))
-	var size := int(15 + 7 * ease(minf(1.0, t * 5.0), 0.3))
-	_text(pos, HllRhythmJudge.grade_name(grade), size, col, 5)
+## The grade sticker pops in above the receptor, rises and fades out.
+func _draw_grade_sticker(receptor: Vector2, grade: int, t: float) -> void:
+	var pos := receptor + Vector2(0, -62.0 - 30.0 * ease(t, 0.3))
+	var pop := 0.6 + 0.5 * ease(minf(1.0, t * 5.0), 0.25) - 0.1 * t
+	var alpha := 1.0 - maxf(0.0, (t - 0.6) / 0.4)
+	var path := HllBattleArt.ui_path("grade_%s" % HllBattleArt.GRADES[grade])
+	HllBattleArt.draw_centered(
+		self, path, GRADE_NATURAL, pos, GRADE_PX * pop, Color(1, 1, 1, alpha)
+	)
 
 
 func _draw_feedback() -> void:
@@ -165,22 +190,6 @@ func _draw_feedback() -> void:
 		var size := int(24 + minf(run.combo, 40) * 0.9 + 14.0 * _combo_pulse)
 		var col := Palette.PERFECT if run.combo >= 10 else Palette.UI_PANEL
 		_text(Vector2(mid, 500.0), "x%d" % run.combo, size, col, 6)
-
-
-func _arrow(c: Vector2, lane: int, size: float, fill: Color, outline: float) -> void:
-	var d := DIRS[lane]
-	var perp := Vector2(-d.y, d.x)
-	var pts := PackedVector2Array(
-		[
-			c + d * size,
-			c - d * size * 0.7 + perp * size * 0.95,
-			c - d * size * 0.7 - perp * size * 0.95
-		]
-	)
-	draw_colored_polygon(pts, fill)
-	var closed := pts.duplicate()
-	closed.append(pts[0])
-	draw_polyline(closed, Palette.INK, outline, true)
 
 
 func _text(pos: Vector2, s: String, size: int, color: Color, outline: int) -> void:
