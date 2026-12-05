@@ -13,4 +13,6 @@ CI runs the same suites headless (`--headless ... GdUnitCmdTool.gd --add tests -
 
 Early coverage should exercise phase transitions, battle resolution, behavior effects, save/load and authoritative state across two clients. Integration tests should verify consequences between day, night and the following day.
 
+Shared helpers (seeded RNG, fake clock, fake transport, fuzz generators) are in `tests/support/` and fuzz suites are in `tests/fuzz/`. See the [testing guide](../docs/process/testing.md) for the full workflow, CI checks and coverage.
+
 Documentation style and links are checked separately by GitHub Actions.
