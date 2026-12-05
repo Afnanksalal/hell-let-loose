@@ -14,6 +14,8 @@ extends RefCounted
 ## phase, move, target, accuracy bounds, chart duration against the host
 ## clock, duplicates). A rejected call changes no state.
 
+enum Phase { PLANNING, FINISHED }
+
 const MIN_PARTY := 1
 const MAX_PARTY := 6
 const MAX_ROUNDS := 60
@@ -62,8 +64,6 @@ const ITEM_REVIVE_FRACTION := 0.5
 ## A downed baby's tantrum draws danger: enemy damage rises per downed baby.
 const WAIL_BONUS_PER_DOWNED := 0.1
 const WAIL_BONUS_MAX_DOWNED := 3
-
-enum Phase { PLANNING, FINISHED }
 
 var seed_value: int = 0
 var phase: HllBattleEngine.Phase = HllBattleEngine.Phase.FINISHED

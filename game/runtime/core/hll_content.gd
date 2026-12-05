@@ -17,6 +17,9 @@ const STATUS_DIR: String = "res://game/data/moves/statuses"
 const ENEMY_DIR: String = "res://game/data/moves/enemies"
 const STORY_DIR: String = "res://game/data/story"
 const COMBO_DIR: String = "res://game/data/moves/combos"
+const CLUE_DIR: String = "res://game/data/story/clues"
+const OBJECTIVE_DIR: String = "res://game/data/story/objectives"
+const NARRATION_DIR: String = "res://game/data/story/narration"
 
 ## Texts the game shows that no authored Resource holds: key -> source text. They
 ## are part of the base-language catalogue and checked with it. Intent labels take
@@ -30,9 +33,6 @@ const UI_TEXTS: Dictionary = {
 
 static var _shared: HllRegistry = null
 static var _locale: HllLocale = null
-const CLUE_DIR: String = "res://game/data/story/clues"
-const OBJECTIVE_DIR: String = "res://game/data/story/objectives"
-const NARRATION_DIR: String = "res://game/data/story/narration"
 
 
 ## Reads every authored Resource. Call `validate` on the result before trusting it.

@@ -23,6 +23,8 @@ const POSITION_SLACK: float = 48.0
 ## Least time between two accepted "the parent saw me" claims for one baby.
 const SEEN_GAP_MSEC: int = 2000
 const MAX_KIND_LENGTH: int = 32
+## Furthest a reported position may be from the house, in pixels.
+const MAX_COORDINATE: float = 100000.0
 ## Where an item kind is found, by the interactable that offers it.
 const TAKE_SPOTS: Dictionary = {
 	&"flashlight": HllHouseItems.SPOT_SHELF,
@@ -350,33 +352,33 @@ func _now() -> int:
 	return int(clock.call()) if clock.is_valid() else 0
 
 
+## The shape a request must have before the host looks at what it asks.
+static func request_spec() -> Dictionary:
+	var short := {"type": "string", "max": MAX_KIND_LENGTH}
+	var coordinate := {"type": "number", "min": -MAX_COORDINATE, "max": MAX_COORDINATE}
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["id", "verb"],
+		"fields":
+		{
+			"id": {"type": "string", "max": HllHouseholdEngine.MAX_ID_LENGTH},
+			"verb": short,
+			"kind": short,
+			"at": short,
+			"spot": short,
+			"target": short,
+			"x": coordinate,
+			"y": coordinate,
+		},
+	}
+
+
 func _shape_problem(payload: Variant) -> String:
-	if not payload is Dictionary:
+	if not HllSchema.validate(payload, request_spec()).is_empty():
 		return "That request makes no sense."
-	var data: Dictionary = payload
-	for key: Variant in data:
-		if (
-			not key is String
-			or not ["id", "verb", "kind", "at", "spot", "target", "x", "y"].has(key)
-		):
-			return "That request makes no sense."
-	for key: String in ["id", "verb"]:
-		if not data.get(key) is String:
-			return "That request makes no sense."
-	for key: String in ["kind", "at", "spot", "target"]:
-		if (
-			data.has(key)
-			and (not data[key] is String or (data[key] as String).length() > MAX_KIND_LENGTH)
-		):
-			return "That request makes no sense."
-	if data.has("x") != data.has("y"):
+	if (payload as Dictionary).has("x") != (payload as Dictionary).has("y"):
 		return "That place makes no sense."
-	for key: String in ["x", "y"]:
-		if (
-			data.has(key)
-			and (not (data[key] is float or data[key] is int) or not is_finite(float(data[key])))
-		):
-			return "That place makes no sense."
 	return ""
 
 
