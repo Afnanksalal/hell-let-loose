@@ -1,7 +1,7 @@
 {
 	"build": {
-		"build_id": "0.1.0+05b7c8074",
-		"commit": "05b7c80741b6cb2d8024f6a55e68f81570a8e971",
+		"build_id": "0.1.0+c6b697d59",
+		"commit": "c6b697d593667db2f4dae548a56a3ee1619bcbbb",
 		"debug": true,
 		"godot": "4.7.2-stable (official)",
 		"platform": "Windows",
@@ -17,67 +17,67 @@
 			"rounds": 4
 		},
 		"bytes_by_phase": {
-			"dawn": 64206,
-			"day": 491201,
-			"night": 781308,
+			"dawn": 63918,
+			"day": 497537,
+			"night": 781344,
 			"result": 19008,
-			"sunset": 69390
+			"sunset": 56736
 		},
-		"bytes_clients_received": 1385448,
-		"bytes_host_received": 39665,
-		"bytes_host_sent": 1385448,
-		"client_download_bps": 14165.2659346052,
+		"bytes_clients_received": 1378908,
+		"bytes_host_received": 39635,
+		"bytes_host_sent": 1378908,
+		"client_download_bps": 14129.6034429757,
 		"frame_ms": {
-			"max": 16.233,
-			"mean": 1.55918274111675,
-			"p50": 1.381,
-			"p95": 2.637,
-			"p99": 4.533
+			"max": 7.617,
+			"mean": 1.17103965863454,
+			"p50": 0.996,
+			"p95": 2.15,
+			"p99": 3.649
 		},
-		"frames": 1970,
-		"host_upload_bps": 42495.7978038157,
-		"peak_window_bytes": 87537,
+		"frames": 1992,
+		"host_upload_bps": 42388.8103289271,
+		"peak_window_bytes": 93899,
 		"players": 4,
 		"replica_changes": 36,
 		"requests_accepted": 91,
 		"requests_rejected": 0,
-		"seconds": 32.602
+		"seconds": 32.53
 	},
 	"format": "hll.benchmark",
 	"headless": false,
 	"links": {
 		"bad": {
-			"bytes_to_clients": 352844,
-			"bytes_to_host": 1852,
-			"converge_msec": 2890,
+			"bytes_to_clients": 329280,
+			"bytes_to_host": 1652,
+			"converge_msec": 2300,
 			"converged": true,
-			"divergences": 8,
+			"divergences": 6,
 			"dropped": 19,
 			"duplicated": 6,
-			"messages": 244,
-			"resyncs": 19,
+			"messages": 240,
+			"resyncs": 17,
 			"update_ms": {
-				"max": 2890.0,
-				"mean": 550.095238095238,
-				"p50": 310.0,
-				"p95": 2230.0,
-				"p99": 2580.0
+				"max": 2300.0,
+				"mean": 513.52380952381,
+				"p50": 300.0,
+				"p95": 2130.0,
+				"p99": 2300.0
 			},
 			"updates": 36
 		},
 		"good": {
-			"bytes_to_clients": 333276,
-			"bytes_to_host": 552,
+			"bytes_to_clients": 309468,
+			"bytes_to_host": 252,
 			"converge_msec": 50,
 			"converged": true,
-			"divergences": 3,
+			"divergences": 0,
 			"dropped": 0,
 			"duplicated": 0,
-			"messages": 219,
-			"resyncs": 6,
+			"messages": 213,
+			"resyncs": 3,
 			"update_ms": {
 				"max": 50.0,
-				"mean": 48.7619047619048,
+				"mean": 48.6666666666667,
 				"p50": 50.0,
 				"p95": 50.0,
 				"p99": 50.0
@@ -85,21 +85,21 @@
 			"updates": 36
 		},
 		"poor": {
-			"bytes_to_clients": 342084,
+			"bytes_to_clients": 329884,
 			"bytes_to_host": 1052,
-			"converge_msec": 1790,
+			"converge_msec": 1820,
 			"converged": true,
-			"divergences": 2,
+			"divergences": 3,
 			"dropped": 9,
 			"duplicated": 2,
 			"messages": 229,
 			"resyncs": 11,
 			"update_ms": {
-				"max": 1790.0,
-				"mean": 259.619047619048,
+				"max": 1820.0,
+				"mean": 249.333333333333,
 				"p50": 150.0,
-				"p95": 1120.0,
-				"p99": 1780.0
+				"p95": 810.0,
+				"p99": 1790.0
 			},
 			"updates": 36
 		}
@@ -120,63 +120,63 @@
 	"scenes": {
 		"day_house": {
 			"frame_ms": {
-				"max": 6.885,
-				"mean": 1.90226666666667,
-				"p50": 1.859,
-				"p95": 2.603,
-				"p99": 2.883
+				"max": 2.543,
+				"mean": 1.6567375,
+				"p50": 1.622,
+				"p95": 2.085,
+				"p99": 2.389
 			},
 			"frames": 240,
 			"nodes": 124,
-			"objects": 2235,
+			"objects": 2257,
 			"scene_nodes": 97,
-			"static_mb": 65.8275899887085,
-			"video_mb": 91.1801900863647
+			"static_mb": 65.9676198959351,
+			"video_mb": 90.2374563217163
 		},
 		"lobby": {
 			"frame_ms": {
-				"max": 2.156,
-				"mean": 1.43312083333333,
-				"p50": 1.452,
-				"p95": 1.757,
-				"p99": 2.008
+				"max": 1.805,
+				"mean": 1.40355,
+				"p50": 1.396,
+				"p95": 1.63,
+				"p99": 1.723
 			},
 			"frames": 240,
 			"nodes": 49,
-			"objects": 2040,
+			"objects": 2063,
 			"scene_nodes": 24,
-			"static_mb": 61.3791837692261,
-			"video_mb": 51.7187147140503
+			"static_mb": 61.5571851730347,
+			"video_mb": 52.1093130111694
 		},
 		"night_battle": {
 			"frame_ms": {
-				"max": 32.313,
-				"mean": 2.30605833333333,
-				"p50": 1.893,
-				"p95": 2.734,
-				"p99": 16.934
+				"max": 48.748,
+				"mean": 2.271275,
+				"p50": 1.921,
+				"p95": 2.673,
+				"p99": 14.435
 			},
 			"frames": 240,
 			"nodes": 38,
-			"objects": 2183,
+			"objects": 2205,
 			"scene_nodes": 13,
-			"static_mb": 71.3589296340942,
-			"video_mb": 118.991526603699
+			"static_mb": 71.5174112319946,
+			"video_mb": 118.04879283905
 		},
 		"title": {
 			"frame_ms": {
-				"max": 2.664,
-				"mean": 1.61638333333333,
-				"p50": 1.51,
-				"p95": 2.309,
-				"p99": 2.592
+				"max": 2.406,
+				"mean": 1.56435416666667,
+				"p50": 1.522,
+				"p95": 2.143,
+				"p99": 2.319
 			},
 			"frames": 240,
 			"nodes": 64,
-			"objects": 2031,
+			"objects": 2054,
 			"scene_nodes": 37,
-			"static_mb": 55.6650495529175,
-			"video_mb": 46.4441480636597
+			"static_mb": 55.8372144699097,
+			"video_mb": 46.8347463607788
 		}
 	},
 	"schema": 1
