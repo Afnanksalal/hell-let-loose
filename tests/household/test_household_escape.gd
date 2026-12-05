@@ -1,10 +1,12 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## The cooperative crib escape and the dawn return (issue #26): hiding, distraction,
 ## teammate help, detected and undetected returns with different next-day consequences.
 
 const ANA: StringName = HouseholdFixture.ANA
 const BO: StringName = HouseholdFixture.BO
-const Stage := HllEscape.Stage
 
 
 func _watchful(fx: HouseholdFixture) -> void:
@@ -20,9 +22,9 @@ func _climb(fx: HouseholdFixture, actor: StringName, steps: int) -> void:
 
 func _climb_out(fx: HouseholdFixture, actor: StringName) -> void:
 	_climb(fx, actor, fx.tuning.climb_steps)
-	assert_int(fx.engine.escape.stage_of(actor)).is_equal(Stage.FLOOR)
+	assert_int(fx.engine.escape.stage_of(actor)).is_equal(HllEscape.Stage.FLOOR)
 	fx.engine.report_room(actor, &"hall")
-	assert_int(fx.engine.escape.stage_of(actor)).is_equal(Stage.OUT)
+	assert_int(fx.engine.escape.stage_of(actor)).is_equal(HllEscape.Stage.OUT)
 
 
 func _to_dawn(fx: HouseholdFixture) -> void:
@@ -45,14 +47,14 @@ func test_climbing_takes_steps_and_one_step_per_second() -> void:
 	var fx := HouseholdFixture.new()
 	fx.go(Phase.Id.SUNSET)
 	assert_bool(fx.send(ANA, "climb", &"nursery").ok()).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.CLIMBING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.CLIMBING)
 	var too_soon := fx.send(ANA, "climb", &"nursery")
 	assert_int(too_soon.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
 	fx.wait(1)
 	fx.send(ANA, "climb", &"nursery")
 	fx.wait(1)
 	fx.send(ANA, "climb", &"nursery")
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.FLOOR)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.FLOOR)
 	fx.wait(1)
 	assert_bool(fx.send(ANA, "climb", &"nursery").ok()).is_false()
 
@@ -70,7 +72,7 @@ func test_a_watchful_parent_catches_a_baby_on_the_floor() -> void:
 			if event["kind"] == &"seen_escaping":
 				caught = true
 	assert_bool(caught).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.IN_CRIB)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.IN_CRIB)
 	var reasons := " ".join(fx.engine.explain())
 	assert_str(reasons).contains("caught the baby out of the crib")
 
@@ -82,7 +84,7 @@ func test_hiding_in_the_toy_chest_avoids_being_seen_but_the_empty_crib_is_notice
 	_climb(fx, ANA, 3)
 	var hide := fx.send(ANA, "hide", &"nursery", "", 20.0)
 	assert_bool(hide.ok()).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HIDING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HIDING)
 	var alarmed := false
 	for i in range(20):
 		for event in fx.wait(1).of_type(&"stage"):
@@ -90,7 +92,7 @@ func test_hiding_in_the_toy_chest_avoids_being_seen_but_the_empty_crib_is_notice
 			if event["kind"] == &"empty_crib":
 				alarmed = true
 	assert_bool(alarmed).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HIDING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HIDING)
 	assert_array(fx.engine.escape.alarmed).contains([ANA])
 
 
@@ -142,7 +144,7 @@ func test_a_free_teammate_helps_a_baby_still_in_the_crib() -> void:
 	var helped := fx.send_full(BO, &"nursery", payload, 30.0)
 	assert_bool(helped.ok()).is_true()
 	assert_int(fx.engine.escape.steps[ANA]).is_equal(1)
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.CLIMBING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.CLIMBING)
 	# The helper needs a moment to catch their breath.
 	var soon := fx.send_full(BO, &"nursery", fx.req("assist", "", "", "ana"), 30.0)
 	assert_str(soon.reason).contains("breath")
@@ -150,7 +152,7 @@ func test_a_free_teammate_helps_a_baby_still_in_the_crib() -> void:
 	assert_bool(fx.send_full(BO, &"nursery", fx.req("assist", "", "", "ana"), 30.0).ok()).is_true()
 	fx.wait(fx.tuning.assist_cooldown_seconds)
 	fx.send_full(BO, &"nursery", fx.req("assist", "", "", "ana"), 30.0)
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.FLOOR)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.FLOOR)
 
 
 func test_help_is_refused_for_babies_who_cannot_give_or_take_it() -> void:
@@ -210,12 +212,12 @@ func test_an_early_unseen_return_is_clean() -> void:
 	fx.go(Phase.Id.SUNSET)
 	_climb_out(fx, ANA)
 	_to_dawn(fx)
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.RETURNING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.RETURNING)
 	fx.wait(5)
 	fx.engine.report_room(ANA, &"nursery")
 	var home := fx.send(ANA, "return_home", &"nursery", "", 20.0)
 	assert_bool(home.ok()).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HOME_CLEAN)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HOME_CLEAN)
 	assert_str(home.of_type(&"dawn_result")[0]["result"]["result"]).is_equal("clean")
 
 
@@ -228,7 +230,7 @@ func test_a_late_return_after_the_parent_wakes_is_detected() -> void:
 	assert_bool(fx.engine.escape.wake_done).is_true()
 	var home := fx.send(ANA, "return_home", &"nursery", "", 20.0)
 	assert_bool(home.ok()).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HOME_DETECTED)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HOME_DETECTED)
 	assert_str(home.of_type(&"dawn_result")[0]["result"]["why"]).contains("after the parent woke")
 
 
@@ -247,7 +249,7 @@ func test_an_alarmed_baby_is_detected_even_when_it_returns_early() -> void:
 	fx.wait(2)
 	var home := fx.send(ANA, "return_home", &"nursery", "", 20.0)
 	assert_str(home.of_type(&"dawn_result")[0]["result"]["why"]).contains("already found")
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HOME_DETECTED)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HOME_DETECTED)
 
 
 func test_a_baby_that_never_comes_home_is_found_when_the_morning_runs_out() -> void:
@@ -256,7 +258,7 @@ func test_a_baby_that_never_comes_home_is_found_when_the_morning_runs_out() -> v
 	_climb_out(fx, ANA)
 	_to_dawn(fx)
 	var last := fx.wait(fx.tuning.dawn_seconds)
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HOME_DETECTED)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HOME_DETECTED)
 	assert_str(last.of_type(&"dawn_result")[0]["result"]["result"]).is_equal("late")
 	assert_bool(fx.engine.dawn_finished).is_true()
 
@@ -273,7 +275,7 @@ func test_the_return_is_playable_whether_the_night_was_won_or_lost() -> void:
 		fx.wait(3)
 		var home := fx.send(ANA, "return_home", &"nursery", "", 20.0)
 		assert_bool(home.ok()).is_true()
-		assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.HOME_CLEAN)
+		assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.HOME_CLEAN)
 		assert_str(String(fx.engine.night_outcome)).is_equal(String(outcome))
 
 
@@ -288,7 +290,7 @@ func test_returning_needs_the_crib_and_a_baby_that_is_out() -> void:
 	assert_int(wrong_room.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	var stayed := fx.send(BO, "return_home", &"nursery", "", 10.0)
 	assert_int(stayed.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.RETURNING)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.RETURNING)
 
 
 func test_the_wrong_phase_refuses_escape_verbs() -> void:
@@ -397,5 +399,5 @@ func test_caught_in_bed_returns_everyone_to_the_crib() -> void:
 	_climb_out(fx, ANA)
 	var dawn := fx.go(Phase.Id.DAWN)
 	assert_bool(dawn.ok()).is_true()
-	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(Stage.IN_CRIB)
+	assert_int(fx.engine.escape.stage_of(ANA)).is_equal(HllEscape.Stage.IN_CRIB)
 	assert_bool(fx.engine.dawn_finished).is_true()

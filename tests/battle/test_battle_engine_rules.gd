@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## Damage, statuses, team combos, the guard/surge enemy, downed and recovery,
 ## and the three ways a battle ends.

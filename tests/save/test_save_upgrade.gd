@@ -2,7 +2,6 @@ extends GdUnitTestSuite
 ## The version 3 save carries both the household and the story journal. Every older
 ## file reaches it through the one v2 -> v3 step, which adds both sections.
 
-const Status := HllSaveCodec.Status
 const CAMPAIGN := HllSaveCodec.KIND_CAMPAIGN
 const V2_FIXTURE: String = "res://tests/household/fixtures/campaign_v2.json"
 const PATH := "user://test_save_upgrade.json"
@@ -33,7 +32,7 @@ func test_the_current_version_is_three() -> void:
 
 func test_a_version_two_fixture_gains_the_household_and_the_story() -> void:
 	var loaded := HllSaveCodec.new().decode(_v2_bytes(), CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_bool(loaded.migrated).is_true()
 	assert_int(loaded.version).is_equal(2)
 	_assert_both_sections(loaded.payload)
@@ -45,7 +44,7 @@ func test_a_version_two_fixture_gains_the_household_and_the_story() -> void:
 
 func test_a_version_one_file_passes_through_the_single_step() -> void:
 	var loaded := HllSaveCodec.new().decode(HllSaveSamples.legacy_v1_bytes(), CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_bool(loaded.migrated).is_true()
 	assert_int(loaded.version).is_equal(1)
 	assert_dict(loaded.payload["items"]).is_equal({"items": {}})
@@ -74,4 +73,6 @@ func test_a_current_save_without_either_section_is_invalid() -> void:
 		body.erase(missing)
 		var text := JSON.stringify(HllSaveCodec.plain_data(body))
 		var bytes := HllSaveSamples.envelope("campaign", text)
-		assert_int(HllSaveCodec.new().decode(bytes, CAMPAIGN).status).is_equal(Status.INVALID)
+		assert_int(HllSaveCodec.new().decode(bytes, CAMPAIGN).status).is_equal(
+			HllSaveCodec.Status.INVALID
+		)

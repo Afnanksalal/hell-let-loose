@@ -85,29 +85,37 @@ func _reload(run: Campaign) -> void:
 ## The path of the first difference between two plain values, or "" when they are equal.
 func _difference(a: Variant, b: Variant, path: String) -> String:
 	if a is Dictionary and b is Dictionary:
-		for key: Variant in a:
-			if not (b as Dictionary).has(key):
-				return "%s.%s (missing after reload)" % [path, key]
-			var inner := _difference(a[key], b[key], "%s.%s" % [path, key])
-			if not inner.is_empty():
-				return inner
-		for key: Variant in b:
-			if not (a as Dictionary).has(key):
-				return "%s.%s (new after reload)" % [path, key]
-		return ""
+		return _dict_difference(a, b, path)
 	if a is Array and b is Array:
-		if (a as Array).size() != (b as Array).size():
-			return "%s (length %d, then %d)" % [path, (a as Array).size(), (b as Array).size()]
-		for i in (a as Array).size():
-			var inner := _difference(a[i], b[i], "%s[%d]" % [path, i])
-			if not inner.is_empty():
-				return inner
-		return ""
+		return _array_difference(a, b, path)
 	if (a is float or a is int) and (b is float or b is int):
 		# JSON keeps about 15 digits of a float.
 		var close := absf(float(a) - float(b)) <= 1.0e-9 * maxf(1.0, absf(float(a)))
 		return "" if close else "%s (%s, then %s)" % [path, a, b]
 	return "" if HllStorylet.same_value(a, b) else "%s (%s, then %s)" % [path, a, b]
+
+
+func _dict_difference(a: Dictionary, b: Dictionary, path: String) -> String:
+	for key: Variant in a:
+		if not b.has(key):
+			return "%s.%s (missing after reload)" % [path, key]
+		var inner := _difference(a[key], b[key], "%s.%s" % [path, key])
+		if not inner.is_empty():
+			return inner
+	for key: Variant in b:
+		if not a.has(key):
+			return "%s.%s (new after reload)" % [path, key]
+	return ""
+
+
+func _array_difference(a: Array, b: Array, path: String) -> String:
+	if a.size() != b.size():
+		return "%s (length %d, then %d)" % [path, a.size(), b.size()]
+	for i in a.size():
+		var inner := _difference(a[i], b[i], "%s[%d]" % [path, i])
+		if not inner.is_empty():
+			return inner
+	return ""
 
 
 func _random_externals(run: Campaign) -> void:

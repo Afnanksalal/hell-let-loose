@@ -1,7 +1,9 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## Writing and reading save files: atomic replace, backup, recovery and refusals.
 
-const Status := HllSaveCodec.Status
 const CAMPAIGN := HllSaveCodec.KIND_CAMPAIGN
 const PLAYER := HllSaveCodec.KIND_PLAYER
 const PATH := "user://test_store/save.json"
@@ -27,7 +29,7 @@ func _payload(day: int) -> Dictionary:
 
 func _day_on_disk(path: String = PATH) -> int:
 	var loaded := _store.read(path, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	return int(loaded.payload["campaign"]["day_index"])
 
 
@@ -54,7 +56,7 @@ func test_the_second_write_keeps_the_first_as_a_backup() -> void:
 	var backup := HllSaveCodec.new().decode(
 		HllSaveSamples.read_bytes(PATH + HllSaveStore.BACKUP_SUFFIX), CAMPAIGN
 	)
-	assert_int(backup.status).is_equal(Status.OK)
+	assert_int(backup.status).is_equal(HllSaveCodec.Status.OK)
 	assert_int(int(backup.payload["campaign"]["day_index"])).is_equal(1)
 	assert_bool(FileAccess.file_exists(PATH + HllSaveStore.TEMP_SUFFIX)).is_false()
 
@@ -85,7 +87,7 @@ func test_exists_and_delete_cover_every_file_of_a_save() -> void:
 
 func test_a_missing_save_is_reported_as_missing() -> void:
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.MISSING)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.MISSING)
 	assert_bool(loaded.recovered).is_false()
 
 
@@ -117,7 +119,7 @@ func test_a_save_from_a_newer_version_is_never_replaced() -> void:
 func test_a_file_of_another_kind_is_never_replaced() -> void:
 	HllSaveSamples.write_bytes(PATH, HllSaveSamples.encode_player())
 	assert_int(_store.write(PATH, CAMPAIGN, _payload(1)).error).is_equal(ERR_FILE_UNRECOGNIZED)
-	assert_int(_store.read(PATH, PLAYER).status).is_equal(Status.OK)
+	assert_int(_store.read(PATH, PLAYER).status).is_equal(HllSaveCodec.Status.OK)
 
 
 func test_a_newer_save_is_reported_not_swapped_for_an_older_backup() -> void:
@@ -126,7 +128,7 @@ func test_a_newer_save_is_reported_not_swapped_for_an_older_backup() -> void:
 	var body := JSON.stringify(HllSaveCodec.plain_data(_payload(9)), "", true)
 	HllSaveSamples.write_bytes(PATH, HllSaveSamples.envelope("campaign", body, 99))
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.UNSUPPORTED)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.UNSUPPORTED)
 	assert_bool(loaded.recovered).is_false()
 
 
@@ -138,7 +140,7 @@ func test_a_damaged_save_falls_back_to_the_backup() -> void:
 	_write_day(2)
 	HllSaveSamples.write_bytes(PATH, "{ this is not a save".to_utf8_buffer())
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_bool(loaded.recovered).is_true()
 	assert_str(String(loaded.source)).is_equal("backup")
 	assert_str(loaded.message).contains("backup")
@@ -152,7 +154,7 @@ func test_a_bit_flip_in_the_save_is_caught_and_recovered() -> void:
 	bytes[bytes.size() / 2] ^= 0x01
 	HllSaveSamples.write_bytes(PATH, bytes)
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_bool(loaded.recovered).is_true()
 
 
@@ -161,7 +163,7 @@ func test_a_missing_save_with_a_backup_loads_the_backup() -> void:
 	_write_day(2)
 	DirAccess.remove_absolute(PATH)
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_str(String(loaded.source)).is_equal("backup")
 	assert_int(int(loaded.payload["campaign"]["day_index"])).is_equal(1)
 
@@ -174,7 +176,7 @@ func test_a_crash_between_the_two_renames_loses_nothing() -> void:
 	HllSaveSamples.write_bytes(PATH + HllSaveStore.TEMP_SUFFIX, new_text.to_utf8_buffer())
 	DirAccess.rename_absolute(PATH, PATH + HllSaveStore.BACKUP_SUFFIX)
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.OK)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_str(String(loaded.source)).is_equal("temp")
 	assert_int(int(loaded.payload["campaign"]["day_index"])).is_equal(2)
 	# The next write carries on from there.
@@ -213,14 +215,14 @@ func test_when_everything_is_damaged_the_first_failure_is_reported() -> void:
 	HllSaveSamples.write_bytes(PATH, "nope".to_utf8_buffer())
 	HllSaveSamples.write_bytes(PATH + HllSaveStore.BACKUP_SUFFIX, "also nope".to_utf8_buffer())
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.CORRUPT)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.CORRUPT)
 	assert_dict(loaded.payload).is_empty()
 	assert_bool(loaded.recovered).is_false()
 
 
 func test_a_bad_save_with_a_missing_main_reports_the_backup_problem() -> void:
 	HllSaveSamples.write_bytes(PATH + HllSaveStore.BACKUP_SUFFIX, "nope".to_utf8_buffer())
-	assert_int(_store.read(PATH, CAMPAIGN).status).is_equal(Status.CORRUPT)
+	assert_int(_store.read(PATH, CAMPAIGN).status).is_equal(HllSaveCodec.Status.CORRUPT)
 
 
 func test_an_oversized_file_is_refused_without_reading_it() -> void:
@@ -230,7 +232,7 @@ func test_an_oversized_file_is_refused_without_reading_it() -> void:
 	file.store_8(0)
 	file.close()
 	var loaded := _store.read(PATH, CAMPAIGN)
-	assert_int(loaded.status).is_equal(Status.TOO_LARGE)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.TOO_LARGE)
 
 
 func test_an_oversized_file_is_set_aside_by_the_next_write() -> void:
@@ -256,8 +258,8 @@ func test_campaign_and_player_files_are_independent() -> void:
 	var back := HllPlayerData.load_or_default(player_path)
 	assert_str(back.display_name).is_equal("Ana")
 	assert_array(back.unlocked).is_equal([&"hat_party", &"sock_stripe"])
-	assert_int(_store.read(player_path, CAMPAIGN).status).is_equal(Status.WRONG_KIND)
-	assert_int(_store.read(PATH, PLAYER).status).is_equal(Status.WRONG_KIND)
+	assert_int(_store.read(player_path, CAMPAIGN).status).is_equal(HllSaveCodec.Status.WRONG_KIND)
+	assert_int(_store.read(PATH, PLAYER).status).is_equal(HllSaveCodec.Status.WRONG_KIND)
 	HllSaveStore.delete(player_path)
 
 
@@ -269,7 +271,7 @@ func test_a_missing_or_damaged_player_file_gives_a_default_player() -> void:
 	)
 	HllSaveSamples.write_bytes(path, "garbage".to_utf8_buffer())
 	var loaded := HllPlayerData.load_result(path)
-	assert_int(loaded.status).is_equal(Status.CORRUPT)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.CORRUPT)
 	assert_str(HllPlayerData.load_or_default(path).display_name).is_equal(
 		HllPlayerData.DEFAULT_NAME
 	)

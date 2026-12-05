@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## The household engine as a trust boundary and as a deterministic machine: hostile
 ## requests are refused without effect, repeated ids are answered once, the ledger is the only
@@ -5,7 +8,6 @@ extends GdUnitTestSuite
 
 const ANA: StringName = HouseholdFixture.ANA
 const BO: StringName = HouseholdFixture.BO
-const Code := HllHouseholdResult.Code
 
 
 func _snapshot(fx: HouseholdFixture) -> Dictionary:
@@ -67,7 +69,7 @@ func test_malformed_payloads_are_refused_and_change_nothing() -> void:
 	]
 	for payload in payloads:
 		var answer := fx.send_full(ANA, &"kitchen", payload)
-		assert_int(answer.code).is_equal(Code.INVALID)
+		assert_int(answer.code).is_equal(HllHouseholdResult.Code.INVALID)
 		assert_str(answer.reason).is_not_empty()
 	assert_dict(_snapshot(fx)).is_equal(before)
 
@@ -77,20 +79,20 @@ func test_bad_hosts_arguments_are_refused() -> void:
 	var before := _snapshot(fx)
 	var payload := fx.req("take", "cookie_1")
 	assert_int(fx.engine.handle(&"stranger", 0, &"kitchen", 1.0, payload).code).is_equal(
-		Code.UNKNOWN_ACTOR
+		HllHouseholdResult.Code.UNKNOWN_ACTOR
 	)
 	assert_int(fx.engine.handle(ANA, 0, &"attic", 1.0, fx.req("take", "cookie_1")).code).is_equal(
-		Code.INVALID
+		HllHouseholdResult.Code.INVALID
 	)
 	assert_int(fx.engine.handle(ANA, 0, &"kitchen", NAN, fx.req("take", "cookie_1")).code).is_equal(
-		Code.INVALID
+		HllHouseholdResult.Code.INVALID
 	)
 	(
 		assert_int(fx.engine.handle(ANA, 0, &"kitchen", -5.0, fx.req("take", "cookie_1")).code)
-		. is_equal(Code.INVALID)
+		. is_equal(HllHouseholdResult.Code.INVALID)
 	)
 	assert_int(fx.engine.handle(ANA, 0, &"kitchen", INF, fx.req("take", "cookie_1")).code).is_equal(
-		Code.INVALID
+		HllHouseholdResult.Code.INVALID
 	)
 	assert_dict(_snapshot(fx)).is_equal(before)
 
@@ -102,10 +104,10 @@ func test_a_clock_that_runs_backwards_or_leaps_is_refused() -> void:
 	var back := fx.engine.handle(
 		ANA, fx.clock.now_msec - 5000, &"kitchen", 1.0, fx.req("take", "cookie_1")
 	)
-	assert_int(back.code).is_equal(Code.BAD_CLOCK)
+	assert_int(back.code).is_equal(HllHouseholdResult.Code.BAD_CLOCK)
 	assert_bool(fx.engine.advance(-1).ok()).is_false()
 	var leap := fx.engine.advance(fx.clock.now_msec + 10000000)
-	assert_int(leap.code).is_equal(Code.INVALID)
+	assert_int(leap.code).is_equal(HllHouseholdResult.Code.INVALID)
 	assert_dict(_snapshot(fx)).is_equal(before)
 	assert_bool(fx.engine.advance(fx.clock.now_msec + 3000).ok()).is_true()
 
@@ -116,11 +118,11 @@ func test_a_clock_that_runs_backwards_or_leaps_is_refused() -> void:
 func test_taking_an_item_needs_the_right_room_and_reach() -> void:
 	var fx := HouseholdFixture.new()
 	var far := fx.send(ANA, "take", &"kitchen", "cookie_1", 900.0)
-	assert_int(far.code).is_equal(Code.TOO_FAR)
+	assert_int(far.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	var other_room := fx.send(ANA, "take", &"nursery", "cookie_1", 10.0)
-	assert_int(other_room.code).is_equal(Code.TOO_FAR)
+	assert_int(other_room.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	var unknown := fx.send(ANA, "take", &"kitchen", "cookie_99", 10.0)
-	assert_int(unknown.code).is_equal(Code.INVALID)
+	assert_int(unknown.code).is_equal(HllHouseholdResult.Code.INVALID)
 	assert_str(fx.engine.ledger.spot_of(&"cookie_1")).is_equal("cookie_jar")
 	assert_bool(fx.send(ANA, "take", &"kitchen", "cookie_1", 10.0).ok()).is_true()
 	assert_str(fx.engine.ledger.holder_of(&"cookie_1")).is_equal("ana")
@@ -130,7 +132,7 @@ func test_two_babies_going_for_one_cookie_are_served_in_order() -> void:
 	var fx := HouseholdFixture.new()
 	assert_bool(fx.send(ANA, "take", &"kitchen", "cookie_1").ok()).is_true()
 	var late := fx.send(BO, "take", &"kitchen", "cookie_1")
-	assert_int(late.code).is_equal(Code.UNAVAILABLE)
+	assert_int(late.code).is_equal(HllHouseholdResult.Code.UNAVAILABLE)
 	assert_str(fx.engine.ledger.holder_of(&"cookie_1")).is_equal("ana")
 	assert_array(fx.engine.ledger.check_invariants()).is_empty()
 
@@ -140,23 +142,27 @@ func test_hands_hold_two_things() -> void:
 	assert_bool(fx.send(ANA, "take", &"kitchen", "cookie_1").ok()).is_true()
 	assert_bool(fx.send(ANA, "take", &"kitchen", "cookie_2").ok()).is_true()
 	var third := fx.send(ANA, "take", &"kitchen", "cookie_3")
-	assert_int(third.code).is_equal(Code.NOT_ALLOWED)
+	assert_int(third.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
 	assert_str(third.reason).contains("hands are full")
 
 
 func test_the_bottle_and_the_vase_cannot_be_carried() -> void:
 	var fx := HouseholdFixture.new()
-	assert_int(fx.send(ANA, "take", &"kitchen", "bottle").code).is_equal(Code.NOT_ALLOWED)
-	assert_int(fx.send(ANA, "take", &"hall", "vase").code).is_equal(Code.NOT_ALLOWED)
+	assert_int(fx.send(ANA, "take", &"kitchen", "bottle").code).is_equal(
+		HllHouseholdResult.Code.NOT_ALLOWED
+	)
+	assert_int(fx.send(ANA, "take", &"hall", "vase").code).is_equal(
+		HllHouseholdResult.Code.NOT_ALLOWED
+	)
 
 
 func test_eating_needs_a_held_cookie_and_not_other_things() -> void:
 	var fx := HouseholdFixture.new()
 	var not_held := fx.send(ANA, "eat", &"kitchen", "cookie_1")
-	assert_int(not_held.code).is_equal(Code.NOT_HELD)
+	assert_int(not_held.code).is_equal(HllHouseholdResult.Code.NOT_HELD)
 	fx.send(ANA, "take", &"nursery", "flashlight")
 	var not_food := fx.send(ANA, "eat", &"nursery", "flashlight")
-	assert_int(not_food.code).is_equal(Code.NOT_ALLOWED)
+	assert_int(not_food.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
 	assert_str(fx.engine.ledger.holder_of(&"flashlight")).is_equal("ana")
 	assert_int(fx.engine.cookies_eaten).is_equal(0)
 
@@ -165,7 +171,7 @@ func test_you_cannot_eat_or_use_someone_elses_cookie() -> void:
 	var fx := HouseholdFixture.new()
 	fx.send(ANA, "take", &"kitchen", "cookie_1")
 	var theft := fx.send(BO, "eat", &"kitchen", "cookie_1")
-	assert_int(theft.code).is_equal(Code.NOT_HELD)
+	assert_int(theft.code).is_equal(HllHouseholdResult.Code.NOT_HELD)
 	assert_str(fx.engine.ledger.holder_of(&"cookie_1")).is_equal("ana")
 	assert_bool(fx.engine.ledger.is_gone(&"cookie_1")).is_false()
 
@@ -174,13 +180,13 @@ func test_dropping_only_in_allowed_spots_and_rooms() -> void:
 	var fx := HouseholdFixture.new()
 	fx.send(ANA, "take", &"nursery", "flashlight")
 	var wrong_spot := fx.send_full(ANA, &"kitchen", fx.req("drop", "flashlight", "cookie_jar"))
-	assert_int(wrong_spot.code).is_equal(Code.NOT_ALLOWED)
+	assert_int(wrong_spot.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
 	var someone_elses_crib := fx.send_full(ANA, &"nursery", fx.req("drop", "flashlight", "crib_bo"))
-	assert_int(someone_elses_crib.code).is_equal(Code.NOT_ALLOWED)
+	assert_int(someone_elses_crib.code).is_equal(HllHouseholdResult.Code.NOT_ALLOWED)
 	var wrong_room := fx.send_full(ANA, &"kitchen", fx.req("drop", "flashlight", "nursery_floor"))
-	assert_int(wrong_room.code).is_equal(Code.TOO_FAR)
+	assert_int(wrong_room.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	var not_held := fx.send_full(ANA, &"nursery", fx.req("drop", "toy_1", "nursery_floor"))
-	assert_int(not_held.code).is_equal(Code.NOT_HELD)
+	assert_int(not_held.code).is_equal(HllHouseholdResult.Code.NOT_HELD)
 	assert_str(fx.engine.ledger.holder_of(&"flashlight")).is_equal("ana")
 	(
 		assert_bool(
@@ -195,18 +201,20 @@ func test_the_vase_breaks_once() -> void:
 	assert_bool(fx.send(ANA, "break_vase", &"hall", "", 20.0).ok()).is_true()
 	assert_bool(fx.engine.ledger.is_gone(&"vase")).is_true()
 	var again := fx.send(ANA, "break_vase", &"hall", "", 20.0)
-	assert_int(again.code).is_equal(Code.UNAVAILABLE)
+	assert_int(again.code).is_equal(HllHouseholdResult.Code.UNAVAILABLE)
 	assert_float(fx.engine.suspicion.value).is_less_equal(25.0)
 
 
 func test_feeding_the_dog_makes_a_friend_who_can_be_petted() -> void:
 	var fx := HouseholdFixture.new()
-	assert_int(fx.send(ANA, "pet_dog", &"hall", "", 10.0).code).is_equal(Code.NOT_ALLOWED)
+	assert_int(fx.send(ANA, "pet_dog", &"hall", "", 10.0).code).is_equal(
+		HllHouseholdResult.Code.NOT_ALLOWED
+	)
 	var cookie := fx.take_cookie(ANA)
 	var far := fx.send_full(ANA, &"hall", fx.req("feed_dog", String(cookie)), 900.0)
-	assert_int(far.code).is_equal(Code.TOO_FAR)
+	assert_int(far.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	var wrong_room := fx.send_full(ANA, &"kitchen", fx.req("feed_dog", String(cookie)))
-	assert_int(wrong_room.code).is_equal(Code.TOO_FAR)
+	assert_int(wrong_room.code).is_equal(HllHouseholdResult.Code.TOO_FAR)
 	assert_bool(fx.engine.dog_friend).is_false()
 	assert_bool(fx.send_full(ANA, &"hall", fx.req("feed_dog", String(cookie))).ok()).is_true()
 	assert_bool(fx.engine.dog_friend).is_true()
@@ -262,7 +270,7 @@ func test_request_ids_belong_to_one_baby() -> void:
 	assert_bool(fx.send_full(ANA, &"kitchen", payload).ok()).is_true()
 	var other := fx.send_full(BO, &"kitchen", payload)
 	assert_bool(other.duplicate).is_false()
-	assert_int(other.code).is_equal(Code.UNAVAILABLE)
+	assert_int(other.code).is_equal(HllHouseholdResult.Code.UNAVAILABLE)
 
 
 func test_the_replay_memory_is_bounded() -> void:
@@ -282,17 +290,17 @@ func test_the_replay_memory_is_bounded() -> void:
 func test_phases_follow_the_machine_edges_and_days_count_up() -> void:
 	var fx := HouseholdFixture.new()
 	var skip := fx.engine.enter_phase(Phase.Id.NIGHT, 0, 0)
-	assert_int(skip.code).is_equal(Code.WRONG_PHASE)
+	assert_int(skip.code).is_equal(HllHouseholdResult.Code.WRONG_PHASE)
 	var same := fx.engine.enter_phase(Phase.Id.DAY, 1, 0)
-	assert_int(same.code).is_equal(Code.WRONG_PHASE)
+	assert_int(same.code).is_equal(HllHouseholdResult.Code.WRONG_PHASE)
 	assert_bool(fx.engine.enter_phase(Phase.Id.SUNSET, 0, 0).ok()).is_true()
 	var wrong_day := fx.engine.enter_phase(Phase.Id.NIGHT, 5, 0)
-	assert_int(wrong_day.code).is_equal(Code.INVALID)
+	assert_int(wrong_day.code).is_equal(HllHouseholdResult.Code.INVALID)
 	assert_bool(fx.engine.enter_phase(Phase.Id.NIGHT, 0, 0).ok()).is_true()
 	assert_bool(fx.engine.enter_phase(Phase.Id.DAWN, 0, 0).ok()).is_true()
 	assert_bool(fx.engine.enter_phase(Phase.Id.RESULT, 0, 0).ok()).is_true()
 	var wrong_next := fx.engine.enter_phase(Phase.Id.DAY, 0, 0)
-	assert_int(wrong_next.code).is_equal(Code.INVALID)
+	assert_int(wrong_next.code).is_equal(HllHouseholdResult.Code.INVALID)
 	assert_bool(fx.engine.enter_phase(Phase.Id.DAY, 1, 0).ok()).is_true()
 	assert_int(fx.engine.day).is_equal(1)
 
@@ -301,7 +309,7 @@ func test_a_phase_change_cannot_use_a_clock_before_the_last_tick() -> void:
 	var fx := HouseholdFixture.new()
 	fx.wait(10)
 	var early := fx.engine.enter_phase(Phase.Id.SUNSET, 0, fx.clock.now_msec - 3000)
-	assert_int(early.code).is_equal(Code.BAD_CLOCK)
+	assert_int(early.code).is_equal(HllHouseholdResult.Code.BAD_CLOCK)
 	assert_int(fx.engine.phase).is_equal(Phase.Id.DAY)
 
 
@@ -312,7 +320,9 @@ func test_the_night_does_not_run_needs_or_routine() -> void:
 	var hunger := fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_HUNGER)
 	fx.wait(100)
 	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_HUNGER)).is_equal(hunger)
-	assert_int(fx.send(ANA, "take", &"nursery", "flashlight").code).is_equal(Code.WRONG_PHASE)
+	assert_int(fx.send(ANA, "take", &"nursery", "flashlight").code).is_equal(
+		HllHouseholdResult.Code.WRONG_PHASE
+	)
 
 
 func test_a_new_day_restocks_the_jar_and_chest_and_keeps_the_ledger_small() -> void:

@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## Behavior-to-power rules (issues #4 and #27): discovery, duration, stacking, reset, slots,
 ## surviving the sunset, and a real advantage in the battle engine.

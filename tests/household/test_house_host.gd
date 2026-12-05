@@ -1,3 +1,6 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## The host's side of the household: what it measures itself (position, room, reach), the
 ## requests it turns into engine requests, the parent's sightings, the bedtime escape, the

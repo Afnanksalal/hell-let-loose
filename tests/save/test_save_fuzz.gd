@@ -2,8 +2,12 @@ extends GdUnitTestSuite
 ## Fuzzing save loading. Whatever bytes arrive, loading must return a status, never
 ## crash, and anything it accepts must be safe to build the game from.
 
-const Status := HllSaveCodec.Status
 const SEED := 424242
+## A campaign body with one quality written as raw text, to test what the reader accepts.
+const NUMBER_BODY: String = (
+	'{"campaign": {"qualities": {"x": %s}, "journal": [], "rng_seed": 1, "day_index": 0}, '
+	+ '"memory": {"entries": {}}, "habits": {"entries": {}}, "items": {"items": {}}}'
+)
 const ROUNDS := 600
 
 var _rng: RandomNumberGenerator
@@ -18,7 +22,7 @@ func before_test() -> void:
 
 ## A loaded payload must pass the schema again and build the live objects.
 func _assert_safe(loaded: HllSaveCodec.Loaded, kind: StringName) -> void:
-	assert_bool(loaded.status in Status.values()).is_true()
+	assert_bool(loaded.status in HllSaveCodec.Status.values()).is_true()
 	if not loaded.ok():
 		assert_dict(loaded.payload).is_empty()
 		assert_str(loaded.message).is_not_empty()
@@ -88,12 +92,12 @@ func _seen_after(source: PackedByteArray, kind: StringName) -> Dictionary:
 
 func test_mutated_campaign_files_never_crash_or_load_unsafe_data() -> void:
 	var seen := _seen_after(HllSaveSamples.encode_campaign(), HllSaveCodec.KIND_CAMPAIGN)
-	assert_bool(seen.has(Status.CORRUPT)).is_true()
+	assert_bool(seen.has(HllSaveCodec.Status.CORRUPT)).is_true()
 
 
 func test_mutated_player_files_never_crash_or_load_unsafe_data() -> void:
 	var seen := _seen_after(HllSaveSamples.encode_player(), HllSaveCodec.KIND_PLAYER)
-	assert_bool(seen.has(Status.CORRUPT)).is_true()
+	assert_bool(seen.has(HllSaveCodec.Status.CORRUPT)).is_true()
 
 
 func test_mutated_version_one_files_never_crash_or_load_unsafe_data() -> void:
@@ -149,26 +153,27 @@ func test_random_text_that_looks_like_json_is_never_a_save() -> void:
 
 func _random_value(depth: int) -> Variant:
 	var pick := _rng.randi() % (7 if depth > 0 else 5)
+	var value: Variant = null
 	match pick:
 		0:
-			return _rng.randi_range(-1000000, 1000000)
+			value = _rng.randi_range(-1000000, 1000000)
 		1:
-			return _rng.randf_range(-1.0e6, 1.0e6)
+			value = _rng.randf_range(-1.0e6, 1.0e6)
 		2:
-			return "s".repeat(_rng.randi() % 80)
+			value = "s".repeat(_rng.randi() % 80)
 		3:
-			return _rng.randi() % 2 == 0
-		4:
-			return null
+			value = _rng.randi() % 2 == 0
 		5:
 			var list: Array = []
 			for i in _rng.randi() % 6:
 				list.append(_random_value(depth - 1))
-			return list
-	var data: Dictionary = {}
-	for i in _rng.randi() % 6:
-		data["k%d" % (_rng.randi() % 8)] = _random_value(depth - 1)
-	return data
+			value = list
+		6:
+			var data: Dictionary = {}
+			for i in _rng.randi() % 6:
+				data["k%d" % (_rng.randi() % 8)] = _random_value(depth - 1)
+			value = data
+	return value
 
 
 ## A real payload with one random part replaced by random data, wrapped with a valid
@@ -191,7 +196,7 @@ func test_a_valid_envelope_around_wrong_data_is_caught_by_the_schema() -> void:
 			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
 		)
 		_assert_safe(loaded, HllSaveCodec.KIND_CAMPAIGN)
-		if loaded.status == Status.INVALID:
+		if loaded.status == HllSaveCodec.Status.INVALID:
 			invalid += 1
 	assert_int(invalid).is_greater(ROUNDS / 3)
 
@@ -227,19 +232,13 @@ func test_extreme_numbers_are_refused_or_kept_in_range() -> void:
 func test_literal_non_numbers_in_text_are_refused() -> void:
 	# The JSON reader is lenient about "01", "+1" and ".5"; those are plain numbers once read.
 	for token: String in ["01", "+1", ".5"]:
-		var number_text := (
-			'{"campaign": {"qualities": {"x": %s}, "journal": [], "rng_seed": 1, "day_index": 0}, "memory": {"entries": {}}, "habits": {"entries": {}}, "items": {"items": {}}}'
-			% token
-		)
+		var number_text := NUMBER_BODY % token
 		var lenient := _codec.decode(
 			HllSaveSamples.envelope("campaign", number_text), HllSaveCodec.KIND_CAMPAIGN
 		)
 		_assert_safe(lenient, HllSaveCodec.KIND_CAMPAIGN)
 	for token: String in ["NaN", "Infinity", "-Infinity", "1e999", "-1e999", "0x10"]:
-		var text := (
-			'{"campaign": {"qualities": {"x": %s}, "journal": [], "rng_seed": 1, "day_index": 0}, "memory": {"entries": {}}, "habits": {"entries": {}}, "items": {"items": {}}}'
-			% token
-		)
+		var text := NUMBER_BODY % token
 		var loaded := _codec.decode(
 			HllSaveSamples.envelope("campaign", text), HllSaveCodec.KIND_CAMPAIGN
 		)

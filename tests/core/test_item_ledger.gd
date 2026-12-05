@@ -1,9 +1,10 @@
+# gdlint: disable=max-public-methods
+# Each test is a public method because GdUnit4 runs the public test_* functions of a
+# suite; splitting a suite by count would scatter the cases of one subject.
 extends GdUnitTestSuite
 ## The item ledger: atomic ownership, competing and repeated requests, capacity,
 ## reach, phases, saving and a seeded random hammering that checks nothing is
 ## duplicated or lost.
-
-const Code := HllItemLedger.Code
 
 var _n: int = 0
 
@@ -146,7 +147,7 @@ func test_a_consumable_is_used_up_once() -> void:
 	assert_bool(ledger.is_gone(&"biscuit")).is_true()
 	assert_array(ledger.held_by(&"ana")).is_empty()
 	var second := ledger.use(&"ana", &"biscuit", 0.0, Phase.Id.DAY, _req())
-	assert_int(second.code).is_equal(Code.NOT_AVAILABLE)
+	assert_int(second.code).is_equal(HllItemLedger.Code.NOT_AVAILABLE)
 	assert_bool(ledger.has_item(&"biscuit")).is_true()
 	_assert_sound(ledger)
 
@@ -164,9 +165,11 @@ func test_an_item_that_works_where_it_lies_can_be_used_in_the_world() -> void:
 	var ledger := _ledger()
 	assert_bool(ledger.use(&"ana", &"wall_switch", 20.0, Phase.Id.DAY, _req()).ok()).is_true()
 	assert_int(ledger.use(&"ana", &"wall_switch", 500.0, Phase.Id.DAY, _req()).code).is_equal(
-		Code.TOO_FAR
+		HllItemLedger.Code.TOO_FAR
 	)
-	assert_int(ledger.pick_up(&"ana", &"wall_switch", 0.0, _req()).code).is_equal(Code.NOT_ALLOWED)
+	assert_int(ledger.pick_up(&"ana", &"wall_switch", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_ALLOWED
+	)
 
 
 func test_give_hands_an_item_to_another_actor() -> void:
@@ -183,24 +186,34 @@ func test_give_hands_an_item_to_another_actor() -> void:
 
 func test_unknown_actors_items_and_spots_are_refused() -> void:
 	var ledger := _ledger()
-	assert_int(ledger.pick_up(&"ghost", &"bear", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
-	assert_int(ledger.pick_up(&"ana", &"nothing", 0.0, _req()).code).is_equal(Code.UNKNOWN_ITEM)
+	assert_int(ledger.pick_up(&"ghost", &"bear", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.UNKNOWN_ACTOR
+	)
+	assert_int(ledger.pick_up(&"ana", &"nothing", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.UNKNOWN_ITEM
+	)
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
 	assert_int(ledger.put_down(&"ana", &"bear", &"nowhere", _req()).code).is_equal(
-		Code.UNKNOWN_SPOT
+		HllItemLedger.Code.UNKNOWN_SPOT
 	)
 	assert_array(ledger.held_by(&"ana")).is_equal([&"bear"])
 	assert_int(ledger.give(&"ana", &"bear", &"ghost", 0.0, _req()).code).is_equal(
-		Code.UNKNOWN_ACTOR
+		HllItemLedger.Code.UNKNOWN_ACTOR
 	)
-	assert_int(ledger.give(&"ana", &"bear", &"ana", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
+	assert_int(ledger.give(&"ana", &"bear", &"ana", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.UNKNOWN_ACTOR
+	)
 
 
 func test_the_actor_must_be_within_reach() -> void:
 	var ledger := _ledger()
 	for distance: float in [61.0, 1.0e9, INF, NAN, -1.0]:
-		assert_int(ledger.pick_up(&"ana", &"bear", distance, _req()).code).is_equal(Code.TOO_FAR)
-		assert_int(ledger.inspect(&"ana", &"bear", distance, _req()).code).is_equal(Code.TOO_FAR)
+		assert_int(ledger.pick_up(&"ana", &"bear", distance, _req()).code).is_equal(
+			HllItemLedger.Code.TOO_FAR
+		)
+		assert_int(ledger.inspect(&"ana", &"bear", distance, _req()).code).is_equal(
+			HllItemLedger.Code.TOO_FAR
+		)
 	assert_bool(ledger.pick_up(&"ana", &"bear", 60.0, _req()).ok()).is_true()
 	_assert_sound(ledger)
 
@@ -209,11 +222,17 @@ func test_hands_hold_only_so_much() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
 	ledger.pick_up(&"ana", &"duck", 0.0, _req())
-	assert_int(ledger.pick_up(&"ana", &"blocks", 0.0, _req()).code).is_equal(Code.FULL)
+	assert_int(ledger.pick_up(&"ana", &"blocks", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.FULL
+	)
 	assert_str(String(ledger.spot_of(&"blocks"))).is_equal("hall")
-	assert_int(ledger.give(&"ana", &"bear", &"bo", 0.0, _req()).code).is_equal(Code.OK)
+	assert_int(ledger.give(&"ana", &"bear", &"bo", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.OK
+	)
 	ledger.pick_up(&"bo", &"blocks", 0.0, _req())
-	assert_int(ledger.give(&"ana", &"duck", &"bo", 0.0, _req()).code).is_equal(Code.FULL)
+	assert_int(ledger.give(&"ana", &"duck", &"bo", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.FULL
+	)
 	assert_str(String(ledger.holder_of(&"duck"))).is_equal("ana")
 	_assert_sound(ledger)
 
@@ -223,7 +242,9 @@ func test_a_spot_holds_only_so_much() -> void:
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
 	ledger.pick_up(&"ana", &"duck", 0.0, _req())
 	assert_bool(ledger.put_down(&"ana", &"bear", &"shelf", _req()).ok()).is_true()
-	assert_int(ledger.put_down(&"ana", &"duck", &"shelf", _req()).code).is_equal(Code.FULL)
+	assert_int(ledger.put_down(&"ana", &"duck", &"shelf", _req()).code).is_equal(
+		HllItemLedger.Code.FULL
+	)
 	assert_str(String(ledger.holder_of(&"duck"))).is_equal("ana")
 	_assert_sound(ledger)
 
@@ -231,10 +252,18 @@ func test_a_spot_holds_only_so_much() -> void:
 func test_only_the_holder_can_use_put_down_or_give() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
-	assert_int(ledger.put_down(&"bo", &"bear", &"hall", _req()).code).is_equal(Code.NOT_HELD)
-	assert_int(ledger.give(&"bo", &"bear", &"ana", 0.0, _req()).code).is_equal(Code.NOT_HELD)
-	assert_int(ledger.use(&"bo", &"bear", 0.0, Phase.Id.DAY, _req()).code).is_equal(Code.NOT_HELD)
-	assert_int(ledger.inspect(&"bo", &"bear", 0.0, _req()).code).is_equal(Code.NOT_AVAILABLE)
+	assert_int(ledger.put_down(&"bo", &"bear", &"hall", _req()).code).is_equal(
+		HllItemLedger.Code.NOT_HELD
+	)
+	assert_int(ledger.give(&"bo", &"bear", &"ana", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_HELD
+	)
+	assert_int(ledger.use(&"bo", &"bear", 0.0, Phase.Id.DAY, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_HELD
+	)
+	assert_int(ledger.inspect(&"bo", &"bear", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
 	assert_str(String(ledger.holder_of(&"bear"))).is_equal("ana")
 
 
@@ -242,7 +271,7 @@ func test_an_item_can_only_be_used_in_its_phases() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"torch", 0.0, _req())
 	assert_int(ledger.use(&"ana", &"torch", 0.0, Phase.Id.DAY, _req()).code).is_equal(
-		Code.NOT_ALLOWED
+		HllItemLedger.Code.NOT_ALLOWED
 	)
 	assert_bool(ledger.use(&"ana", &"torch", 0.0, Phase.Id.NIGHT, _req()).ok()).is_true()
 
@@ -251,9 +280,15 @@ func test_an_item_that_is_gone_cannot_be_touched() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"biscuit", 0.0, _req())
 	ledger.use(&"ana", &"biscuit", 0.0, Phase.Id.DAY, _req())
-	assert_int(ledger.pick_up(&"bo", &"biscuit", 0.0, _req()).code).is_equal(Code.NOT_AVAILABLE)
-	assert_int(ledger.inspect(&"bo", &"biscuit", 0.0, _req()).code).is_equal(Code.NOT_AVAILABLE)
-	assert_int(ledger.put_down(&"ana", &"biscuit", &"hall", _req()).code).is_equal(Code.NOT_HELD)
+	assert_int(ledger.pick_up(&"bo", &"biscuit", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
+	assert_int(ledger.inspect(&"bo", &"biscuit", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
+	assert_int(ledger.put_down(&"ana", &"biscuit", &"hall", _req()).code).is_equal(
+		HllItemLedger.Code.NOT_HELD
+	)
 
 
 # --- competing and repeated requests ----------------------------------------
@@ -264,7 +299,7 @@ func test_two_actors_going_for_one_item_get_it_once() -> void:
 	var first := ledger.pick_up(&"ana", &"bear", 5.0, _req())
 	var second := ledger.pick_up(&"bo", &"bear", 5.0, _req())
 	assert_bool(first.ok()).is_true()
-	assert_int(second.code).is_equal(Code.NOT_AVAILABLE)
+	assert_int(second.code).is_equal(HllItemLedger.Code.NOT_AVAILABLE)
 	assert_str(String(ledger.holder_of(&"bear"))).is_equal("ana")
 	assert_int(ledger.held_by(&"bo").size()).is_equal(0)
 	_assert_sound(ledger)
@@ -275,7 +310,9 @@ func test_the_same_item_cannot_be_given_to_two_people_at_once() -> void:
 	ledger.add_actor(&"cy")
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
 	assert_bool(ledger.give(&"ana", &"bear", &"bo", 0.0, _req()).ok()).is_true()
-	assert_int(ledger.give(&"ana", &"bear", &"cy", 0.0, _req()).code).is_equal(Code.NOT_HELD)
+	assert_int(ledger.give(&"ana", &"bear", &"cy", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.NOT_HELD
+	)
 	assert_array(ledger.held_by(&"bo")).is_equal([&"bear"])
 	assert_array(ledger.held_by(&"cy")).is_empty()
 
@@ -303,9 +340,13 @@ func test_a_repeated_use_does_not_apply_its_effects_twice() -> void:
 func test_a_repeated_refusal_stays_a_refusal_even_if_the_world_changed() -> void:
 	var ledger := _ledger()
 	ledger.pick_up(&"ana", &"bear", 0.0, _req())
-	assert_int(ledger.pick_up(&"bo", &"bear", 0.0, &"try").code).is_equal(Code.NOT_AVAILABLE)
+	assert_int(ledger.pick_up(&"bo", &"bear", 0.0, &"try").code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
 	ledger.put_down(&"ana", &"bear", &"hall", _req())
-	assert_int(ledger.pick_up(&"bo", &"bear", 0.0, &"try").code).is_equal(Code.NOT_AVAILABLE)
+	assert_int(ledger.pick_up(&"bo", &"bear", 0.0, &"try").code).is_equal(
+		HllItemLedger.Code.NOT_AVAILABLE
+	)
 	assert_bool(ledger.pick_up(&"bo", &"bear", 0.0, _req()).ok()).is_true()
 
 
@@ -325,9 +366,9 @@ func test_old_answers_are_forgotten_after_the_limit() -> void:
 
 func test_a_missing_or_huge_request_id_is_refused() -> void:
 	var ledger := _ledger()
-	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, &"").code).is_equal(Code.INVALID)
+	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, &"").code).is_equal(HllItemLedger.Code.INVALID)
 	var huge := StringName("x".repeat(HllItemLedger.MAX_REQUEST_ID_LENGTH + 1))
-	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, huge).code).is_equal(Code.INVALID)
+	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, huge).code).is_equal(HllItemLedger.Code.INVALID)
 	assert_array(ledger.held_by(&"ana")).is_empty()
 
 
@@ -340,7 +381,9 @@ func test_an_actor_who_leaves_drops_everything_where_they_stand() -> void:
 	ledger.pick_up(&"ana", &"duck", 0.0, _req())
 	assert_str(ledger.remove_actor(&"ana", &"hall")).is_empty()
 	assert_array(ledger.items_at(&"hall")).contains([&"bear", &"duck"])
-	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, _req()).code).is_equal(Code.UNKNOWN_ACTOR)
+	assert_int(ledger.pick_up(&"ana", &"bear", 0.0, _req()).code).is_equal(
+		HllItemLedger.Code.UNKNOWN_ACTOR
+	)
 	_assert_sound(ledger)
 
 
@@ -472,7 +515,7 @@ func test_malformed_client_requests_are_refused_without_effect() -> void:
 func test_a_client_request_cannot_name_another_actor_through_the_payload() -> void:
 	var ledger := _ledger()
 	var result := ledger.apply_request(&"ana", 0.0, Phase.Id.DAY, _payload({"actor": "bo"}))
-	assert_int(result.code).is_equal(Code.INVALID)
+	assert_int(result.code).is_equal(HllItemLedger.Code.INVALID)
 	assert_array(ledger.held_by(&"bo")).is_empty()
 
 
