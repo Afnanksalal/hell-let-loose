@@ -31,6 +31,9 @@ Accepted direction guides implementation. Open choices require a recorded outcom
 | D025 | Accepted | Authored data is found by a stable `(kind, id)` pair held in an `HllRegistry`; the id equals the file name, a duplicate id drops every claimant, and loading does not depend on file order. Localization keys are `kind.id.field`; `en.json` is checked against the authored text. Issue #22. |
 | D026 | Accepted | An `HllItemLedger` is the only way an item changes hands: each item is in one place, operations are all-or-nothing, and a repeated request id returns the first answer. The host measures distance, actor and phase; clients only name the verb and ids. Issue #20. |
 | D027 | Accepted | Saves are versioned envelopes (format, version, kind, SHA-256) with a schema per kind, a migration chain, a size cap, an atomic write with a backup and a temp-file recovery path. The host campaign and a player's personal data are separate kinds and files. A save from a newer version is reported and never replaced. Issue #43. |
+| D028 | Accepted | Prototype battle format is round-based: every living, present baby submits one move per round, the round resolves in a fixed rotated order, then the enemy acts. This keeps D010 (pick a move, rhythm step decides strength) and gives a defined idle rule. Revisit after the pacing evaluation (#30). See [Battle engine](../docs/gameplay/battle-engine.md). |
+| D029 | Accepted | The host resolver is deterministic from a seed and accepted inputs. It reads no clock and no global random source. Clients send bounded rhythm accuracies (0..1) and the host rejects illegal, duplicate, late, too-early and out-of-range requests. |
+| D030 | Accepted | Team combos, enemy guard and telegraphed surge, status stacking, downed/revive/calm-down and idle/away handling use the numbers in the battle engine document. They are tuning values for the prototype, not final balance. |
 
 ## Recording a decision
 

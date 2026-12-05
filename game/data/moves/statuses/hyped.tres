@@ -12,4 +12,6 @@ per_turn_damage = 2
 per_turn_heal = 0
 damage_out_mult = 1.4
 damage_in_mult = 1.15
+beneficial = true
+cancels = Array[StringName]([&"sleepy"])
 flavor = "Vibrating. Hits hard, tires fast."

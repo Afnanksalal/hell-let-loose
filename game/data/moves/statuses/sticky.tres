@@ -12,4 +12,6 @@ per_turn_damage = 4
 per_turn_heal = 0
 damage_out_mult = 0.8
 damage_in_mult = 1.0
+stacking = 1
+max_turns = 5
 flavor = "Covered in goo. Moves slow and hits soft."

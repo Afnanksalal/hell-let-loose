@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllCombo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_combo.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+id = &"snuggle_pile"
+display_name = "Snuggle Pile"
+move_a = &"nap_shield"
+move_b = &"cuddle_heal"
+bonus_damage = 0
+bonus_heal = 8
+status_id = &""
+breaks_guard = false
+flavor = "Blankets and hugs stack. Both babies feel better."

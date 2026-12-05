@@ -12,4 +12,6 @@ per_turn_damage = 3
 per_turn_heal = 0
 damage_out_mult = 1.0
 damage_in_mult = 1.4
+stacking = 1
+max_turns = 5
 flavor = "Jumpy and exposed. Takes extra damage."
