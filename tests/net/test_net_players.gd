@@ -298,21 +298,27 @@ func test_looks_come_from_the_player_and_hostile_looks_fall_back_to_the_default(
 	for id: int in rig.host_net.peers:
 		var entry: Dictionary = rig.host_net.peers[id]
 		colors.append(entry["color"])
-		assert_int(entry["onesie"]).is_between(0, HllNetCodec.MAX_COLOR)
-		assert_int(entry["skin"]).is_between(0, HllNetCodec.MAX_COLOR)
+		var parsed := HllLook.parse(entry["look"])
+		assert_bool(parsed.ok()).is_true()
+		assert_int(parsed.look.colors[&"clothing"]).is_between(0, HllNetCodec.MAX_COLOR)
+		assert_int(parsed.look.colors[&"skin"]).is_between(0, HllNetCodec.MAX_COLOR)
 	var unique: Dictionary = {}
 	for color: Variant in colors:
 		unique[color] = true
 	assert_int(unique.size()).is_equal(colors.size())
 	var kid_a: Dictionary = rig.host_net.peers[rig.client_nets[0].local_id()]
-	assert_int(kid_a["onesie"]).is_equal(5)
+	assert_int(_look_of(kid_a).colors[&"clothing"]).is_equal(5)
 	assert_int(kid_a["color"]).is_equal(5)
 	var kid_b: Dictionary = rig.host_net.peers[rig.client_nets[1].local_id()]
-	assert_int(kid_b["onesie"]).is_equal(5)
+	assert_int(_look_of(kid_b).colors[&"clothing"]).is_equal(5)
 	assert_int(kid_b["color"]).is_not_equal(5)
 	var bad: Dictionary = rig.host_net.peers[rig.client_nets[2].local_id()]
-	assert_int(bad["onesie"]).is_equal(0)
-	assert_int(bad["skin"]).is_equal(0)
+	assert_int(_look_of(bad).colors[&"clothing"]).is_equal(0)
+	assert_int(_look_of(bad).colors[&"skin"]).is_equal(0)
+
+
+func _look_of(entry: Dictionary) -> HllLook:
+	return HllLook.parse(entry["look"]).look
 
 
 # ---------------------------------------------------------------- replication through the net

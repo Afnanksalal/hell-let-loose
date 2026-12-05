@@ -11,6 +11,10 @@ extends RefCounted
 ## unlocks. The two never share a file or a schema, and a file of one kind is
 ## refused when the other is asked for.
 ##
+## A player file has its own version line, `PLAYER_VERSION`, so a change to a player's
+## personal data never touches the campaign version. Version 3 player files (name, onesie,
+## skin, unlocks) migrate to version 4 (name, look, unlocks).
+##
 ## Version 1 files had no envelope: {"version": 1, "campaign": ..., "memory": ...,
 ## "habits": ...}. They load through the migration chain like any older version.
 ##
@@ -32,6 +36,9 @@ enum Status {
 const FORMAT: String = "hll.save"
 const CURRENT_VERSION: int = 3
 const OLDEST_VERSION: int = 1
+## The version of a "player" file, which has its own line of versions.
+const PLAYER_VERSION: int = 4
+const OLDEST_PLAYER_VERSION: int = 3
 const KIND_CAMPAIGN: StringName = &"campaign"
 const KIND_PLAYER: StringName = &"player"
 const MAX_CAMPAIGN_BYTES: int = 4 * 1024 * 1024
@@ -44,6 +51,8 @@ var current_version: int = CURRENT_VERSION
 ## from version -> Callable(payload: Dictionary) -> Dictionary for version + 1, or
 ## anything else when the data cannot be migrated.
 var _migrations: Dictionary = {}
+## The same for player files.
+var _player_migrations: Dictionary = {}
 var _schemas: Dictionary = {}
 
 
@@ -81,6 +90,7 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	current_version = p_current_version
 	_migrations[1] = _migrate_v1_to_v2
 	_migrations[2] = _migrate_v2_to_v3
+	_player_migrations[3] = _migrate_player_v3_to_v4
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
 
@@ -88,6 +98,15 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 ## Adds the step that turns a payload of `from_version` into one of the next version.
 func register_migration(from_version: int, step: Callable) -> void:
 	_migrations[from_version] = step
+
+
+## The version a file of `kind` is written in.
+func version_for(kind: StringName) -> int:
+	return PLAYER_VERSION if kind == KIND_PLAYER else current_version
+
+
+func _oldest_for(kind: StringName) -> int:
+	return OLDEST_PLAYER_VERSION if kind == KIND_PLAYER else OLDEST_VERSION
 
 
 ## Replaces the schema the current version's payload of `kind` must satisfy.
@@ -117,7 +136,7 @@ func encode(kind: StringName, payload: Dictionary) -> Encoded:
 	var body := JSON.stringify(plain, "", true)
 	var envelope := {
 		"format": FORMAT,
-		"version": current_version,
+		"version": version_for(kind),
 		"kind": String(kind),
 		"sha256": body.sha256_text(),
 		"payload": body,
@@ -162,8 +181,9 @@ func decode(raw: PackedByteArray, kind: StringName) -> Loaded:
 			return out
 		payload = legacy
 	var version := out.version
-	while version < current_version:
-		var step: Variant = _migrations.get(version)
+	var steps: Dictionary = _player_migrations if kind == KIND_PLAYER else _migrations
+	while version < version_for(kind):
+		var step: Variant = steps.get(version)
 		if not step is Callable or not (step as Callable).is_valid():
 			return _fail(out, Status.UNSUPPORTED, "no way to upgrade from version %d" % version)
 		var upgraded: Variant = (step as Callable).call(payload.duplicate(true))
@@ -190,10 +210,16 @@ func _open_envelope(data: Dictionary, kind: StringName, out: Loaded) -> Variant:
 		_fail(out, Status.CORRUPT, "version is missing")
 		return null
 	out.version = version
-	if version > current_version:
+	# Campaign and player files version independently, so a file of the other kind is
+	# named as such before its version is compared with this kind's.
+	var named_kind: Variant = data.get("kind")
+	if named_kind is String and StringName(named_kind as String) != kind:
+		_fail(out, Status.WRONG_KIND, "this is a %s save, not a %s save" % [named_kind, kind])
+		return null
+	if version > version_for(kind):
 		_fail(out, Status.UNSUPPORTED, "saved by a newer version of the game (%d)" % version)
 		return null
-	if version < OLDEST_VERSION:
+	if version < _oldest_for(kind):
 		_fail(out, Status.UNSUPPORTED, "save version %d is not known" % version)
 		return null
 	var found_kind: Variant = data.get("kind")
@@ -269,6 +295,20 @@ static func _migrate_v2_to_v3(payload: Dictionary) -> Variant:
 	payload["household"] = HllHouseholdEngine.fresh_save()
 	payload["story"] = {"version": 1, "objectives": {}, "clues": [], "narrated": []}
 	return payload
+
+
+## Version 4 player files hold a `look` (part ids and colour indices) in place of the
+## `onesie` and `skin` numbers. The old numbers become the clothing and skin colours of a
+## look with the default parts, wrapped into their palettes as they always were when drawn.
+static func _migrate_player_v3_to_v4(payload: Dictionary) -> Variant:
+	for field: String in ["name", "onesie", "skin", "unlocked"]:
+		if not payload.has(field):
+			return null
+	return {
+		"name": payload["name"],
+		"look": HllLook.from_legacy(payload["onesie"], payload["skin"]).to_wire(),
+		"unlocked": payload["unlocked"],
+	}
 
 
 # --- schemas ----------------------------------------------------------------------
@@ -374,12 +414,11 @@ static func player_schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["name", "onesie", "skin", "unlocked"],
+		"required": ["name", "look", "unlocked"],
 		"fields":
 		{
 			"name": {"type": "string", "min": 1, "max": 24},
-			"onesie": {"type": "int", "min": 0, "max": 15},
-			"skin": {"type": "int", "min": 0, "max": 15},
+			"look": HllLook.wire_spec(),
 			"unlocked":
 			{
 				"type": "array",

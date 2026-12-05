@@ -10,8 +10,8 @@ extends RefCounted
 
 const HOST_PID: int = 1
 
-## pid -> {"peer": int (0 when away), "token": String, "name": String, "onesie": int,
-##         "skin": int, "gone_at": int}
+## pid -> {"peer": int (0 when away), "token": String, "name": String, "look": Dictionary
+##         (the wire form of an HllLook the host admitted), "gone_at": int}
 var _players: Dictionary = {}
 var _next_pid: int = HOST_PID + 1
 
@@ -22,7 +22,7 @@ func reset() -> void:
 
 
 ## Adds a new player and returns its pid. The host is always pid 1.
-func add(peer_id: int, display_name: String, look: Dictionary, token: String) -> int:
+func add(peer_id: int, display_name: String, look: HllLook, token: String) -> int:
 	var pid := HOST_PID
 	if peer_id != HllNet.HOST_ID:
 		pid = _next_pid
@@ -31,8 +31,7 @@ func add(peer_id: int, display_name: String, look: Dictionary, token: String) ->
 		"peer": peer_id,
 		"token": token,
 		"name": display_name,
-		"onesie": int(look["onesie"]),
-		"skin": int(look["skin"]),
+		"look": look.to_wire(),
 		"gone_at": -1,
 	}
 	return pid
@@ -81,6 +80,14 @@ func pid_for_token(token: String) -> int:
 ## The peer a player is connected as, or 0 when it is away or unknown.
 func peer_of(pid: int) -> int:
 	return int((_players.get(pid, {}) as Dictionary).get("peer", 0))
+
+
+## Replaces the look of a player. Returns false for an unknown pid.
+func set_look(pid: int, look: HllLook) -> bool:
+	if not _players.has(pid):
+		return false
+	_players[pid]["look"] = look.to_wire()
+	return true
 
 
 func name_of(pid: int) -> String:

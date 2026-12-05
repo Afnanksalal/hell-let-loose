@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="HllPose" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/identity/hll_pose.gd" id="1_pose"]
+[ext_resource type="Script" path="res://game/runtime/identity/hll_pose_key.gd" id="2_key"]
+
+[sub_resource type="Resource" id="key_0"]
+script = ExtResource("2_key")
+time = 0
+torso_offset = Vector2(0, 0)
+torso_rotation = 0
+torso_scale = Vector2(1, 1)
+head_offset = Vector2(0, 0)
+head_rotation = 0
+head_scale = Vector2(1, 1)
+
+[sub_resource type="Resource" id="key_1"]
+script = ExtResource("2_key")
+time = 0.5
+torso_offset = Vector2(0, -3)
+torso_rotation = 0
+torso_scale = Vector2(1, 1)
+head_offset = Vector2(0, -4)
+head_rotation = 1.5
+head_scale = Vector2(1, 1)
+
+[sub_resource type="Resource" id="key_2"]
+script = ExtResource("2_key")
+time = 1
+torso_offset = Vector2(0, 0)
+torso_rotation = 0
+torso_scale = Vector2(1, 1)
+head_offset = Vector2(0, 0)
+head_rotation = 0
+head_scale = Vector2(1, 1)
+
+[resource]
+script = ExtResource("1_pose")
+id = &"idle"
+display_name = "Idle"
+duration_sec = 2
+loop = true
+keys = Array[ExtResource("2_key")]([SubResource("key_0"), SubResource("key_1"), SubResource("key_2")])

@@ -146,15 +146,14 @@ static func peers_spec() -> Dictionary:
 		{
 			"type": "dict",
 			"strict": true,
-			"required": ["name", "color", "ready", "pid"],
+			"required": ["name", "color", "ready", "pid", "look"],
 			"fields":
 			{
 				"name": {"type": "string", "min": 1, "max": 16},
 				"color": {"type": "int", "min": 0, "max": MAX_COLOR},
 				"ready": {"type": "bool"},
 				"pid": {"type": "int", "min": 1, "max": SAFE_INT},
-				"onesie": {"type": "int", "min": 0, "max": MAX_COLOR},
-				"skin": {"type": "int", "min": 0, "max": MAX_COLOR},
+				"look": HllLook.wire_spec(),
 			},
 		},
 	}
@@ -180,9 +179,8 @@ static func peers_from_wire(data: Variant) -> Dictionary:
 		if not text.is_valid_int() or int(text) < 1 or int(text) > 0x7fffffff:
 			return {"peers": {}, "error": "peer id is not a number"}
 		var entry: Dictionary = (data[key] as Dictionary).duplicate()
-		for field: String in ["color", "pid", "onesie", "skin"]:
-			if entry.has(field):
-				entry[field] = int(entry[field])
+		for field: String in ["color", "pid"]:
+			entry[field] = int(entry[field])
 		out[int(text)] = entry
 	return {"peers": out, "error": ""}
 

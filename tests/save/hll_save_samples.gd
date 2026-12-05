@@ -44,8 +44,16 @@ static func encode_campaign() -> PackedByteArray:
 static func player() -> HllPlayerData:
 	var data := HllPlayerData.new()
 	data.display_name = "Ana"
-	data.onesie = 3
-	data.skin = 5
+	data.look = (
+		HllLook
+		. default_look()
+		. with_part(&"outfit", &"outfit_pajamas")
+		. with_part(&"hair", &"hair_tuft_2")
+		. with_part(&"headwear", &"hat_bow")
+		. with_color(&"clothing", 3)
+		. with_color(&"skin", 3)
+		. with_color(&"hair", 2)
+	)
 	data.unlock(&"hat_party")
 	data.unlock(&"sock_stripe")
 	return data

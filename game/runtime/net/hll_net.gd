@@ -43,7 +43,7 @@ enum LobbyState { OPEN, STARTED }
 
 const DEFAULT_PORT: int = 24565
 const HOST_ID: int = 1
-const PROTOCOL_VERSION: int = 2
+const PROTOCOL_VERSION: int = 3
 const MAX_NAME_LENGTH: int = 16
 const MAX_PAYLOAD_KEYS: int = 64
 const HELLO_TIMEOUT: float = 5.0
@@ -61,13 +61,16 @@ const SEEN_LIMIT: int = 128
 const POLL_INTERVAL_MSEC: int = 200
 
 var mode: Mode = Mode.OFFLINE
-## peer id -> {"name": String, "color": int, "ready": bool, "pid": int, "onesie": int,
-## "skin": int}. `color` indexes Palette.ONESIE; `onesie` and `skin` are the looks the
-## player presented.
+## peer id -> {"name": String, "color": int, "ready": bool, "pid": int, "look": Dictionary}.
+## `color` indexes Palette.ONESIE. `look` is the wire form of an HllLook (part ids and
+## colour indices) that the host checked against its registry; clients draw it from ids.
 var peers: Dictionary = {}
 var local_name: String = "Baby"
-## The looks this player presents in the lobby: {"onesie": int, "skin": int}.
-var local_look: Dictionary = {"onesie": 0, "skin": 0}
+## The look this player presents in the lobby, in wire form (see HllLook.to_wire). The
+## host refuses ids it does not know or parts that do not fit together.
+var local_look: Dictionary = HllLook.default_look().to_wire()
+## Host: checks the looks players present. Built on first use.
+var look_gate: HllLookGate = null
 ## "*" listens on every interface. Tests use "127.0.0.1".
 var bind_address: String = "*"
 ## Host: the authoritative state. Client: the read-only mirror. Do not write on clients.
@@ -172,7 +175,8 @@ func host(port: int = DEFAULT_PORT, max_peers: int = 8) -> Error:
 	epoch = _random_epoch()
 	replication.start_host(epoch, _send_replica, now_msec)
 	_last_poll = int(now_msec.call())
-	_add_peer(HOST_ID, local_name, local_look, "", 0)
+	var own := _admit_look(local_look)
+	_add_peer(HOST_ID, local_name, own.look if own.ok() else HllLook.default_look(), "", 0)
 	_broadcast_peers()
 	replication.flush()
 	return OK
@@ -286,6 +290,20 @@ func set_ready(is_ready: bool) -> void:
 		_set_ready(HOST_ID, is_ready)
 	elif mode == Mode.CLIENT and _connected_to_host():
 		rpc_id(HOST_ID, "_srv_ready", is_ready)
+
+
+## Presents a new look to the lobby. The host checks it like any other client's, and a
+## refusal arrives as `action_rejected` with kind `look`. Returns false when there is
+## nobody to tell.
+func set_look(look: HllLook) -> bool:
+	local_look = look.to_wire()
+	if mode == Mode.HOST:
+		_change_look(HOST_ID, local_look)
+		return true
+	if mode == Mode.CLIENT and _connected_to_host():
+		rpc_id(HOST_ID, "_srv_look", local_look)
+		return true
+	return false
 
 
 ## Host only: clear every ready flag (the session does this on each phase change).
@@ -448,18 +466,10 @@ func _sanitize_name(raw: Variant) -> String:
 	return clean if not clean.is_empty() else "Baby"
 
 
-func _clean_look(raw: Variant) -> Dictionary:
-	var look := {"onesie": 0, "skin": 0}
-	if raw is Dictionary:
-		for field: String in ["onesie", "skin"]:
-			var value: Variant = (raw as Dictionary).get(field)
-			if (
-				HllNetCodec.is_whole(value)
-				and int(value) >= 0
-				and int(value) <= HllNetCodec.MAX_COLOR
-			):
-				look[field] = int(value)
-	return look
+func _admit_look(raw: Variant) -> HllLookGate.Admission:
+	if look_gate == null:
+		look_gate = HllLookGate.new()
+	return look_gate.admit(raw)
 
 
 ## The colour slot a player gets: the onesie it asked for when no connected peer has it,
@@ -478,19 +488,19 @@ func _free_color(preferred: int) -> int:
 
 
 ## Seats a peer in the lobby: a new player, or the slot of a returning one (`pid` > 0).
-func _add_peer(peer_id: int, raw_name: Variant, raw_look: Variant, token: String, pid: int) -> int:
+func _add_peer(peer_id: int, raw_name: Variant, look: HllLook, token: String, pid: int) -> int:
 	if pid == 0:
-		pid = roster.add(peer_id, _sanitize_name(raw_name), _clean_look(raw_look), token)
+		pid = roster.add(peer_id, _sanitize_name(raw_name), look, token)
 	else:
 		roster.rebind(pid, peer_id)
+		roster.set_look(pid, look)
 	var record := roster.record(pid)
 	peers[peer_id] = {
 		"name": record["name"],
-		"color": _free_color(int(record["onesie"])),
+		"color": _free_color(int(look.colors[HllLookColors.ROLE_CLOTHING])),
 		"ready": false,
 		"pid": pid,
-		"onesie": record["onesie"],
-		"skin": record["skin"],
+		"look": record["look"],
 	}
 	peer_joined.emit(peer_id)
 	return pid
@@ -758,6 +768,10 @@ func _srv_hello(
 	var token_spec := {"type": "string", "pattern": HllNetCodec.TOKEN_PATTERN}
 	if raw_token is String and HllSchema.validate(raw_token, token_spec).is_empty():
 		token = raw_token
+	var admission := _admit_look(raw_look)
+	if not admission.ok():
+		_refuse_join(sender, admission.reason)
+		return
 	var resumed_pid := roster.pid_for_token(token)
 	if resumed_pid == 0:
 		var refusal := _newcomer_refusal()
@@ -765,7 +779,7 @@ func _srv_hello(
 			_refuse_join(sender, refusal)
 			return
 		token = _new_token()
-	var pid := _add_peer(sender, raw_name, raw_look, token, resumed_pid)
+	var pid := _add_peer(sender, raw_name, admission.look, token, resumed_pid)
 	_send_welcome(sender, pid, token, resumed_pid != 0)
 	replication.host.sync_peer(sender)
 	_broadcast_peers()
@@ -779,6 +793,30 @@ func _newcomer_refusal() -> String:
 	if peers.size() >= HllNetCodec.MAX_PEERS:
 		return "The lobby is full."
 	return ""
+
+
+@rpc("any_peer", "call_remote", "reliable")
+func _srv_look(raw_look: Variant) -> void:
+	var sender: int = multiplayer.get_remote_sender_id()
+	if mode != Mode.HOST or not peers.has(sender) or not admit(sender):
+		return
+	_change_look(sender, raw_look)
+
+
+## Host: checks `raw_look` for the peer and, when it is allowed, keeps it and tells everyone.
+## Looks change only while the lobby is open, so a game in progress never changes faces.
+func _change_look(id: int, raw_look: Variant) -> void:
+	if lobby_state != LobbyState.OPEN:
+		_reject(id, "look", "The game has already started.")
+		return
+	var admission := _admit_look(raw_look)
+	if not admission.ok():
+		_reject(id, "look", admission.reason)
+		return
+	var pid := pid_of(id)
+	roster.set_look(pid, admission.look)
+	peers[id]["look"] = roster.record(pid)["look"]
+	_broadcast_peers()
 
 
 @rpc("any_peer", "call_remote", "reliable")
