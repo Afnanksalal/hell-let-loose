@@ -1,5 +1,7 @@
 # Story engine
 
+This page describes how storylets are authored and selected. The host-side engine that offers them, the journal, the validator, narration and the save format are in the [story engine architecture](../architecture/story-engine.md).
+
 The plot has no fixed order (D004). Authored pieces called storylets sit in a pool. What the players do during the day changes campaign state, and state decides which storylets can fire at bedtime, at night and the next morning.
 
 ## Parts
@@ -25,9 +27,11 @@ The selector takes a `CampaignState`. It has no autoload and holds no state of i
 | `priority` | Higher tiers win. Only the top eligible tier is drawn from. |
 | `once` | Fires at most once per campaign, read from the journal. |
 | `text` | Narrator text. `{quality}` is replaced with the current value. |
-| `choices` | List of `{label, effects, follow_up}`. `follow_up` is an optional storylet id shown next. |
+| `choices` | List of `{label, effects, follow_up, conditions, journal}`. `follow_up` is an optional storylet id shown next. `conditions` hides the choice until they hold. `journal` opens or closes an objective or discovers a clue. |
+| `participants` | Optional ids (`dog`, `mom`, `dad`) the storylet needs. |
+| `fallback_id` | The storylet that plays when a participant is away. Required with `participants`. |
 
-Condition ops: `>=`, `<=`, `==`, `flag` (quality is truthy) and `not_flag`. A missing quality reads as 0 or false.
+Condition ops: `>=`, `<=`, `==`, `flag` (quality is truthy) and `not_flag`. A missing quality reads as 0 or false. The reserved quality `@day` reads the campaign day.
 
 Effect ops: `set` and `add`. `suspicion` stays within 0 to 100.
 
@@ -68,11 +72,12 @@ Morning picks by result and suspicion: a win or a loss, each split at suspicion 
 ## Adding a storylet
 
 1. Add a `.tres` in `game/data/story/` named after its id.
-2. Give it conditions that read qualities and choices that write them.
-3. Cover it with a test in `tests/story/`: eligible for state X, and choice Y changes quality Z.
+2. Give it conditions that read qualities and choices that write them. Declare any new quality in `HllStoryContract` first.
+3. Run the content check (`HllContent.check()` or the smoke test). It must report nothing.
+4. Regenerate `game/data/locale/en.json` from `HllContent.base_catalogue_json`.
+5. Cover it with a test in `tests/story/`: eligible for state X, and choice Y changes quality Z.
 
 ## Limits
 
-- Choices have no conditions of their own yet.
 - `once` is per campaign. There is no per-day variant; use a quality flag.
 - Narrator rules live in code as data. Move them to resources if the list grows.

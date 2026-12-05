@@ -8,6 +8,7 @@ Runtime code. Authoritative state is kept apart from presentation, so the same r
 | `session/` | Host-authoritative phase loop and rhythm score intake |
 | `net/` | Connection, peers, request and event channel |
 | `game/` | The main scene controller, loop rules, save facade, settings and UI cards |
-| `battle/`, `household/`, `story/`, `memory/`, `audio/`, `fx/` | One folder per subsystem |
+| `story/` | Storylets, selector, engine, journal, validator, explorer, votes and narration (see the [story engine](../../docs/architecture/story-engine.md)) |
+| `battle/`, `household/`, `memory/`, `audio/`, `fx/` | One folder per subsystem |
 
 The [foundation core](../../docs/architecture/foundation-core.md) page describes the shared layer. The [Godot architecture](../../docs/architecture/godot.md) page describes responsibilities.
