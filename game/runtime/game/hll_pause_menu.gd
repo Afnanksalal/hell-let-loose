@@ -34,21 +34,28 @@ func _ready() -> void:
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
 	_panel = PanelContainer.new()
-	_panel.add_theme_stylebox_override("panel", HllUi.box(Palette.UI_PANEL, 28, 22))
+	_panel.add_theme_stylebox_override("panel", HllUi.panel_box(false, 12.0))
 	_panel.custom_minimum_size = Vector2(440, 0)
 	center.add_child(_panel)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
+	column.add_theme_constant_override("separation", 8)
 	_panel.add_child(column)
-	var heading := HllUi.label("PAUSED", 54, Palette.UI_HIGHLIGHT, 12)
-	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	column.add_child(heading)
+	var head_row := HBoxContainer.new()
+	head_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	head_row.add_theme_constant_override("separation", 12)
+	head_row.add_child(HllUi.icon("pause", 56.0))
+	head_row.add_child(HllUi.label("PAUSED", 54, Palette.UI_HIGHLIGHT, 12))
+	column.add_child(head_row)
 	_main_box = VBoxContainer.new()
 	_main_box.add_theme_constant_override("separation", 12)
 	column.add_child(_main_box)
-	resume_button = _add_button(_main_box, "Resume", Palette.GOOD, resumed.emit)
-	settings_button = _add_button(_main_box, "Settings", Palette.UI_HIGHLIGHT, _show_settings)
-	title_button = _add_button(_main_box, "Back to title", Palette.DAY_ACCENT, title_requested.emit)
+	resume_button = _add_button(_main_box, "Resume", Palette.GOOD, resumed.emit, "play")
+	settings_button = _add_button(
+		_main_box, "Settings", Palette.UI_HIGHLIGHT, _show_settings, "settings"
+	)
+	title_button = _add_button(
+		_main_box, "Back to title", Palette.DAY_ACCENT, title_requested.emit, "back"
+	)
 	if coop:
 		var note := HllUi.label("The others keep playing.", 20, Palette.INK_SOFT, 0)
 		note.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -69,14 +76,18 @@ func _build_settings(column: VBoxContainer) -> void:
 	_settings_box.add_theme_constant_override("separation", 10)
 	_settings_box.visible = false
 	column.add_child(_settings_box)
-	music_slider = _add_slider_row("Music", HllSettings.music_volume, _on_music_changed)
-	sfx_slider = _add_slider_row("Sound effects", HllSettings.sfx_volume, _on_sfx_changed)
+	music_slider = _add_slider_row("Music", "music", HllSettings.music_volume, _on_music_changed)
+	sfx_slider = _add_slider_row("Sound effects", "sfx", HllSettings.sfx_volume, _on_sfx_changed)
 	sfx_slider.drag_ended.connect(_on_sfx_released)
-	_add_button(_settings_box, "Done", Palette.GOOD, _show_main)
+	_add_button(_settings_box, "Done", Palette.GOOD, _show_main, "back")
 
 
-func _add_slider_row(text: String, value: float, on_change: Callable) -> HSlider:
-	_settings_box.add_child(HllUi.label(text, 26, Palette.UI_PANEL, 8))
+func _add_slider_row(text: String, icon_name: String, value: float, on_change: Callable) -> HSlider:
+	var title := HBoxContainer.new()
+	title.add_theme_constant_override("separation", 8)
+	title.add_child(HllUi.icon(icon_name, 36.0))
+	title.add_child(HllUi.label(text, 26, Palette.UI_PANEL, 8))
+	_settings_box.add_child(title)
 	var slider := HSlider.new()
 	slider.min_value = 0.0
 	slider.max_value = 1.0
@@ -93,8 +104,10 @@ func _add_slider_row(text: String, value: float, on_change: Callable) -> HSlider
 	return slider
 
 
-func _add_button(parent: Control, text: String, color: Color, action: Callable) -> Button:
-	var button := HllUi.button(text, color, Vector2(380, 62))
+func _add_button(
+	parent: Control, text: String, color: Color, action: Callable, icon_name: String
+) -> Button:
+	var button := HllUi.button(text, color, Vector2(380, 58), icon_name)
 	button.pressed.connect(action)
 	parent.add_child(button)
 	return button

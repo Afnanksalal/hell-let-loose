@@ -2,12 +2,12 @@ class_name HllThemeBuilder
 extends RefCounted
 ## Builds the shared UI Theme from Palette. hll_theme.tres is the saved result.
 
-const FONT_SIZE := 28
+const FONT_SIZE := 30
 const FONT_SIZE_TITLE := 44
 const RADIUS := 22
 const PADDING := 16
 ## Chunky text without a custom font: cream glyphs with a thick plum outline.
-const TEXT_OUTLINE := 8
+const TEXT_OUTLINE := 10
 
 
 static func panel_box(fill: Color, border: Color = Palette.INK) -> StyleBoxFlat:
@@ -23,23 +23,25 @@ static func panel_box(fill: Color, border: Color = Palette.INK) -> StyleBoxFlat:
 	return box
 
 
+static func _skin(art: String, pad: Vector4) -> HllSkinBox:
+	var slice := HllUi.PANEL_SLICE if art.begins_with("panel") else Vector4(48, 48, 48, 48)
+	return HllSkinBox.make("res://assets/ui/%s.svg" % art, slice, pad)
+
+
 static func build() -> Theme:
 	var theme: Theme = Theme.new()
 	theme.default_font_size = FONT_SIZE
 	theme.set_stylebox("panel", "PanelContainer", panel_box(Palette.UI_PANEL))
 	theme.set_stylebox("panel", "Panel", panel_box(Palette.UI_PANEL))
-	var normal: StyleBoxFlat = panel_box(Palette.UI_HIGHLIGHT)
-	normal.shadow_size = 1
-	var hover: StyleBoxFlat = panel_box(Palette.DAY_ACCENT)
-	hover.shadow_size = 1
-	var pressed: StyleBoxFlat = panel_box(Palette.DAY_SHADOW)
-	pressed.shadow_offset = Vector2.ZERO
-	var disabled: StyleBoxFlat = panel_box(Palette.INK_SOFT.lightened(0.5), Palette.INK_SOFT)
-	theme.set_stylebox("normal", "Button", normal)
-	theme.set_stylebox("hover", "Button", hover)
-	theme.set_stylebox("pressed", "Button", pressed)
-	theme.set_stylebox("disabled", "Button", disabled)
-	theme.set_stylebox("focus", "Button", panel_box(Color(0, 0, 0, 0), Palette.NIGHT_HAUNT))
+	var pad := Vector4(10, -10, 10, -10)
+	for state: String in ["normal", "hover", "pressed", "disabled"]:
+		var art := "button" if state == "normal" else "button_" + state
+		theme.set_stylebox(state, "Button", _skin(art, pad))
+	theme.set_stylebox("focus", "Button", _skin("button_hover", pad))
+	theme.set_type_variation("SkinPanel", "PanelContainer")
+	theme.set_stylebox("panel", "SkinPanel", _skin("panel", Vector4.ONE * 10.0))
+	theme.set_type_variation("NightPanel", "PanelContainer")
+	theme.set_stylebox("panel", "NightPanel", _skin("panel_night", Vector4.ONE * 10.0))
 	for state: String in [
 		"font_color", "font_hover_color", "font_pressed_color", "font_focus_color"
 	]:

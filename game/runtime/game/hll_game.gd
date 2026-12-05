@@ -24,6 +24,7 @@ const BATTLE_SCENE: PackedScene = preload("res://game/scenes/battle/battle.tscn"
 const LOBBY_SCENE: PackedScene = preload("res://game/scenes/lobby/lobby.tscn")
 const THEME: Theme = preload("res://game/ui/theme/hll_theme.tres")
 const DEFAULT_ENEMY: StringName = &"sock_monster"
+const PHASE_CARDS: Array[String] = ["day", "bedtime", "night", "morning"]
 const PHASE_TITLES: Array[String] = ["TROUBLE TIME", "BEDTIME", "NIGHT SHIFT", "MORNING"]
 const END_BANNER_SEC := 1.6
 ## Quality changes a client may ask the host to make for it, from its own house.
@@ -307,7 +308,7 @@ func _enter_phase(next: Phase.Id) -> void:
 		HllLoopRules.start_new_day(campaign)
 		_before = HllLoopRules.snapshot(campaign, memory, habits)
 	var text := "DAY %d - %s" % [campaign.day_index + 1, PHASE_TITLES[next]]
-	await _transition.play(text, _swap_phase.bind(next, epoch), instant)
+	await _transition.play(text, _swap_phase.bind(next, epoch), instant, PHASE_CARDS[next])
 	if epoch != _epoch:
 		return
 	phase_entered.emit(next)
@@ -529,9 +530,27 @@ func _show_story(storylet: HllStorylet) -> void:
 	for choice: Dictionary in storylet.choices:
 		labels.append(String(choice.get("label", "...")))
 	bubble.instant = instant
-	bubble.show_story(text, labels, storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT])
+	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
+	bubble.show_story(text, labels, night, _speaker_for(storylet))
 	Audio.play_sfx(&"ui_confirm")
 	story_shown.emit(storylet)
+
+
+## Who the portrait in the bubble shows: the narrator bear, unless the story names someone.
+func _speaker_for(storylet: HllStorylet) -> StringName:
+	var id := String(storylet.id)
+	for pair: Array in [
+		["parent", &"parent"],
+		["dog", &"dog"],
+		["lost", &"baby_scared"],
+		["won", &"baby_happy"],
+		["breakout", &"baby_sneaky"],
+		["heist", &"baby_sneaky"],
+		["night_open", &"baby_determined"],
+	]:
+		if id.contains(pair[0]):
+			return pair[1]
+	return &"narrator"
 
 
 ## A click on the bubble. Solo applies it, co-op asks the host.
