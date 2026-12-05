@@ -48,3 +48,7 @@ Each change writes the `mem_<id>` quality (0.0 to 1.0) and `end_day` advances th
 ## Showing the fade in play
 
 Rule 6 of the memory skill asks for visible effects such as slower response and missing options. This prototype only produces the `mem_<id>` values. Consumers (battle moves, household options, narrator callbacks) are not wired yet.
+
+## Events, kinds and recovery
+
+The memory book (D082, D083) turns real events into memories, scales the fade by kind from data and brings a forgotten memory back through a keepsake. See [Rewards, memory, aging and generations](generations-design.md).

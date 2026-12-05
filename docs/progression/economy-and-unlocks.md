@@ -17,3 +17,7 @@ The economy is unselected. Start by testing whether toy parts and nightmare esse
 Equipment upgrades can introduce functions such as a rattle shockwave, scouting vehicle or object transport. Character unlocks can add moves and interactions. Neighborhood rewards can change locations, relationships or corruption.
 
 Separate temporary day effects, character progress, campaign state and persistent player collections. Record what carries across ages or generations. Replay variety can come from different event combinations, household conditions and resolutions rather than only repeating rewards.
+
+## Implemented model
+
+The first reward model (toy parts, nightmare essence, stickers) with ownership, duplicate-safe payouts and function upgrades is described in [Rewards, memory, aging and generations](generations-design.md).

@@ -23,3 +23,7 @@ One finale returns the group to its original playground to recover objects and r
 New babies inherit a world altered by earlier choices. Objects, places, messages and former characters can carry continuity. Former characters appearing as adults with residual habits is one option.
 
 Decide whether this occurs within the first game or a sequel, how world state transfers and how friends at different ages play together.
+
+## Implementation
+
+The age trigger, mixed-age rule, finale contract and the archive and restore plan are in [Rewards, memory, aging and generations](generations-design.md). Open choices are D088 and D089.
