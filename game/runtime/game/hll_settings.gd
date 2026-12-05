@@ -10,6 +10,10 @@ const SILENT_DB := -80.0
 ## Linear 0..1.
 static var music_volume: float = DEFAULT_VOLUME
 static var sfx_volume: float = DEFAULT_VOLUME
+## One of HllSubtitleStyle.SCALES: how large the narration text in the story bubble is.
+static var subtitle_scale: float = 1.0
+## Narration text in white on solid black (HllSubtitleStyle).
+static var subtitle_high_contrast: bool = false
 
 
 static func volume_to_db(volume: float) -> float:
@@ -22,12 +26,20 @@ static func load_settings(path: String = PATH) -> void:
 		return
 	music_volume = clampf(float(file.get_value("audio", "music", DEFAULT_VOLUME)), 0.0, 1.0)
 	sfx_volume = clampf(float(file.get_value("audio", "sfx", DEFAULT_VOLUME)), 0.0, 1.0)
+	var scale: Variant = file.get_value("accessibility", "subtitle_scale", 1.0)
+	subtitle_scale = HllSubtitleStyle.nearest_scale(
+		float(scale) if scale is float or scale is int else 1.0
+	)
+	var contrast: Variant = file.get_value("accessibility", "subtitle_high_contrast", false)
+	subtitle_high_contrast = contrast is bool and contrast
 
 
 static func save_settings(path: String = PATH) -> Error:
 	var file := ConfigFile.new()
 	file.set_value("audio", "music", music_volume)
 	file.set_value("audio", "sfx", sfx_volume)
+	file.set_value("accessibility", "subtitle_scale", subtitle_scale)
+	file.set_value("accessibility", "subtitle_high_contrast", subtitle_high_contrast)
 	return file.save(path)
 
 

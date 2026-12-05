@@ -9,7 +9,7 @@ The [vision](vision.md) describes the game; [continuity](continuity.md) connects
 | Presentation | [Art](art/direction.md), [audio and interface](art/audio-and-interface.md) |
 | Progression | [Aging and generations](progression/aging-and-generations.md), [economy and unlocks](progression/economy-and-unlocks.md) |
 | Production | [Technical evaluation](production/technical-candidates.md), [roadmap](production/roadmap.md), [open questions](production/open-questions.md) |
-| Process | [Version control](process/version-control.md), [project board](process/project-board.md), [release gates](process/release-gates.md), [release procedure](process/releasing.md) |
+| Process | [Version control](process/version-control.md), [project board](process/project-board.md), [release gates](process/release-gates.md), [release procedure](process/releasing.md), [release engineering](release/README.md) |
 
 Design documents describe intended behavior. Runtime documentation will identify the implemented version and include build and test instructions when the engine is integrated.
 

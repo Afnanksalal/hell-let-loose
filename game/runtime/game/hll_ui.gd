@@ -61,11 +61,15 @@ static func button(
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	var tint := Color.WHITE.lerp(color, 0.3)
 	var pad := Vector4(10, -10, 10, -10)
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var art := "button" if state in ["normal", "focus"] else "button_" + state
+		var art := (
+			"button"
+			if state == "normal"
+			else "button_hover" if state == "focus" else "button_" + state
+		)
 		var box := skin(art, Vector4(48, 48, 48, 48), pad)
 		box.tint = tint
 		b.add_theme_stylebox_override(state, box)
@@ -77,6 +81,8 @@ static func button(
 	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
 	b.mouse_entered.connect(func() -> void: bounce(b, 1.07))
 	b.mouse_exited.connect(func() -> void: bounce(b, 1.0))
+	b.focus_entered.connect(func() -> void: bounce(b, 1.07))
+	b.focus_exited.connect(func() -> void: bounce(b, 1.0))
 	b.button_down.connect(func() -> void: bounce(b, 0.93, 0.08))
 	b.button_up.connect(func() -> void: bounce(b, 1.07))
 	return b

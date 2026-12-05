@@ -21,17 +21,6 @@ const SWATCH_SIZE: Vector2 = Vector2(56, 56)
 const OPTION_SIZE: Vector2 = Vector2(150, 52)
 const REPLAY_SEC: float = 1.2
 const ROOM: String = "res://assets/environments/room_nursery_day.svg"
-const SLOT_TITLES: Dictionary = {
-	&"body": "Body",
-	&"face": "Face",
-	&"outfit": "Outfit",
-	&"hair": "Hair",
-	&"headwear": "Headwear",
-}
-const ROLE_TITLES: Dictionary = {&"skin": "Skin", &"clothing": "Colour", &"hair": "Hair colour"}
-const POSE_TITLES: Dictionary = {
-	&"idle": "Idle", &"move": "Move", &"interact": "Interact", &"attack": "Attack"
-}
 
 var composer: HllComposer = null
 var player: HllPlayerData = null
@@ -111,7 +100,7 @@ func select_color(role: StringName, index: int) -> String:
 		return reason
 	look = look.with_color(role, index)
 	_refresh()
-	_say("%s colour %d." % [ROLE_TITLES.get(role, role), index + 1])
+	_say("%s colour %d." % [_role_title(role), index + 1])
 	return ""
 
 
@@ -213,9 +202,17 @@ func _refusal(slot: StringName, part_id: StringName) -> String:
 
 func _chosen_text(slot: StringName, part_id: StringName) -> String:
 	if part_id == &"":
-		return "%s taken off." % SLOT_TITLES.get(slot, slot)
+		return "%s taken off." % _slot_title(slot)
 	var part := composer.part_of(part_id)
 	return "%s chosen." % (_label_of(part) if part != null else String(part_id))
+
+
+func _slot_title(slot: StringName) -> String:
+	return HllContent.ui_text("customize.slot.%s" % slot)
+
+
+func _role_title(role: StringName) -> String:
+	return HllContent.ui_text("customize.role.%s" % role)
 
 
 func _say(text: String) -> void:
@@ -262,7 +259,7 @@ func _preview_panel() -> Control:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 8)
 	panel.add_child(column)
-	column.add_child(HllUi.label("YOUR BABY", 36, Palette.DAY_ACCENT, 10))
+	column.add_child(HllUi.label(HllContent.ui_text("customize.title"), 36, Palette.DAY_ACCENT, 10))
 	_stage = Control.new()
 	_stage.custom_minimum_size = Vector2(340, 340)
 	_stage.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -277,7 +274,7 @@ func _preview_panel() -> Control:
 	column.add_child(poses)
 	var pose_row: Array[Control] = []
 	for pose in [HllPose.IDLE, HllPose.MOVE, HllPose.INTERACT, HllPose.ATTACK]:
-		var button := _small_button(POSE_TITLES[pose])
+		var button := _small_button(HllContent.ui_text("customize.pose.%s" % pose))
 		button.toggle_mode = true
 		button.pressed.connect(_on_pose_pressed.bind(pose))
 		poses.add_child(button)
@@ -319,14 +316,14 @@ func _choices_panel() -> Control:
 
 func _slot_row(slot: StringName) -> Control:
 	var box := VBoxContainer.new()
-	box.add_child(HllUi.label(String(SLOT_TITLES.get(slot, slot)), 26, Palette.INK, 0))
+	box.add_child(HllUi.label(_slot_title(slot), 26, Palette.INK, 0))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	flow.add_theme_constant_override("v_separation", 8)
 	box.add_child(flow)
 	var row: Array[Control] = []
 	if not HllPart.REQUIRED_SLOTS.has(slot):
-		var none := _option_button("None", slot, &"")
+		var none := _option_button(HllContent.ui_text("customize.none"), slot, &"")
 		flow.add_child(none)
 		row.append(none)
 	for part in composer.parts_in_slot(slot):
@@ -352,7 +349,7 @@ func _option_button(text: String, slot: StringName, part_id: StringName) -> Butt
 
 func _color_row(role: StringName) -> Control:
 	var box := VBoxContainer.new()
-	box.add_child(HllUi.label(String(ROLE_TITLES.get(role, role)), 26, Palette.INK, 0))
+	box.add_child(HllUi.label(_role_title(role), 26, Palette.INK, 0))
 	var flow := HFlowContainer.new()
 	flow.add_theme_constant_override("h_separation", 8)
 	box.add_child(flow)
@@ -362,7 +359,7 @@ func _color_row(role: StringName) -> Control:
 		button.toggle_mode = true
 		button.custom_minimum_size = SWATCH_SIZE
 		button.focus_mode = Control.FOCUS_ALL
-		button.tooltip_text = "%s %d" % [ROLE_TITLES.get(role, role), index + 1]
+		button.tooltip_text = "%s %d" % [_role_title(role), index + 1]
 		var fill := HllLookColors.color(role, index)
 		for state: String in ["normal", "hover", "pressed", "focus"]:
 			button.add_theme_stylebox_override(state, _swatch_box(fill, state))
@@ -390,10 +387,10 @@ func _action_row() -> Control:
 	row.add_theme_constant_override("separation", 14)
 	var actions: Array[Control] = []
 	for entry: Array in [
-		["DONE", Palette.GOOD, done],
-		["SURPRISE ME", Palette.DAY_ACCENT, surprise],
-		["RESET", Palette.UI_HIGHLIGHT, reset],
-		["BACK", Palette.DAY_SHADOW, cancel],
+		[HllContent.ui_text("customize.done"), Palette.GOOD, done],
+		[HllContent.ui_text("customize.surprise"), Palette.DAY_ACCENT, surprise],
+		[HllContent.ui_text("customize.reset"), Palette.UI_HIGHLIGHT, reset],
+		[HllContent.ui_text("customize.back"), Palette.DAY_SHADOW, cancel],
 	]:
 		var button := HllUi.button(entry[0], entry[1], Vector2(180, 56))
 		button.focus_mode = Control.FOCUS_ALL
@@ -420,6 +417,11 @@ func _center_preview() -> void:
 ## Explicit focus neighbours: left and right wrap along a row, up and down go to the same
 ## position (or the last one) of the next row and wrap from the last row to the first.
 func _wire_focus() -> void:
+	var flat: Array[Control] = []
+	for row: Array in _focus_rows:
+		for control: Control in row:
+			flat.append(control)
+	var at := 0
 	for r in _focus_rows.size():
 		var row: Array = _focus_rows[r]
 		var above: Array = _focus_rows[posmod(r - 1, _focus_rows.size())]
@@ -430,8 +432,10 @@ func _wire_focus() -> void:
 			control.focus_neighbor_right = control.get_path_to(row[(c + 1) % row.size()])
 			control.focus_neighbor_top = control.get_path_to(above[mini(c, above.size() - 1)])
 			control.focus_neighbor_bottom = control.get_path_to(below[mini(c, below.size() - 1)])
-			control.focus_next = control.focus_neighbor_right
-			control.focus_previous = control.focus_neighbor_left
+			# Tab walks every control in reading order, so no row is skipped.
+			control.focus_next = control.get_path_to(flat[(at + 1) % flat.size()])
+			control.focus_previous = control.get_path_to(flat[posmod(at - 1, flat.size())])
+			at += 1
 
 
 func _focus_first() -> void:

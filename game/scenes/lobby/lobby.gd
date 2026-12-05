@@ -61,6 +61,7 @@ func _ready() -> void:
 	net.lobby_state_changed.connect(func(_state: int) -> void: _refresh_peers())
 	net.state_event.connect(_on_state_event)
 	_refresh_peers()
+	_host_button.grab_focus.call_deferred()
 
 
 ## Shown in the status banner, e.g. after the host disappears.
@@ -172,7 +173,7 @@ func _action_row() -> Control:
 	_start_button = _button("START", Palette.UI_HIGHLIGHT, "play")
 	_start_button.pressed.connect(_on_start_pressed)
 	row.add_child(_start_button)
-	_look_button = _button("DRESS UP", Palette.DAY_ACCENT, "heart")
+	_look_button = _button(HllContent.ui_text("lobby.dress_up"), Palette.DAY_ACCENT, "heart")
 	_look_button.focus_mode = Control.FOCUS_ALL
 	_look_button.pressed.connect(_on_dress_up_pressed)
 	row.add_child(_look_button)

@@ -1,10 +1,18 @@
 # Third-party notices
 
-The project uses Godot as its selected engine. No engine binaries, external plugins, code libraries or production asset packs are currently distributed in this repository.
+The project uses Godot as its selected engine. The repository holds no engine binaries, code libraries or production asset packs. Exported builds contain the engine through Godot's export templates (see below), and development uses the plugin and tools listed after that.
 
 Before adding a dependency or distributing a build, record its name, version, source, license and required notices. Godot's engine terms remain separate from the game's rights notice. A restrictive project notice does not replace third-party permissions.
 
 Production artwork and audio are tracked in [asset provenance](assets/provenance.md). Workflow actions are pinned in .github/workflows/ and retain their respective upstream terms.
+
+## Engine in exported builds
+
+| Name | Version | Source | License | Use |
+| --- | --- | --- | --- | --- |
+| Godot Engine export templates | 4.7.2-stable | [godotengine/godot-builds](https://github.com/godotengine/godot-builds/releases/tag/4.7.2-stable) | MIT (Godot Engine contributors and Juan Linietsky, Ariel Manzur), plus the licenses of the libraries bundled in the engine | Windows and Linux templates are embedded in every exported build. The templates archive is pinned by SHA-512 in .github/workflows/release-engineering.yml and docs/release/builds.md. A build must ship the engine notice that the build prints with `--print-notices` (the export job saves it as ENGINE_NOTICES.txt). |
+
+tests/release/test_notices.gd checks this file against addons/, assets/provenance.md and the pinned versions.
 
 ## Development plugins
 

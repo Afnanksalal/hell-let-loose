@@ -1,0 +1,46 @@
+{
+	"lobby": [
+		"HOST",
+		"JOIN",
+		"LOBBY",
+		"Pick a name, then host or join.",
+		"RESUME"
+	],
+	"main": [
+		"Play solo",
+		"Play together",
+		"Quit",
+		"Tiny babies. Huge duties."
+	],
+	"pause_menu": [
+		"Back to title",
+		"PAUSED",
+		"Resume",
+		"Settings"
+	],
+	"pause_settings": [
+		"Done",
+		"Music",
+		"PAUSED",
+		"Sound effects"
+	],
+	"results_card": [
+		"Everything is still remembered.",
+		"MORNING REPORT  -  DAY 1",
+		"Memory",
+		"Next day",
+		"Suspicion",
+		"VICTORY!",
+		"What changed"
+	],
+	"story_bubble": [
+		"NARRATOR"
+	],
+	"title_continue": [
+		"Continue",
+		"Play solo",
+		"Play together",
+		"Quit",
+		"Tiny babies. Huge duties."
+	]
+}

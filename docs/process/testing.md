@@ -94,6 +94,10 @@ clock.advance_until_idle()
 
 The helpers have their own tests in `tests/support/test_support_*.gd`. A change to a helper must keep them green, because other suites rely on its behavior.
 
+## Release checks (`tests/release`)
+
+The release tests run in the full suite. They cover the build id, the error log, the benchmark report format, a quick run of the real benchmark, the keyboard and controller audit, subtitle settings, and third-party notices. The full benchmark is a scene, not a test; see [performance](../release/performance.md#run-it) for the headless and windowed commands. Moving screen text into the locale catalogue shrinks the baseline in `tests/release/ui_text_baseline.json` (see [accessibility](../release/accessibility.md)).
+
 ## Fuzz tests (`tests/fuzz`)
 
 Fuzz suites feed damaged input to the trust boundaries and require a clean refusal: an empty result or a well-formed one, the session still alive, and no script error. They are deterministic. A failure message names the seed and iteration. Replay with `HLL_FUZZ_SEED=<seed>` and explore longer with `HLL_FUZZ_ITERATIONS=5000`; the defaults stay small enough for every pull request.

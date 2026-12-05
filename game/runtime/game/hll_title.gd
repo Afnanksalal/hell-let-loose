@@ -157,6 +157,8 @@ func _build_buttons() -> void:
 	_add_button(column, "Play solo", Palette.UI_HIGHLIGHT, solo_pressed, "play")
 	_add_button(column, "Play together", Palette.ONESIE[0], coop_pressed, "players")
 	_add_button(column, "Quit", Palette.DAY_ACCENT, quit_pressed, "back")
+	# Keyboard and controller players start on the first choice.
+	buttons[0].grab_focus.call_deferred()
 
 
 func _add_button(
