@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"special_event_balloon"
+slot = &"special_event"
+display_name = "Rogue Balloon"
+flavor = "It floats into the kitchen and is immediately everybody's best friend."
+effects = {"baby_energy": 0.5, "noise": 0.4}

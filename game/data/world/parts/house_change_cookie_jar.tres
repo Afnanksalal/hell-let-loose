@@ -1,0 +1,12 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_change_cookie_jar"
+slot = &"house_change"
+display_name = "Cookie Jar Relocated Higher (They Think)"
+flavor = "The jar is two inches higher and one chair closer."
+room = &"kitchen"
+effects = {"parent_alert": 0.3}

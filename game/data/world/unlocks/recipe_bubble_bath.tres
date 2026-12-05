@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"recipe_bubble_bath"
+category = &"recipe"
+display_name = "Bubble Bath"
+flavor = "The only time soap is welcome."
+event = &"bath_splash"
+count = 2
+requires = Array[StringName]([&"room_bathroom"])
+reason = "the party splashed in the bathroom {count} times and found the soap"

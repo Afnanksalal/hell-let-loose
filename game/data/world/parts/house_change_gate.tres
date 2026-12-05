@@ -1,0 +1,12 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_change_gate"
+slot = &"house_change"
+display_name = "Safety Gate Moved Two Steps Left"
+flavor = "There is a new gap, and it is exactly your size."
+room = &"hall"
+effects = {"parent_alert": 0.5}

@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_mark_dug_rug"
+slot = &"house_mark"
+display_name = "Dog-Dug Rug"
+flavor = "A hole in the rug, and one in the floor under the rug, and one in a slipper."
+room = &"hall"

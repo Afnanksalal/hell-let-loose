@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"area_street"
+category = &"area"
+display_name = "The Street"
+flavor = "A road with houses on both sides and a very long mailbox row."
+event = &"explored_yard"
+count = 5
+requires = Array[StringName]([&"area_yard"])
+reason = "the party explored the yard {count} times and found the gate"

@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"area_park"
+category = &"area"
+display_name = "The Park"
+flavor = "Swings, slides and a duck committee."
+event = &"followed_parent_out"
+count = 2
+requires = Array[StringName]([&"area_street"])
+reason = "the party followed the parent out {count} times and got to the park"

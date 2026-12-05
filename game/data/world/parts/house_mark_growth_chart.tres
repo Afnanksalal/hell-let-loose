@@ -1,0 +1,12 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_mark_growth_chart"
+slot = &"house_mark"
+display_name = "Growth Chart on the Door Frame"
+flavor = "Pencil lines with dates and one line that is clearly cheating."
+room = &"hall"
+repairable = false

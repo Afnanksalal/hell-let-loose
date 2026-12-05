@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"modifier_snack_drawer"
+slot = &"modifier"
+display_name = "Snack Drawer Left Unlatched"
+flavor = "It is open about a finger's width, which is exactly enough."
+effects = {"mess": 0.6, "parent_alert": -0.2}

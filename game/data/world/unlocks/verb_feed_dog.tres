@@ -1,0 +1,13 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"verb_feed_dog"
+category = &"verb"
+display_name = "Feed the Dog"
+flavor = "Share your snack. Make a friend. Lose a snack."
+event = &"dog_sniffed"
+count = 2
+reason = "the dog sniffed at the party {count} times and clearly wanted something"

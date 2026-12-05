@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"parent_mood_spreadsheet"
+slot = &"parent_mood"
+display_name = "Lost in a Spreadsheet"
+flavor = "The parent stares at a screen and blinks once every minute, give or take."
+effects = {"noise": -0.3, "parent_alert": -0.8}

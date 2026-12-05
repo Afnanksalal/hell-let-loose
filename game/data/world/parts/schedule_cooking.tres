@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"schedule_cooking"
+slot = &"schedule"
+display_name = "Big Cooking Project"
+flavor = "A recipe with eleven steps and one oven that is lying about its temperature."
+effects = {"mess": 1, "parent_alert": 0.4}

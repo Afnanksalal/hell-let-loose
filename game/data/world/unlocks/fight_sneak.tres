@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_sneak"
+category = &"fight"
+display_name = "Sneaking Fight"
+flavor = "Tiptoe past a very alert enemy."
+event = &"sneaked_past_parent"
+count = 5
+requires = Array[StringName]([&"verb_hide"])
+reason = "the party sneaked past the parent {count} times and perfected the tiptoe"

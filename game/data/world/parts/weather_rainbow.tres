@@ -1,0 +1,12 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"weather_rainbow"
+slot = &"weather"
+display_name = "Rainbow Hiccup"
+flavor = "A rainbow appears for six seconds, and the whole street argues about the colors."
+tags = Array[StringName]([&"outdoor_ok"])
+effects = {"parent_alert": -0.2, "yard_fun": 0.5}

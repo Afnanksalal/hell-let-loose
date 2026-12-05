@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"weather_fog"
+slot = &"weather"
+display_name = "Soup Fog"
+flavor = "You cannot see the mailbox. The mailbox cannot see you. Everyone is happier."
+effects = {"parent_alert": -0.4, "yard_fun": 0.3}

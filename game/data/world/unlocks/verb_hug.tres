@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"verb_hug"
+category = &"verb"
+display_name = "Hug"
+flavor = "The oldest move there is."
+starting = true

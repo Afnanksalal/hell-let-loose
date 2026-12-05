@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_memory"
+category = &"fight"
+display_name = "Memory Fight"
+flavor = "Remember the order, or the monster remembers you."
+event = &"fight_won"
+count = 3
+requires = Array[StringName]([&"fight_dodge"])
+reason = "the party won {count} fights and the monsters got trickier"

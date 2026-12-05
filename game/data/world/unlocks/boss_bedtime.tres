@@ -1,0 +1,13 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"boss_bedtime"
+category = &"boss"
+display_name = "The Bedtime Bell"
+flavor = "It rings. You do not want to hear it."
+event = &"stayed_up_late"
+count = 4
+reason = "the party stayed up late {count} nights in a row and bedtime came for them"

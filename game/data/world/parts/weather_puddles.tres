@@ -1,0 +1,12 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"weather_puddles"
+slot = &"weather"
+display_name = "Puddle Jubilee"
+flavor = "Every puddle is a pool and every pool is a dare."
+tags = Array[StringName]([&"outdoor_ok"])
+effects = {"mess": 1.5, "yard_fun": 1}

@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"schedule_phone_call"
+slot = &"schedule"
+display_name = "Phone Call With Their Own Mother"
+flavor = "This one can take all afternoon, and nobody is allowed to say a word."
+effects = {"noise": -0.4, "parent_alert": -0.9}

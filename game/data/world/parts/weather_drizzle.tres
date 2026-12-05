@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"weather_drizzle"
+slot = &"weather"
+display_name = "Drizzle With a Grudge"
+flavor = "It rains just enough to ruin the laundry and not enough to be fun."
+effects = {"mess": 0.5, "yard_fun": -0.5}

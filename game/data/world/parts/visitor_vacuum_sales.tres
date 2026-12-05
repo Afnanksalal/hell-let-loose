@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_vacuum_sales"
+slot = &"visitor"
+display_name = "Door-to-Door Vacuum Salesperson"
+flavor = "They demonstrate on a rug. The rug demonstrates back."
+effects = {"noise": 1.2, "parent_alert": 0.4}

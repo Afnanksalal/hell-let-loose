@@ -1,0 +1,13 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"recipe_sock_puppet"
+category = &"recipe"
+display_name = "Sock Puppet"
+flavor = "Left sock. Right hand. Big opinions."
+event = &"found_sock"
+count = 5
+reason = "the party found {count} odd socks and could not leave them alone"

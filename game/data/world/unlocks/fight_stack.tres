@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_stack"
+category = &"fight"
+display_name = "Stacking Fight"
+flavor = "Build it tall. Build it fast. Do not breathe."
+event = &"stacked_items"
+count = 6
+requires = Array[StringName]([&"verb_climb"])
+reason = "the party stacked things {count} times and learned to do it under pressure"

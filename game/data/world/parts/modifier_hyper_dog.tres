@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"modifier_hyper_dog"
+slot = &"modifier"
+display_name = "The Dog Has Had Too Much Fun"
+flavor = "The dog zooms in circles and tries to bring you a sock, a spoon and the news."
+effects = {"baby_energy": 0.4, "noise": 0.8}

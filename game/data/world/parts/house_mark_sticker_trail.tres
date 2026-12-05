@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_mark_sticker_trail"
+slot = &"house_mark"
+display_name = "Sticker Trail"
+flavor = "A long line of stickers climbing the wall and then the ceiling."
+room = &"hall"

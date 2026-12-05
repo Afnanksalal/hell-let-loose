@@ -1,0 +1,14 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"room_basement"
+category = &"room"
+display_name = "The Cellar"
+flavor = "Cool, dark and full of boxes with great potential."
+event = &"hid"
+count = 6
+requires = Array[StringName]([&"room_kitchen"])
+reason = "the party hid in so many places that the cellar door gave up ({count} hiding spots)"

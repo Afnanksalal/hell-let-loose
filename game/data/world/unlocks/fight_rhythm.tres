@@ -1,0 +1,11 @@
+﻿[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_rhythm"
+category = &"fight"
+display_name = "Rhythm Fight"
+flavor = "Tap along. The monsters have no sense of tempo."
+starting = true
