@@ -9,7 +9,7 @@ $env:GODOT_BIN = "<path to Godot console exe>"
 .\addons\gdUnit4\runtest.cmd -a tests -c
 ```
 
-CI runs the same suites after the import and startup check. Reports go to `reports/`, which is not committed.
+CI runs the same suites headless (`--headless ... GdUnitCmdTool.gd --add tests -c --ignoreHeadlessMode`) after the import and startup check. Reports go to `reports/`, which is not committed.
 
 Early coverage should exercise phase transitions, battle resolution, behavior effects, save/load and authoritative state across two clients. Integration tests should verify consequences between day, night and the following day.
 
