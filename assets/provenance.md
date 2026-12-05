@@ -67,16 +67,16 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/characters/baby_face_sneaky.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/baby_head.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/baby_onesie.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
-| assets/characters/battle_baby_attack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
-| assets/characters/battle_baby_hurt.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
-| assets/characters/battle_baby_idle.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
-| assets/characters/battle_baby_ko.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
+| assets/characters/battle_baby_attack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/characters/battle_baby_hurt.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/characters/battle_baby_idle.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/characters/battle_baby_ko.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/characters/battle_baby_onesie_attack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/battle_baby_onesie_hurt.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/battle_baby_onesie_idle.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/battle_baby_onesie_ko.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/battle_baby_onesie_victory.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
-| assets/characters/battle_baby_victory.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
+| assets/characters/battle_baby_victory.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/characters/dog.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/dog_happy.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
 | assets/characters/dog_sleep.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 rewrite |
@@ -176,10 +176,10 @@ Before adding an asset, record its path, creator, source, permission or license,
 | `assets/environments/night/fx/status_sleepy.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | `assets/environments/night/fx/status_spooked.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | `assets/environments/night/fx/status_sticky.svg` | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
-| assets/ui/arrow_down.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/arrow_left.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/arrow_right.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/arrow_up.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/arrow_down.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/arrow_left.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/arrow_right.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/arrow_up.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/bar_fill.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/bar_frame.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/bar_lag.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
@@ -187,16 +187,16 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/ui/button_disabled.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/button_hover.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/button_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/card_bedtime.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/card_day.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/card_morning.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/card_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/card_bedtime.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/card_day.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/card_morning.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/card_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/grade_good.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/grade_miss.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/grade_ok.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/grade_perfect.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/logo.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/logo_small.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/logo.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/logo_small.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/move_card.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/move_card_forgotten.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/move_card_selected.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
@@ -210,18 +210,18 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/ui/note_up_hold.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/panel.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/panel_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/receptor_down_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/receptor_left_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/receptor_right_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/receptor_up_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/receptor_down_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/receptor_left_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/receptor_right_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
+| assets/ui/receptor_up_pressed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/speech_bubble.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/speech_bubble_night.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/back.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/clue.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/icons/cookie.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/icons/cookie.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/icons/crib_strike.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/crib_strike_empty.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
-| assets/ui/icons/dog_paw.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/ui/icons/dog_paw.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: redrawn after review |
 | assets/ui/icons/flashlight.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/haunt.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/heart.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
@@ -236,3 +236,8 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/ui/icons/sun.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/suspicion.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
 | assets/ui/icons/vase.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2: detailed shaded rewrite |
+| assets/characters/battle_baby_face_idle.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: face split out of the figure so skin modulate does not dull it |
+| assets/characters/battle_baby_face_attack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: face split out of the figure so skin modulate does not dull it |
+| assets/characters/battle_baby_face_hurt.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: face split out of the figure so skin modulate does not dull it |
+| assets/characters/battle_baby_face_victory.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: face split out of the figure so skin modulate does not dull it |
+| assets/characters/battle_baby_face_ko.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | Art pass 2 fixes: face split out of the figure so skin modulate does not dull it |

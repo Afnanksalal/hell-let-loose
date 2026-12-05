@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
-<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="#1d1330" stroke="#1d1330" stroke-width="18" stroke-linejoin="round" opacity="0.9"/>
-<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="#2e2266" stroke="#2e2266" stroke-width="8" stroke-linejoin="round"/>
-<path d="M28.8 64L64 28.8L64 48L96 48L96 80L64 80L64 99.2Z" fill="#c77dff" opacity="0.28" stroke="#c77dff" stroke-opacity="0.28" stroke-width="8" stroke-linejoin="round"/>
-<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#c77dff" stroke-width="4" opacity="0.95" stroke-linejoin="round"/>
-<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#c77dff" stroke-width="6" opacity="0.35" stroke-linejoin="round" transform="translate(64 64) scale(0.9) translate(-64 -64)"/>
-<ellipse cx="62" cy="52" rx="8" ry="4" fill="#fff" opacity="0.35" transform="rotate(-35 62 52)"/>
+<defs><radialGradient id="r1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#c77dff" stop-opacity="0.35"/><stop offset="0.35" stop-color="#c77dff" stop-opacity="0.1925"/><stop offset="0.7" stop-color="#c77dff" stop-opacity="0.0525"/><stop offset="1" stop-color="#c77dff" stop-opacity="0"/></radialGradient><linearGradient id="l2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.5" stop-color="#ffffff" stop-opacity="0.05"/><stop offset="1" stop-color="#1d1330" stop-opacity="0.25"/></linearGradient></defs><circle cx="64" cy="64" r="62" fill="url(#r1)"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="#1d1330" stroke="#1d1330" stroke-width="20" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="#ffffff" fill-opacity="0.16"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="#c77dff" fill-opacity="0.35"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="url(#l2)"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#eea9ff" stroke-width="14" stroke-opacity="0.18" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#eea9ff" stroke-width="8" stroke-opacity="0.3" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#eea9ff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M20 64L64 20L64 44L104 44L104 84L64 84L64 108Z" fill="none" stroke="#ffffff" stroke-width="2" stroke-opacity="0.9" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M33.9 62.5L66.5 29.9L66.5 47.7L96.1 47.7L96.1 77.3L66.5 77.3L66.5 95.1Z" fill="none" stroke="#1d1330" stroke-width="3.5" stroke-opacity="0.75" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M30.9 64.5L63.5 31.9L63.5 49.7L93.1 49.7L93.1 79.3L63.5 79.3L63.5 97.1Z" fill="none" stroke="#eea9ff" stroke-width="2" stroke-opacity="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="60" cy="50" rx="7" ry="3.5" fill="#fff" opacity="0.6" transform="rotate(-35 60 50)"/>
+<circle cx="71" cy="58" r="2" fill="#fff" opacity="0.6"/>
 </svg>
