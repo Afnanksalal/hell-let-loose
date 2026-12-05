@@ -41,7 +41,7 @@ func test_granted_moves_exist_in_the_battle_data() -> void:
 	var tuning := HllHouseholdTuning.load_default()
 	for def in tuning.powers:
 		for move_id in def.grant_moves:
-			assert_bool(HllBattleData.BABY_MOVE_IDS.has(move_id)).is_true()
+			assert_bool(HllBattleData.baby_move_ids().has(move_id)).is_true()
 
 
 func test_broken_values_are_reported() -> void:
