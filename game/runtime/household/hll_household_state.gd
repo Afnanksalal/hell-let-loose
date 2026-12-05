@@ -70,6 +70,9 @@ var suspicion: HllSuspicion
 var parent: HllParentRoutine
 var powers: HllPowerBook
 var escape: HllEscape
+## Body states from the day's activities (D130 to D139). Null until `enable_effects`, so a
+## household without it behaves exactly as before.
+var effects: HllEffects = null
 var dog_friend: bool = false
 var cookies_eaten: int = 0
 ## Set when the night phase was played, so its powers spend a night at dawn.
@@ -90,6 +93,8 @@ var _needs: Dictionary[StringName, HllBabyNeeds] = {}
 var _phase_start_msec: int = 0
 var _recent: Dictionary[StringName, Array] = {}
 var _id_pattern: RegEx
+## The baby whose action is being handled, so a noise it makes can be scaled by its states.
+var _noise_source: StringName = &""
 
 
 func babies() -> Array[StringName]:
@@ -172,7 +177,10 @@ func battle_participant(
 	var extra := 0
 	if _needs.has(seat.id):
 		extra = _needs[seat.id].hp_delta()
-	return HllPowerBook.apply_to(seat, powers.bonus(seat.id), known_moves, extra)
+	var bonus := powers.bonus(seat.id)
+	if effects != null:
+		effects.apply_battle(seat.id, bonus)
+	return HllPowerBook.apply_to(seat, bonus, known_moves, extra)
 
 
 ## Writes the household's facts into the campaign, where the story and the loop rules read
@@ -193,6 +201,8 @@ func mirror_to(state: CampaignState) -> void:
 func _noise(
 	room: StringName, loudness: float, cause: StringName, result: HllHouseholdResult
 ) -> bool:
+	if effects != null:
+		loudness *= float(effects.modifiers(_noise_source)["noise"])
 	var heard := parent.on_noise(room, loudness, phase, second, tier())
 	result.events.append({"type": &"noise", "room": room, "heard": heard["heard"], "cause": cause})
 	if heard["heard"]:
@@ -201,6 +211,8 @@ func _noise(
 
 
 func _raise(cause: StringName, scale: float, result: HllHouseholdResult) -> void:
+	if effects != null and tuning.cause_deltas.get(cause, 0.0) > 0.0:
+		scale *= float(effects.modifiers()["suspicion"])
 	var before := tier()
 	var entry := suspicion.add(cause, day, int(phase), scale)
 	result.events.append({"type": &"suspicion", "entry": entry})

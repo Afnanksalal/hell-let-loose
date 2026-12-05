@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"mud_wallow"
+display_name = "Mud Wallow"
+activity = &"played_in_mud"
+min_amount = 3.0
+max_amount = -1.0
+chance = 0.95
+level_step = 1.0
+surprise = 0.15
+prevented_by = Array[StringName]([&"took_bath"])
+outcome_states = Array[StringName]([&"mud_armor", &"snot_rocket", &"drool_slick"])
+outcome_weights = Array[int]([4, 3, 1])
+priority = 62
+cause_text = "You wallowed in the mud {amount} times."
+hint = "A full wallow in the mud changes a baby."

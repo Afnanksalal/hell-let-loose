@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"milk_sip"
+display_name = "A Quiet Bottle"
+activity = &"drank_milk"
+min_amount = 1.0
+max_amount = 2.0
+chance = 0.70
+level_step = 1.0
+surprise = 0.10
+prevented_by = Array[StringName]([])
+outcome_states = Array[StringName]([&"well_rested", &"drool_slick", &"gassy"])
+outcome_weights = Array[int]([3, 2, 1])
+priority = 20
+cause_text = "You had {amount} bottle of milk, just the right amount."
+hint = "A single bottle of milk might leave you cozy."

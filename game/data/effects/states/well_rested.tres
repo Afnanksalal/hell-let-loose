@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"well_rested"
+display_name = "Well Rested"
+icon_text = "RST"
+category = &"energy"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 2
+hp_per_level = 5
+skills = Array[StringName]([&"yawn_of_calm"])
+skill_min_level = 1
+noise_per_level = -0.20
+suspicion_per_level = -0.10
+cry_per_level = -0.30
+hunger_drain = 0.00
+rest_drain = -0.05
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"detected_return"])
+fuses = Array[StringName]([])
+effect_text = "Adds 5 max hp per level and lends Yawn of Calm: a contagious yawn that heals a friend."
+cost_text = "A well rested baby is a suspiciously good baby, but nothing else. This one has no cost."
+counter_text = "Getting caught at dawn ruins the mood and ends it."
+flavor = "Slept like a log. A very small, very smug log."
+gain_lines = Array[String](["{baby} wakes up in a beautiful mood, which is unsettling.", "{baby} is as rested as a baby has ever been, and it shows in the eyebrows.", "{baby} stretches both arms and the sun agrees to come out.", "{baby} has the energy of a full night's sleep and a nap on top."])

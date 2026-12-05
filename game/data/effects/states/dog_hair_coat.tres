@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"dog_hair_coat"
+display_name = "Fur Coat"
+icon_text = "FUR"
+category = &"helper"
+max_level = 3
+duration_nights = 2
+max_nights = 4
+stacking = 2
+hp_per_level = 4
+skills = Array[StringName]([&"biscuit_bark"])
+skill_min_level = 1
+noise_per_level = -0.10
+suspicion_per_level = 0.10
+cry_per_level = -0.15
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = -0.05
+cures = Array[StringName]([&"took_bath"])
+cure_nights = 0
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Adds 4 max hp per level and lends Biscuit Bark: the dog's spirit barks and heals a friend."
+cost_text = "Dog hair gets everywhere, so a parent's worry grows 10 percent faster per level."
+counter_text = "A bath rinses the fur off."
+flavor = "Part baby, part rug, entirely loved."
+gain_lines = Array[String](["{baby} is covered in so much dog hair that the dog is worried.", "{baby} sneezes out a small puff of beagle.", "{baby} has the fur coat of a dog and the calm of a very good dog.", "{baby} smells like biscuits and a little like a wet sock. A friendly sock."])

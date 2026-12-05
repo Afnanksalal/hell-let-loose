@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sugar_zoom_max"
+display_name = "Sugar Zoom Max"
+icon_text = "ZMX"
+turns = 2
+per_turn_damage = 3
+per_turn_heal = 0
+damage_out_mult = 1.70
+damage_in_mult = 1.40
+stacking = 1
+max_turns = 4
+beneficial = true
+cancels = Array[StringName]([])
+flavor = "A streak of pure joy with a very short fuse."

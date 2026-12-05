@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"pea_power"
+display_name = "Pea Power"
+icon_text = "PEA"
+category = &"helper"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 2
+hp_per_level = 6
+skills = Array[StringName]([&"pea_cannon", &"pea_cannon_max"])
+skill_min_level = 1
+noise_per_level = 0.10
+suspicion_per_level = 0.05
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"detected_return"])
+fuses = Array[StringName]([])
+effect_text = "Adds 6 max hp per level and lends Pea Cannon: a splatter of mash. Level 2 and up fires it twice as green."
+cost_text = "Peas are loud on the way out, so you are 10 percent noisier per level."
+counter_text = "Getting caught at dawn takes the green out of you."
+flavor = "Vegetables, the secret weapon of the weak."
+gain_lines = Array[String](["{baby} has peas in places that science does not yet have a word for.", "{baby} is glowing a faint, unreasonable green.", "{baby} has eaten enough peas to hold the line against any ghost.", "The peas have decided. {baby} is the chosen vegetable baby."])

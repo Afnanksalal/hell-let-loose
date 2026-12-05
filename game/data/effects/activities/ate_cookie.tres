@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllEffectActivity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_activity.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"ate_cookie"
+display_name = "Ate a cookie"
+verb = &"eat"
+item_kind = &"cookie"
+amount = 1.0
+daily_cap = 8.0
+hint = "Eat a cookie from the jar."

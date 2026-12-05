@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"butterfingers"
+display_name = "Butterfingers"
+icon_text = "BTR"
+category = &"mood"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 1
+hp_per_level = -2
+skills = Array[StringName]([&"slippery_fling"])
+skill_min_level = 1
+noise_per_level = 0.15
+suspicion_per_level = 0.25
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([&"played_with_toy"])
+cure_nights = 0
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Slippery Fling: you let go of something heavy at the exact wrong time for the ghost."
+cost_text = "Costs 2 max hp per level, and a parent's worry grows 25 percent faster per level when things go crash."
+counter_text = "Practice with a toy steadies your grip."
+flavor = "If it can be dropped, it will be, and spectacularly."
+gain_lines = Array[String](["{baby} has dropped everything, including the things nobody was holding.", "{baby} reaches for the cup and sends it on a journey.", "Everything {baby} touches is now somewhere else.", "{baby} is holding a toy the way a slippery fish holds a slippery fish."])

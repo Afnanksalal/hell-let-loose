@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"teething_day"
+display_name = "Teething Day"
+activity = &"teething_gnaw"
+min_amount = 1.0
+max_amount = -1.0
+chance = 0.90
+level_step = 1.5
+surprise = 0.10
+prevented_by = Array[StringName]([&"chewed_toy"])
+outcome_states = Array[StringName]([&"teething_rage", &"drool_slick"])
+outcome_weights = Array[int]([5, 4])
+priority = 55
+cause_text = "You gnawed on things {amount} times."
+hint = "Gnawing on furniture will have a consequence."

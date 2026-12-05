@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"snot_web_slam"
+display_name = "Snot Web Slam"
+kind = 3
+power = 0
+status_id = &"webbed"
+status_chance = 1.00
+target = 0
+chart = [{"beat": 0.0, "lane": 3}, {"beat": 0.5, "lane": 2}, {"beat": 1.5, "lane": 1}, {"beat": 3.0, "lane": 0}, {"beat": 4.5, "lane": 2}, {"beat": 5.0, "lane": 1}]
+length_beats = 8.0
+flavor = "A web of pure nose. The ghost is stuck and it is itching."

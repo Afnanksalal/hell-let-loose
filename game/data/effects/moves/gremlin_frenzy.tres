@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"gremlin_frenzy"
+display_name = "Gremlin Frenzy"
+kind = 0
+power = 52
+status_id = &"gremlin_scare"
+status_chance = 0.50
+target = 0
+chart = [{"beat": 0.0, "lane": 1}, {"beat": 0.5, "lane": 3}, {"beat": 1.0, "lane": 0}, {"beat": 1.5, "lane": 1}, {"beat": 2.0, "lane": 3}, {"beat": 2.5, "lane": 0}, {"beat": 3.0, "lane": 2}, {"beat": 3.5, "lane": 1}, {"beat": 4.5, "lane": 3}, {"beat": 5.0, "lane": 1}, {"beat": 5.5, "lane": 0}, {"beat": 6.0, "lane": 1}, {"beat": 7.0, "lane": 3}]
+length_beats = 8.0
+flavor = "A blur of limbs and shrieks. The ghost is the spooked one now."

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"turbo_toot"
+display_name = "Turbo Toot"
+icon_text = "TRB"
+category = &"gut"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = -4
+skills = Array[StringName]([&"rocket_diaper"])
+skill_min_level = 1
+noise_per_level = 0.30
+suspicion_per_level = 0.20
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([&"diarrhea", &"gassy"])
+effect_text = "Volcano Diaper and Gassy together: lends Rocket Diaper, a flying delivery of doom, in place of the two skills."
+cost_text = "Costs 4 more max hp per level, and it is louder and smellier on top of both parts."
+counter_text = "Fix either part (a banana, a burp) and the combo falls apart."
+flavor = "Two bad ideas, one propulsion system."
+gain_lines = Array[String](["{baby} has become a diaper powered rocket and the countdown has started.", "{baby} has all the thrust and all the cargo, and the launch pad is a crib.", "{baby} sounds like a tiny jet engine fed on regret.", "Houston, we have {baby}, and it is leaking."])

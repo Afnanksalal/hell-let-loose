@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"drool_slick"
+display_name = "Drool Slick"
+icon_text = "DRL"
+category = &"mess"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 2
+hp_per_level = 0
+skills = Array[StringName]([&"slobber_slide"])
+skill_min_level = 1
+noise_per_level = -0.15
+suspicion_per_level = 0.10
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.04
+cures = Array[StringName]([&"hugged_blanket"])
+cure_nights = 1
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Slobber Slide: a slick puddle that makes the ghost slip and hit softer."
+cost_text = "A wet trail makes a parent's worry grow 10 percent faster per level, and you lose comfort a little faster."
+counter_text = "Hugging the blanket mops you up and takes one night off."
+flavor = "A glossy trail follows the baby everywhere. It shines."
+gain_lines = Array[String](["{baby} has produced a puddle of impressive depth.", "{baby} is leaving a shiny trail across the crib like a very small snail.", "The bib on {baby} has surrendered. The chin has taken over the job.", "{baby} is now 40 percent drool by volume."])

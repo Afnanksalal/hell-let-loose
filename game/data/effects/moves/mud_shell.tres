@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"mud_shell"
+display_name = "Mud Shell"
+kind = 2
+power = 0
+status_id = &"mud_coat"
+status_chance = 1.00
+target = 2
+chart = [{"beat": 0.5, "lane": 2}, {"beat": 1.0, "lane": 1}, {"beat": 3.5, "lane": 3}, {"beat": 4.0, "lane": 0}, {"beat": 5.0, "lane": 2}, {"beat": 6.0, "lane": 0}]
+length_beats = 8.0
+flavor = "Hardened garden. Knock knock, nobody gets in."
