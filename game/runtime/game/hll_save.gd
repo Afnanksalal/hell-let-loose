@@ -45,8 +45,12 @@ static func save_game(
 	var payload := payload_of(
 		campaign, memory, habits, items, household, story, progression, legacy, chronicle
 	)
-	var written := _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload)
-	return written.error
+	return write_payload(payload, path)
+
+
+## Writes a payload built by `payload_of`. Returns OK, or why nothing was written.
+static func write_payload(payload: Dictionary, path: String = PATH) -> Error:
+	return _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload).error
 
 
 ## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle}

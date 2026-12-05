@@ -112,7 +112,7 @@ func test_the_journal_is_the_engines_and_goes_into_the_save() -> void:
 
 
 func test_the_vote_request_spec_fixes_shape_and_phases() -> void:
-	var spec := HllGame._story_choice_spec()
+	var spec := HllStoryFront.choice_spec()
 	assert_str(spec.check_payload({"index": 0, "serial": 3})).is_empty()
 	for bad: Dictionary in [
 		{"index": 0}, {"index": -1, "serial": 1}, {"index": 0, "serial": 1, "x": 2}

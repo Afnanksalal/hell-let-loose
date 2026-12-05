@@ -18,6 +18,8 @@ extends RefCounted
 ## How long a party waits for the last vote.
 const VOTE_SECONDS: float = 45.0
 const CUE_LIMIT: int = HllNarrationPipeline.MAX_CUES_PER_PHASE
+## The phases a story vote is taken in.
+const STORY_PHASES: Array[int] = [Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.NIGHT, Phase.Id.DAWN]
 
 var engine: HllStoryEngine
 var narration: HllNarrationPipeline
@@ -159,3 +161,42 @@ func set_away(character: StringName, away: bool) -> Dictionary:
 	if swapped == null:
 		return {}
 	return _open(swapped)
+
+
+## What a story vote must look like, and when it may come.
+static func choice_spec() -> HllActionSpec:
+	var spec := (
+		HllActionSpec
+		. with_schema(
+			{
+				"type": "dict",
+				"strict": true,
+				"required": ["index", "serial"],
+				"fields":
+				{
+					"index": {"type": "int", "min": 0, "max": HllStoryValidator.MAX_CHOICES - 1},
+					"serial": {"type": "int", "min": 0, "max": 1 << 40},
+				},
+			}
+		)
+	)
+	spec.require_running = true
+	spec.phases = STORY_PHASES
+	return spec
+
+
+## Who the portrait in the bubble shows: the narrator bear, unless the story names someone.
+static func speaker_for(storylet: HllStorylet) -> StringName:
+	var id := String(storylet.id)
+	for pair: Array in [
+		["parent", &"parent"],
+		["dog", &"dog"],
+		["lost", &"baby_scared"],
+		["won", &"baby_happy"],
+		["breakout", &"baby_sneaky"],
+		["heist", &"baby_sneaky"],
+		["night_open", &"baby_determined"],
+	]:
+		if id.contains(pair[0]):
+			return pair[1]
+	return &"narrator"

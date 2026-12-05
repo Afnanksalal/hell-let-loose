@@ -45,7 +45,7 @@ func _screens() -> Dictionary:
 		node.queue_free()
 		await _frames()
 	for extra in EXTRA_STATES:
-		var overlay := _overlay(extra)
+		var overlay: Node = _workshop() if extra == "workshop" else _overlay(extra)
 		add_child(overlay)
 		await _frames()
 		if extra == "pause_settings":
@@ -87,12 +87,6 @@ func _overlay(kind: String) -> Node:
 			)
 			card.tree_entered.connect(func() -> void: card.show_summary.call_deferred(summary, ""))
 			return card
-	if kind == "workshop":
-		var shop := HllWorkshop.new()
-		var progress := HllCampaignProgress.new()
-		progress.balances[&"toy_parts"] = 5
-		shop.tree_entered.connect(func() -> void: shop.show_shop.call_deferred(progress))
-		return shop
 	if kind == "house_day":
 		var house: HllHousehold = (
 			(load("res://game/scenes/house/house.tscn") as PackedScene).instantiate()
@@ -113,6 +107,15 @@ func _overlay(kind: String) -> Node:
 	var title := HllTitle.new()
 	title.has_save = true
 	return title
+
+
+## The morning workshop with some toy parts to spend.
+func _workshop() -> HllWorkshop:
+	var shop := HllWorkshop.new()
+	var progress := HllCampaignProgress.new()
+	progress.balances[&"toy_parts"] = 5
+	shop.tree_entered.connect(func() -> void: shop.show_shop.call_deferred(progress))
+	return shop
 
 
 func _frames() -> void:

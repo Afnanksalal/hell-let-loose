@@ -31,7 +31,6 @@ const END_BANNER_SEC := 1.6
 const STORY_CHOICE_KIND: StringName = &"story_choice"
 const STORY_SHOW_KIND: StringName = &"story_show"
 const STORY_OUTCOME_KIND: StringName = &"story_outcome"
-const STORY_PHASES: Array[int] = [Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.NIGHT, Phase.Id.DAWN]
 ## The baby a solo player plays in the house.
 const SOLO_ACTOR: StringName = &"ana"
 
@@ -59,8 +58,8 @@ var household: HllHousehold
 var battle: HllBattle
 var bubble: HllStoryBubble
 var results: HllResultsCard
-## The growth chores: paying a night, the workshop, the generation change.
-var desk: HllGrowthDesk = HllGrowthDesk.new(self)
+## The growth chores: paying a night, the notices, the workshop.
+var desk: HllGrowthDesk = HllGrowthDesk.new(growth, Net, _growth_seat, _save_now)
 var title: HllTitle
 var current_story: HllStorylet
 var last_summary: Dictionary = {}
@@ -114,7 +113,7 @@ func _ready() -> void:
 	Net.state_event.connect(_on_net_event)
 	Net.peers_changed.connect(_on_peers_changed)
 	var problem := Net.register_action(
-		STORY_CHOICE_KIND, _story_choice_spec(), _on_story_choice_request
+		STORY_CHOICE_KIND, HllStoryFront.choice_spec(), _on_story_choice_request
 	)
 	assert(problem.is_empty(), problem)
 	home.register(Net)
@@ -692,27 +691,10 @@ func _show_offer(offer: Dictionary) -> bool:
 		labels.append(String(storylet.choices[int(index)].get("label", "...")))
 	bubble.instant = instant
 	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
-	bubble.show_story(text, labels, night, _speaker_for(storylet))
+	bubble.show_story(text, labels, night, HllStoryFront.speaker_for(storylet))
 	Audio.play_sfx(&"ui_confirm")
 	story_shown.emit(storylet)
 	return true
-
-
-## Who the portrait in the bubble shows: the narrator bear, unless the story names someone.
-func _speaker_for(storylet: HllStorylet) -> StringName:
-	var id := String(storylet.id)
-	for pair: Array in [
-		["parent", &"parent"],
-		["dog", &"dog"],
-		["lost", &"baby_scared"],
-		["won", &"baby_happy"],
-		["breakout", &"baby_sneaky"],
-		["heist", &"baby_sneaky"],
-		["night_open", &"baby_determined"],
-	]:
-		if id.contains(pair[0]):
-			return pair[1]
-	return &"narrator"
 
 
 ## A click on the bubble's `button`. It is a vote for the choice that button shows: solo
@@ -736,28 +718,6 @@ func _on_bubble_choice(button: int) -> void:
 ## on screen.
 func choose(button: int) -> void:
 	_on_bubble_choice(button)
-
-
-## What a story vote must look like, and when it may come.
-static func _story_choice_spec() -> HllActionSpec:
-	var spec := (
-		HllActionSpec
-		. with_schema(
-			{
-				"type": "dict",
-				"strict": true,
-				"required": ["index", "serial"],
-				"fields":
-				{
-					"index": {"type": "int", "min": 0, "max": HllStoryValidator.MAX_CHOICES - 1},
-					"serial": {"type": "int", "min": 0, "max": 1 << 40},
-				},
-			}
-		)
-	)
-	spec.require_running = true
-	spec.phases = STORY_PHASES
-	return spec
 
 
 ## Authority side of a vote. The voter is the sender's baby (a helper has none). Returns true
@@ -844,7 +804,9 @@ func _start_battle(enemy: StringName) -> void:
 func _on_battle_finished(_won: bool) -> void:
 	if phase == Phase.Id.NIGHT:
 		if is_authority():
-			desk.pay_night()
+			var fought := battle.engine if battle != null else null
+			var enemy := StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+			desk.pay_night(campaign, fought, enemy, _night_label())
 		_phase_done()
 
 
@@ -902,20 +864,56 @@ func _save_coop() -> void:
 ## The campaign with everything that is saved with it: the memories, the items, the
 ## household, the story and the growth (progression, legacy, chronicle).
 func _write_save(state: CampaignState, path: String) -> Error:
-	var held := home.host.engine
-	var progress := growth.progress
-	return HllSave.save_game(
-		state,
-		memory,
-		habits,
-		path,
-		items,
-		held,
-		story.journal(),
-		progress,
-		growth.legacy,
-		growth.book
+	return HllSave.write_payload(_payload(state), path)
+
+
+func _payload(state: CampaignState) -> Dictionary:
+	var engine := home.host.engine
+	var book := growth.book
+	return HllSave.payload_of(
+		state, memory, habits, items, engine, story.journal(), growth.progress, growth.legacy, book
 	)
+
+
+## Who this peer is, for the growth desk.
+func _growth_seat() -> HllGrowthSeat:
+	var here := HllGrowthSeat.new()
+	here.authority = is_authority()
+	here.coop = coop
+	here.phase = phase
+	here.me = _baby_of(Net.local_id()) if coop else SOLO_ACTOR
+	here.actors = _party_ids() if coop else ([SOLO_ACTOR] as Array[StringName])
+	here.owners = owners
+	return here
+
+
+## The authority's save, written now.
+func _save_now() -> void:
+	if coop:
+		_save_coop()
+	else:
+		_save_solo()
+
+
+## Authority: ends this generation (see HllGenerationTransition). The finale must be done
+## and the character an adult. There is no finale content yet, so no scene calls this: it is
+## the host API a finale will use. The finished game is archived, the next generation is
+## written over the save and the game goes on from it: a solo game reloads at once, a co-op
+## host returns to the lobby to resume it.
+func finish_generation(ending: StringName) -> HllGenerationTransition.Result:
+	if not is_authority() or not in_game:
+		var refused := HllGenerationTransition.Result.new()
+		refused.message = "only the host of a running game can end a generation"
+		return refused
+	var path := coop_save_path if coop else HllSave.PATH
+	var done := growth.finish_generation(path, _payload(campaign), ending)
+
+	if done.ok() and coop:
+		Net.leave()
+		open_lobby("The next generation begins.")
+	elif done.ok():
+		start_solo(true)
+	return done
 
 
 func _show_results(summary: Dictionary) -> void:
@@ -925,13 +923,13 @@ func _show_results(summary: Dictionary) -> void:
 	_ui_root.add_child(results)
 	results.show_summary(summary, "\n".join(lines.slice(0, 2)))
 	results.next_day_pressed.connect(_on_next_day)
-	results.workshop_pressed.connect(desk.open_workshop)
+	results.workshop_pressed.connect(desk.open_workshop.bind(results))
 	Audio.play_sfx(&"victory_sting" if summary["night"] == "won" else &"ui_confirm")
 	results_shown.emit(summary)
 
 
 func _on_next_day() -> void:
-	desk.close_workshop()
+	desk.drop_workshop()
 	if results != null:
 		results.queue_free()
 		results = null

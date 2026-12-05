@@ -430,13 +430,13 @@ func test_the_generation_changes_only_at_the_finale_and_the_game_goes_on_from_it
 	HllSave.delete()
 	var game := _game()
 	game.start_solo(false, 3)
-	var early := game.desk.finish_generation(&"preserve")
+	var early := game.finish_generation(&"preserve")
 	assert_int(early.status).is_equal(HllGenerationTransition.Status.NOT_READY)
 	assert_bool(HllSave.exists()).is_false()
 	game.campaign.set_q(&"finale_complete", true)
 	game.growth.legacy.stages[&"ana"] = {"stage": 4, "since_day": 0}
 	game.growth.progress.balances[&"toy_parts"] = 5
-	var done := game.desk.finish_generation(&"preserve")
+	var done := game.finish_generation(&"preserve")
 	assert_int(done.status).is_equal(HllGenerationTransition.Status.COMMITTED)
 	var archive := HllGenerationTransition.archive_path(HllSave.PATH, 1)
 	assert_bool(HllSaveStore.exists(archive)).is_true()
@@ -451,6 +451,6 @@ func test_the_generation_changes_only_at_the_finale_and_the_game_goes_on_from_it
 func test_a_client_cannot_end_a_generation() -> void:
 	var game := _game()
 	game.coop = true
-	var refused := game.desk.finish_generation(&"preserve")
+	var refused := game.finish_generation(&"preserve")
 	assert_bool(refused.ok()).is_false()
 	assert_str(refused.message).is_not_empty()
