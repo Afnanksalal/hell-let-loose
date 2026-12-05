@@ -11,6 +11,7 @@ const KIND_COMBO: StringName = &"combo"
 const KIND_CLUE: StringName = &"clue"
 const KIND_OBJECTIVE: StringName = &"objective"
 const KIND_NARRATION: StringName = &"narration"
+const KIND_LINE_PACK: StringName = &"linepack"
 
 const MOVE_DIR: String = "res://game/data/moves"
 const STATUS_DIR: String = "res://game/data/moves/statuses"
@@ -20,6 +21,7 @@ const COMBO_DIR: String = "res://game/data/moves/combos"
 const CLUE_DIR: String = "res://game/data/story/clues"
 const OBJECTIVE_DIR: String = "res://game/data/story/objectives"
 const NARRATION_DIR: String = "res://game/data/story/narration"
+const LINES_DIR: String = "res://game/data/lines"
 
 ## Texts the game shows that no authored Resource holds: key -> source text. They
 ## are part of the base-language catalogue and checked with it. Intent labels take
@@ -90,6 +92,7 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
 	HllIdentityCatalog.scan(registry)
+	registry.scan_dir(KIND_LINE_PACK, LINES_DIR)
 	return registry
 
 
@@ -113,6 +116,7 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
 	HllIdentityCatalog.declare(registry)
+	registry.declare(KIND_LINE_PACK, &"HllLinePack", _line_pack_refs, _line_pack_texts)
 	return registry
 
 
@@ -138,6 +142,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	var problems := registry.validate()
 	problems.append_array(HllStoryValidator.validate(registry))
 	problems.append_array(HllIdentityCatalog.validate(registry))
+	problems.append_array(HllVarietyValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
@@ -264,3 +269,11 @@ static func _narration_refs(resource: Resource) -> Array[Dictionary]:
 
 static func _narration_texts(resource: Resource) -> Dictionary:
 	return {"text": (resource as HllNarrationLine).text}
+
+
+static func _line_pack_refs(resource: Resource) -> Array[Dictionary]:
+	return (resource as HllLinePack).references()
+
+
+static func _line_pack_texts(resource: Resource) -> Dictionary:
+	return (resource as HllLinePack).texts()

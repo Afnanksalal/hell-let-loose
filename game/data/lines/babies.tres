@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="HllLinePack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/variety/hll_line_pack.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"babies"
+label = "The Babies"
+fragments = Array[Dictionary]([{"id": "bby_open_01", "role": "open", "tone": "dry", "text": "Ahem. Ba."},
+{"id": "bby_open_02", "role": "open", "tone": "dramatic", "text": "Gah! Listen!"},
+{"id": "bby_open_03", "role": "open", "tone": "worried", "text": "Uh oh."},
+{"id": "bby_open_04", "role": "open", "tone": "smug", "text": "Heh heh heh."},
+{"id": "bby_open_05", "role": "open", "tone": "sleepy", "text": "Mmm... zzz."},
+{"id": "bby_open_06", "role": "open", "tone": "giddy", "text": "Wheee!"},
+{"id": "bby_open_07", "role": "open", "tone": "gross", "text": "Blegh."},
+{"id": "bby_close_01", "role": "close", "tone": "dry", "text": "Ba."},
+{"id": "bby_close_02", "role": "close", "tone": "dramatic", "text": "I have spoken."},
+{"id": "bby_close_03", "role": "close", "tone": "worried", "text": "Hide."},
+{"id": "bby_close_04", "role": "close", "tone": "smug", "text": "Genius."},
+{"id": "bby_close_05", "role": "close", "tone": "sleepy", "text": "Five more minutes."},
+{"id": "bby_close_06", "role": "close", "tone": "giddy", "text": "Again!"},
+{"id": "bby_close_07", "role": "close", "tone": "gross", "text": "That was not me. It was me."},
+{"id": "bby_core_01", "role": "core", "tone": "dry", "text": "{name} points at {item}. This means: bring me that, servant."},
+{"id": "bby_core_02", "role": "core", "tone": "dry", "text": "We shall go {place}. We shall do the thing. We have not decided the thing."},
+{"id": "bby_core_03", "role": "core", "tone": "dry", "text": "I am three snacks away from being a good baby."},
+{"id": "bby_core_04", "role": "core", "tone": "dry", "text": "{other} has the toy. I have the cry. We are negotiating."},
+{"id": "bby_core_05", "role": "core", "tone": "dramatic", "text": "I command the army of blankets! Charge, {other}!"},
+{"id": "bby_core_06", "role": "core", "tone": "dramatic", "text": "The treasure is {place}! Charge, and bring crackers!"},
+{"id": "bby_core_07", "role": "core", "tone": "dramatic", "text": "One day, {name}, we will walk. Today we crawl like kings."},
+{"id": "bby_core_08", "role": "core", "tone": "worried", "text": "The grown-ups are talking about the {action}. Look innocent. Look more innocent."},
+{"id": "bby_core_09", "role": "core", "tone": "worried", "text": "Do not look at {boss}. Do not make eye contact."},
+{"id": "bby_core_10", "role": "core", "tone": "worried", "text": "{name}, if we are caught, we blame the dog."},
+{"id": "bby_core_11", "role": "core", "tone": "smug", "text": "I did the {action}. I did it on purpose. Nobody can prove a baby plans things."},
+{"id": "bby_core_12", "role": "core", "tone": "smug", "text": "I am small, but my plans are enormous and slightly damp."},
+{"id": "bby_core_13", "role": "core", "tone": "smug", "text": "{other} thinks they are the boss. I let them. It is part of the plan."},
+{"id": "bby_core_14", "role": "core", "tone": "sleepy", "text": "I will rule the world right after this nap."},
+{"id": "bby_core_15", "role": "core", "tone": "sleepy", "text": "{name} is hugging {item} like it is a cloud."},
+{"id": "bby_core_16", "role": "core", "tone": "giddy", "text": "{item}! {item}! I love it! It is mine! Now take it back, it is gross!"},
+{"id": "bby_core_17", "role": "core", "tone": "giddy", "text": "{name} and {other} have discovered {place}. Nobody tell {parent}."},
+{"id": "bby_core_18", "role": "core", "tone": "giddy", "text": "Clap, clap, clap! Everything is a drum!"},
+{"id": "bby_core_19", "role": "core", "tone": "gross", "text": "I have {body}. Take me to the nearest diaper."},
+{"id": "bby_core_20", "role": "core", "tone": "gross", "text": "{other}, was that you? Something smells like {item}."},
+{"id": "bby_core_21", "role": "core", "tone": "gross", "text": "I have made a present. It is in my diaper. You are welcome."},
+{"id": "bby_core_22", "role": "core", "tone": "smug", "text": "We got out of the crib once. We will do it again, with snacks.", "event": "bed_crib_breakout"},
+{"id": "bby_core_23", "role": "core", "tone": "dramatic", "text": "The flashlight is our sword now. The monster has been warned.", "event": "day_flashlight_find"},
+{"id": "bby_core_24", "role": "core", "tone": "dry", "text": "The sock trail went on forever. We followed it like tiny detectives.", "event": "ep1_day_sock_trail"},
+{"id": "bby_core_25", "role": "core", "tone": "sleepy", "text": "The lullaby worked a little too well. We woke up on the dog.", "event": "bed_lullaby"},
+{"id": "bby_core_26", "role": "core", "tone": "smug", "text": "My first word will be a surprise. It is no.", "gag": "baby_word", "stage": 0},
+{"id": "bby_core_27", "role": "core", "tone": "dry", "text": "My second word is mine. I use both daily.", "gag": "baby_word", "stage": 1},
+{"id": "bby_core_28", "role": "core", "tone": "giddy", "text": "I have invented a word. It means everything. It is ba.", "gag": "baby_word", "stage": 2},
+{"id": "bby_core_29", "role": "core", "tone": "smug", "text": "I am wearing a bowl on my head. It is a crown. Bow.", "gag": "baby_crown", "stage": 0},
+{"id": "bby_core_30", "role": "core", "tone": "dramatic", "text": "My crown is now a pot. The upgrade is huge.", "gag": "baby_crown", "stage": 1},
+{"id": "bby_core_31", "role": "core", "tone": "worried", "text": "The dog took my crown. A coup! A coup!", "gag": "baby_crown", "stage": 2}])
