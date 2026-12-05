@@ -8,6 +8,10 @@ enum Mode { PATROL, PAUSE, INVESTIGATE, REACT }
 
 const BASE_SPEED: float = 70.0
 const INVESTIGATE_MULT: float = 2.2
+const ART_SCALE: float = 0.32
+## Feet line in the 320 px tall parent art.
+const FEET_Y: float = 300.0
+const FEET_DROP: float = 30.0
 
 var view_range: float = 250.0
 var half_angle_deg: float = 30.0
@@ -23,6 +27,14 @@ var _target: Vector2 = Vector2.ZERO
 var _alert_pop: float = 0.0
 var _bob: float = 0.0
 var _moving: bool = false
+var _t: float = 0.0
+var _alert_t: float = 10.0
+var _line: String = ""
+var _line_left: float = 0.0
+var _line_t: float = 0.0
+var _cone: HllDrawProxy
+var _overlay: HllDrawProxy
+var _bubble_box: StyleBoxFlat
 
 
 ## Route entries: {"pos": Vector2, "pause": float}.
@@ -44,13 +56,41 @@ func alert(seconds: float = 1.4) -> void:
 	mode = Mode.REACT
 	_timer = seconds
 	_alert_pop = 1.0
+	_alert_t = 0.0
+
+
+## Shows a speech bubble over the parent for a few seconds.
+func say(text: String, seconds: float = 2.2) -> void:
+	_line = text
+	_line_left = seconds
+	_line_t = 0.0
 
 
 func is_alerted() -> bool:
 	return mode == Mode.REACT or mode == Mode.INVESTIGATE
 
 
+func _ready() -> void:
+	_bubble_box = StyleBoxFlat.new()
+	_bubble_box.bg_color = Palette.UI_PANEL
+	_bubble_box.border_color = Palette.INK
+	_bubble_box.set_border_width_all(int(Palette.OUTLINE_PX))
+	_bubble_box.set_corner_radius_all(16)
+	_cone = HllDrawProxy.new()
+	_cone.z_index = -5
+	_cone.painter = _paint_cone
+	add_child(_cone)
+	_overlay = HllDrawProxy.new()
+	_overlay.z_index = 60
+	_overlay.painter = _paint_overlay
+	add_child(_overlay)
+
+
 func _process(delta: float) -> void:
+	_t += delta
+	_alert_t += delta
+	_line_t += delta
+	_line_left = maxf(_line_left - delta, 0.0)
 	_alert_pop = move_toward(_alert_pop, 0.0, delta * 2.5)
 	_moving = false
 	match mode:
@@ -72,6 +112,8 @@ func _process(delta: float) -> void:
 			if _timer <= 0.0:
 				_resume_nearest()
 	queue_redraw()
+	_cone.queue_redraw()
+	_overlay.queue_redraw()
 
 
 func _advance_route() -> void:
@@ -110,46 +152,89 @@ func _walk_to(target: Vector2, speed: float, delta: float) -> void:
 
 
 func _draw() -> void:
-	var cone_col: Color = Palette.NIGHT_HAUNT if night else Palette.UI_HIGHLIGHT
-	var alert_boost: float = 0.12 if is_alerted() else 0.0
+	var bob: float = absf(sin(_bob)) * 3.5 if _moving else 0.0
+	var hop: float = 0.0
+	if _alert_t < 0.5:
+		hop = absf(sin(_alert_t * 18.0)) * 10.0 * (1.0 - _alert_t * 2.0)
+	# Blob shadow.
+	draw_set_transform(Vector2(0, FEET_DROP), 0.0, Vector2(1.0, 0.3))
+	draw_circle(Vector2.ZERO, 30.0 - hop * 0.4, Color(Palette.INK, 0.3))
+	var sway: float = sin(_bob) * 0.04 if _moving else 0.0
+	var squash: float = 1.0 + (0.03 if _moving else 0.0) * sin(_bob * 2.0)
+	draw_set_transform(
+		Vector2(0, FEET_DROP - bob - hop), sway + facing.x * 0.03, Vector2(1.0 / squash, squash)
+	)
+	var width: float = 256.0 * ART_SCALE
+	var height: float = 320.0 * ART_SCALE
+	var rect := Rect2(Vector2(-width * 0.5, -FEET_Y * ART_SCALE), Vector2(width, height))
+	draw_texture_rect(HllHouseArt.character(&"parent", ART_SCALE), rect, false)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The vision wedge: a soft gradient on the floor, red and pulsing when alerted.
+func _paint_cone(canvas: CanvasItem) -> void:
+	var alerted: bool = is_alerted()
+	var col: Color = Palette.MISS if alerted else Palette.UI_PANEL
+	var pulse: float = 0.78 + 0.22 * sin(_t * 14.0) if alerted else 1.0
+	var apex_a: float = (0.65 if alerted else 0.7) * pulse
 	var poly: PackedVector2Array = HllHouseholdRules.vision_polygon(
-		facing, view_range, half_angle_deg
+		facing, view_range, half_angle_deg, 16
 	)
-	draw_colored_polygon(poly, Color(cone_col, 0.16 + alert_boost))
+	var colors := PackedColorArray([Color(col, apex_a)])
+	for i in range(1, poly.size()):
+		colors.append(Color(col, 0.3 * pulse))
+	canvas.draw_polygon(poly, colors)
 	var inner: PackedVector2Array = HllHouseholdRules.vision_polygon(
-		facing, view_range * 0.55, half_angle_deg * 0.7
+		facing, view_range * 0.5, half_angle_deg * 0.75, 12
 	)
-	draw_colored_polygon(inner, Color(cone_col, 0.14))
-	draw_polyline(poly, Color(cone_col, 0.5), 2.0)
-	draw_line(poly[poly.size() - 1], Vector2.ZERO, Color(cone_col, 0.5), 2.0)
-	# Parent body: tall, readable silhouette.
-	var bob: float = absf(sin(_bob)) * 3.0 if _moving else 0.0
-	draw_set_transform(Vector2(0, 30), 0.0, Vector2(1.0, 0.35))
-	draw_circle(Vector2.ZERO, 22.0, Color(Palette.INK, 0.28))
-	draw_set_transform(Vector2(0, 30 - bob), 0.0, Vector2.ONE)
-	var robe: Color = Palette.INK_SOFT if night else Palette.DAY_ACCENT
-	var ink: Color = Palette.INK
-	var body_c := Vector2(0, -22)
-	var head_c := Vector2(0, -58)
-	draw_circle(body_c, 22.0 + 2.0, ink)
-	draw_circle(head_c, 15.0 + 2.0, ink)
-	draw_circle(body_c, 22.0, robe)
-	draw_circle(head_c, 15.0, Palette.SKIN[1])
-	draw_arc(head_c + Vector2(0, -2), 16.0, PI, TAU, 12, ink, 6.0)
-	var look: Vector2 = facing * 4.0
-	draw_circle(head_c + Vector2(-5, 0) + look, 2.4, ink)
-	draw_circle(head_c + Vector2(5, 0) + look, 2.4, ink)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	var inner_colors := PackedColorArray([Color(col, apex_a * 0.8)])
+	for i in range(1, inner.size()):
+		inner_colors.append(Color(col, 0.0))
+	canvas.draw_polygon(inner, inner_colors)
+	var edge := Color(Palette.INK if not alerted else col, (0.8 if alerted else 0.5) * pulse)
+	canvas.draw_line(Vector2.ZERO, poly[1], edge, 2.5)
+	canvas.draw_line(Vector2.ZERO, poly[poly.size() - 1], edge, 2.5)
+	canvas.draw_polyline(poly.slice(1), Color(col, edge.a * 0.5), 2.0)
+
+
+## The bouncy "!" and the speech bubble, drawn above everything.
+func _paint_overlay(canvas: CanvasItem) -> void:
+	var top: float = FEET_DROP - FEET_Y * ART_SCALE - 8.0
 	if mode == Mode.REACT or mode == Mode.INVESTIGATE:
-		_draw_exclaim()
+		var spring: float = 1.0 + 0.55 * exp(-5.0 * _alert_t) * cos(17.0 * _alert_t)
+		var c := Vector2(0, top - 26.0 - absf(sin(_t * 9.0)) * 4.0)
+		canvas.draw_set_transform(c, 0.0, Vector2(spring, spring))
+		canvas.draw_circle(Vector2.ZERO, 22.0, Palette.INK)
+		canvas.draw_circle(Vector2.ZERO, 18.0, Palette.MISS)
+		canvas.draw_rect(Rect2(-3.5, -13, 7, 15), Palette.UI_PANEL)
+		canvas.draw_circle(Vector2(0, 9), 4.0, Palette.UI_PANEL)
+		canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	if _line_left > 0.0 and _line != "":
+		_draw_bubble(canvas, Vector2(0, top - 86.0))
 
 
-func _draw_exclaim() -> void:
-	var s: float = 1.0 + 0.5 * _alert_pop
-	var c := Vector2(0, -112)
-	draw_set_transform(c, 0.0, Vector2(s, s))
-	draw_circle(Vector2.ZERO, 20.0, Palette.INK)
-	draw_circle(Vector2.ZERO, 16.0, Palette.MISS)
-	draw_rect(Rect2(-3, -11, 6, 13), Palette.UI_PANEL)
-	draw_circle(Vector2(0, 8), 3.4, Palette.UI_PANEL)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+func _draw_bubble(canvas: CanvasItem, at: Vector2) -> void:
+	var font: Font = ThemeDB.fallback_font
+	var size_px: int = 20
+	var text_w: float = font.get_string_size(_line, HORIZONTAL_ALIGNMENT_LEFT, -1, size_px).x
+	var pop: float = clampf(_line_t / 0.16, 0.0, 1.0)
+	var s: float = 1.0 + 0.2 * sin(pop * PI) - (1.0 - pop) * 0.6
+	var fade: float = clampf(_line_left / 0.3, 0.0, 1.0)
+	var rect := Rect2(Vector2(-text_w * 0.5 - 16.0, -22.0), Vector2(text_w + 32.0, 44.0))
+	canvas.draw_set_transform(at + Vector2(0, 22.0 * (1.0 - s)), 0.0, Vector2(s, s))
+	canvas.draw_style_box(_bubble_box, rect)
+	var tail := PackedVector2Array([Vector2(-10, 20), Vector2(10, 20), Vector2(0, 38)])
+	canvas.draw_colored_polygon(tail, Palette.INK)
+	canvas.draw_colored_polygon(
+		PackedVector2Array([Vector2(-6, 18), Vector2(6, 18), Vector2(0, 30)]), Palette.UI_PANEL
+	)
+	canvas.draw_string(
+		font,
+		Vector2(-text_w * 0.5, 7.0),
+		_line,
+		HORIZONTAL_ALIGNMENT_LEFT,
+		-1,
+		size_px,
+		Color(Palette.INK, fade)
+	)
+	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
