@@ -94,6 +94,8 @@ const ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen", &"bedroom"]
 @export var toy_loudness: float = 0.0
 
 @export_group("Next day")
+## Next-day headline by kind (detected, clean, stayed), shown while it applies.
+@export var next_day_text: Dictionary[StringName, String] = {}
 @export var detected_tier_bonus: int = 0
 @export var detected_watch_seconds: int = 0
 @export var detected_jar_lock_seconds: int = 0
@@ -171,18 +173,25 @@ func validate() -> Array[String]:
 	for need: StringName in need_start:
 		if need_start[need] < 0.0 or need_start[need] > 1.0:
 			problems.append("need_start %s must be 0..1" % need)
-	if not (0.0 < need_low_below and need_low_below < need_good_from and need_good_from < need_full_from):
+	if not (
+		0.0 < need_low_below and need_low_below < need_good_from and need_good_from < need_full_from
+	):
 		problems.append("need thresholds must rise: low < good < full")
 	for action: StringName in need_restore:
 		if need_restore[action] <= 0.0 or need_restore[action] > 1.0:
 			problems.append("need_restore %s must be above 0 and at most 1" % action)
-	for action: StringName in [&"bottle", &"cookie", &"nap", &"blanket", &"dog_pet", &"parent_soothe"]:
+	for action: StringName in [
+		&"bottle", &"cookie", &"nap", &"blanket", &"dog_pet", &"parent_soothe"
+	]:
 		if not need_restore.has(action):
 			problems.append("need_restore lacks %s" % action)
 	if nap_seconds < 1 or action_cooldown_seconds < 0:
 		problems.append("nap and cooldown seconds must be set")
 	if cries_per_day_max < 0 or cry_cooldown_seconds < 1:
 		problems.append("cry limits must be set")
+	for kind: StringName in [&"detected", &"clean", &"stayed"]:
+		if not next_day_text.has(kind):
+			problems.append("next_day_text lacks %s" % kind)
 	_check_routine(problems)
 	for cause: StringName in cause_deltas:
 		if not cause_reasons.has(cause):
@@ -204,7 +213,15 @@ func _check_tiers(problems: Array[String]) -> void:
 			problems.append("tier_floors must rise and stay below suspicion_max")
 		last = floor_value
 	for entry in supervision:
-		for key: String in ["label", "summary", "sunset_room", "check_interval_sec", "monitor", "parent_speed", "view_mult"]:
+		for key: String in [
+			"label",
+			"summary",
+			"sunset_room",
+			"check_interval_sec",
+			"monitor",
+			"parent_speed",
+			"view_mult"
+		]:
 			if not entry.has(key):
 				problems.append("a supervision entry lacks %s" % key)
 

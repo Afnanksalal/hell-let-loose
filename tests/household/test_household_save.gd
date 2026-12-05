@@ -125,7 +125,9 @@ func test_an_upgraded_household_starts_fresh_for_a_different_party() -> void:
 	var problem := fx.engine.restore(loaded.payload["household"], loaded.payload["items"])
 	assert_str(problem).is_not_empty()
 	# Refused: the live household is exactly as it was.
-	assert_dict(HllSaveCodec.plain_data(fx.engine.to_dict())).is_equal(HllSaveCodec.plain_data(before))
+	assert_dict(HllSaveCodec.plain_data(fx.engine.to_dict())).is_equal(
+		HllSaveCodec.plain_data(before)
+	)
 
 
 func test_an_upgraded_household_with_no_items_is_not_adopted_either() -> void:
@@ -170,7 +172,8 @@ func test_the_codec_refuses_household_data_that_breaks_the_schema() -> void:
 		func(h: Dictionary) -> void: h["needs"]["ana"]["levels"]["hunger"] = 3.0,
 		func(h: Dictionary) -> void: h["needs"]["ana"]["levels"].erase("rest"),
 		func(h: Dictionary) -> void: h["escape"]["stages"]["ana"] = 99,
-		func(h: Dictionary) -> void: h["powers"]["actors"]["ana"]["active"] = [{"id": "x", "nights": 0}],
+		func(h: Dictionary) -> void:
+			h["powers"]["actors"]["ana"]["active"] = [{"id": "x", "nights": 0}],
 		func(h: Dictionary) -> void: h["extra_field"] = 1,
 		func(h: Dictionary) -> void: h.erase("parent"),
 		func(h: Dictionary) -> void: h["next_day"]["headline"] = "x".repeat(500),

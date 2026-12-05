@@ -6,15 +6,45 @@ extends GdUnitTestSuite
 
 const ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen", &"bedroom"]
 const VERBS: Array[String] = [
-	"take", "drop", "eat", "feed_dog", "feed", "hug", "pet_dog", "nap", "break_vase", "climb",
-	"assist", "hide", "unhide", "distract", "return_home",
+	"take",
+	"drop",
+	"eat",
+	"feed_dog",
+	"feed",
+	"hug",
+	"pet_dog",
+	"nap",
+	"break_vase",
+	"climb",
+	"assist",
+	"hide",
+	"unhide",
+	"distract",
+	"return_home",
 ]
 const ITEMS: Array[String] = [
-	"flashlight", "cookie_1", "cookie_2", "cookie_3", "bottle", "vase", "toy_1", "toy_2",
-	"blanket_a", "blanket_b", "blanket_c", "nothing_here",
+	"flashlight",
+	"cookie_1",
+	"cookie_2",
+	"cookie_3",
+	"bottle",
+	"vase",
+	"toy_1",
+	"toy_2",
+	"blanket_a",
+	"blanket_b",
+	"blanket_c",
+	"nothing_here",
 ]
 const SPOTS: Array[String] = [
-	"nursery_floor", "nursery_shelf", "crib_a", "crib_b", "crib_c", "cookie_jar", "baby_stash", "nowhere",
+	"nursery_floor",
+	"nursery_shelf",
+	"crib_a",
+	"crib_b",
+	"crib_c",
+	"cookie_jar",
+	"baby_stash",
+	"nowhere",
 ]
 const BABIES: Array[StringName] = [&"a", &"b", &"c"]
 const STEPS: int = 220
@@ -44,20 +74,38 @@ func _payload(rng: HllTestRng, counter: int) -> Variant:
 
 ## A request that makes sense for the baby right now, so sessions do more than get refused.
 ## Returns {room, payload}.
-func _plausible(fx: HouseholdFixture, rng: HllTestRng, actor: StringName, counter: int) -> Dictionary:
+func _plausible(
+	fx: HouseholdFixture, rng: HllTestRng, actor: StringName, counter: int
+) -> Dictionary:
 	var held := fx.engine.ledger.held_by(actor)
 	var verb: String = String(rng.pick(VERBS))
 	var room: StringName = &"nursery"
 	var payload: Dictionary = {"id": "p%d" % counter, "verb": verb}
 	match verb:
 		"take":
-			var item: String = String(rng.pick(["cookie_1", "cookie_2", "cookie_3", "flashlight", "toy_1", "toy_2", "blanket_" + String(actor)]))
+			var item: String = String(
+				rng.pick(
+					[
+						"cookie_1",
+						"cookie_2",
+						"cookie_3",
+						"flashlight",
+						"toy_1",
+						"toy_2",
+						"blanket_" + String(actor)
+					]
+				)
+			)
 			payload["item"] = item
 			room = &"kitchen" if item.begins_with("cookie") else &"nursery"
 		"eat", "feed_dog", "distract":
 			if not held.is_empty():
 				payload["item"] = String(rng.pick(held))
-			room = rng.pick(ROOMS) if verb == "distract" else (&"hall" if verb == "feed_dog" else &"kitchen")
+			room = (
+				rng.pick(ROOMS)
+				if verb == "distract"
+				else (&"hall" if verb == "feed_dog" else &"kitchen")
+			)
 		"drop":
 			if not held.is_empty():
 				payload["item"] = String(rng.pick(held))
@@ -143,9 +191,13 @@ func test_random_sessions_keep_the_household_consistent() -> void:
 		var played := _play(seed_value)
 		var problems: Array[String] = played["problems"]
 		accepted += int(played["accepted"])
-		assert_array(problems).override_failure_message(
-			"seed %d: %s" % [seed_value, "; ".join(problems.slice(0, 3))]
-		).is_empty()
+		(
+			assert_array(problems)
+			. override_failure_message(
+				"seed %d: %s" % [seed_value, "; ".join(problems.slice(0, 3))]
+			)
+			. is_empty()
+		)
 	# The sessions must really have done things, not only been refused.
 	assert_int(accepted).is_greater(sessions * 3)
 
@@ -154,9 +206,11 @@ func test_the_same_seed_replays_to_the_same_household() -> void:
 	var first := HllFuzz.env_seed(2000)
 	for offset in range(HllFuzz.env_iterations(15)):
 		var seed_value := first + offset
-		assert_int(_play(seed_value)["digest"]).override_failure_message(
-			"seed %d did not replay" % seed_value
-		).is_equal(_play(seed_value)["digest"])
+		(
+			assert_int(_play(seed_value)["digest"])
+			. override_failure_message("seed %d did not replay" % seed_value)
+			. is_equal(_play(seed_value)["digest"])
+		)
 
 
 func test_save_and_restore_mid_session_continues_identically() -> void:
@@ -170,20 +224,30 @@ func test_save_and_restore_mid_session_continues_identically() -> void:
 		var through_json: Variant = JSON.parse_string(JSON.stringify(saved))
 		var items_json: Variant = JSON.parse_string(JSON.stringify(items))
 		var twin := HouseholdFixture.new(seed_value + 1, BABIES)
-		var problem := twin.engine.restore(HllSaveCodec.revive(through_json), HllSaveCodec.revive(items_json))
-		assert_str(problem).override_failure_message("seed %d: %s" % [seed_value, problem]).is_empty()
+		var problem := twin.engine.restore(
+			HllSaveCodec.revive(through_json), HllSaveCodec.revive(items_json)
+		)
+		(
+			assert_str(problem)
+			. override_failure_message("seed %d: %s" % [seed_value, problem])
+			. is_empty()
+		)
 		twin.clock.now_msec = fx.clock.now_msec
 		twin.engine.rebase_clock(fx.clock.now_msec)
-		assert_str(_snapshot(twin)).override_failure_message("seed %d differs after load" % seed_value).is_equal(
-			_snapshot(fx)
+		(
+			assert_str(_snapshot(twin))
+			. override_failure_message("seed %d differs after load" % seed_value)
+			. is_equal(_snapshot(fx))
 		)
 		for step in range(30):
 			fx.clock.advance(1000)
 			twin.clock.advance(1000)
 			var one := fx.engine.advance(fx.clock.now_msec)
 			var two := twin.engine.advance(twin.clock.now_msec)
-			assert_int(two.events.size()).override_failure_message("seed %d step %d" % [seed_value, step]).is_equal(
-				one.events.size()
+			(
+				assert_int(two.events.size())
+				. override_failure_message("seed %d step %d" % [seed_value, step])
+				. is_equal(one.events.size())
 			)
 		assert_str(_snapshot(twin)).is_equal(_snapshot(fx))
 
@@ -212,7 +276,9 @@ func test_one_care_action_per_need_prevents_every_cry_for_every_seed() -> void:
 		var fed := fx.engine.handle(&"a", fx.clock.now_msec, &"kitchen", 10.0, fx.req("feed"))
 		var napped := fx.engine.handle(&"a", fx.clock.now_msec, &"nursery", 10.0, fx.req("nap"))
 		fx.wait(fx.tuning.nap_seconds)
-		var took := fx.engine.handle(&"a", fx.clock.now_msec, &"nursery", 10.0, fx.req("take", "blanket_a"))
+		var took := fx.engine.handle(
+			&"a", fx.clock.now_msec, &"nursery", 10.0, fx.req("take", "blanket_a")
+		)
 		var hugged := fx.engine.handle(&"a", fx.clock.now_msec, &"nursery", 10.0, fx.req("hug"))
 		assert_bool(fed.ok() and napped.ok() and took.ok() and hugged.ok()).is_true()
 		var cries := 0
@@ -227,8 +293,10 @@ func test_every_change_in_suspicion_has_a_reason_and_a_known_cause() -> void:
 		var seed_value := first + offset
 		var fx: HouseholdFixture = _play(seed_value)["fx"]
 		for entry in fx.engine.suspicion.log:
-			assert_bool(HllSuspicion.CAUSES.has(entry["cause"])).override_failure_message(
-				"seed %d: %s" % [seed_value, entry["cause"]]
-			).is_true()
+			(
+				assert_bool(HllSuspicion.CAUSES.has(entry["cause"]))
+				. override_failure_message("seed %d: %s" % [seed_value, entry["cause"]])
+				. is_true()
+			)
 			assert_str(entry["reason"]).is_not_empty()
 			assert_bool(is_finite(float(entry["delta"]))).is_true()

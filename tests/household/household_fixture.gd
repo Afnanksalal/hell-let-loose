@@ -12,9 +12,7 @@ var _n: int = 0
 
 
 func _init(
-	seed_value: int = 1,
-	babies: Array[StringName] = [ANA, BO],
-	p_tuning: HllHouseholdTuning = null
+	seed_value: int = 1, babies: Array[StringName] = [ANA, BO], p_tuning: HllHouseholdTuning = null
 ) -> void:
 	tuning = p_tuning if p_tuning != null else HllHouseholdTuning.load_default()
 	engine = HllHouseholdEngine.new()

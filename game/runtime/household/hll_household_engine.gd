@@ -56,6 +56,12 @@ const VERB_PHASES: Dictionary = {
 	&"return_home": [Phase.Id.DAWN],
 }
 const NIGHT_OUTCOMES: Array[StringName] = [&"won", &"lost", &"abandoned"]
+const MALFORMED_LEDGER_CODES: Array[HllItemLedger.Code] = [
+	HllItemLedger.Code.UNKNOWN_ACTOR,
+	HllItemLedger.Code.UNKNOWN_ITEM,
+	HllItemLedger.Code.UNKNOWN_SPOT,
+	HllItemLedger.Code.INVALID,
+]
 const NEXT_NONE: StringName = &"none"
 const NEXT_CLEAN: StringName = &"clean"
 const NEXT_DETECTED: StringName = &"detected"
@@ -93,7 +99,6 @@ var _needs: Dictionary[StringName, HllBabyNeeds] = {}
 var _phase_start_msec: int = 0
 var _recent: Dictionary[StringName, Array] = {}
 var _id_pattern: RegEx
-
 
 # --- setup ------------------------------------------------------------------------
 
@@ -168,12 +173,18 @@ func rebase_clock(now_msec: int) -> void:
 func enter_phase(target: Phase.Id, new_day: int, now_msec: int) -> HllHouseholdResult:
 	var allowed: Array = HllPhaseMachine.EDGES.get(phase, [])
 	if not allowed.has(target):
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.WRONG_PHASE, "That is not the next phase.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.WRONG_PHASE, "That is not the next phase."
+		)
 	var expected_day: int = day + 1 if target == Phase.Id.DAY else day
 	if new_day != expected_day:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, "That is not the right day.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.INVALID, "That is not the right day."
+		)
 	if now_msec < _phase_start_msec + second * 1000:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards."
+		)
 	var result := HllHouseholdResult.new()
 	var from := phase
 	if from == Phase.Id.DAWN:
@@ -203,12 +214,18 @@ func enter_phase(target: Phase.Id, new_day: int, now_msec: int) -> HllHouseholdR
 func advance(now_msec: int) -> HllHouseholdResult:
 	var result := HllHouseholdResult.new()
 	if now_msec < _phase_start_msec:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards."
+		)
 	var target: int = (now_msec - _phase_start_msec) / 1000
 	if target < second:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.BAD_CLOCK, "The clock went backwards."
+		)
 	if target - second > tuning.max_advance_seconds:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, "That is too much time at once.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.INVALID, "That is too much time at once."
+		)
 	while second < target:
 		second += 1
 		_tick(second, result)
@@ -226,7 +243,9 @@ func handle(
 ) -> HllHouseholdResult:
 	var request := _parse(payload)
 	if request.is_empty():
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, "That request makes no sense.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.INVALID, "That request makes no sense."
+		)
 	if not _needs.has(actor):
 		return HllHouseholdResult.refuse(HllHouseholdResult.Code.UNKNOWN_ACTOR, "Who is that?")
 	var request_id: StringName = request["id"]
@@ -234,7 +253,9 @@ func handle(
 	if stored != null:
 		return stored.copy_as_duplicate()
 	if not HllHouseholdTuning.ROOMS.has(room) or not is_finite(distance) or distance < 0.0:
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, "That place makes no sense.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.INVALID, "That place makes no sense."
+		)
 	var timed := advance(now_msec)
 	if not timed.ok():
 		return timed
@@ -248,7 +269,9 @@ func handle(
 ## with the reason shown. Only the host calls this, never a client.
 func report_seen(actor: StringName) -> HllHouseholdResult:
 	if not _needs.has(actor) or (phase != Phase.Id.DAY and phase != Phase.Id.SUNSET):
-		return HllHouseholdResult.refuse(HllHouseholdResult.Code.NOT_ALLOWED, "Nobody was watching.")
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.NOT_ALLOWED, "Nobody was watching."
+		)
 	var result := HllHouseholdResult.new()
 	_raise(&"seen_mischief", 1.0, result)
 	return result
@@ -322,7 +345,10 @@ func explain() -> Array[String]:
 			causes.append(entry)
 	for entry in causes.slice(maxi(causes.size() - 5, 0)):
 		lines.append(String(entry["reason"]))
-	if not suspicion.log.is_empty() and suspicion.log[suspicion.log.size() - 1]["cause"] == &"calm_decay":
+	if (
+		not suspicion.log.is_empty()
+		and suspicion.log[suspicion.log.size() - 1]["cause"] == &"calm_decay"
+	):
 		lines.append("Quiet time is slowly easing the worry.")
 	return lines
 
@@ -339,7 +365,9 @@ func needs_report(baby: StringName) -> Array[Dictionary]:
 ## A participant ready for the battle engine: the baby's powers and the preparation from
 ## its needs applied. The input is not changed. Uses only the battle engine's public
 ## participant and the move table the caller already passes to it.
-func battle_participant(seat: HllBattleParticipant, known_moves: Dictionary) -> HllBattleParticipant:
+func battle_participant(
+	seat: HllBattleParticipant, known_moves: Dictionary
+) -> HllBattleParticipant:
 	var extra := 0
 	if _needs.has(seat.id):
 		extra = _needs[seat.id].hp_delta()
@@ -403,7 +431,9 @@ func _cry(baby: StringName, needs: HllBabyNeeds, result: HllHouseholdResult) -> 
 	if heard and phase == Phase.Id.DAY:
 		var amount: float = tuning.need_restore.get(&"parent_soothe", 0.0)
 		var soothed: StringName = needs.lowest_need()
-		needs.levels[soothed] = HllHouseholdTuning.quantize(minf(needs.levels[soothed] + amount, 1.0))
+		needs.levels[soothed] = HllHouseholdTuning.quantize(
+			minf(needs.levels[soothed] + amount, 1.0)
+		)
 		result.events.append({"type": &"soothed", "actor": baby, "need": soothed})
 
 
@@ -504,7 +534,9 @@ func _start_dawn(from: Phase.Id, result: HllHouseholdResult) -> void:
 		_append_power_events(powers.reset_on(&"caught_sunset"), result)
 	else:
 		_append_power_events(powers.night_passed(), result)
-	var wake: int = maxi(tuning.wake_seconds - tuning.alarm_wake_penalty_seconds * escape.alarmed.size(), 5)
+	var wake: int = maxi(
+		tuning.wake_seconds - tuning.alarm_wake_penalty_seconds * escape.alarmed.size(), 5
+	)
 	escape.begin_dawn(wake)
 	if escape.dawn_resolved():
 		_finish_dawn(result)
@@ -539,7 +571,7 @@ func _finish_dawn(result: HllHouseholdResult) -> void:
 	else:
 		next_day = _next_day_none()
 		next_day["kind"] = NEXT_STAYED
-		next_day["headline"] = "Nobody left the crib, so the day starts as usual."
+		next_day["headline"] = tuning.next_day_text.get(NEXT_STAYED, "")
 	result.events.append({"type": &"next_day", "next": next_day.duplicate()})
 
 
@@ -561,7 +593,7 @@ func _next_day_detected() -> Dictionary:
 	out["watch_seconds"] = tuning.detected_watch_seconds
 	out["jar_lock_seconds"] = tuning.detected_jar_lock_seconds
 	out["rest_start"] = tuning.detected_rest_start
-	out["headline"] = "Caught coming back to the crib: closer watch this morning, the cookie jar is on the high shelf and sleep was short."
+	out["headline"] = tuning.next_day_text.get(NEXT_DETECTED, "")
 	return out
 
 
@@ -569,7 +601,7 @@ func _next_day_clean() -> Dictionary:
 	var out := _next_day_none()
 	out["kind"] = NEXT_CLEAN
 	out["rest_start"] = tuning.clean_rest_start
-	out["headline"] = "Slipped back into the crib unseen: a calm house and a good sleep."
+	out["headline"] = tuning.next_day_text.get(NEXT_CLEAN, "")
 	return out
 
 
@@ -620,7 +652,9 @@ func _parse(payload: Variant) -> Dictionary:
 	var verb: Variant = data.get("verb")
 	if not verb is String or not VERBS.has(StringName(verb as String)):
 		return {}
-	var out: Dictionary = {"id": StringName(request_id as String), "verb": StringName(verb as String)}
+	var out: Dictionary = {
+		"id": StringName(request_id as String), "verb": StringName(verb as String)
+	}
 	for field in ["item", "spot", "target"]:
 		var raw: Variant = data.get(field, "")
 		if not raw is String or ((raw as String) != "" and not _valid_id(raw as String)):
@@ -670,7 +704,9 @@ func _dispatch(
 			return _distract(actor, room, request)
 		&"return_home":
 			return _return_home(actor, room, distance)
-	return HllHouseholdResult.refuse(HllHouseholdResult.Code.INVALID, "That request makes no sense.")
+	return HllHouseholdResult.refuse(
+		HllHouseholdResult.Code.INVALID, "That request makes no sense."
+	)
 
 
 func _take(
@@ -682,8 +718,14 @@ func _take(
 	var where := ledger.spot_of(item)
 	if where != &"" and HllHouseItems.SPOT_ROOMS.get(where, &"") != room and not _is_crib(where):
 		return _refused(HllHouseholdResult.Code.TOO_FAR, "That is in another room.")
-	if ledger.kind_of(item) == HllHouseItems.COOKIE and phase == Phase.Id.DAY and second < jar_locked_until:
-		return _refused(HllHouseholdResult.Code.LOCKED, "The cookie jar is on the high shelf today.")
+	if (
+		ledger.kind_of(item) == HllHouseItems.COOKIE
+		and phase == Phase.Id.DAY
+		and second < jar_locked_until
+	):
+		return _refused(
+			HllHouseholdResult.Code.LOCKED, "The cookie jar is on the high shelf today."
+		)
 	var answer := ledger.pick_up(actor, item, distance, request["id"])
 	return _from_ledger(answer, "You pick it up.")
 
@@ -779,7 +821,9 @@ func _pet_dog(
 ) -> HllHouseholdResult:
 	var needs: HllBabyNeeds = _needs[actor]
 	if not dog_friend:
-		return _refused(HllHouseholdResult.Code.NOT_ALLOWED, "The dog does not know you well enough.")
+		return _refused(
+			HllHouseholdResult.Code.NOT_ALLOWED, "The dog does not know you well enough."
+		)
 	if room != &"hall" or distance > tuning.dog_reach:
 		return _refused(HllHouseholdResult.Code.TOO_FAR, "The dog is not here.")
 	if not needs.wants(HllHouseholdTuning.NEED_COMFORT):
@@ -852,7 +896,9 @@ func _assist(
 	return result
 
 
-func _hide(actor: StringName, room: StringName, distance: float, going_in: bool) -> HllHouseholdResult:
+func _hide(
+	actor: StringName, room: StringName, distance: float, going_in: bool
+) -> HllHouseholdResult:
 	if room != &"nursery" or distance > tuning.chest_reach:
 		return _refused(HllHouseholdResult.Code.TOO_FAR, "The toy chest is not close enough.")
 	var problem := escape.hide(actor) if going_in else escape.unhide(actor)
@@ -933,9 +979,9 @@ func _from_ledger(answer: HllItemLedger.Result, success: String) -> HllHousehold
 		result.reason = success
 		return result
 	var code := HllHouseholdResult.Code.NOT_ALLOWED
+	if MALFORMED_LEDGER_CODES.has(answer.code):
+		code = HllHouseholdResult.Code.INVALID
 	match answer.code:
-		HllItemLedger.Code.UNKNOWN_ACTOR, HllItemLedger.Code.UNKNOWN_ITEM, HllItemLedger.Code.UNKNOWN_SPOT, HllItemLedger.Code.INVALID:
-			code = HllHouseholdResult.Code.INVALID
 		HllItemLedger.Code.TOO_FAR:
 			code = HllHouseholdResult.Code.TOO_FAR
 		HllItemLedger.Code.NOT_AVAILABLE:
@@ -1032,9 +1078,26 @@ static func save_schema() -> Dictionary:
 		"strict": true,
 		"required":
 		[
-			"version", "seed", "day", "phase", "second", "babies", "dog_friend", "cookies_eaten",
-			"night_played", "night_outcome", "dawn_finished", "watch_until", "watch_bonus", "jar_locked_until",
-			"next_day", "needs", "suspicion", "parent", "powers", "escape",
+			"version",
+			"seed",
+			"day",
+			"phase",
+			"second",
+			"babies",
+			"dog_friend",
+			"cookies_eaten",
+			"night_played",
+			"night_outcome",
+			"dawn_finished",
+			"watch_until",
+			"watch_bonus",
+			"jar_locked_until",
+			"next_day",
+			"needs",
+			"suspicion",
+			"parent",
+			"powers",
+			"escape",
 		],
 		"fields":
 		{
@@ -1057,7 +1120,14 @@ static func save_schema() -> Dictionary:
 				"type": "dict",
 				"strict": true,
 				"required":
-				["kind", "tier_bonus", "watch_seconds", "jar_lock_seconds", "rest_start", "headline"],
+				[
+					"kind",
+					"tier_bonus",
+					"watch_seconds",
+					"jar_lock_seconds",
+					"rest_start",
+					"headline"
+				],
 				"fields":
 				{
 					"kind": {"type": "string", "max": 16},
@@ -1068,7 +1138,8 @@ static func save_schema() -> Dictionary:
 					"headline": {"type": "string", "max": 240},
 				},
 			},
-			"needs": {"type": "dict", "max": MAX_BABIES, "key_max": 64, "values": HllBabyNeeds.schema()},
+			"needs":
+			{"type": "dict", "max": MAX_BABIES, "key_max": 64, "values": HllBabyNeeds.schema()},
 			"suspicion": HllSuspicion.schema(),
 			"parent": HllParentRoutine.schema(),
 			"powers": HllPowerBook.schema(),

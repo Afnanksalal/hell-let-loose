@@ -4,7 +4,9 @@ extends GdUnitTestSuite
 
 const ANA: StringName = HouseholdFixture.ANA
 const BO: StringName = HouseholdFixture.BO
-const BASE_MOVES: Array[StringName] = [&"tantrum_wail", &"binky_blast", &"nap_shield", &"cuddle_heal"]
+const BASE_MOVES: Array[StringName] = [
+	&"tantrum_wail", &"binky_blast", &"nap_shield", &"cuddle_heal"
+]
 
 
 func _eat_cookie(fx: HouseholdFixture, actor: StringName) -> HllHouseholdResult:
@@ -120,7 +122,10 @@ func test_only_the_slots_go_into_the_night_and_the_baby_chooses_which() -> void:
 	assert_int(fx.engine.powers.active(ANA).size()).is_equal(3)
 	# Default: the first two earned.
 	assert_array(fx.engine.powers.loadout(ANA)).is_equal([&"sugar_rush", &"dog_pal"])
-	assert_str(fx.engine.set_loadout(ANA, [&"cozy_snuggle", &"dog_pal"] as Array[StringName])).is_empty()
+	(
+		assert_str(fx.engine.set_loadout(ANA, [&"cozy_snuggle", &"dog_pal"] as Array[StringName]))
+		. is_empty()
+	)
 	assert_array(fx.engine.powers.loadout(ANA)).is_equal([&"cozy_snuggle", &"dog_pal"])
 	var bonus := fx.engine.powers.bonus(ANA)
 	assert_int(bonus.hp_delta).is_equal(14)
@@ -132,8 +137,12 @@ func test_a_bad_loadout_is_refused_and_changes_nothing() -> void:
 	_three_powers(fx)
 	var all_three: Array[StringName] = [&"sugar_rush", &"dog_pal", &"cozy_snuggle"]
 	assert_str(fx.engine.set_loadout(ANA, all_three)).contains("only 2")
-	assert_str(fx.engine.set_loadout(ANA, [&"dog_pal", &"dog_pal"] as Array[StringName])).contains("twice")
-	assert_str(fx.engine.set_loadout(ANA, [&"nonexistent"] as Array[StringName])).contains("not active")
+	assert_str(fx.engine.set_loadout(ANA, [&"dog_pal", &"dog_pal"] as Array[StringName])).contains(
+		"twice"
+	)
+	assert_str(fx.engine.set_loadout(ANA, [&"nonexistent"] as Array[StringName])).contains(
+		"not active"
+	)
 	assert_str(fx.engine.set_loadout(&"stranger", [] as Array[StringName])).is_not_empty()
 	assert_array(fx.engine.powers.loadout(ANA)).is_equal([&"sugar_rush", &"dog_pal"])
 
@@ -222,19 +231,23 @@ func test_restore_drops_powers_the_tuning_no_longer_has_and_clamps_nights() -> v
 	var tuning := HllHouseholdTuning.load_default()
 	var book := HllPowerBook.new(tuning)
 	book.add_actor(ANA)
-	var problem := book.restore(
-		{
-			"actors":
+	var problem := (
+		book
+		. restore(
 			{
-				"ana":
+				"actors":
 				{
-					"active": [{"id": "retired_power", "nights": 3}, {"id": "sugar_rush", "nights": 9}],
-					"chosen": ["retired_power", "sugar_rush"],
-					"locked": [],
-				}
-			},
-			"discovered": ["retired_power", "sugar_rush"],
-		}
+					"ana":
+					{
+						"active":
+						[{"id": "retired_power", "nights": 3}, {"id": "sugar_rush", "nights": 9}],
+						"chosen": ["retired_power", "sugar_rush"],
+						"locked": [],
+					}
+				},
+				"discovered": ["retired_power", "sugar_rush"],
+			}
+		)
 	)
 	assert_str(problem).is_empty()
 	assert_int(book.nights_left(ANA, &"sugar_rush")).is_equal(1)
@@ -252,7 +265,9 @@ func _seat(id: StringName, moves: Array[StringName]) -> HllBattleParticipant:
 func test_the_sugar_rush_move_is_legal_in_the_battle_only_with_the_power() -> void:
 	var fx := HouseholdFixture.new()
 	var base := _seat(ANA, BASE_MOVES)
-	var plain := HllBattleEngine.create_default(7, [base] as Array[HllBattleParticipant], &"sock_monster")
+	var plain := HllBattleEngine.create_default(
+		7, [base] as Array[HllBattleParticipant], &"sock_monster"
+	)
 	assert_array(plain.legal_moves(ANA)).not_contains([&"teething_chomp"])
 	var rejected := plain.submit(ANA, 1, &"teething_chomp", &"sock_monster", 0.9, 0.5, false, 12000)
 	assert_bool(rejected.accepted).is_false()
@@ -266,7 +281,9 @@ func test_the_sugar_rush_move_is_legal_in_the_battle_only_with_the_power() -> vo
 		7, [boosted_seat] as Array[HllBattleParticipant], &"sock_monster"
 	)
 	assert_array(boosted.legal_moves(ANA)).contains([&"teething_chomp"])
-	var accepted := boosted.submit(ANA, 1, &"teething_chomp", &"sock_monster", 0.9, 0.5, false, 12000)
+	var accepted := boosted.submit(
+		ANA, 1, &"teething_chomp", &"sock_monster", 0.9, 0.5, false, 12000
+	)
 	assert_bool(accepted.accepted).is_true()
 
 
@@ -304,7 +321,9 @@ func test_the_dog_pal_hp_keeps_the_baby_fighting_longer_across_seeded_battles() 
 	var boosted_dealt := 0
 	for seed_value in range(40):
 		var plain := _fight(seed_value, _seat(ANA, BASE_MOVES))
-		var boosted_seat := fx.engine.battle_participant(_seat(ANA, BASE_MOVES), HllBattleData.all_moves())
+		var boosted_seat := fx.engine.battle_participant(
+			_seat(ANA, BASE_MOVES), HllBattleData.all_moves()
+		)
 		var boosted := _fight(seed_value, boosted_seat)
 		plain_rounds += plain["rounds"]
 		boosted_rounds += boosted["rounds"]
@@ -323,7 +342,9 @@ func test_the_sugar_rush_move_deals_more_damage_despite_the_hp_cost() -> void:
 	var boosted_dealt := 0
 	for seed_value in range(40):
 		plain_dealt += _fight(seed_value, _seat(ANA, BASE_MOVES))["dealt"]
-		var boosted_seat := fx.engine.battle_participant(_seat(ANA, BASE_MOVES), HllBattleData.all_moves())
+		var boosted_seat := fx.engine.battle_participant(
+			_seat(ANA, BASE_MOVES), HllBattleData.all_moves()
+		)
 		assert_int(boosted_seat.max_hp).is_equal(60 - 6 + fx.tuning.fed_hp_bonus)
 		boosted_dealt += _fight(seed_value, boosted_seat)["dealt"]
 	assert_int(boosted_dealt).is_greater(plain_dealt)

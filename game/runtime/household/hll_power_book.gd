@@ -87,14 +87,17 @@ func active(actor: StringName) -> Array[Dictionary]:
 	var held: Held = _actors[actor]
 	for id in held.ids:
 		var def := _tuning.power(id)
-		out.append(
-			{
-				"id": id,
-				"nights": held.nights[id],
-				"name": def.display_name,
-				"effect": def.effect_text,
-				"cost": def.cost_text,
-			}
+		(
+			out
+			. append(
+				{
+					"id": id,
+					"nights": held.nights[id],
+					"name": def.display_name,
+					"effect": def.effect_text,
+					"cost": def.cost_text,
+				}
+			)
 		)
 	return out
 

@@ -71,41 +71,12 @@ static func vision_polygon(
 ## Applies one interaction to the state. Returns
 ## {ok, line, mischief, alarm, rush}. `mischief` makes the parent care if
 ## they see it, `alarm` sends the parent to investigate, `rush` is a sugar rush.
+## Items move through an HllItemLedger (HllHouseItems.interact); breaking the vase also
+## raises suspicion here.
 static func apply_interaction(kind: StringName, state: CampaignState) -> Dictionary:
-	var result: Dictionary = {
-		"ok": false, "line": "", "mischief": false, "alarm": false, "rush": false
-	}
-	match kind:
-		&"flashlight":
-			if state.has_flag(&"has_flashlight"):
-				result["line"] = "You already have the flashlight."
-			else:
-				state.set_q(&"has_flashlight", true)
-				result.merge(
-					{"ok": true, "mischief": true, "line": "FLASHLIGHT! Spooky time."}, true
-				)
-		&"vase":
-			if state.has_flag(&"vase_broken"):
-				result["line"] = "It is already in a hundred pieces."
-			else:
-				state.set_q(&"vase_broken", true)
-				add_suspicion(state, VASE_SUSPICION)
-				result.merge({"ok": true, "mischief": true, "alarm": true, "line": "CRASH!"}, true)
-		&"dog":
-			if state.has_flag(&"dog_friend"):
-				result["line"] = "The dog licks your whole face."
-			elif state.has_flag(Q_COOKIE_POCKET):
-				state.set_q(&"dog_friend", true)
-				state.set_q(Q_COOKIE_POCKET, false)
-				result.merge({"ok": true, "line": "Best friends forever."}, true)
-			else:
-				result["line"] = "The dog stares at your empty hands."
-		&"cookie_jar":
-			state.set_q(&"cookies_eaten", int(state.get_q(&"cookies_eaten", 0)) + 1)
-			state.set_q(Q_COOKIE_POCKET, true)
-			result.merge(
-				{"ok": true, "mischief": true, "rush": true, "line": "NOM! Sugar rush!"}, true
-			)
+	var result: Dictionary = HllHouseItems.interact(kind, state)
+	if kind == &"vase" and result["ok"]:
+		add_suspicion(state, VASE_SUSPICION)
 	return result
 
 

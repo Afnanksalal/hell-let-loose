@@ -33,7 +33,9 @@ func reset_for_day(overrides: Dictionary) -> void:
 	levels.clear()
 	for need in HllHouseholdTuning.NEEDS:
 		var start: float = _tuning.need_start.get(need, 1.0)
-		levels[need] = HllHouseholdTuning.quantize(clampf(float(overrides.get(need, start)), 0.0, 1.0))
+		levels[need] = HllHouseholdTuning.quantize(
+			clampf(float(overrides.get(need, start)), 0.0, 1.0)
+		)
 	last_action.clear()
 	cries_today = 0
 	last_cry_second = -1000000
@@ -82,7 +84,9 @@ func cooldown_left(action: StringName, second: int) -> int:
 func restore(need: StringName, action: StringName, second: int) -> Dictionary:
 	var before := level(need)
 	var from_state := state_of(need)
-	levels[need] = HllHouseholdTuning.quantize(minf(before + _tuning.need_restore.get(action, 0.0), 1.0))
+	levels[need] = HllHouseholdTuning.quantize(
+		minf(before + _tuning.need_restore.get(action, 0.0), 1.0)
+	)
 	last_action[action] = second
 	return {
 		"need": need,
@@ -234,7 +238,9 @@ func restore_dict(data: Dictionary) -> String:
 		return problem
 	var loaded: Dictionary[StringName, float] = {}
 	for need in HllHouseholdTuning.NEEDS:
-		loaded[need] = HllHouseholdTuning.quantize(clampf(float(data["levels"][String(need)]), 0.0, 1.0))
+		loaded[need] = HllHouseholdTuning.quantize(
+			clampf(float(data["levels"][String(need)]), 0.0, 1.0)
+		)
 	levels = loaded
 	last_action.clear()
 	for action: String in data["last_action"]:

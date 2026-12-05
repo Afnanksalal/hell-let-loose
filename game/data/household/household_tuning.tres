@@ -225,6 +225,11 @@ assist_reach = 120.0
 chest_reach = 70.0
 dog_reach = 80.0
 toy_loudness = 0.75
+next_day_text = Dictionary[StringName, String]({
+&"clean": "Slipped back into the crib unseen: a calm house and a good sleep.",
+&"detected": "Caught coming back to the crib: a closer watch this morning, the cookie jar is on the high shelf and sleep was short.",
+&"stayed": "Nobody left the crib, so the day starts as usual."
+})
 detected_tier_bonus = 1
 detected_watch_seconds = 45
 detected_jar_lock_seconds = 40

@@ -76,11 +76,22 @@ func test_bad_hosts_arguments_are_refused() -> void:
 	var fx := HouseholdFixture.new()
 	var before := _snapshot(fx)
 	var payload := fx.req("take", "cookie_1")
-	assert_int(fx.engine.handle(&"stranger", 0, &"kitchen", 1.0, payload).code).is_equal(Code.UNKNOWN_ACTOR)
-	assert_int(fx.engine.handle(ANA, 0, &"attic", 1.0, fx.req("take", "cookie_1")).code).is_equal(Code.INVALID)
-	assert_int(fx.engine.handle(ANA, 0, &"kitchen", NAN, fx.req("take", "cookie_1")).code).is_equal(Code.INVALID)
-	assert_int(fx.engine.handle(ANA, 0, &"kitchen", -5.0, fx.req("take", "cookie_1")).code).is_equal(Code.INVALID)
-	assert_int(fx.engine.handle(ANA, 0, &"kitchen", INF, fx.req("take", "cookie_1")).code).is_equal(Code.INVALID)
+	assert_int(fx.engine.handle(&"stranger", 0, &"kitchen", 1.0, payload).code).is_equal(
+		Code.UNKNOWN_ACTOR
+	)
+	assert_int(fx.engine.handle(ANA, 0, &"attic", 1.0, fx.req("take", "cookie_1")).code).is_equal(
+		Code.INVALID
+	)
+	assert_int(fx.engine.handle(ANA, 0, &"kitchen", NAN, fx.req("take", "cookie_1")).code).is_equal(
+		Code.INVALID
+	)
+	(
+		assert_int(fx.engine.handle(ANA, 0, &"kitchen", -5.0, fx.req("take", "cookie_1")).code)
+		. is_equal(Code.INVALID)
+	)
+	assert_int(fx.engine.handle(ANA, 0, &"kitchen", INF, fx.req("take", "cookie_1")).code).is_equal(
+		Code.INVALID
+	)
 	assert_dict(_snapshot(fx)).is_equal(before)
 
 
@@ -88,7 +99,9 @@ func test_a_clock_that_runs_backwards_or_leaps_is_refused() -> void:
 	var fx := HouseholdFixture.new()
 	fx.wait(10)
 	var before := _snapshot(fx)
-	var back := fx.engine.handle(ANA, fx.clock.now_msec - 5000, &"kitchen", 1.0, fx.req("take", "cookie_1"))
+	var back := fx.engine.handle(
+		ANA, fx.clock.now_msec - 5000, &"kitchen", 1.0, fx.req("take", "cookie_1")
+	)
 	assert_int(back.code).is_equal(Code.BAD_CLOCK)
 	assert_bool(fx.engine.advance(-1).ok()).is_false()
 	var leap := fx.engine.advance(fx.clock.now_msec + 10000000)
@@ -169,7 +182,12 @@ func test_dropping_only_in_allowed_spots_and_rooms() -> void:
 	var not_held := fx.send_full(ANA, &"nursery", fx.req("drop", "toy_1", "nursery_floor"))
 	assert_int(not_held.code).is_equal(Code.NOT_HELD)
 	assert_str(fx.engine.ledger.holder_of(&"flashlight")).is_equal("ana")
-	assert_bool(fx.send_full(ANA, &"nursery", fx.req("drop", "flashlight", "nursery_floor")).ok()).is_true()
+	(
+		assert_bool(
+			fx.send_full(ANA, &"nursery", fx.req("drop", "flashlight", "nursery_floor")).ok()
+		)
+		. is_true()
+	)
 
 
 func test_the_vase_breaks_once() -> void:
@@ -194,7 +212,9 @@ func test_feeding_the_dog_makes_a_friend_who_can_be_petted() -> void:
 	assert_bool(fx.engine.dog_friend).is_true()
 	fx.engine.needs_of(ANA).levels[HllHouseholdTuning.NEED_COMFORT] = 0.2
 	assert_bool(fx.send(ANA, "pet_dog", &"hall", "", 10.0).ok()).is_true()
-	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_COMFORT)).is_equal_approx(0.5, 0.001)
+	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_COMFORT)).is_equal_approx(
+		0.5, 0.001
+	)
 
 
 # --- duplicates and replay --------------------------------------------------------------

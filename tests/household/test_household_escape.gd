@@ -241,7 +241,9 @@ func test_an_alarmed_baby_is_detected_even_when_it_returns_early() -> void:
 	assert_array(fx.engine.escape.alarmed).contains([ANA])
 	_to_dawn(fx)
 	# The alarm also brings the wake-up forward.
-	assert_int(fx.engine.escape.wake_second).is_equal(fx.tuning.wake_seconds - fx.tuning.alarm_wake_penalty_seconds)
+	assert_int(fx.engine.escape.wake_second).is_equal(
+		fx.tuning.wake_seconds - fx.tuning.alarm_wake_penalty_seconds
+	)
 	fx.wait(2)
 	var home := fx.send(ANA, "return_home", &"nursery", "", 20.0)
 	assert_str(home.of_type(&"dawn_result")[0]["result"]["why"]).contains("already found")
@@ -294,8 +296,12 @@ func test_the_wrong_phase_refuses_escape_verbs() -> void:
 	var day := fx.send(ANA, "climb", &"nursery")
 	assert_int(day.code).is_equal(HllHouseholdResult.Code.WRONG_PHASE)
 	fx.go(Phase.Id.SUNSET)
-	assert_int(fx.send(ANA, "break_vase", &"hall").code).is_equal(HllHouseholdResult.Code.WRONG_PHASE)
-	assert_int(fx.send(ANA, "return_home", &"nursery").code).is_equal(HllHouseholdResult.Code.WRONG_PHASE)
+	assert_int(fx.send(ANA, "break_vase", &"hall").code).is_equal(
+		HllHouseholdResult.Code.WRONG_PHASE
+	)
+	assert_int(fx.send(ANA, "return_home", &"nursery").code).is_equal(
+		HllHouseholdResult.Code.WRONG_PHASE
+	)
 
 
 # --- next-day consequences -------------------------------------------------------------
@@ -322,7 +328,9 @@ func test_a_clean_return_makes_a_calmer_better_rested_next_day() -> void:
 	_finish_night_and_start_day(fx)
 	assert_str(fx.engine.next_day["kind"]).is_equal("clean")
 	assert_float(fx.engine.suspicion.value).is_less(before)
-	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_REST)).is_equal_approx(0.95, 0.001)
+	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_REST)).is_equal_approx(
+		0.95, 0.001
+	)
 	assert_bool(fx.engine.supervision()["close_watch"]).is_false()
 	assert_bool(fx.send(ANA, "take", &"kitchen", "cookie_1", 10.0).ok()).is_true()
 
@@ -340,7 +348,9 @@ func test_a_detected_return_brings_a_closer_watch_a_locked_jar_and_a_rough_start
 	var info := fx.engine.supervision()
 	assert_bool(info["close_watch"]).is_true()
 	assert_int(info["tier"]).is_greater(fx.engine.suspicion.tier())
-	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_REST)).is_equal_approx(0.35, 0.001)
+	assert_float(fx.engine.needs_of(ANA).level(HllHouseholdTuning.NEED_REST)).is_equal_approx(
+		0.35, 0.001
+	)
 	var locked := fx.send(ANA, "take", &"kitchen", "cookie_1", 10.0)
 	assert_int(locked.code).is_equal(HllHouseholdResult.Code.LOCKED)
 	assert_str(locked.reason).contains("high shelf")

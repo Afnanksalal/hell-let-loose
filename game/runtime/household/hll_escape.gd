@@ -180,7 +180,9 @@ func begin_dawn(wake: int) -> int:
 	for actor in _sorted():
 		match stage_of(actor):
 			Stage.IN_CRIB:
-				dawn_results.append({"actor": actor, "result": &"stayed_in", "why": "Never left the crib."})
+				dawn_results.append(
+					{"actor": actor, "result": &"stayed_in", "why": "Never left the crib."}
+				)
 			_:
 				stages[actor] = Stage.RETURNING
 				count += 1
@@ -248,7 +250,11 @@ func to_dict() -> Dictionary:
 	var results: Array = []
 	for result in dawn_results:
 		results.append(
-			{"actor": String(result["actor"]), "result": String(result["result"]), "why": result["why"]}
+			{
+				"actor": String(result["actor"]),
+				"result": String(result["result"]),
+				"why": result["why"]
+			}
 		)
 	var names: Array = []
 	for actor in alarmed:
@@ -330,12 +336,15 @@ func restore(data: Dictionary) -> String:
 			loaded_alarmed.append(StringName(text))
 	var loaded_results: Array[Dictionary] = []
 	for entry: Dictionary in data["dawn_results"]:
-		loaded_results.append(
-			{
-				"actor": StringName(entry["actor"]),
-				"result": StringName(entry["result"]),
-				"why": entry["why"],
-			}
+		(
+			loaded_results
+			. append(
+				{
+					"actor": StringName(entry["actor"]),
+					"result": StringName(entry["result"]),
+					"why": entry["why"],
+				}
+			)
 		)
 	stages = loaded_stages
 	steps = loaded_steps
