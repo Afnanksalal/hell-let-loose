@@ -1,15 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" stroke-linejoin="round" stroke-linecap="round">
-<defs><radialGradient id="r1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#80ed99" stop-opacity="0.75"/><stop offset="0.35" stop-color="#80ed99" stop-opacity="0.41250000000000003"/><stop offset="0.7" stop-color="#80ed99" stop-opacity="0.11249999999999999"/><stop offset="1" stop-color="#80ed99" stop-opacity="0"/></radialGradient><radialGradient id="r2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/><stop offset="0.35" stop-color="#ffffff" stop-opacity="0.1925"/><stop offset="0.7" stop-color="#ffffff" stop-opacity="0.0525"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><linearGradient id="l3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d0ffcc"/><stop offset="0.45" stop-color="#adffb4"/><stop offset="1" stop-color="#92dfa1"/></linearGradient><radialGradient id="r4" cx="0.3" cy="0.2" r="0.6"><stop offset="0" stop-color="#fffbe0" stop-opacity="0.9"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs><circle cx="64" cy="64" r="62" fill="url(#r1)"/>
-<circle cx="64" cy="64" r="40" fill="url(#r2)"/>
-<path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="#1d1330" stroke="#1d1330" stroke-width="24" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="#5fa37f" stroke="#5fa37f" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
-<g transform="translate(61.5 60.5) scale(0.92) translate(-64 -64)"><path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="url(#l3)" stroke="#adffb4" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="url(#r4)"/></g>
-<ellipse cx="54" cy="50" rx="7" ry="3.9" fill="#fff" opacity="0.92" transform="rotate(-35 54 50)"/>
-<circle cx="65.9" cy="60.5" r="2.1" fill="#fff" opacity="0.85"/>
-<path d="M64 39.8L88.2 64L75 64L75 86L53 86L53 64L39.8 64Z" fill="#fff" opacity="0.7" stroke="#fff" stroke-opacity="0.7" stroke-width="4"/>
-<path d="M16 11Q17.6 18.4 25 20Q17.6 21.6 16 29Q14.4 21.6 7 20Q14.4 18.4 16 11Z" fill="#fff" opacity="0.95"/>
-<path d="M112 16Q113.4 22.6 120 24Q113.4 25.4 112 32Q110.6 25.4 104 24Q110.6 22.6 112 16Z" fill="#fff" opacity="0.95"/>
-<path d="M20 101Q21.3 106.7 27 108Q21.3 109.3 20 115Q18.7 109.3 13 108Q18.7 106.7 20 101Z" fill="#fff" opacity="0.95"/>
-<path d="M110 97Q111.6 104.4 119 106Q111.6 107.6 110 115Q108.4 107.6 101 106Q108.4 104.4 110 97Z" fill="#fff" opacity="0.95"/>
+<defs><radialGradient id="r1" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#80ed99" stop-opacity="0.85"/><stop offset="0.35" stop-color="#80ed99" stop-opacity="0.4675"/><stop offset="0.7" stop-color="#80ed99" stop-opacity="0.1275"/><stop offset="1" stop-color="#80ed99" stop-opacity="0"/></radialGradient><radialGradient id="r2" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffffff" stop-opacity="0.45"/><stop offset="0.35" stop-color="#ffffff" stop-opacity="0.24750000000000003"/><stop offset="0.7" stop-color="#ffffff" stop-opacity="0.0675"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></radialGradient><linearGradient id="l3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="0.4" stop-color="#b2ffb7"/><stop offset="1" stop-color="#80ed99"/></linearGradient></defs><circle cx="64" cy="64" r="64" fill="url(#r1)"/>
+<circle cx="64" cy="64" r="44" fill="url(#r2)"/>
+<path d="M64 64L126 64" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L100.8 100.8" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L64 126" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L27.2 100.8" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L2 64" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L27.2 27.2" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L64 2" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 64L100.8 27.2" stroke="#fff" stroke-width="3" stroke-opacity="0.55" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="#1d1330" stroke="#1d1330" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="#429874" stroke="#429874" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+<g transform="translate(-2 -2.5)"><path d="M64 20L108 64L84 64L84 104L44 104L44 64L20 64Z" fill="url(#l3)" stroke="#b2ffb7" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M64 39.8L88.2 64L75 64L75 86L53 86L53 64L39.8 64Z" fill="#fff" fill-opacity="0.85" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M64 28.8L99.2 64L80 64L80 96L48 96L48 64L28.8 64Z" fill="none" stroke="#1d1330" stroke-width="3" stroke-opacity="0.7" stroke-linejoin="round" stroke-linecap="round"/>
+<ellipse cx="50" cy="44" rx="8" ry="4.4" fill="#fff" transform="rotate(-35 50 44)"/>
+<path d="M14 9Q15.6 16.4 23 18Q15.6 19.6 14 27Q12.4 19.6 5 18Q12.4 16.4 14 9Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
+<path d="M114 14Q115.4 20.6 122 22Q115.4 23.4 114 30Q112.6 23.4 106 22Q112.6 20.6 114 14Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
+<path d="M16 103Q17.3 108.7 23 110Q17.3 111.3 16 117Q14.7 111.3 9 110Q14.7 108.7 16 103Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
+<path d="M112 99Q113.6 106.4 121 108Q113.6 109.6 112 117Q110.4 109.6 103 108Q110.4 106.4 112 99Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
+<path d="M64 0Q65.1 4.9 70 6Q65.1 7.1 64 12Q62.9 7.1 58 6Q62.9 4.9 64 0Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
+<path d="M64 116Q65.1 120.9 70 122Q65.1 123.1 64 128Q62.9 123.1 58 122Q62.9 120.9 64 116Z" fill="#fff" stroke="#1d1330" stroke-width="2.5"/>
 </svg>
