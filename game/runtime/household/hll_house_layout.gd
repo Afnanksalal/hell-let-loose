@@ -39,7 +39,7 @@ const INTERACTABLES: Array[Array] = [
 	[&"vase", "E  Nudge the vase", Vector2(1400, 262), 60.0],
 	[&"dog", "E  Feed the dog a cookie", Vector2(1760, 345), 64.0],
 	[&"cookie_jar", "E  Raid the cookie jar", Vector2(2150, 120), 60.0],
-	[&"window", "Reach the window", Vector2(2540, 112), 56.0],
+	[&"window", "Reach the window", Vector2(2587, 112), 56.0],
 	[&"door", "Reach the front door", Vector2(2850, 330), 60.0],
 ]
 
@@ -68,8 +68,9 @@ const DECOR: Array[Array] = [
 	[&"cereal_box", Vector2(2330, 330), 0.7, false],
 	[&"bottle", Vector2(2300, 340), 0.7, false],
 ]
-## Wall windows: centers in the back wall band.
-const WINDOWS: Array[Vector2] = [Vector2(330, 46), Vector2(700, 46), Vector2(2540, 46)]
+## Wall windows: centers in the back wall band, lined up with the sun patches baked into the
+## room floors (nursery 207 and 707, kitchen 2587).
+const WINDOWS: Array[Vector2] = [Vector2(207, 54), Vector2(707, 54), Vector2(2587, 54)]
 const FRAMES: Array[Vector2] = [
 	Vector2(880, 44),
 	Vector2(1085, 176),

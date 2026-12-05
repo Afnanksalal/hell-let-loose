@@ -20,6 +20,8 @@ var wobble: float = 0.0
 ## A baby is hiding in this chest.
 var occupied: bool = false
 var busy: bool = false
+## Skin of the baby peeking out of the toy chest.
+var peek_skin: Color = Palette.SKIN[0]
 ## Bedtime art variants (crib, toy chest, dog asleep).
 var night: bool = false
 
@@ -125,7 +127,7 @@ func _draw_chest() -> void:
 		# The baby's head pokes up behind the open chest.
 		var side: float = 256.0 * 0.2
 		var rect := Rect2(Vector2(-side * 0.5, -side * 0.62 - 38.0), Vector2(side, side))
-		draw_texture_rect(HllHouseArt.character(&"baby_head", 0.2), rect, false, Palette.SKIN[0])
+		draw_texture_rect(HllHouseArt.character(&"baby_head", 0.2), rect, false, peek_skin)
 		draw_texture_rect(HllHouseArt.character(&"skin_shading", 0.2), rect, false)
 		draw_texture_rect(HllHouseArt.character(&"baby_face_sneaky", 0.2), rect, false)
 	HllHouseArt.draw_prop(self, HllHouseArt.variant(&"toy_chest", night), Vector2.ZERO, 0.85)

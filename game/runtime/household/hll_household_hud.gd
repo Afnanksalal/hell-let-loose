@@ -1,8 +1,23 @@
 class_name HllHouseholdHud
 extends Control
-## Suspicion meter with a parent-face icon, crib strike icons, sun-dial clock,
-## speech-bubble prompts and the comic line banner. Pure display:
-## HllHousehold pushes values in.
+## Suspicion meter (bar art with a parent portrait), crib strike icons,
+## sun-dial clock, speech-bubble chips (prompts and interaction lines) and
+## the comic line banner. Pure display: HllHousehold pushes values in.
+
+const UI_DIR: String = "res://assets/ui/"
+const BAR_SCALE: float = 0.6
+const BAR_POS: Vector2 = Vector2(78, 30)
+## Bar art units (the SVG is 400 x 56 with a 368 x 24 track at 16, 16).
+const TRACK_POS: Vector2 = Vector2(16, 16)
+const TRACK_W: float = 368.0
+const TRACK_H: float = 24.0
+const STRIKE_PX: float = 28.0
+const PORTRAIT_PX: float = 58.0
+const CHIP_H: float = 76.0
+## Where the bubble tail tip sits from the chip's left edge.
+const CHIP_TAIL_X: float = 16.0
+## Banner is kept between the suspicion bar and the sun-dial.
+const BANNER_LEFT: float = 330.0
 
 var suspicion: float = 0.0
 var caught: int = 0
@@ -11,7 +26,9 @@ var day_fraction: float = 0.0
 var seconds_left: float = 0.0
 var night: bool = false
 var prompt: String = ""
-## Screen point the prompt bubble points at. Negative x puts it at the bottom.
+## Icon file (in assets/ui/icons, no extension) shown on the prompt chip.
+var prompt_icon: String = ""
+## Screen point the prompt chip points at. Negative x puts it at the bottom.
 var prompt_anchor: Vector2 = Vector2(-1.0, -1.0)
 var banner: String = ""
 var hint: String = ""
@@ -19,11 +36,18 @@ var hint: String = ""
 var _banner_left: float = 0.0
 var _banner_t: float = 0.0
 var _shown_suspicion: float = 0.0
+var _lag_suspicion: float = 0.0
+var _punch: float = 0.0
 var _t: float = 0.0
 var _last_caught: int = 0
 var _strike_t: float = 10.0
-var _chip_box: StyleBoxFlat
-var _bar_box: StyleBoxFlat
+var _say_text: String = ""
+var _say_icon: String = ""
+var _say_anchor: Vector2 = Vector2.ZERO
+var _say_left: float = 0.0
+var _chip_tint: Color = Color.WHITE
+var _say_t: float = 10.0
+var _banner_box: StyleBoxFlat
 var _fill_box: StyleBoxFlat
 var _vignette: GradientTexture2D
 
@@ -31,10 +55,13 @@ var _vignette: GradientTexture2D
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_chip_box = _make_box(Palette.UI_PANEL, 16)
-	_bar_box = _make_box(Palette.UI_PANEL, 16)
+	_banner_box = StyleBoxFlat.new()
+	_banner_box.bg_color = Palette.UI_HIGHLIGHT
+	_banner_box.border_color = Palette.INK
+	_banner_box.set_border_width_all(int(Palette.OUTLINE_PX))
+	_banner_box.set_corner_radius_all(16)
 	_fill_box = StyleBoxFlat.new()
-	_fill_box.set_corner_radius_all(12)
+	_fill_box.set_corner_radius_all(6)
 	_vignette = GradientTexture2D.new()
 	_vignette.width = 256
 	_vignette.height = 256
@@ -49,27 +76,39 @@ func _ready() -> void:
 	_vignette.gradient = grad
 
 
-func _make_box(fill: Color, radius: int) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = fill
-	box.border_color = Palette.INK
-	box.set_border_width_all(int(Palette.OUTLINE_PX))
-	box.set_corner_radius_all(radius)
-	return box
-
-
 func show_banner(text: String, seconds: float = 2.2) -> void:
 	banner = text
 	_banner_left = seconds
 	_banner_t = 0.0
 
 
+## A short speech chip that fades out, pointing at `anchor` (screen position).
+func say(text: String, icon: String, anchor: Vector2, seconds: float = 1.7) -> void:
+	_say_text = text
+	_say_icon = icon
+	_say_anchor = anchor
+	_say_left = seconds
+	_say_t = 0.0
+
+
+func is_saying() -> bool:
+	return _say_left > 0.0
+
+
 func _process(delta: float) -> void:
 	_t += delta
 	_banner_t += delta
 	_strike_t += delta
+	_say_t += delta
 	_banner_left = maxf(_banner_left - delta, 0.0)
+	_say_left = maxf(_say_left - delta, 0.0)
+	_punch = maxf(_punch - delta * 3.0, 0.0)
+	var before: float = _shown_suspicion
 	_shown_suspicion = lerpf(_shown_suspicion, suspicion, 1.0 - exp(-8.0 * delta))
+	if _shown_suspicion > before + 0.02:
+		_punch = 1.0
+	# The lag bar trails behind the fill when suspicion drops.
+	_lag_suspicion = maxf(_shown_suspicion, lerpf(_lag_suspicion, _shown_suspicion, delta * 1.6))
 	if caught > _last_caught:
 		_strike_t = 0.0
 	_last_caught = caught
@@ -80,17 +119,35 @@ func _suspicion_fraction() -> float:
 	return clampf(_shown_suspicion / HllHouseholdRules.SUSPICION_MAX, 0.0, 1.0)
 
 
+func _ui(file: String, art_scale: float) -> Texture2D:
+	return HllHouseArt.texture(UI_DIR + file + ".svg", art_scale)
+
+
+## An icon from assets/ui/icons drawn into a square of `px` pixels.
+func _icon(file: String, rect: Rect2, tint: Color = Color.WHITE) -> void:
+	draw_texture_rect(_ui("icons/" + file, rect.size.x / 96.0), rect, false, tint)
+
+
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	var panel: Color = Palette.UI_PANEL_NIGHT if night else Palette.UI_PANEL
 	var text: Color = Palette.UI_TEXT_NIGHT if night else Palette.UI_TEXT
 	_draw_vignette()
-	_draw_suspicion(font, panel)
+	_draw_suspicion(font)
 	_draw_strikes()
 	if day_fraction >= 0.0:
 		_draw_sundial(font, panel, text)
-	if prompt != "":
-		_draw_prompt(font, panel, text)
+	if prompt != "" and not is_saying():
+		var anchor := Vector2(size.x * 0.5 - 40.0, size.y - 34.0)
+		if prompt_anchor.x >= 0.0:
+			anchor = prompt_anchor
+		_draw_chip(anchor + Vector2(0, sin(_t * 5.0) * 2.5), prompt, prompt_icon, 1.0, 1.0)
+	if _say_left > 0.0 and _say_text != "":
+		var fade: float = clampf(_say_left / 0.45, 0.0, 1.0)
+		var pop: float = clampf(_say_t / 0.14, 0.0, 1.0)
+		var s: float = (0.6 + 0.4 * pop) * (1.0 + 0.12 * sin(pop * PI))
+		var drift := Vector2(0, -14.0 * (1.0 - exp(-3.0 * _say_t)))
+		_draw_chip(_say_anchor + drift, _say_text, _say_icon, fade, s)
 	if _banner_left > 0.0 and banner != "":
 		_draw_banner(font)
 	if hint != "":
@@ -113,49 +170,48 @@ func _fill_color(frac: float) -> Color:
 	return col.lerp(Palette.MISS, clampf(frac * 2.0 - 1.0, 0.0, 1.0))
 
 
-func _draw_suspicion(font: Font, panel: Color) -> void:
+func _draw_suspicion(font: Font) -> void:
 	var frac: float = _suspicion_fraction()
-	var bar := Rect2(80, 24, 196, 34)
 	var jitter := Vector2.ZERO
 	if frac > 0.75:
 		jitter = Vector2(sin(_t * 45.0) * 1.8, cos(_t * 37.0) * 1.2)
-	# Meter body and fill.
-	_bar_box.bg_color = panel
-	draw_style_box(_bar_box, bar)
-	var inner: Rect2 = bar.grow(-4.0)
+	var frame_size: Vector2 = Vector2(400.0, 56.0) * BAR_SCALE
+	# The whole bar punches when suspicion climbs.
+	var punch: float = 1.0 + 0.1 * _punch
+	var bar_origin: Vector2 = BAR_POS + jitter
+	draw_set_transform(bar_origin + frame_size * 0.5, 0.0, Vector2(punch, punch))
+	var local: Vector2 = -frame_size * 0.5
+	draw_texture_rect(_ui("bar_frame", BAR_SCALE), Rect2(local, frame_size), false)
+	var track: Vector2 = local + TRACK_POS * BAR_SCALE
+	var lag_frac: float = clampf(_lag_suspicion / HllHouseholdRules.SUSPICION_MAX, 0.0, 1.0)
+	if lag_frac > frac + 0.01:
+		_draw_track_part("bar_lag", lag_frac, track, Color(1.0, 1.0, 1.0, 0.85))
 	if frac > 0.01:
-		var wobble: float = sin(_t * 7.0) * 1.6 * (0.4 + frac)
-		var fill_w: float = maxf(inner.size.x * frac, 22.0)
-		var fill := Rect2(inner.position + jitter, Vector2(fill_w, inner.size.y + wobble))
-		fill.position.y -= wobble * 0.5
-		var col: Color = _fill_color(frac)
-		_fill_box.bg_color = col
-		draw_style_box(_fill_box, fill)
-		# Gloss and a shine that slides along the fill.
-		_fill_box.bg_color = Color(Color.WHITE, 0.3)
-		draw_style_box(
-			_fill_box, Rect2(fill.position + Vector2(5, 3), Vector2(fill.size.x - 10, 7))
-		)
-		var shine_x: float = fill.position.x + fposmod(_t * 60.0, fill.size.x + 30.0) - 10.0
-		var shine := Rect2(shine_x, fill.position.y, 10.0, fill.size.y).intersection(fill)
-		if shine.size.x > 0.0:
-			draw_rect(shine, Color(Color.WHITE, 0.25))
-	_draw_outlined_text(font, "SUSPICION", Vector2(94, 46), 15, Palette.UI_PANEL)
-	# Parent face icon: reddens and shakes as suspicion rises.
-	var c := Vector2(50, 42) + jitter * 1.5
+		_draw_track_part("bar_fill", frac, track, _fill_color(frac))
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	_draw_outlined_text(font, "SUSPICION", BAR_POS + Vector2(8, -2), 13, Palette.UI_PANEL)
+	# Parent portrait: reddens and shakes as suspicion rises.
+	var c := Vector2(14.0 + PORTRAIT_PX * 0.5, 8.0 + PORTRAIT_PX * 0.5) + jitter * 1.5
 	var pulse: float = 1.0 + 0.06 * sin(_t * 9.0) * frac
-	draw_circle(c, 33.0 * pulse, Palette.INK)
-	draw_circle(c, 29.0 * pulse, panel.lerp(Palette.MISS, frac * 0.55))
-	var head: Texture2D = HllHouseArt.character(&"parent", 0.5)
-	var scale_head: float = head.get_width() / 128.0
-	var region := Rect2(Vector2(34.0, 2.0) * scale_head, Vector2(60.0, 62.0) * scale_head)
-	draw_texture_rect_region(
-		head, Rect2(c - Vector2(25, 26) * pulse, Vector2(50, 52) * pulse), region
+	var tint: Color = Color.WHITE.lerp(Color(1.0, 0.62, 0.62), frac * 0.8)
+	var half: float = PORTRAIT_PX * 0.5 * pulse
+	var portrait: Texture2D = HllHouseArt.character(&"portrait_parent", PORTRAIT_PX / 192.0)
+	draw_texture_rect(
+		portrait, Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0), false, tint
 	)
-	if frac > 0.55:
-		# Angry brows.
-		draw_line(c + Vector2(-17, -11), c + Vector2(-4, -5), Palette.INK, 4.0)
-		draw_line(c + Vector2(17, -11), c + Vector2(4, -5), Palette.INK, 4.0)
+
+
+## Draws the left `frac` of a bar track layer (fill or lag) with rounded art kept intact.
+func _draw_track_part(file: String, frac: float, track: Vector2, tint: Color) -> void:
+	var tex: Texture2D = _ui(file, BAR_SCALE)
+	var per_unit: float = tex.get_width() / TRACK_W
+	var width: float = clampf(TRACK_W * frac, TRACK_H, TRACK_W)
+	draw_texture_rect_region(
+		tex,
+		Rect2(track, Vector2(width, TRACK_H) * BAR_SCALE),
+		Rect2(0.0, 0.0, width * per_unit, TRACK_H * per_unit),
+		tint
+	)
 
 
 ## A line of text with a plum outline so it reads on any background.
@@ -164,24 +220,21 @@ func _draw_outlined_text(font: Font, msg: String, pos: Vector2, font_size: int, 
 	draw_string(font, pos, msg, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, col)
 
 
+## A neat row of crib icons under the bar: filled ones are strikes taken.
 func _draw_strikes() -> void:
-	var tex: Texture2D = HllHouseArt.prop(&"crib", 0.27)
+	var count: int = HllHouseholdRules.CATCH_LIMIT
+	var plate := Rect2(BAR_POS.x - 2.0, 68.0, 8.0 + count * (STRIKE_PX + 6.0), 34.0)
+	_fill_box.bg_color = Color(Palette.UI_PANEL_NIGHT if night else Palette.UI_PANEL, 0.7)
+	draw_style_box(_fill_box, plate)
 	for i in range(HllHouseholdRules.CATCH_LIMIT):
-		var origin := Vector2(86 + i * 62, 70)
 		var struck: bool = i < caught
 		var s: float = 1.0
 		if struck and i == caught - 1:
 			s = 1.0 + 0.5 * exp(-6.0 * _strike_t) * cos(18.0 * _strike_t)
-		var rect := Rect2(origin, Vector2(54, 40))
-		var center: Vector2 = rect.get_center()
+		var center := Vector2(BAR_POS.x + 14.0 + i * (STRIKE_PX + 6.0), 84.0)
 		draw_set_transform(center, 0.0, Vector2(s, s))
-		var tint := Color(Color.WHITE) if struck else Color(0.75, 0.7, 0.9, 0.5)
-		draw_texture_rect(tex, Rect2(-rect.size * 0.5, rect.size), false, tint)
-		if struck:
-			draw_circle(Vector2(18, -12), 12.0, Palette.INK)
-			draw_circle(Vector2(18, -12), 9.0, Palette.MISS)
-			draw_rect(Rect2(16.5, -18, 3, 8), Palette.UI_PANEL)
-			draw_circle(Vector2(18, -6), 1.8, Palette.UI_PANEL)
+		var rect := Rect2(Vector2(-STRIKE_PX, -STRIKE_PX) * 0.5, Vector2(STRIKE_PX, STRIKE_PX))
+		_icon("crib_strike" if struck else "crib_strike_empty", rect)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -193,83 +246,101 @@ func _draw_sundial(font: Font, panel: Color, text: Color) -> void:
 	var frac: float = clampf(day_fraction, 0.0, 1.0)
 	var angle: float = PI + PI * frac
 	var sun: Vector2 = c + Vector2.from_angle(angle) * 40.0
-	var sun_col: Color = Palette.PERFECT.lerp(Palette.DAY_ACCENT, frac)
-	draw_circle(sun, 13.0, Palette.INK)
-	draw_circle(sun, 10.0 + sin(_t * 6.0), sun_col)
+	var sun_size: float = 30.0 + sin(_t * 6.0) * 2.0
+	_icon(
+		"sun",
+		Rect2(sun - Vector2(sun_size, sun_size) * 0.5, Vector2(sun_size, sun_size)),
+		Color.WHITE.lerp(Palette.DAY_ACCENT, frac * 0.5)
+	)
 	var secs: int = ceili(seconds_left)
 	draw_string(
 		font, c + Vector2(-20, 30), "%d s" % secs, HORIZONTAL_ALIGNMENT_CENTER, 40, 18, text
 	)
 
 
-## A speech-bubble chip with a key cap. Points at the anchor when there is one.
-func _draw_prompt(font: Font, panel: Color, text: Color) -> void:
+## Draws a nine-patch of the speech bubble art (tail at the bottom left).
+func _draw_bubble(rect: Rect2) -> void:
+	var tex: Texture2D = _ui("speech_bubble_night" if night else "speech_bubble", 0.5)
+	var k: float = tex.get_width() / 240.0
+	var src_x: Array[float] = [0.0, 96.0 * k, tex.get_width() - 48.0 * k, tex.get_width()]
+	var src_y: Array[float] = [0.0, 48.0 * k, tex.get_height() - 96.0 * k, tex.get_height()]
+	var dst_x: Array[float] = [
+		rect.position.x, rect.position.x + 48.0, rect.end.x - 24.0, rect.end.x
+	]
+	var dst_y: Array[float] = [
+		rect.position.y, rect.position.y + 24.0, rect.end.y - 48.0, rect.end.y
+	]
+	for row in range(3):
+		for col in range(3):
+			draw_texture_rect_region(
+				tex,
+				Rect2(
+					dst_x[col], dst_y[row], dst_x[col + 1] - dst_x[col], dst_y[row + 1] - dst_y[row]
+				),
+				Rect2(
+					src_x[col], src_y[row], src_x[col + 1] - src_x[col], src_y[row + 1] - src_y[row]
+				),
+				_chip_tint
+			)
+
+
+## A speech chip on the bubble art with an optional "E" key cap and an icon.
+## `anchor` is where the tail tip points; `scale_amount` pops it in.
+func _draw_chip(
+	anchor: Vector2, msg: String, icon: String, alpha: float, scale_amount: float
+) -> void:
+	var font: Font = ThemeDB.fallback_font
 	var key: String = ""
-	var msg: String = prompt
-	if prompt.begins_with("E  "):
+	var line: String = msg
+	if msg.begins_with("E  "):
 		key = "E"
-		msg = prompt.substr(3)
-	var font_size: int = 22
-	var text_w: float = font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var key_w: float = 34.0 if key != "" else 0.0
-	var width: float = text_w + 34.0 + key_w
-	var anchored: bool = prompt_anchor.x >= 0.0
-	var center: Vector2 = Vector2(size.x * 0.5, size.y - 66.0)
-	if anchored:
-		center = Vector2(
-			clampf(prompt_anchor.x, width * 0.5 + 10.0, size.x - width * 0.5 - 10.0),
-			clampf(prompt_anchor.y - 26.0, 110.0, size.y - 60.0)
-		)
-	var bob: float = sin(_t * 5.0) * 2.5
-	var rect := Rect2(center - Vector2(width * 0.5, 22.0 - bob), Vector2(width, 44.0))
-	_chip_box.bg_color = panel
-	if anchored:
-		var tip := Vector2(
-			clampf(prompt_anchor.x, rect.position.x + 20.0, rect.end.x - 20.0), rect.end.y + 14.0
-		)
-		draw_colored_polygon(
-			PackedVector2Array(
-				[tip + Vector2(-14, -14), tip + Vector2(14, -14), tip + Vector2(0, 8)]
-			),
-			Palette.INK
-		)
-	draw_style_box(_chip_box, rect)
-	if anchored:
-		var tip2 := Vector2(
-			clampf(prompt_anchor.x, rect.position.x + 20.0, rect.end.x - 20.0), rect.end.y + 14.0
-		)
-		draw_colored_polygon(
-			PackedVector2Array(
-				[tip2 + Vector2(-9, -9), tip2 + Vector2(9, -9), tip2 + Vector2(0, 2)]
-			),
-			panel
-		)
-	var x: float = rect.position.x + 17.0
+		line = msg.substr(3)
+	var text_color: Color = Palette.UI_TEXT_NIGHT if night else Palette.UI_TEXT
+	var font_size: int = 20
+	var text_w: float = font.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+	var width: float = 40.0 + text_w
+	width += 34.0 if key != "" else 0.0
+	width += 34.0 if icon != "" else 0.0
+	width = maxf(width, 120.0)
+	var pos := Vector2(
+		clampf(anchor.x - CHIP_TAIL_X, 6.0, size.x - width - 6.0), maxf(anchor.y - CHIP_H, 78.0)
+	)
+	var pivot := Vector2(pos.x + CHIP_TAIL_X, pos.y + CHIP_H)
+	_chip_tint = Color(Color.WHITE, alpha)
+	draw_set_transform(pivot, 0.0, Vector2(scale_amount, scale_amount))
+	var rect := Rect2(pos - pivot, Vector2(width, CHIP_H))
+	_draw_bubble(rect)
+	var x: float = rect.position.x + 22.0
+	var mid_y: float = rect.position.y + 27.0
 	if key != "":
-		var cap := Rect2(x - 6.0, rect.position.y + 7.0, 30.0, 30.0)
-		_fill_box.bg_color = Palette.INK
+		var cap := Rect2(x, mid_y - 13.0, 26.0, 26.0)
+		_fill_box.bg_color = Color(Palette.INK, alpha)
 		draw_style_box(_fill_box, cap)
-		_fill_box.bg_color = Palette.UI_HIGHLIGHT
-		draw_style_box(_fill_box, Rect2(cap.position + Vector2(2, 2), cap.size - Vector2(4, 8)))
+		_fill_box.bg_color = Color(Palette.UI_HIGHLIGHT, alpha)
+		draw_style_box(_fill_box, Rect2(cap.position + Vector2(2, 2), cap.size - Vector2(4, 7)))
 		draw_string(
 			font,
-			cap.position + Vector2(0, 21),
+			cap.position + Vector2(0, 19),
 			key,
 			HORIZONTAL_ALIGNMENT_CENTER,
 			cap.size.x,
-			20,
-			Palette.INK
+			17,
+			Color(Palette.INK, alpha)
 		)
-		x += key_w
+		x += 34.0
+	if icon != "":
+		_icon(icon, Rect2(x, mid_y - 15.0, 30.0, 30.0), _chip_tint)
+		x += 34.0
 	draw_string(
 		font,
-		Vector2(x, rect.position.y + 30.0),
-		msg,
+		Vector2(x, mid_y + 7.0),
+		line,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
 		font_size,
-		text
+		Color(text_color, alpha)
 	)
+	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_banner(font: Font) -> void:
@@ -280,13 +351,15 @@ func _draw_banner(font: Font) -> void:
 	var pop: float = clampf(_banner_t / 0.18, 0.0, 1.0)
 	var s: float = (1.0 + 0.12 * sin(pop * PI)) * (0.5 + 0.5 * pop)
 	var fade: float = clampf(_banner_left / 0.25, 0.0, 1.0)
-	var center := Vector2(size.x * 0.5 + 20.0, 40.0)
-	draw_set_transform(center, 0.0, Vector2(s, s))
+	var right_limit: float = size.x - 150.0 if day_fraction >= 0.0 else size.x - 20.0
+	var center_x: float = clampf(
+		size.x * 0.5 + 90.0, BANNER_LEFT + width * 0.5, maxf(right_limit - width * 0.5, 0.0)
+	)
+	draw_set_transform(Vector2(center_x, 40.0), 0.0, Vector2(s, s))
 	var rect := Rect2(Vector2(-width * 0.5, -25.0), Vector2(width, 50.0))
-	_chip_box.bg_color = Color(Palette.UI_HIGHLIGHT, fade)
-	_chip_box.border_color = Color(Palette.INK, fade)
-	draw_style_box(_chip_box, rect)
-	_chip_box.border_color = Palette.INK
+	_banner_box.bg_color = Color(Palette.UI_HIGHLIGHT, fade)
+	_banner_box.border_color = Color(Palette.INK, fade)
+	draw_style_box(_banner_box, rect)
 	draw_string(
 		font,
 		Vector2(-width * 0.5 + 24.0, 11.0),

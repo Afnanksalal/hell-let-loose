@@ -19,6 +19,15 @@ const SEEN_COOLDOWN: float = 2.5
 const SNEAK_SKILL_MIN: float = 0.2
 const CALM_BEFORE_DECAY: float = 4.0
 const NIGHT_TINT: Color = Color(0.58, 0.52, 0.92)
+## Prompt and chip icons (assets/ui/icons) by interactable kind.
+const CHIP_ICONS: Dictionary = {
+	&"crib": "moon",
+	&"flashlight": "flashlight",
+	&"toy_chest": "haunt",
+	&"vase": "vase",
+	&"dog": "dog_paw",
+	&"cookie_jar": "cookie",
+}
 ## Screen y below which popups stay clear of the HUD banner.
 const POPUP_MIN_SCREEN_Y: float = 120.0
 const SEEN_LINES: Array[String] = [
@@ -35,6 +44,8 @@ const SEEN_LINES: Array[String] = [
 @export var demo_keys: bool = false
 ## 0..1. Below SNEAK_SKILL_MIN the baby has forgotten how to creep and is seen at full range.
 @export var sneak_skill: float = 1.0
+## Picks the baby's skin, onesie and hair tuft or hat.
+@export var look_seed: int = 1
 
 var state: CampaignState
 var mode: Mode = Mode.IDLE
@@ -153,12 +164,14 @@ func _ensure_built() -> void:
 		it.position = row[2]
 		_actors.add_child(it)
 		_interactables[row[0]] = it
+		it.peek_skin = Palette.SKIN[int(HllBabySprite.look_for_seed(look_seed)["skin"])]
 	for row: Array in HllHouseLayout.DECOR:
 		var prop := HllDecor.new().setup(row[0], row[2], row[3])
 		prop.position = row[1]
 		_actors.add_child(prop)
 		_decor.append(prop)
 	baby = HllBaby.new()
+	baby.look_seed = look_seed
 	baby.position = HllHouseLayout.BABY_START
 	_actors.add_child(baby)
 	parent_npc = HllParent.new()
@@ -235,7 +248,7 @@ func _build_lights() -> void:
 		moon.position = pos + Vector2(40, 150)
 		add_child(moon)
 		_moon_lights.append(moon)
-	for pos: Vector2 in [Vector2(2540, 112), Vector2(2850, 330)]:
+	for pos: Vector2 in [Vector2(2587, 112), Vector2(2850, 330)]:
 		var beacon := PointLight2D.new()
 		beacon.texture = halo
 		beacon.texture_scale = 1.2
@@ -402,6 +415,7 @@ func _update_interaction() -> void:
 	for key: StringName in _interactables:
 		(_interactables[key] as HllInteractable).highlighted = false
 	hud.prompt = ""
+	hud.prompt_icon = ""
 	hud.prompt_anchor = Vector2(-1.0, -1.0)
 	if target == null or baby.frozen_left > 0.0:
 		return
@@ -410,18 +424,19 @@ func _update_interaction() -> void:
 	target.highlighted = true
 	if _prompt_quiet <= 0.0:
 		hud.prompt_anchor = target.get_global_transform_with_canvas().origin + Vector2(0, -70)
+		hud.prompt_icon = CHIP_ICONS.get(target.kind, "")
 		hud.prompt = "E  Leave the hiding spot" if target.occupied else target.prompt
 	if Input.is_action_just_pressed("interact"):
 		_interact(target)
 
 
 func _interact(it: HllInteractable) -> void:
-	_prompt_quiet = 1.3
+	_prompt_quiet = 1.9
 	match it.kind:
 		&"toy_chest":
 			_toggle_hide(it)
 		&"crib":
-			_popup(baby.position + Vector2(0, -70), "Nap time!")
+			_say("Nap time!", &"crib")
 			_finish_day()
 		&"vase":
 			_vase_sequence(it)
@@ -433,8 +448,7 @@ func _run_interaction(it: HllInteractable) -> void:
 	var res: Dictionary = HllHouseholdRules.apply_interaction(it.kind, state)
 	if it.kind == &"dog" and state.has_flag(&"dog_friend"):
 		habit_used.emit(&"dog")
-	var color: Color = Palette.GOOD if res["ok"] else Palette.OK
-	_popup(it.position + Vector2(0, -60), res["line"], color)
+	_say(res["line"], it.kind)
 	if not res["ok"]:
 		baby.pop(0.4)
 		baby.show_face(&"sneaky", 0.8)
@@ -463,7 +477,7 @@ func _toggle_hide(it: HllInteractable) -> void:
 	it.occupied = baby.hiding
 	baby.pop(1.0)
 	HllHouseFx.puff(_actors, it.position, Palette.ONESIE[2], 8, 60.0)
-	_popup(it.position + Vector2(0, -60), "Shh..." if baby.hiding else "Boo!")
+	_say("Shh..." if baby.hiding else "Boo!", &"toy_chest")
 
 
 ## Slow-motion wobble, then the crash. The parent rushes in.
@@ -557,6 +571,12 @@ func _escape(success: bool) -> void:
 
 
 # --- feel -----------------------------------------------------------------
+
+
+## A small speech chip above the baby that fades out. Never overlaps the banner.
+func _say(text: String, kind: StringName) -> void:
+	var origin: Vector2 = baby.get_global_transform_with_canvas().origin
+	hud.say(text, CHIP_ICONS.get(kind, ""), origin + Vector2(6, -22))
 
 
 ## Floating text, kept below the HUD banner so it is never clipped behind it.
