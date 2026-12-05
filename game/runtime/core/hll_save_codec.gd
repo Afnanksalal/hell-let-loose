@@ -2,8 +2,8 @@ class_name HllSaveCodec
 extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
-## File layout (version 2):
-##   {"format": "hll.save", "version": 2, "kind": "campaign", "sha256": "...",
+## File layout (version 3):
+##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
 ## were written. A "campaign" belongs to the host and holds the shared story, the
@@ -30,7 +30,7 @@ enum Status {
 }
 
 const FORMAT: String = "hll.save"
-const CURRENT_VERSION: int = 2
+const CURRENT_VERSION: int = 3
 const OLDEST_VERSION: int = 1
 const KIND_CAMPAIGN: StringName = &"campaign"
 const KIND_PLAYER: StringName = &"player"
@@ -80,6 +80,7 @@ class Encoded:
 func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	current_version = p_current_version
 	_migrations[1] = _migrate_v1_to_v2
+	_migrations[2] = _migrate_v2_to_v3
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
 
@@ -256,6 +257,16 @@ static func _migrate_v1_to_v2(payload: Dictionary) -> Variant:
 	return payload
 
 
+## Version 3 added the household (needs, suspicion, powers, escape state). An older save
+## has none, so it gets the household of a game that has not started; the game starts a
+## new household when it cannot match it to the party (see HllHouseholdEngine.restore).
+static func _migrate_v2_to_v3(payload: Dictionary) -> Variant:
+	if not payload.has("campaign"):
+		return null
+	payload["household"] = HllHouseholdEngine.fresh_save()
+	return payload
+
+
 # --- schemas ----------------------------------------------------------------------
 
 
@@ -303,7 +314,7 @@ static func campaign_schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["campaign", "memory", "habits", "items"],
+		"required": ["campaign", "memory", "habits", "items", "household"],
 		"fields":
 		{
 			"campaign":
@@ -323,6 +334,7 @@ static func campaign_schema() -> Dictionary:
 			},
 			"memory": memory,
 			"habits": memory,
+			"household": HllHouseholdEngine.save_schema(),
 			"items":
 			{
 				"type": "dict",
