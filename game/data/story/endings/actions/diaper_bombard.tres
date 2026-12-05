@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"diaper_bombard"
+source = 0
+triggers = Array[StringName]([&"household.effect.diaper_throw"])
+deltas = {"chaos": 20, "mischief": 15, "bravery": 5}
+tags = Array[StringName]([&"gross", &"prank"])
+daily_cap = 3
+memory = "the Diaper Bombardment"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_blamed"
+source = 2
+triggers = Array[StringName]([&"story.day_parent_interrogation.2", &"story.ep1_dawn_defeat.1", &"story.morning_vase_inquiry.1"])
+deltas = {"mischief": 18, "kindness": -10, "sneakiness": 6}
+tags = Array[StringName]([&"dog", &"prank"])
+daily_cap = 2
+memory = "the Time Everyone Blamed the Dog (Again)"

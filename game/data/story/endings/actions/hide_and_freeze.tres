@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"hide_and_freeze"
+source = 0
+triggers = Array[StringName]([&"household.hide"])
+deltas = {"sneakiness": 15}
+tags = Array[StringName]([&"stealth"])
+daily_cap = 4
+memory = "the Laundry Basket Disguise"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_squeaky_crown"
+subject = 2
+conditions = Array[Dictionary]([])
+endings = Array[StringName]([])
+weight = 2
+text = "{dog} now wears a squeaky toy crown, awarded by {party} for services to the household and for eating the evidence."

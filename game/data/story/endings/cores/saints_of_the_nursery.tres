@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"saints_of_the_nursery"
+title = "Saints of the Nursery"
+requirements = Array[Dictionary]([{"axis": "kindness", "min": 300}])
+affinity = {"kindness": 3, "family_bond": 1}
+priority = 0
+fallback = false
+core_a = "{party} were so relentlessly kind that the night monsters filed for a change of career. The sock monster now runs a bakery. Its cinnamon rolls are slightly fluffy, but nobody has the heart to say so."
+core_b = "Word spread about {memory}. By the end of generation {generation}, three ghosts, one haunted mobile and a confused raccoon had moved in, purely for the hugs."
+core_c = "{parents} had braced for chaos and got a thank-you card drawn in crayon, every single day, for {days} days. They have run out of fridge. They bought a second fridge."

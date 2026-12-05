@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"evidence_hidden"
+source = 2
+triggers = Array[StringName]([&"story.morning_lost_hidden.1"])
+deltas = {"sneakiness": 12, "mischief": 10}
+tags = Array[StringName]([&"gross", &"stealth"])
+daily_cap = 1
+memory = "the Evidence in the Diaper"

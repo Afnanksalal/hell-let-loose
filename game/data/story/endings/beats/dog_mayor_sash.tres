@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_mayor_sash"
+subject = 2
+conditions = Array[Dictionary]([])
+endings = Array[StringName]([&"mayor_biscuit"])
+weight = 6
+text = "{dog} still wears the mayor's sash to the vet and insists on being called Your Honour during the injection."
