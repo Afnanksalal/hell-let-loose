@@ -8,20 +8,37 @@ extends RefCounted
 
 ## The campaign `state` with everything that is saved with it.
 static func payload(game: HllGame, state: CampaignState) -> Dictionary:
-	var sections := game.growth.save_sections()
-	sections.merge(game.world_front.state(), true)
-	return game.fights.put_in(
+	return build(
+		state,
+		game.memory,
+		game.habits,
+		game.items,
+		game.home.host.engine,
+		game.story.journal(),
+		game.growth,
+		game.world_front,
+		game.fights
+	)
+
+
+## The payload of a campaign from its layers. The running game and the headless campaign driver
+## (tests/support) both save through it, so they write the same sections.
+static func build(
+	state: CampaignState,
+	memory: HllMemory,
+	habits: HllMemory,
+	items: HllItemLedger,
+	household: HllHouseholdEngine,
+	journal: HllStoryJournal,
+	growth: HllGrowthFront,
+	world_front: HllWorldFront,
+	fights: HllBattleFront
+) -> Dictionary:
+	var sections := growth.save_sections()
+	sections.merge(world_front.state(), true)
+	return fights.put_in(
 		HllSave.payload_of(
-			state,
-			game.memory,
-			game.habits,
-			game.items,
-			game.home.host.engine,
-			game.story.journal(),
-			null,
-			null,
-			null,
-			sections
+			state, memory, habits, items, household, journal, null, null, null, sections
 		)
 	)
 
