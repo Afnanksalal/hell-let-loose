@@ -1,7 +1,7 @@
 {
 	"build": {
-		"build_id": "0.1.0+26cfbf684",
-		"commit": "26cfbf68406661469535afd32b2e62c808a41a49",
+		"build_id": "0.1.0+6221bb1de",
+		"commit": "6221bb1dec3d73807bbffcad3b036d4dd7117c1a",
 		"debug": true,
 		"godot": "4.7.2-stable (official)",
 		"platform": "Windows",
@@ -17,56 +17,56 @@
 			"rounds": 4
 		},
 		"bytes_by_phase": {
-			"dawn": 68256,
-			"day": 522385,
-			"night": 796234,
-			"result": 22050,
-			"sunset": 60822
+			"dawn": 68264,
+			"day": 522477,
+			"night": 783046,
+			"result": 22042,
+			"sunset": 60756
 		},
-		"bytes_clients_received": 1429338,
-		"bytes_host_received": 40409,
-		"bytes_host_sent": 1429338,
-		"client_download_bps": 14633.3118339015,
+		"bytes_clients_received": 1416466,
+		"bytes_host_received": 40119,
+		"bytes_host_sent": 1416466,
+		"client_download_bps": 14467.7595628415,
 		"frame_ms": {
-			"max": 6.625,
-			"mean": 0.72398929117797,
-			"p50": 0.574,
-			"p95": 1.754,
-			"p99": 2.889
+			"max": 9.733,
+			"mean": 1.60284056603774,
+			"p50": 1.262,
+			"p95": 3.465,
+			"p99": 7.986
 		},
-		"frames": 1961,
-		"host_upload_bps": 43899.9355017046,
-		"peak_window_bytes": 111481,
+		"frames": 1060,
+		"host_upload_bps": 43403.2786885246,
+		"peak_window_bytes": 111575,
 		"players": 4,
 		"replica_changes": 36,
 		"requests_accepted": 91,
 		"requests_rejected": 0,
-		"seconds": 32.559
+		"seconds": 32.635
 	},
 	"format": "hll.benchmark",
 	"headless": true,
 	"links": {
 		"bad": {
-			"bytes_to_clients": 352844,
-			"bytes_to_host": 1852,
-			"converge_msec": 2900,
+			"bytes_to_clients": 327384,
+			"bytes_to_host": 952,
+			"converge_msec": 2290,
 			"converged": true,
-			"divergences": 8,
-			"dropped": 19,
-			"duplicated": 6,
-			"messages": 244,
-			"resyncs": 19,
+			"divergences": 1,
+			"dropped": 18,
+			"duplicated": 5,
+			"messages": 227,
+			"resyncs": 10,
 			"update_ms": {
-				"max": 2900.0,
-				"mean": 550.0,
-				"p50": 310.0,
-				"p95": 2240.0,
-				"p99": 2580.0
+				"max": 2290.0,
+				"mean": 468.095238095238,
+				"p50": 300.0,
+				"p95": 1540.0,
+				"p99": 2250.0
 			},
 			"updates": 36
 		},
 		"good": {
-			"bytes_to_clients": 309468,
+			"bytes_to_clients": 309540,
 			"bytes_to_host": 252,
 			"converge_msec": 50,
 			"converged": true,
@@ -85,21 +85,21 @@
 			"updates": 36
 		},
 		"poor": {
-			"bytes_to_clients": 342084,
+			"bytes_to_clients": 342252,
 			"bytes_to_host": 1052,
-			"converge_msec": 1790,
+			"converge_msec": 1770,
 			"converged": true,
-			"divergences": 2,
+			"divergences": 1,
 			"dropped": 9,
 			"duplicated": 2,
 			"messages": 229,
 			"resyncs": 11,
 			"update_ms": {
-				"max": 1790.0,
-				"mean": 258.761904761905,
+				"max": 1770.0,
+				"mean": 277.714285714286,
 				"p50": 150.0,
-				"p95": 1100.0,
-				"p99": 1780.0
+				"p95": 1130.0,
+				"p99": 1760.0
 			},
 			"updates": 36
 		}
@@ -120,62 +120,62 @@
 	"scenes": {
 		"day_house": {
 			"frame_ms": {
-				"max": 0.143,
-				"mean": 0.0865625,
-				"p50": 0.085,
-				"p95": 0.096,
-				"p99": 0.121
+				"max": 0.392,
+				"mean": 0.119458333333333,
+				"p50": 0.109,
+				"p95": 0.153,
+				"p99": 0.287
 			},
 			"frames": 240,
-			"nodes": 124,
-			"objects": 2471,
-			"scene_nodes": 97,
-			"static_mb": 104.864395141602,
+			"nodes": 140,
+			"objects": 4594,
+			"scene_nodes": 113,
+			"static_mb": 132.851247787476,
 			"video_mb": 0.0
 		},
 		"lobby": {
 			"frame_ms": {
-				"max": 0.01,
-				"mean": 0.0043875,
-				"p50": 0.004,
-				"p95": 0.005,
-				"p99": 0.008
+				"max": 0.019,
+				"mean": 0.00550833333333333,
+				"p50": 0.005,
+				"p95": 0.007,
+				"p99": 0.011
 			},
 			"frames": 240,
 			"nodes": 50,
-			"objects": 2225,
+			"objects": 4244,
 			"scene_nodes": 25,
-			"static_mb": 77.4258117675781,
+			"static_mb": 103.271532058716,
 			"video_mb": 0.0
 		},
 		"night_battle": {
 			"frame_ms": {
-				"max": 6.365,
-				"mean": 0.377616666666666,
-				"p50": 0.337,
-				"p95": 0.453,
-				"p99": 1.064
+				"max": 8.884,
+				"mean": 0.481083333333333,
+				"p50": 0.413,
+				"p95": 0.618,
+				"p99": 1.586
 			},
 			"frames": 240,
 			"nodes": 38,
-			"objects": 2447,
+			"objects": 4579,
 			"scene_nodes": 13,
-			"static_mb": 127.297021865845,
+			"static_mb": 155.2995262146,
 			"video_mb": 0.0
 		},
 		"title": {
 			"frame_ms": {
-				"max": 0.131,
-				"mean": 0.0688833333333333,
-				"p50": 0.067,
-				"p95": 0.077,
-				"p99": 0.11
+				"max": 0.19,
+				"mean": 0.0960416666666667,
+				"p50": 0.084,
+				"p95": 0.133,
+				"p99": 0.157
 			},
 			"frames": 240,
 			"nodes": 64,
-			"objects": 2207,
+			"objects": 4240,
 			"scene_nodes": 37,
-			"static_mb": 75.4223403930664,
+			"static_mb": 101.390604019165,
 			"video_mb": 0.0
 		}
 	},
