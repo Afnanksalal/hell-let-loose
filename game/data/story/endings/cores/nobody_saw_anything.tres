@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"nobody_saw_anything"
+title = "Nobody Saw Anything"
+requirements = Array[Dictionary]([{"axis": "chaos", "min": 200}, {"axis": "sneakiness", "min": 200}])
+affinity = {"chaos": 2, "sneakiness": 2}
+priority = 1
+fallback = false
+core_a = "Everything broke and nobody knows how. {parents} blamed the house, then the weather, then the house again. A detective was hired. The detective blamed the house too. {party} smiled sweetly."
+core_b = "The lamp fell, the curtains fled and {memory} happened, all while {party} were provably asleep in their cribs. The crib cameras show them snoring. The crib cameras are lying."
+core_c = "Generation {generation} will be remembered as the great unsolved mystery of the street. The only clue is a single sticky handprint on the ceiling. Nobody can reach it. Nobody admits trying."

@@ -78,6 +78,9 @@ const UI_TEXTS: Dictionary = {
 	"world.neighbour_arrives": "%s stops by.",
 	"world.neighbour_fond": "%s stops by, still fond of the time the party %s.",
 	"world.neighbour_grudge": "%s stops by, still sore about the time the party %s.",
+	"endings.and": "%s and %s",
+	"endings.no_memory": "the Incident Nobody Talks About",
+	"endings.no_neighbour": "the neighbour behind the tall hedge",
 }
 
 static var _shared: HllRegistry = null
@@ -98,6 +101,7 @@ static func load_all() -> HllRegistry:
 	HllIdentityCatalog.scan(registry)
 	registry.scan_dir(KIND_LINE_PACK, LINES_DIR)
 	HllWorldContent.scan_into(registry)
+	HllEndingCatalogue.scan(registry)
 	return registry
 
 
@@ -123,6 +127,7 @@ static func declare() -> HllRegistry:
 	HllIdentityCatalog.declare(registry)
 	registry.declare(KIND_LINE_PACK, &"HllLinePack", _line_pack_refs, _line_pack_texts)
 	HllWorldContent.declare_into(registry)
+	HllEndingCatalogue.declare_kinds(registry)
 	return registry
 
 
@@ -150,6 +155,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	problems.append_array(HllIdentityCatalog.validate(registry))
 	problems.append_array(HllVarietyValidator.validate(registry))
 	problems.append_array(HllWorldContent.validate(registry))
+	problems.append_array(HllEndingValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])

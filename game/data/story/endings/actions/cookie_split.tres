@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cookie_split"
+source = 2
+triggers = Array[StringName]([&"story.day_cookie_heist.1"])
+deltas = {"kindness": 15, "family_bond": 5, "mischief": 5}
+tags = Array[StringName]([&"dog", &"snack"])
+daily_cap = 1
+memory = "the Fair Split of the Cookie Loot"

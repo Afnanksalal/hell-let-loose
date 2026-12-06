@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"tiny_legends"
+title = "Tiny Legends"
+requirements = Array[Dictionary]([{"axis": "bravery", "min": 250}, {"tag": "boss", "min": 2}])
+affinity = {"bravery": 3}
+priority = 0
+fallback = false
+core_a = "After {bosses} boss fights, the monsters of the night formed a support group called Survivors of {party}. Meetings are on Tuesdays. Nobody sits near the crib."
+core_b = "Bedtime stories in this town no longer feature dragons. They feature {party}, armed with a pacifier and a terrible idea, walking calmly toward the closet. The closet is the one that screams."
+core_c = "When {memory} became a playground chant, {parents} realised their children were legends. They also realised the legends still needed changing."

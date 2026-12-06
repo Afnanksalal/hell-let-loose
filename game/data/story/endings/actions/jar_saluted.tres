@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"jar_saluted"
+source = 2
+triggers = Array[StringName]([&"story.day_cookie_heist.2"])
+deltas = {"kindness": 5, "chaos": -10}
+tags = Array[StringName]([&"snack"])
+daily_cap = 1
+memory = "the Respectful Salute to the Cookie Jar"

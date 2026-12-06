@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"neighbours_gnome_returned"
+subject = 3
+conditions = Array[Dictionary]([{"tag": "neighbour", "min": 3}])
+endings = Array[StringName]([])
+weight = 4
+text = "{neighbour} finally got the garden gnome back. It came home wearing a tiny diaper and refuses to discuss where it has been."

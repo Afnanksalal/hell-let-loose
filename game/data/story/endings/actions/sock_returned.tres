@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sock_returned"
+source = 2
+triggers = Array[StringName]([&"story.ep1_sunset_laundry_chat.2", &"story.ep1_dawn_triumph.0"])
+deltas = {"kindness": 12, "family_bond": 10}
+tags = Array[StringName]([&"family"])
+daily_cap = 1
+memory = "the Sock Returned With Full Honors"

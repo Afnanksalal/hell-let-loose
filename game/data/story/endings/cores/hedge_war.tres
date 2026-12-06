@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"hedge_war"
+title = "The Hedge War"
+requirements = Array[Dictionary]([{"tag": "neighbour", "min": 5}, {"axis": "mischief", "min": 150}])
+affinity = {"mischief": 2, "chaos": 1}
+priority = 1
+fallback = false
+core_a = "The neighbours put up a sign: BEWARE OF BABIES. Then a taller hedge. Then a moat. {party} answered every one with {memory}. The moat is now a duck pond. The ducks are on the babies' side."
+core_b = "{neighbour} declared a truce on day {days}. The treaty was signed in finger paint and sealed with a slightly chewed gnome. Both sides still claim they won."
+core_c = "Property values on the street went down, then strangely up, as people paid good money to watch the Hedge War from lawn chairs. {parents} sell lemonade. It is a family business now."

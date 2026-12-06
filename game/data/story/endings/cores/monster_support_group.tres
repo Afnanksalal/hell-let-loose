@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"monster_support_group"
+title = "The Monster Support Group"
+requirements = Array[Dictionary]([{"tag": "friendship", "min": 3}, {"axis": "kindness", "min": 150}])
+affinity = {"kindness": 2, "bravery": 1}
+priority = 1
+fallback = false
+core_a = "Instead of defeating the monsters, {party} adopted them. The haunted mobile is learning to spin calmly. The sock monster has found its other sock. Everyone shares one night-light."
+core_b = "After {memory}, the creatures of the night started showing up at the nursery door with homemade cookies and their feelings. {party} listen patiently, nodding and drooling."
+core_c = "{parents} are not sure why there is a sign-up sheet for 'Monster Cuddle Hour' on the fridge, but the waiting list is three pages long and growing."
