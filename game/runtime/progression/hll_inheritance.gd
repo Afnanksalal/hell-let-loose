@@ -5,8 +5,7 @@ extends RefCounted
 ## generation's campaign payload from the finished one. It is pure and deterministic: the
 ## same payload and ending always give the same result, and it never changes its input.
 ##
-## Transfers: personal files (never opened here), the listed world flags and the listed item
-## kinds, and cosmetics (through the gear section). Upgrades do not carry (D259). Archives: the whole finished save (see
+## Transfers: personal files (never opened here), the listed world flags and cosmetics (through the gear section). Upgrades do not carry (D259). Archives: the whole finished save (see
 ## HllGenerationTransition) and its chronicle, kept as heirlooms. Starts fresh: day count,
 ## journal, story progress, household needs, memories, habits, resource balances and paid
 ## reward ids.
@@ -19,7 +18,6 @@ var final_stage: StringName = &""
 var finale_flag: StringName = &""
 var keep_upgrades: bool = false
 var world_flags: Array[StringName] = []
-var item_kinds: Array[StringName] = []
 var max_heirlooms: int = 64
 
 
@@ -75,11 +73,9 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 	for flag in world_flags:
 		if (campaign["qualities"] as Dictionary).has(String(flag)):
 			qualities[String(flag)] = campaign["qualities"][String(flag)]
-	var items: Dictionary = {}
-	for item_id: Variant in old["items"]["items"] as Dictionary:
-		var item: Dictionary = old["items"]["items"][item_id]
-		if item_kinds.has(StringName(item["kind"] as String)):
-			items[item_id] = item.duplicate()
+	var household := HllHouseholdEngine.new()
+	var problem := household.setup(0, HllHouseholdTuning.load_default(), _babies_of(old))
+	assert(problem.is_empty(), problem)
 	var progress := HllCampaignProgress.from_dict(old["progression"])
 	progress.clear_for_next_generation(keep_upgrades)
 	var new_legacy := HllLegacy.new()
@@ -100,8 +96,8 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 		},
 		"memory": HllMemory.new().to_dict(),
 		"habits": HllMemory.new().to_dict(),
-		"items": {"items": items},
-		"household": HllHouseholdEngine.fresh_save(_babies_of(old)),
+		"items": HllSaveCodec.plain_data(household.ledger.to_dict()),
+		"household": HllSaveCodec.plain_data(household.to_dict()),
 		"story": HllStoryJournal.new().to_dict(),
 		"progression": progress.to_dict(),
 		"legacy": new_legacy.to_dict(),
@@ -236,8 +232,8 @@ func _load(raw: Dictionary) -> void:
 		problems.append("transfers.upgrades must be false: only cosmetics carry (D259)")
 	for flag in moves["world_flags"]:
 		world_flags.append(StringName(flag as String))
-	for kind in moves["item_kinds"]:
-		item_kinds.append(StringName(kind as String))
+	if not (moves["item_kinds"] as Array).is_empty():
+		problems.append("transfers.item_kinds must be empty: the new household owns its items (D260)")
 	max_heirlooms = int(raw["max_heirlooms"])
 
 

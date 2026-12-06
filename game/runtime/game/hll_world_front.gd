@@ -333,7 +333,7 @@ func notes() -> Array[String]:
 func state() -> Dictionary:
 	if world == null:
 		return HllWorldSections.defaults()
-	var world_data := HllSaveCodec.plain_data(world.to_dict())
+	var world_data: Dictionary = HllSaveCodec.plain_data(world.to_dict())
 	if not String(visitor.id).is_empty():
 		world_data["visitor"] = HllSaveCodec.plain_data(visitor.to_dict())
 	return {

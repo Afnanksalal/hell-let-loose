@@ -621,10 +621,12 @@ func state_digest() -> String:
 	return HllGenerationTransition.new().digest_of(payload_now())
 
 
-## The fingerprint of each saved section, by name, to show where two campaigns differ.
-func section_digests() -> Dictionary:
+## The fingerprint of each saved section, by name, to show where two campaigns differ. With no\n## `payload` it is this campaign as it would be saved now; a game's payload can be given.
+func section_digests(payload: Dictionary = {}) -> Dictionary:
 	var transition := HllGenerationTransition.new()
-	var encoded := transition.store.codec.encode(HllSaveCodec.KIND_CAMPAIGN, payload_now())
+	var encoded := transition.store.codec.encode(
+		HllSaveCodec.KIND_CAMPAIGN, payload_now() if payload.is_empty() else payload
+	)
 	var loaded := transition.store.codec.decode(
 		encoded.text.to_utf8_buffer(), HllSaveCodec.KIND_CAMPAIGN
 	)
