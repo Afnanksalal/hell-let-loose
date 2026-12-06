@@ -1,12 +1,12 @@
 {
 	"version": 1,
 	"draft": true,
-	"note": "What a generation change does with each kind of data (D087). The endings are the 14 earned endings of game/data/story/endings (D170, D210); every one uses this transfer contract. Item kinds and world flags that carry are placeholders until the product choice is made.",
+	"note": "What a generation change does with each kind of data (D087). The endings are the 14 earned endings of game/data/story/endings (D170, D210); every one uses this transfer contract. Only cosmetics carry to the next generation; upgrades do not (D259). Item kinds and world flags that carry are placeholders until the product choice is made.",
 	"endings": ["cookie_cartel", "ghost_ninjas", "hedge_war", "mayor_biscuit", "monster_support_group", "nobody_saw_anything", "prank_dynasty", "saints_of_the_nursery", "sticky_heroes", "suspiciously_normal", "the_blob", "the_great_flood", "tiny_legends", "tiny_tyrants"],
 	"final_stage": "adult",
 	"finale_flag": "finale_complete",
 	"transfers": {
-		"upgrades": true,
+		"upgrades": false,
 		"world_flags": ["vase_broken", "dog_friend", "has_flashlight"],
 		"item_kinds": []
 	},

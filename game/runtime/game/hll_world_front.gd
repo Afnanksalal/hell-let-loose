@@ -90,6 +90,8 @@ func begin(
 	epilogue_lines = []
 	deeds = HllWorldDeeds.new(world, reputation, variety.novelty, campaign.rng_seed)
 	visits = HllVisitDesk.new(visitor, deeds, variety)
+	if section is Dictionary and (section as Dictionary).has("visitor"):
+		visits.resumed = (section as Dictionary)["visitor"]
 	share_novelty()
 
 
@@ -331,9 +333,12 @@ func notes() -> Array[String]:
 func state() -> Dictionary:
 	if world == null:
 		return HllWorldSections.defaults()
+	var world_data := HllSaveCodec.plain_data(world.to_dict())
+	if not String(visitor.id).is_empty():
+		world_data["visitor"] = HllSaveCodec.plain_data(visitor.to_dict())
 	return {
 		"variety": HllSaveCodec.plain_data(variety.to_dict()),
-		"world": HllSaveCodec.plain_data(world.to_dict()),
+		"world": world_data,
 		"reputation": HllSaveCodec.plain_data(reputation.to_dict()),
 	}
 

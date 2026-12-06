@@ -236,6 +236,8 @@ static func schema() -> Dictionary:
 			"memory": HllWorldMemory.schema(),
 			"novelty": HllNoveltyPort.schema(),
 			"plan": _plan_schema(),
+			# Optional, kept by the game (HllWorldFront), not by the world: see HllVisitor (D260).
+			"visitor": HllVisitor.schema(),
 			"plan_keys":
 			{
 				"type": "array",

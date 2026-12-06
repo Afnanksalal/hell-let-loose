@@ -14,9 +14,6 @@ const TIME_LIMIT_MSEC: int = 300000
 ## The feel: the whole campaign is 60 to 150 played days, and the teen stage is the longest.
 const WHOLE_MIN_DAYS: int = 60
 const WHOLE_MAX_DAYS: int = 150
-## What starting from the handoff's save says about its stand-in household.
-const KNOWN_HANDOFF_NOTICE: String = "the saved household was not used: %s"
-const KNOWN_HANDOFF_REASON: String = "the saved babies are not these babies"
 const STAGES: Array[String] = ["baby", "toddler", "kid", "teen", "adult"]
 
 var _drivers: Array[HllCampaignDriver] = []
@@ -137,10 +134,8 @@ func _check_the_next_generation(driver: HllCampaignDriver, seed_value: int) -> v
 	assert_bool(next.world_front.reputation.final.is_empty()).is_true()
 	for id: StringName in next.growth.progress.balances:
 		assert_int(next.growth.progress.balance(id)).is_equal(0)
-	# Upgrades are the one thing besides cosmetics the transfer data (inheritance.json, D087)
-	# still lets through; nothing is carried that the first generation did not own.
-	for upgrade in next.growth.progress.upgrades:
-		assert_bool(driver.growth.progress.owns_upgrade(upgrade)).is_true()
+	# Only cosmetics carry (D259): the upgrades are reset.
+	assert_array(next.growth.progress.upgrades).is_empty()
 	# No memory is carried: a new baby starts with none.
 	assert_dict(next.memory.entries).is_empty()
 	assert_dict(next.habits.entries).is_empty()
@@ -150,9 +145,8 @@ func _check_the_next_generation(driver: HllCampaignDriver, seed_value: int) -> v
 		assert_str(String(item.kind)).is_equal("cosmetic")
 		assert_int(item.heirloom).is_greater(0)
 	assert_float(next.growth.life.stage_book.earned.memories).is_equal(0.0)
-	# The new generation plays on. The handoff's household is a stand-in the game does not use:
-	# HllGame warns about it and starts a new household, and so does the driver.
+	# The new generation plays on from the handoff's own household, with no notice (D260).
 	for i in 3:
 		next.play_day()
-	assert_array(next.problems).is_equal([KNOWN_HANDOFF_NOTICE % KNOWN_HANDOFF_REASON])
+	assert_array(next.problems).is_empty()
 	assert_str(String(next.days[0]["stage"])).is_equal("baby")

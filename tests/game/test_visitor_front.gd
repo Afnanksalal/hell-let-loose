@@ -203,3 +203,30 @@ func test_a_scene_ignores_a_view_of_the_neighbour_that_is_damaged() -> void:
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 		assert_bool(scene.neighbour.visible).is_false()
+
+
+func test_a_game_resumed_mid_day_keeps_the_neighbours_mood_and_line() -> void:
+	var day := _visiting_day()
+	_world.visitor.react(HllVisitor.GESTURE_PRANK, day, 20)
+	_world.visitor.say("Not again!", 20)
+	var saved := _world.state()
+	assert_str(HllSchema.validate(saved, HllWorldSections.state_spec())).is_empty()
+	var resumed := HllWorldFront.new()
+	_campaign.day_index = day
+	resumed.begin(_campaign, HllVariety.new(), saved)
+	assert_str(resumed.start_day(_campaign, null)).is_empty()
+	var shown := resumed.visitor.view(day, 25)
+	assert_str(String(shown["mood"])).is_equal("annoyed")
+	assert_str(String(shown["line"])).is_equal("Not again!")
+	assert_bool(resumed.state()["world"].has("visitor")).is_true()
+
+
+func test_a_save_without_a_visitor_field_resumes_with_a_calm_neighbour() -> void:
+	var day := _visiting_day()
+	var saved := _world.state()
+	(saved["world"] as Dictionary).erase("visitor")
+	var resumed := HllWorldFront.new()
+	_campaign.day_index = day
+	resumed.begin(_campaign, HllVariety.new(), saved)
+	assert_str(resumed.start_day(_campaign, null)).is_empty()
+	assert_str(String(resumed.visitor.view(day, 10)["mood"])).is_equal("calm")

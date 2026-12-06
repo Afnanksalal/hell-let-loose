@@ -5,8 +5,8 @@ extends RefCounted
 ## generation's campaign payload from the finished one. It is pure and deterministic: the
 ## same payload and ending always give the same result, and it never changes its input.
 ##
-## Transfers: personal files (never opened here), equipment upgrades, the listed world
-## flags and the listed item kinds. Archives: the whole finished save (see
+## Transfers: personal files (never opened here), the listed world flags and the listed item
+## kinds, and cosmetics (through the gear section). Upgrades do not carry (D259). Archives: the whole finished save (see
 ## HllGenerationTransition) and its chronicle, kept as heirlooms. Starts fresh: day count,
 ## journal, story progress, household needs, memories, habits, resource balances and paid
 ## reward ids.
@@ -17,7 +17,7 @@ var problems: Array[String] = []
 var endings: Array[StringName] = []
 var final_stage: StringName = &""
 var finale_flag: StringName = &""
-var keep_upgrades: bool = true
+var keep_upgrades: bool = false
 var world_flags: Array[StringName] = []
 var item_kinds: Array[StringName] = []
 var max_heirlooms: int = 64
@@ -101,7 +101,7 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 		"memory": HllMemory.new().to_dict(),
 		"habits": HllMemory.new().to_dict(),
 		"items": {"items": items},
-		"household": HllHouseholdEngine.fresh_save(),
+		"household": HllHouseholdEngine.fresh_save(_babies_of(old)),
 		"story": HllStoryJournal.new().to_dict(),
 		"progression": progress.to_dict(),
 		"legacy": new_legacy.to_dict(),
@@ -154,6 +154,20 @@ func _next_social(
 		state.set_q(StringName(flag as String), qualities[flag])
 	social.next_generation(book, adults, next_generation, state)
 	return HllSaveCodec.plain_data(social.to_dict())
+
+
+## The babies of the finished household, so the next generation's fresh household is for the
+## same babies and the game takes it instead of starting a new one (D260).
+static func _babies_of(old: Dictionary) -> Array[StringName]:
+	var out: Array[StringName] = []
+	var household: Variant = old.get("household")
+	if household is Dictionary and (household as Dictionary).get("babies") is Array:
+		for name: Variant in (household as Dictionary)["babies"]:
+			if name is String and not (name as String).is_empty():
+				out.append(StringName(name as String))
+	if out.is_empty():
+		out.append(&"baby_1")
+	return out
 
 
 ## The `gear` section of the next generation (D224): only cosmetics come along, as heirlooms.
@@ -218,6 +232,8 @@ func _load(raw: Dictionary) -> void:
 	finale_flag = StringName(raw["finale_flag"] as String)
 	var moves: Dictionary = raw["transfers"]
 	keep_upgrades = bool(moves["upgrades"])
+	if keep_upgrades:
+		problems.append("transfers.upgrades must be false: only cosmetics carry (D259)")
 	for flag in moves["world_flags"]:
 		world_flags.append(StringName(flag as String))
 	for kind in moves["item_kinds"]:

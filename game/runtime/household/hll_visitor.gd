@@ -126,6 +126,57 @@ func say(text: String, second: int) -> bool:
 	return true
 
 
+## The mood and the line, to keep in the world section so a day resumed halfway shows the
+## neighbour as they were (D260). Who visits and when come from the day's plan, not from here.
+func to_dict() -> Dictionary:
+	return {
+		"id": String(id),
+		"day": day,
+		"mood": String(mood),
+		"mood_until": _mood_until,
+		"line": line,
+		"line_until": _line_until,
+	}
+
+
+## The schema of `to_dict`. The field is optional in a save; a save without it means a calm,
+## silent neighbour.
+static func schema() -> Dictionary:
+	return {
+		"type": "dict",
+		"strict": true,
+		"required": ["id", "day", "mood", "mood_until", "line", "line_until"],
+		"fields":
+		{
+			"id": {"type": "string", "max": MAX_NAME},
+			"day": {"type": "int", "min": -1, "max": HllSaveCodec.MAX_DAY},
+			"mood": {"type": "string", "max": 16},
+			"mood_until": {"type": "int", "min": -1, "max": 1000000},
+			"line": {"type": "string", "max": MAX_LINE},
+			"line_until": {"type": "int", "min": -1, "max": 1000000},
+		},
+	}
+
+
+## Takes back a saved mood and line for the neighbour who is visiting now. Data that does not
+## fit, or that is about another neighbour or day, leaves the neighbour calm. Returns "" or why
+## nothing was taken.
+func restore(data: Variant) -> String:
+	var problem := HllSchema.validate(data, schema(), "$.visitor")
+	if not problem.is_empty():
+		return problem
+	var saved: Dictionary = data
+	if String(id).is_empty() or String(saved["id"]) != String(id) or int(saved["day"]) != day:
+		return "the saved visitor is not today's"
+	if not MOODS.has(StringName(saved["mood"] as String)):
+		return "$.visitor.mood: not a mood"
+	mood = StringName(saved["mood"] as String)
+	_mood_until = int(saved["mood_until"])
+	line = saved["line"]
+	_line_until = int(saved["line_until"])
+	return ""
+
+
 ## What a screen needs, or {} when the neighbour is not in the house: {id, name, x, y, mood,
 ## line}. A mood or a line that ran out is gone.
 func view(p_day: int, second: int) -> Dictionary:

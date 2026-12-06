@@ -11,6 +11,8 @@ extends RefCounted
 var visitor: HllVisitor
 var deeds: HllWorldDeeds
 var variety: HllVariety
+## The saved mood and line of a loaded game, used once by the next `invite` (D260).
+var resumed: Dictionary = {}
 
 
 func _init(p_visitor: HllVisitor, p_deeds: HllWorldDeeds, p_variety: HllVariety) -> void:
@@ -28,6 +30,10 @@ func invite(campaign: CampaignState, plan: Dictionary) -> void:
 		visitor.leave()
 		return
 	_say(HllVisitor.ARRIVAL_SECOND, campaign)
+	# A day resumed halfway keeps the mood and the line the neighbour had (D260).
+	if not resumed.is_empty():
+		visitor.restore(resumed)
+		resumed = {}
 
 
 ## A baby waved or pranked (`gesture`, see HllVisitor) at household second `second`.

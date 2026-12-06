@@ -221,3 +221,35 @@ func test_the_scene_has_no_neighbour_when_nobody_visits_or_at_night() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	assert_bool(house.neighbour.visible).is_false()
+
+
+func test_a_mood_and_a_line_are_saved_and_taken_back_for_the_same_neighbour_and_day() -> void:
+	assert_str(_visitor.react(HllVisitor.GESTURE_PRANK, 0, 20)).is_empty()
+	assert_bool(_visitor.say("Well, I never!", 20)).is_true()
+	var saved := _visitor.to_dict()
+	assert_str(HllSchema.validate(saved, HllVisitor.schema())).is_empty()
+	var again := HllVisitor.new()
+	assert_str(again.arrive(&"nbr_hedge", "Mr. Hedgewick", 0)).is_empty()
+	assert_str(again.restore(saved)).is_empty()
+	assert_str(String(again.view(0, 25)["mood"])).is_equal("annoyed")
+	assert_str(String(again.view(0, 25)["line"])).is_equal("Well, I never!")
+	assert_str(String(again.view(0, 40)["mood"])).is_equal("calm")
+
+
+func test_a_saved_mood_for_another_neighbour_or_day_or_a_damaged_one_changes_nothing() -> void:
+	_visitor.react(HllVisitor.GESTURE_WAVE, 0, 20)
+	var saved := _visitor.to_dict()
+	var other := HllVisitor.new()
+	other.arrive(&"nbr_other", "Mrs. Other", 0)
+	assert_str(other.restore(saved)).is_not_empty()
+	var later := HllVisitor.new()
+	later.arrive(&"nbr_hedge", "Mr. Hedgewick", 3)
+	assert_str(later.restore(saved)).is_not_empty()
+	var damaged := saved.duplicate()
+	damaged["mood"] = "furious"
+	var calm := HllVisitor.new()
+	calm.arrive(&"nbr_hedge", "Mr. Hedgewick", 0)
+	assert_str(calm.restore(damaged)).is_not_empty()
+	assert_str(calm.restore("nonsense")).is_not_empty()
+	assert_str(String(calm.mood)).is_equal("calm")
+	assert_str(calm.line).is_empty()

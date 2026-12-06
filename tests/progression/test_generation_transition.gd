@@ -42,6 +42,30 @@ func test_the_shipped_contract_is_valid() -> void:
 	assert_bool(inheritance.has_ending(&"nothing")).is_false()
 
 
+func test_the_contract_refuses_upgrades_that_carry() -> void:
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(HllInheritance.PATH))
+	assert_bool(raw["transfers"]["upgrades"]).is_false()
+	assert_bool(HllInheritance.load_default().keep_upgrades).is_false()
+	raw["transfers"]["upgrades"] = true
+	var wide := HllInheritance.from_dict(raw)
+	assert_bool(wide.is_valid()).is_false()
+	assert_str(wide.problems[0]).contains("only cosmetics carry")
+
+
+func test_the_next_household_is_fresh_and_for_the_same_babies() -> void:
+	var payload := HllProgressionSamples.finished_payload()
+	var babies: Array = ["bo", "ana"]
+	payload["household"] = HllHouseholdEngine.fresh_save([&"bo", &"ana"])
+	var next := HllInheritance.load_default().next_payload(
+		payload, ENDING, {"generation": 1, "file": "x", "digest": "d", "ending": "the_blob", "day": 9}
+	)
+	var names: Array = next["household"]["babies"]
+	names.sort()
+	babies.sort()
+	assert_array(names).is_equal(babies)
+	assert_int(int(next["household"]["seed"])).is_equal(0)
+
+
 func test_a_finished_game_moves_to_the_next_generation_with_an_archive() -> void:
 	var payload := _save_finished()
 	var digest := transition.digest_of(payload)
@@ -65,7 +89,8 @@ func test_what_transfers_what_archives_and_what_starts_fresh() -> void:
 	assert_bool(next["campaign"]["qualities"].has("dog_friend")).is_true()
 	assert_bool(next["campaign"]["qualities"].has("suspicion")).is_false()
 	assert_bool(next["campaign"]["qualities"].has("cosmetic_hat_party")).is_false()
-	assert_array(next["progression"]["upgrades"]).contains_exactly(["wagon_hitch"])
+	# D259: only cosmetics carry, so the upgrade the finished game owned is reset.
+	assert_array(next["progression"]["upgrades"]).is_empty()
 	assert_dict(next["progression"]["balances"]).is_equal({"nightmare_essence": 0, "toy_parts": 0})
 	assert_array(next["progression"]["claimed"]).is_empty()
 	assert_dict(next["memory"]["entries"]).is_empty()
@@ -92,7 +117,7 @@ func test_the_next_save_is_valid_and_loads_through_the_facade() -> void:
 	assert_int((loaded["legacy"] as HllLegacy).generation).is_equal(2)
 	(
 		assert_bool((loaded["progression"] as HllCampaignProgress).owns_upgrade(&"wagon_hitch"))
-		. is_true()
+		. is_false()
 	)
 
 
