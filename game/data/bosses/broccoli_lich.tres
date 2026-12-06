@@ -1,0 +1,247 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("2_move")
+id = &"bl_floret_flick"
+display_name = "Floret Flick"
+kind = 0
+power = 13
+status_id = &"spooked"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "It tastes better than it looks. Which is not hard."
+
+[sub_resource type="Resource" id="bmove_3"]
+script = ExtResource("3_bmove")
+id = &"floret_flick"
+kind = 0
+move = SubResource("move_2")
+telegraph = "A floret is flicked at %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("2_move")
+id = &"bl_veggie_curse"
+display_name = "Veggie Curse"
+kind = 0
+power = 14
+status_id = &"sleepy"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Just one bite. Just one. JUST ONE."
+
+[sub_resource type="Resource" id="bmove_5"]
+script = ExtResource("3_bmove")
+id = &"veggie_curse"
+kind = 0
+move = SubResource("move_4")
+telegraph = "A curse of 'just one bite' is cast on %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="move_6"]
+script = ExtResource("2_move")
+id = &"bl_airplane_spoon"
+display_name = "Airplane Spoon"
+kind = 0
+power = 12
+status_id = &"sticky"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Open wide. Open wiiide."
+
+[sub_resource type="Resource" id="bmove_7"]
+script = ExtResource("3_bmove")
+id = &"airplane_spoon"
+kind = 0
+move = SubResource("move_6")
+telegraph = "Here comes the airplane, aimed at %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="phase_8"]
+script = ExtResource("4_phase")
+id = &"steamed"
+display_name = "Steamed"
+enter_below = 1.0
+enter_line = "A bowl of steaming green rises from the high chair. Two glowing eyes burn in the florets."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"binky_blast"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_3"), SubResource("bmove_5"), SubResource("bmove_7")])
+sequence_ids = Array[StringName]([&"stack_blocks", &"rhythm_lanes"])
+
+[sub_resource type="Resource" id="move_9"]
+script = ExtResource("2_move")
+id = &"bl_mush_slam"
+display_name = "Mush Slam"
+kind = 0
+power = 18
+status_id = &"sticky"
+status_chance = 0.6
+target = 0
+length_beats = 1.0
+flavor = "It is just so soft. It is just so heavy."
+
+[sub_resource type="Resource" id="bmove_10"]
+script = ExtResource("3_bmove")
+id = &"mush_slam"
+kind = 0
+move = SubResource("move_9")
+telegraph = "A great mush is slammed toward %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="move_11"]
+script = ExtResource("2_move")
+id = &"bl_steam_scream"
+display_name = "Steam Scream"
+kind = 0
+power = 16
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "A kettle with a grudge."
+
+[sub_resource type="Resource" id="bmove_12"]
+script = ExtResource("3_bmove")
+id = &"steam_scream"
+kind = 0
+move = SubResource("move_11")
+telegraph = "Steam is whistling at %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_13"]
+script = ExtResource("3_bmove")
+id = &"dinner_bell"
+kind = 1
+surge_power = 19
+surge_name = "Dinner Bell"
+telegraph = "The dinner bell is ringing! Everyone must eat their greens. A duet can stagger it."
+weight = 2
+
+[sub_resource type="Resource" id="phase_14"]
+script = ExtResource("4_phase")
+id = &"overcooked"
+display_name = "Overcooked"
+enter_below = 0.6
+enter_line = "The lid rattles. The lich boils over. It is now a very soft, very angry stew."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"spit_up_splash"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_10"), SubResource("bmove_12"), SubResource("bmove_13")])
+sequence_ids = Array[StringName]([&"stack_blocks", &"hide_and_seek"])
+params = {"florets": 4}
+
+[sub_resource type="Resource" id="move_15"]
+script = ExtResource("2_move")
+id = &"bl_fork_of_fate"
+display_name = "Fork of Fate"
+kind = 0
+power = 22
+status_id = &"spooked"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "It is just a toddler fork. A very, very evil one."
+
+[sub_resource type="Resource" id="bmove_16"]
+script = ExtResource("3_bmove")
+id = &"fork_of_fate"
+kind = 0
+move = SubResource("move_15")
+telegraph = "The Fork of Fate points at %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"diaper_bomb"])
+
+[sub_resource type="Resource" id="move_17"]
+script = ExtResource("2_move")
+id = &"bl_pea_storm"
+display_name = "Pea Storm"
+kind = 0
+power = 17
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Peas. Little round peas. Everywhere."
+
+[sub_resource type="Resource" id="bmove_18"]
+script = ExtResource("3_bmove")
+id = &"pea_storm"
+kind = 0
+move = SubResource("move_17")
+telegraph = "A storm of peas is whirling around %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_19"]
+script = ExtResource("3_bmove")
+id = &"clean_plate_club"
+kind = 1
+surge_power = 24
+surge_name = "Clean Plate Club"
+telegraph = "The Clean Plate Club is called to order! Everyone is hit."
+weight = 2
+
+[sub_resource type="Resource" id="phase_20"]
+script = ExtResource("4_phase")
+id = &"eat_your_greens"
+display_name = "Eat Your Greens"
+enter_below = 0.3
+enter_line = "The lich raises a fork like a wand. All the green things in the kitchen rise with it."
+guard_mult = 1.0
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_16"), SubResource("bmove_18"), SubResource("bmove_19")])
+sequence_ids = Array[StringName]([&"stack_blocks", &"mash_to_wail", &"rhythm_lanes"])
+params = {"florets": 5, "heal_per_floret": 5}
+
+[resource]
+script = ExtResource("5_def")
+id = &"broccoli_lich"
+display_name = "The Broccoli Lich"
+look = &"broccoli"
+tier = 2
+base_hp = 480
+unlock_id = &"room_kitchen"
+mechanic = &"phylactery"
+mechanic_name = "The Dinner Plate"
+mechanic_text = "Its soul hides in florets on a dinner plate, and each floret heals the lich every round. Hitting its weak move chomps one floret."
+weak_point_text = "A Wail and Bomb or Wet Chomp duet clears the whole plate and opens the lich's guard. A lone baby clears one floret per hit on the move it fears."
+flavor = "Do not ask where it came from. It has been in the back of the fridge for a long, long time."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_8"), SubResource("phase_14"), SubResource("phase_20")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1")])
+barks = {"open": ["Eat. Your. Greens.", "I have been sealed in a drawer for centuries. Now I will season your doom.", "Three more bites and you can leave the table."], "phase": ["Overcooked? Nobody asked!", "Now I am angry AND mushy."], "exposed": ["My florets! Where are my florets?", "That was my last good bit of stem!", "I have a soft spot for babies. That was a lie."], "hurt": ["I'm wilting!", "Cold... getting... cold... put me in the fridge..."], "downed": ["That baby didn't finish their vegetables.", "Down you go. Dessert is cancelled."], "adapt": ["Spit it out all you like. I have a thousand more.", "You can't hide it in your napkin forever."], "defeat": ["Compost me... with honor...", "The... plate... is... clean...", "Tell the dog... I was... good... for you..."], "victory": ["Clean plates for everyone! Forever!", "Eat. Eat. EAT."]}
+params = {"florets": 3, "heal_per_floret": 5, "regrow_every": 3, "florets_per_extra": 0.5}

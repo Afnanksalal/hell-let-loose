@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("1_move")
+id = &"gm_slipper_slap"
+display_name = "Slipper Slap"
+kind = 0
+power = 14
+status_id = &""
+status_chance = 0.0
+target = 0
+length_beats = 1.0
+flavor = "Slap! The grandest of household traditions."
+
+[resource]
+script = ExtResource("2_part")
+id = &"ability_slipper_slap"
+kind = 2
+word = "Slipper Slap"
+unlock_id = &""
+move = SubResource("move_1")
+telegraph = "A slipper is winding up to slap %s!"
+sequence_id = &"tug_of_war"
