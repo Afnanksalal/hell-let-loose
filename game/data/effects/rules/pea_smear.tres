@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"pea_smear"
+display_name = "Pea Smear"
+activity = &"ate_mashed_peas"
+min_amount = 1.0
+max_amount = 1.0
+chance = 0.80
+level_step = 1.0
+surprise = 0.05
+prevented_by = Array[StringName]([])
+outcome_states = Array[StringName]([&"pea_power", &"sticky_fingers", &"drool_slick"])
+outcome_weights = Array[int]([3, 3, 1])
+priority = 30
+cause_text = "You tried the mashed peas and wore most of them."
+hint = "A single spoon of peas is mostly worn, not eaten."

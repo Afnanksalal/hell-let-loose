@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"bog_slide"
+display_name = "Bog Slide"
+kind = 3
+power = 0
+status_id = &"bogged"
+status_chance = 1.00
+target = 0
+chart = [{"beat": 0.5, "lane": 1}, {"beat": 3.5, "lane": 3}, {"beat": 4.5, "lane": 2}, {"beat": 6.5, "lane": 0}, {"beat": 7.0, "lane": 2}, {"beat": 7.5, "lane": 0}]
+length_beats = 8.0
+flavor = "The bog rises. The ghost sinks to the ankles and hits much less."

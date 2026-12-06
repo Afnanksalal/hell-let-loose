@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"squeaky_clean"
+display_name = "Squeaky Clean"
+icon_text = "CLN"
+category = &"helper"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 1
+hp_per_level = 4
+skills = Array[StringName]([&"bubble_burst"])
+skill_min_level = 1
+noise_per_level = -0.20
+suspicion_per_level = -0.15
+cry_per_level = -0.10
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([&"played_in_mud", &"ate_cookie"])
+cure_nights = 0
+reset_on = Array[StringName]([&"detected_return"])
+fuses = Array[StringName]([])
+effect_text = "Adds 4 max hp per level and lends Bubble Burst: a bubble that heals a friend and washes off bad moods."
+cost_text = "Clean babies are suspiciously quiet: nothing else. This one has no cost."
+counter_text = "Mud or a cookie ruins it. Getting caught at dawn also ends it."
+flavor = "Smells like lavender and a tiny bit of victory."
+gain_lines = Array[String](["{baby} smells like fresh laundry and a lavender field.", "{baby} has hair that stands up in a perfect, clean swirl.", "{baby} shines so brightly the ghosts check for a window.", "{baby} has been scrubbed so well that the dog does not recognize the smell."])

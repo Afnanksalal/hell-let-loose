@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"teething_rage"
+display_name = "Teething Rage"
+icon_text = "TTH"
+category = &"mood"
+max_level = 3
+duration_nights = 2
+max_nights = 4
+stacking = 2
+hp_per_level = -5
+skills = Array[StringName]([&"gnaw_gauntlet", &"gnaw_gauntlet_max"])
+skill_min_level = 1
+noise_per_level = 0.25
+suspicion_per_level = 0.00
+cry_per_level = 0.40
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.07
+cures = Array[StringName]([&"chewed_toy"])
+cure_nights = 1
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Gnaw Gauntlet: a hard bite that gets harder at level 2 and up."
+cost_text = "Costs 5 max hp per level, you cry 40 percent more readily per level, and the howling is 25 percent louder."
+counter_text = "Chewing a toy soothes the gums and takes one night off."
+flavor = "Every surface is food and every food is an enemy."
+gain_lines = Array[String](["{baby} has a new tooth and a new attitude.", "{baby} is gnawing the crib rail with the focus of a tiny beaver.", "{baby} has found the one thing that hurts less than teething, and it is biting.", "{baby} just chewed through a sentence nobody got to finish."])

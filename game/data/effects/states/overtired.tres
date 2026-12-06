@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"overtired"
+display_name = "Overtired Zombie"
+icon_text = "ZZZ"
+category = &"energy"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = -8
+skills = Array[StringName]([&"zombie_wail", &"zombie_wail_max"])
+skill_min_level = 1
+noise_per_level = 0.30
+suspicion_per_level = 0.15
+cry_per_level = 0.50
+hunger_drain = 0.00
+rest_drain = 0.10
+comfort_drain = 0.00
+cures = Array[StringName]([&"napped"])
+cure_nights = 0
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Zombie Wail: a rasping howl that hits hard. At level 2 and up it hits harder still."
+cost_text = "Costs 8 max hp per level, you cry 50 percent more readily per level, and you are noisy and tire fast."
+counter_text = "A nap fixes it at once. Nothing a parent does at sunset helps."
+flavor = "The eyes say yes, the body says no, the mouth says WAAAAH."
+gain_lines = Array[String](["{baby} has gone past tired and out the other side into something feral.", "{baby} walks into a wall, apologizes to it, then yells at it.", "{baby} is running on four crackers and spite.", "{baby} blinks very slowly. It is not a sleepy blink. It is a threat."])

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"mud_mutt"
+display_name = "Mud Mutt"
+icon_text = "MUT"
+category = &"helper"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 2
+hp_per_level = 6
+skills = Array[StringName]([&"mud_mutt_maul"])
+skill_min_level = 1
+noise_per_level = 0.00
+suspicion_per_level = 0.30
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([&"dog_hair_coat", &"mud_armor"])
+effect_text = "Fur Coat and Mud Armor together: lends Mud Mutt Maul, a muddy pounce, in place of the two skills."
+cost_text = "Adds 6 max hp per level, and muddy pawprints make a parent's worry grow 30 percent faster per level."
+counter_text = "A bath rinses both parts, so the combo ends at once."
+flavor = "Good boy. Good baby. Very, very dirty baby."
+gain_lines = Array[String](["{baby} is covered in mud and dog hair, and walks on all fours to be thorough.", "{baby} barks and the dog answers. They have a conversation.", "{baby} has become the muddiest good boy in town.", "{baby} wags a tail that is not there, with commitment."])

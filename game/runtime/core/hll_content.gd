@@ -92,6 +92,7 @@ static func load_all() -> HllRegistry:
 	HllIdentityCatalog.scan(registry)
 	registry.scan_dir(HllBossData.KIND_BOSS, HllBossData.BOSS_DIR)
 	registry.scan_dir(HllBossData.KIND_PART, HllBossData.PART_DIR)
+	HllEffectsContent.scan_into(registry)
 	return registry
 
 
@@ -121,6 +122,7 @@ static func declare() -> HllRegistry:
 	registry.declare(
 		HllBossData.KIND_PART, &"HllBossPart", HllBossData.part_references, HllBossData.part_texts
 	)
+	HllEffectsContent.declare_into(registry)
 	return registry
 
 
@@ -154,6 +156,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	problems.append_array(HllStoryValidator.validate(registry))
 	problems.append_array(HllIdentityCatalog.validate(registry))
 	problems.append_array(HllBossData.check(registry))
+	problems.append_array(HllEffectsValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"yawn_of_calm"
+display_name = "Yawn of Calm"
+kind = 1
+power = 18
+status_id = &""
+status_chance = 0.00
+target = 1
+chart = [{"beat": 0.5, "lane": 0}, {"beat": 1.5, "lane": 3}, {"beat": 2.0, "lane": 0}, {"beat": 5.0, "lane": 1}, {"beat": 5.5, "lane": 0}, {"beat": 6.0, "lane": 3}, {"beat": 7.0, "lane": 0}]
+length_beats = 8.0
+flavor = "A yawn that spreads like a lullaby. Eyelids droop in a good way."

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllEffectActivity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_activity.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"teething_gnaw"
+display_name = "Gnawed on something"
+verb = &""
+item_kind = &""
+amount = 1.0
+daily_cap = 6.0
+hint = "Gnaw on furniture when your gums ache."
