@@ -336,6 +336,9 @@ func state() -> Dictionary:
 	var world_data: Dictionary = HllSaveCodec.plain_data(world.to_dict())
 	if not String(visitor.id).is_empty():
 		world_data["visitor"] = HllSaveCodec.plain_data(visitor.to_dict())
+	elif visits != null and not visits.resumed.is_empty():
+		# A loaded visitor the day has not brought in yet stays in the save.
+		world_data["visitor"] = HllSaveCodec.plain_data(visits.resumed)
 	return {
 		"variety": HllSaveCodec.plain_data(variety.to_dict()),
 		"world": world_data,
