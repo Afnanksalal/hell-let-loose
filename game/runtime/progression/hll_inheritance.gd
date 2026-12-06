@@ -106,7 +106,59 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 		"progression": progress.to_dict(),
 		"legacy": new_legacy.to_dict(),
 		"chronicle": _fresh_chronicle(next_generation),
+		"stages": _next_stages(old),
+		"social": _next_social(old, legacy, qualities, next_generation, int(campaign["rng_seed"])),
+		"gear": _next_gear(old),
 	}
+
+
+## The `stages` section of the next generation: the finished generation's adults become its
+## elders (D153) and nothing else of the stage book carries (D155).
+func _next_stages(old: Dictionary) -> Dictionary:
+	var book := HllStageBook.from_dict(old["stages"])
+	var cast := HllElderCast.derive(
+		old, book, HllStageCatalogue.load_default(), HllElderConfig.load_default()
+	)
+	return HllSaveCodec.plain_data(cast.to_dict())
+
+
+## The `social` section of the next generation (D223): keepsakes carry as heirlooms, the
+## adults of the finished generation become mentors, and tokens, trust, open quests and
+## lessons start again.
+func _next_social(
+	old: Dictionary, legacy: HllLegacy, qualities: Dictionary, next_generation: int, seed_value: int
+) -> Dictionary:
+	var data := HllSocialData.load_default()
+	var social := HllSocialState.from_dict(old["social"], data)
+	var memory := HllMemory.from_dict(old["memory"])
+	var habits := HllMemory.from_dict(old["habits"], HllLoopRules.habit_config())
+	var book := HllMemoryBook.from_dict(
+		old["chronicle"], HllMemoryRules.load_default(), memory, habits
+	)
+	var final_index := _final_index()
+	var adults: Array[StringName] = []
+	var actors: Array = legacy.stages.keys()
+	actors.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
+	for actor: StringName in actors:
+		if legacy.stage_of(actor) >= final_index:
+			adults.append(actor)
+	var state := CampaignState.new()
+	state.day_index = int((old["campaign"] as Dictionary)["day_index"])
+	state.rng_seed = seed_value
+	for flag: Variant in qualities:
+		state.set_q(StringName(flag as String), qualities[flag])
+	social.next_generation(book, adults, next_generation, state)
+	return HllSaveCodec.plain_data(social.to_dict())
+
+
+## The `gear` section of the next generation (D224): only cosmetics come along, as heirlooms.
+static func _next_gear(old: Dictionary) -> Dictionary:
+	var section := HllItemSection.from_dict(old["gear"])
+	return HllSaveCodec.plain_data(section.next_generation().to_dict())
+
+
+func _final_index() -> int:
+	return HllAgeRules.load_default().index_of(final_stage)
 
 
 ## The heirloom records of a finished chronicle added to those already inherited. When the
@@ -155,6 +207,9 @@ func _load(raw: Dictionary) -> void:
 	if endings.is_empty():
 		problems.append("there must be at least one ending study")
 	final_stage = StringName(raw["final_stage"] as String)
+	var renamed := HllStageNames.from_old(final_stage)
+	if renamed != &"":
+		final_stage = renamed
 	finale_flag = StringName(raw["finale_flag"] as String)
 	var moves: Dictionary = raw["transfers"]
 	keep_upgrades = bool(moves["upgrades"])

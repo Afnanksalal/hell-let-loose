@@ -71,7 +71,7 @@ func test_any_other_phase_changes_nothing() -> void:
 
 func test_not_ready_changes_nothing_and_says_why() -> void:
 	var start := _prime_baby()
-	state.day_index = 3
+	state.day_index = catalogue.at(0).min_days - 1
 	var early := _try(HllStageSamples.full_gain(catalogue.at(0), start))
 	assert_int(early.status).is_equal(HllStageTransition.Status.NOT_YET)
 	assert_int(early.pacing.check).is_equal(HllStagePacing.Check.TOO_SOON)
@@ -110,12 +110,12 @@ func test_mismatched_data_is_refused() -> void:
 		HllAgeRules
 		. from_dict(
 			{
-				"version": 1,
-				"trigger": {"boundary": "dawn", "min_days_between": 0},
+				"version": 2,
+				"trigger": {"boundary": "dawn"},
 				"stages":
 				[
-					{"id": "a", "min_age_days": 0, "milestones": 0, "committed": true},
-					{"id": "b", "min_age_days": 1, "milestones": 0, "committed": true},
+					{"id": "a"},
+					{"id": "b"},
 				],
 				"party": {"max_peer_gap": 1, "mentor_power_scale": 0.5, "minor_assist_bonus": 0.1},
 			}

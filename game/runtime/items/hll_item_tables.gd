@@ -136,7 +136,9 @@ func templates() -> Array[Dictionary]:
 	return out
 
 
-## Every localizable string of the tables: key -> source text. The name templates are not\n## among them: a generated item name is English only for now (D220), and a template made of\n## placeholders would match any text in the UI text audit.
+## Every localizable string of the tables: key -> source text. The name templates are not
+## among them: a generated item name is English only for now (D228), and a template made of
+## placeholders would match any text in the UI text audit.
 func texts() -> Dictionary:
 	var out: Dictionary = {}
 	var names: Array = _lists.keys()

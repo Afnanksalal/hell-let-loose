@@ -6,6 +6,8 @@ extends Control
 signal next_day_pressed
 ## The player wants to spend the night's haul (see HllWorkshop).
 signal workshop_pressed
+## The player wants to spend their stickers at today's stand (see HllLifeDesk).
+signal stand_pressed
 
 ## night result -> [caption, caption color, grade sticker art]
 const STAMPS := {
@@ -32,6 +34,7 @@ const BAR_ART := Vector2(400.0, 56.0)
 
 var next_button: Button
 var workshop_button: Button
+var stand_button: Button
 var narrator_line: String = ""
 
 var _panel: PanelContainer
@@ -68,9 +71,17 @@ func show_summary(summary: Dictionary, narration: String, button_text: String = 
 	workshop_button = HllUi.button(
 		HllContent.ui_text("workshop.open"), Palette.DAY_ACCENT, Vector2(280, 56), "heart"
 	)
-	workshop_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	workshop_button.pressed.connect(workshop_pressed.emit)
-	column.add_child(workshop_button)
+	stand_button = HllUi.button(
+		HllContent.ui_text("life.stand.open"), Palette.DAY_ACCENT, Vector2(280, 56), "heart"
+	)
+	stand_button.pressed.connect(stand_pressed.emit)
+	var shops := HBoxContainer.new()
+	shops.alignment = BoxContainer.ALIGNMENT_CENTER
+	shops.add_theme_constant_override("separation", 16)
+	shops.add_child(workshop_button)
+	shops.add_child(stand_button)
+	column.add_child(shops)
 	next_button = HllUi.button(button_text, Palette.UI_HIGHLIGHT, Vector2(280, 56), "play")
 	next_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	next_button.pressed.connect(next_day_pressed.emit)

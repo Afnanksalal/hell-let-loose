@@ -49,6 +49,8 @@ var actor: StringName = &""
 var link: HllHouseLink
 ## The household's equipment, set on the engine after every setup (carry_extra, night_sight).
 var progress: HllCampaignProgress
+## The life stage's rules and the elders' help for the household (D225), set like progress.
+var life: HllLifeEffects
 
 var _net: HllNet
 var _campaign: CampaignState
@@ -97,6 +99,7 @@ func begin(
 			refused = "the saved household is from another day"
 			host.setup(p_campaign.rng_seed, babies)
 	host.engine.progress = progress
+	host.engine.life = life
 	if saved.is_empty() or not refused.is_empty():
 		host.engine.day = p_campaign.day_index
 	_local = HllLocalHouse.new(host, actor, _changed)
@@ -205,6 +208,7 @@ func catch_up(phase: Phase.Id, day: int) -> void:
 	var problem := host.setup(_campaign.rng_seed, babies)
 	assert(problem.is_empty(), problem)
 	host.engine.progress = progress
+	host.engine.life = life
 	host.engine.day = day
 	for step: Phase.Id in Phase.CYCLE:
 		if step == phase:

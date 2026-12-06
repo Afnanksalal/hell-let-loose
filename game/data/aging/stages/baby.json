@@ -40,12 +40,12 @@
 		{"id": "parents_hover", "text": "Parents check the crib often.", "cause": "A very young baby needs watching.", "duration_days": 0, "counterplay": "Sleep when they look, play when they leave.", "effect": {"quality": "parent_checks", "delta": 1}}
 	],
 	"pacing": {
-		"min_days": 10,
-		"soft_max_days": 26,
+		"min_days": 3,
+		"soft_max_days": 8,
 		"floor": 0.55,
-		"curve": [[10, 1.0], [26, 0.55]],
-		"weights": {"milestones": 3, "memories": 2, "story": 2, "mastery": 2, "arcs": 0},
-		"targets": {"milestones": 1, "memories": 3, "story": 2, "mastery": 2},
+		"curve": [[3, 1.0], [8, 0.55]],
+		"weights": {"milestones": 6, "memories": 1, "story": 1, "mastery": 1, "arcs": 0},
+		"targets": {"milestones": 3, "memories": 2, "story": 1, "mastery": 1},
 		"arcs_required": 0,
 		"arcs": []
 	}

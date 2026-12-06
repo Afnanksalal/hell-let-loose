@@ -66,8 +66,15 @@ func eligible(state: CampaignState, phase: Phase.Id) -> Array[HllStorylet]:
 ## Picks one storylet from the top priority tier. Does not change state.
 ## Seed: rng_seed + day_index, mixed with the phase and journal length so two
 ## draws in one day do not repeat the same roll.
-func pick(state: CampaignState, phase: Phase.Id) -> HllStorylet:
-	var pool := eligible(state, phase)
+## void lists storylets that must not be picked (a rerolled scene), and salt changes the
+## roll so a reroll draws again.
+func pick(
+	state: CampaignState, phase: Phase.Id, avoid: Array[StringName] = [], salt: int = 0
+) -> HllStorylet:
+	var pool: Array[HllStorylet] = []
+	for s in eligible(state, phase):
+		if not avoid.has(s.id):
+			pool.append(s)
 	if pool.is_empty():
 		return null
 	var top := pool[0].priority
@@ -81,7 +88,13 @@ func pick(state: CampaignState, phase: Phase.Id) -> HllStorylet:
 	if total <= 0.0:
 		return tier[0]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = state.rng_seed + state.day_index + int(phase) * 7919 + state.journal.size() * 104729
+	rng.seed = (
+		state.rng_seed
+		+ state.day_index
+		+ int(phase) * 7919
+		+ state.journal.size() * 104729
+		+ salt * 15485863
+	)
 	var roll := rng.randf() * total
 	for s in tier:
 		roll -= maxf(s.weight, 0.0)

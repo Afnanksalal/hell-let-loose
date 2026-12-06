@@ -244,22 +244,25 @@ func test_dawn_ends_the_chronicles_day() -> void:
 	assert_dict(_front.book.to_dict()["processed"]).has_size(1)
 
 
-func test_a_character_moves_up_only_when_every_rule_agrees() -> void:
-	_state.day_index = 10
-	_state.set_q(HllMemory.AGE_QUALITY, 20.0)
+func test_a_character_moves_up_only_when_play_says_so() -> void:
 	_front.legacy.stages[ANA] = {"stage": 0, "since_day": 0}
-	# No milestone yet.
+	# Time alone moves nobody, however long it is.
+	_state.day_index = 40
 	_front.dawn(_state)
 	assert_array(_front.advanced).is_empty()
 	assert_int(_front.legacy.stage_of(ANA)).is_equal(0)
-	_state.set_q(&"milestone_first_win", true)
+	# Three firsts of the day are three milestones: the baby has lived enough.
+	for flag: StringName in [
+		&"milestone_first_win", &"milestone_first_take", &"milestone_first_eat"
+	]:
+		_state.set_q(flag, true)
 	_front.dawn(_state)
 	assert_array(_front.advanced).has_size(2)
 	assert_int(_front.legacy.stage_of(ANA)).is_equal(1)
-	assert_str(String(_front.advanced[0]["stage"])).is_equal("toddlerhood")
+	assert_str(String(_front.advanced[0]["stage"])).is_equal("toddler")
 	assert_str(String(_front.advanced[0]["actor"])).is_equal("ana")
 	assert_float(float(_state.get_q(&"stage_ana", 0))).is_equal(1.0)
-	# The next stage needs more days and milestones, so the next dawn moves nobody.
+	# The toddler counts from where the baby ended, so the next dawn moves nobody.
 	_front.dawn(_state)
 	assert_array(_front.advanced).is_empty()
 

@@ -4,9 +4,11 @@ extends RefCounted
 ## and by what the baby holds. Pure, so the choices are testable without a scene.
 ##
 ## A plan is {"usable": bool, "prompt": String, "steps": Array[Dictionary], "line": String,
-## "ends_day": bool, "local_hide": bool, "slow_motion": bool}. Each step is a request:
-## {"verb", "kind"?, "at"?, "spot"?}. The scene sends the steps in order and stops at the
-## first one the household refuses. `line` is what the baby says when nothing is asked.
+## "ends_day": bool, "local_hide": bool, "slow_motion": bool, "panel": String}. A plan with a
+## panel opens that panel of the game (the crafting table) and asks the household nothing.
+## Each step is a request: {"verb", "kind"?, "at"?, "spot"?}. The scene sends the steps in
+## order and stops at the first one the household refuses. `line` is what the baby says when
+## nothing is asked.
 
 const NONE_PLAN: Dictionary = {
 	"usable": false,
@@ -16,6 +18,7 @@ const NONE_PLAN: Dictionary = {
 	"ends_day": false,
 	"local_hide": false,
 	"slow_motion": false,
+	"panel": "",
 }
 const HIDING_STAGE: int = HllEscape.Stage.HIDING
 
@@ -79,6 +82,9 @@ static func _day(out: Dictionary, kind: StringName, held: Array, view: Dictionar
 		&"toy_chest":
 			out["usable"] = true
 			out["local_hide"] = true
+		&"craft_table":
+			out["usable"] = true
+			out["panel"] = "craft"
 
 
 static func _sunset(out: Dictionary, kind: StringName, held: Array, view: Dictionary) -> void:

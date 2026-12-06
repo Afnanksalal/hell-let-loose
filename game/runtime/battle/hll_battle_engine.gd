@@ -266,6 +266,7 @@ func _resolve_round(now_msec: int) -> void:
 	for id in _roster:
 		_upkeep(_fighters[id])
 	_upkeep(fighter(enemy_id))
+	_life_round()
 	if not _check_end():
 		_mark_idle()
 		for id in _rotated_roster():
@@ -277,6 +278,65 @@ func _resolve_round(now_msec: int) -> void:
 			_enemy_phase()
 	if phase == HllBattleEngine.Phase.PLANNING:
 		_close_round(now_msec)
+
+
+## The life stage and the elders act at the start of every round (D225): the diaper bombs hit
+## the enemy and the present elders mend each fighter a little.
+func _life_round() -> void:
+	if life == null:
+		return
+	var boss := fighter(enemy_id)
+	if life.bomb_damage > 0 and boss.alive():
+		var dealt := mini(life.bomb_damage, boss.hp)
+		boss.hp -= dealt
+		_emit(&"diaper_bomb", enemy_id, enemy_id, dealt, &"")
+		if boss.hp <= 0:
+			_down(boss, &"diaper_bomb")
+	if life.heal_share <= 0.0:
+		return
+	for id in _roster:
+		var member: HllBattleFighter = _fighters[id]
+		if member.alive() and member.hp < member.max_hp:
+			var healed := mini(
+				maxi(1, roundi(float(member.max_hp) * life.heal_share)), member.max_hp - member.hp
+			)
+			member.hp += healed
+			_emit(&"elder_help", id, id, healed, &"")
+
+
+## A mentor lends a hand during planning (D226): `kind` is heal, shield, damage or distract and
+## `amount` its size (see HllMentors.assist). The host calls this after the social host
+## accepted the request. Returns false when the battle is not waiting for plans.
+func mentor_help(kind: StringName, amount: int, mentor: StringName) -> bool:
+	if phase != HllBattleEngine.Phase.PLANNING or amount < 1 or amount > MAX_HP:
+		return false
+	var boss := fighter(enemy_id)
+	match kind:
+		&"heal":
+			var hurt: HllBattleFighter = null
+			for id in _roster:
+				var member: HllBattleFighter = _fighters[id]
+				if member.alive() and (hurt == null or member.hp < hurt.hp):
+					hurt = member
+			if hurt == null:
+				return false
+			var healed := mini(amount, hurt.max_hp - hurt.hp)
+			hurt.hp += healed
+			_emit(&"mentor_help", mentor, hurt.id, healed, kind)
+		&"shield":
+			ward = clampf(float(amount) / 20.0, 0.0, 0.6)
+			_emit(&"mentor_help", mentor, enemy_id, amount, kind)
+		&"damage":
+			# A mentor softens the foe but leaves the final blow to the babies.
+			var dealt := mini(amount, boss.hp - 1)
+			boss.hp -= dealt
+			_emit(&"mentor_help", mentor, enemy_id, dealt, kind)
+		&"distract":
+			intent.staggered = true
+			_emit(&"mentor_help", mentor, enemy_id, amount, kind)
+		_:
+			return false
+	return true
 
 
 func _rotated_roster() -> Array[StringName]:
@@ -515,6 +575,7 @@ func _enemy_phase() -> void:
 			return
 		var move := _pick_enemy_move()
 		_enemy_attack(move, &"")
+	ward = 0.0
 
 
 func _enemy_surge() -> void:
@@ -641,6 +702,8 @@ func _finish(result_outcome: StringName, reason: StringName) -> void:
 
 func _mult_out(member: HllBattleFighter) -> float:
 	var total := 1.0
+	if life != null and member.side == &"party":
+		total *= life.out_scale
 	for sid: StringName in member.statuses:
 		total *= (_status_defs[sid] as HllStatus).damage_out_mult
 	return total
@@ -648,6 +711,8 @@ func _mult_out(member: HllBattleFighter) -> float:
 
 func _mult_in(member: HllBattleFighter) -> float:
 	var total := 1.0
+	if member.side == &"party":
+		total *= 1.0 - ward
 	for sid: StringName in member.statuses:
 		total *= (_status_defs[sid] as HllStatus).damage_in_mult
 	return total

@@ -60,6 +60,8 @@ var bubble: HllStoryBubble
 var results: HllResultsCard
 ## The growth chores: paying a night, the notices, the workshop.
 var desk: HllGrowthDesk = HllGrowthDesk.new(growth, Net, _growth_seat, _save_now)
+## The life chores: the crafting table, the sticker stand, a mentor's help in a fight.
+var life_desk: HllLifeDesk = HllLifeDesk.new(growth, Net, _growth_seat)
 var title: HllTitle
 var current_story: HllStorylet
 var last_summary: Dictionary = {}
@@ -124,6 +126,8 @@ func _ready() -> void:
 	problem = Net.register_action(
 		HllGrowthFront.BUY_KIND, HllGrowthFront.buy_spec(), desk.on_buy_request
 	)
+	assert(problem.is_empty(), problem)
+	problem = life_desk.register(story, _on_story_show, func() -> HllBattle: return battle)
 	assert(problem.is_empty(), problem)
 	home.verb_accepted.connect(_on_verb_accepted)
 	Net.replica_changed.connect(desk.on_replica_changed)
@@ -350,10 +354,12 @@ func _begin_coop() -> void:
 		)
 		_resumed_growth = {}
 		home.progress = growth.progress
+		home.life = growth.life.effects
 		home.begin(campaign, habits, _party_ids(), mine)
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
 		story.begin(campaign)
+		story.engine.tokens = growth.life.social.tokens
 		_refresh_voters()
 	else:
 		growth.begin_client()
@@ -434,12 +440,14 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		journal = saved["story"]
 	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
 	home.progress = growth.progress
+	home.life = growth.life.effects
 	home.coop = false
 	var refused := home.begin(campaign, habits, [SOLO_ACTOR], SOLO_ACTOR, saved)
 	if not refused.is_empty():
 		push_warning("HllGame: the saved household was not used: %s" % refused)
 	items = home.host.engine.ledger
 	story.begin(campaign, journal)
+	story.engine.tokens = growth.life.social.tokens
 	story.set_voters([SOLO_ACTOR])
 	_phase_serial = _solo.start(campaign.day_index).serial
 	_enter_phase(Phase.Id.DAY)
@@ -586,6 +594,7 @@ func _free_scene() -> void:
 	_backdrop = null
 	results = null
 	desk.drop_workshop()
+	life_desk.drop_panels()
 
 
 func _build_house() -> void:
@@ -597,6 +606,7 @@ func _build_house() -> void:
 	household.day_finished.connect(_on_day_finished)
 	household.escaped.connect(_on_escaped)
 	household.dawn_finished.connect(_on_dawn_finished)
+	household.panel_requested.connect(life_desk.on_panel.bind(_ui_root))
 	_world.add_child(household)
 
 
@@ -793,7 +803,10 @@ func _start_battle(enemy: StringName) -> void:
 		options["items"] = items
 		options["home"] = home.host.engine
 		options["progress"] = growth.progress
+		options["life"] = growth.life.effects
 		options["on_move"] = _on_battle_move
+	options["mentor_cards"] = life_desk.mentor_cards
+	options["call_mentor"] = life_desk.call_mentor
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
@@ -868,11 +881,9 @@ func _write_save(state: CampaignState, path: String) -> Error:
 
 
 func _payload(state: CampaignState) -> Dictionary:
-	var engine := home.host.engine
-	var book := growth.book
-	return HllSave.payload_of(
-		state, memory, habits, items, engine, story.journal(), growth.progress, growth.legacy, book
-	)
+	var out := HllSave.payload_of(state, memory, habits, items, home.host.engine, story.journal())
+	out.merge(growth.save_sections(), true)
+	return out
 
 
 ## Who this peer is, for the growth desk.
@@ -924,12 +935,14 @@ func _show_results(summary: Dictionary) -> void:
 	results.show_summary(summary, "\n".join(lines.slice(0, 2)))
 	results.next_day_pressed.connect(_on_next_day)
 	results.workshop_pressed.connect(desk.open_workshop.bind(results))
+	results.stand_pressed.connect(life_desk.open_stand.bind(results))
 	Audio.play_sfx(&"victory_sting" if summary["night"] == "won" else &"ui_confirm")
 	results_shown.emit(summary)
 
 
 func _on_next_day() -> void:
 	desk.drop_workshop()
+	life_desk.drop_panels()
 	if results != null:
 		results.queue_free()
 		results = null
@@ -951,8 +964,10 @@ func _on_net_event(kind: StringName, payload: Dictionary) -> void:
 			_show_results(payload["summary"])
 		HllGrowthFront.NOTICE_KIND:
 			desk.on_reward_notices(payload)
+		HllLifeDesk.RESULT_KIND:
+			life_desk.on_result(payload)
 		&"cheer":
-			_show_cheer(float(payload.get("bonus", 0.0)))
+			HllUi.cheer_note(_ui_root, float(payload.get("bonus", 0.0)))
 		_:
 			home.on_net_event(kind, payload)
 
@@ -978,14 +993,3 @@ func _cheer_scores(accuracy: float, perfect: Dictionary) -> float:
 	if bonus > 0.0:
 		Net.broadcast_event(&"cheer", {"bonus": bonus})
 	return scores[&"fighter"]
-
-
-func _show_cheer(bonus: float) -> void:
-	var note := HllUi.label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
-	note.position = Vector2(380, 70)
-	_ui_root.add_child(note)
-	HllUi.pop_in(note)
-	var tween := note.create_tween()
-	tween.tween_interval(0.9)
-	tween.tween_property(note, "modulate:a", 0.0, 0.4)
-	tween.tween_callback(note.queue_free)

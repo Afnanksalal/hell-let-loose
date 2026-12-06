@@ -2,20 +2,17 @@ class_name HllAgeRules
 extends RefCounted
 ## The aging stages and the rules around them, as data (game/data/aging/stages.json, D084).
 ##
-## A character moves to the next stage only when all of these hold (`check`): the campaign
-## has lived enough days (the `age_days` quality, which advances once per finished day, not
-## per session), the party has reached enough story milestones (campaign flags named
-## `milestone_*`), enough days have passed since the last change, and the host is at the
-## agreed boundary, dawn. A short session that ends before dawn changes nothing.
-
-enum Check { READY, WRONG_PHASE, FINAL_STAGE, TOO_YOUNG, NEEDS_MILESTONES, COOLING_DOWN }
+## The stage ids are baby, toddler, kid, teen and adult (D220), the same ids the stage
+## catalogue, the inheritance data and the saves use. When a character moves up is not decided
+## here: HllStageTransition does it at the boundary, dawn, from play progress (D151). This
+## class names the stages, says which phase is the boundary, counts the story milestones and
+## holds the mixed-party numbers.
 
 const PATH: String = "res://game/data/aging/stages.json"
 const MILESTONE_PREFIX: String = "milestone_"
 const MAX_STAGES: int = 12
 
 var problems: Array[String] = []
-var min_days_between: int = 0
 var boundary: Phase.Id = Phase.Id.DAWN
 var max_peer_gap: int = 1
 var mentor_power_scale: float = 1.0
@@ -65,28 +62,6 @@ func index_of(id: StringName) -> int:
 	return -1
 
 
-func is_committed(index: int) -> bool:
-	return index >= 0 and index < _stages.size() and bool(_stages[index]["committed"])
-
-
-## Whether a character at `stage` may move to the next one now.
-func check(
-	stage: int, age_days: float, milestones: int, days_since_change: int, phase: Phase.Id
-) -> Check:
-	if stage < 0 or stage >= final_index():
-		return Check.FINAL_STAGE
-	if phase != boundary:
-		return Check.WRONG_PHASE
-	var next: Dictionary = _stages[stage + 1]
-	if age_days < float(next["min_age_days"]):
-		return Check.TOO_YOUNG
-	if milestones < int(next["milestones"]):
-		return Check.NEEDS_MILESTONES
-	if days_since_change < min_days_between:
-		return Check.COOLING_DOWN
-	return Check.READY
-
-
 ## How many `milestone_*` flags the campaign has set.
 static func count_milestones(state: CampaignState) -> int:
 	var count := 0
@@ -104,30 +79,19 @@ func _load(raw: Dictionary) -> void:
 	var trigger: Dictionary = raw["trigger"]
 	if String(trigger["boundary"]) != "dawn":
 		problems.append("trigger.boundary must be dawn")
-	min_days_between = int(trigger["min_days_between"])
 	var party: Dictionary = raw["party"]
 	max_peer_gap = int(party["max_peer_gap"])
 	mentor_power_scale = float(party["mentor_power_scale"])
 	minor_assist_bonus = float(party["minor_assist_bonus"])
-	var last_days := -1
-	var last_milestones := -1
 	var seen: Dictionary = {}
 	for item: Dictionary in raw["stages"]:
 		var id := String(item["id"])
 		if seen.has(id):
 			problems.append("stage %s is listed twice" % id)
 		seen[id] = true
-		if int(item["min_age_days"]) <= last_days and not _stages.is_empty():
-			problems.append("stage %s: min_age_days must rise" % id)
-		if int(item["milestones"]) < last_milestones:
-			problems.append("stage %s: milestones must not fall" % id)
-		last_days = int(item["min_age_days"])
-		last_milestones = int(item["milestones"])
 		_stages.append(item.duplicate())
 	if _stages.size() < 2:
 		problems.append("there must be at least two stages")
-	elif int((_stages[0] as Dictionary)["min_age_days"]) != 0:
-		problems.append("the first stage must start at day 0")
 
 
 static func _schema() -> Dictionary:
@@ -136,18 +100,17 @@ static func _schema() -> Dictionary:
 		"required": ["version", "trigger", "stages", "party"],
 		"fields":
 		{
-			"version": {"type": "int", "min": 1, "max": 1},
+			"version": {"type": "int", "min": 2, "max": 2},
 			"draft": {"type": "bool"},
 			"note": {"type": "string", "max": 300},
 			"trigger":
 			{
 				"type": "dict",
 				"strict": true,
-				"required": ["boundary", "min_days_between"],
+				"required": ["boundary"],
 				"fields":
 				{
 					"boundary": {"type": "string", "max": 16},
-					"min_days_between": {"type": "int", "min": 0, "max": 365},
 				},
 			},
 			"stages":
@@ -158,13 +121,10 @@ static func _schema() -> Dictionary:
 				{
 					"type": "dict",
 					"strict": true,
-					"required": ["id", "min_age_days", "milestones", "committed"],
+					"required": ["id"],
 					"fields":
 					{
 						"id": {"type": "string", "pattern": "^[a-z][a-z0-9_]{0,31}$"},
-						"min_age_days": {"type": "int", "min": 0, "max": 100000},
-						"milestones": {"type": "int", "min": 0, "max": 100},
-						"committed": {"type": "bool"},
 					},
 				},
 			},

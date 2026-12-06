@@ -38,6 +38,9 @@ var state: CampaignState
 var journal: HllStoryJournal
 var interrupted: bool = false
 var interrupt_reason: String = ""
+## The story tokens that steer the selection (D163, D227): a forced storylet plays next, a
+## reroll draws a scene other than the one thrown away. Null means nobody steers.
+var tokens: HllStoryTokens = null
 
 
 ## What a phase offers the party.
@@ -109,7 +112,7 @@ func begin_phase(phase: Phase.Id) -> Offer:
 	if waiting != null and waiting.phase == phase:
 		return _offer(waiting, OfferStatus.RESUMED, &"")
 	journal.pending = {}
-	var picked := selector.pick(state, phase)
+	var picked := _steered_pick(phase)
 	if picked == null:
 		return offer
 	var played := _stand_in(picked)
@@ -125,6 +128,35 @@ func begin_phase(phase: Phase.Id) -> Offer:
 		made.away = picked.missing_participants(state)
 	journal.pending = {"storylet": String(played.id), "phase": int(played.phase)}
 	return made
+
+
+## The storylet for phase: the one a story token forces, a fresh draw after a reroll, or the
+## selector's own pick. A directive is taken only when it was used for this phase.
+func _steered_pick(phase: Phase.Id) -> HllStorylet:
+	var directive := tokens.peek_directive() if tokens != null else {}
+	match String(directive.get("directive", "")):
+		HllStoryTokens.DIRECTIVE_FORCE:
+			var forced := selector.find(StringName(String(directive["storylet"])))
+			if forced != null and forced.phase == phase and forced.conditions_met(state):
+				tokens.take_directive()
+				return forced
+		HllStoryTokens.DIRECTIVE_REROLL:
+			var avoid: Array[StringName] = [StringName(String(directive["avoid"]))]
+			var fresh := selector.pick(state, phase, avoid, int(directive["nonce"]))
+			if fresh != null:
+				tokens.take_directive()
+				return fresh
+	return selector.pick(state, phase)
+
+
+## Throws away the storylet waiting in phase after a reroll was paid: the waiting offer is
+## dropped and a new one is drawn. Returns the new offer, or null when nothing was waiting.
+func reroll(phase: Phase.Id) -> Offer:
+	var waiting := pending_storylet()
+	if waiting == null or waiting.phase != phase:
+		return null
+	journal.pending = {}
+	return begin_phase(phase)
 
 
 ## Marks a participant present or away. When the waiting storylet needed them, it is

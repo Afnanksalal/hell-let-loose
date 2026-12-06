@@ -62,6 +62,8 @@ func _draw() -> void:
 				_sparkle(Vector2(0, -90))
 		&"toy_chest":
 			_draw_chest()
+		&"craft_table":
+			_draw_craft_table()
 		&"flashlight":
 			_draw_flashlight()
 		&"crib":
@@ -92,6 +94,21 @@ func _draw_blanket() -> void:
 	draw_polyline(corners + PackedVector2Array([corners[0]]), Palette.INK_SOFT, 2.0)
 	if highlighted:
 		_sparkle(Vector2(0, -34))
+
+
+## A low play table with a glue pot and a crooked tower of bits on it.
+func _draw_craft_table() -> void:
+	var top := Rect2(-38, -30, 76, 14)
+	draw_rect(Rect2(-32, -16, 8, 26), Palette.INK_SOFT)
+	draw_rect(Rect2(24, -16, 8, 26), Palette.INK_SOFT)
+	draw_rect(top, Palette.DAY_ACCENT)
+	draw_rect(top, Palette.INK_SOFT, false, 2.0)
+	draw_rect(Rect2(-24, -44, 14, 14), Palette.ONESIE[1])
+	draw_rect(Rect2(-20, -56, 10, 12), Palette.ONESIE[3])
+	draw_circle(Vector2(18, -38), 8.0, Palette.UI_PANEL)
+	draw_arc(Vector2(18, -38), 8.0, 0.0, TAU, 16, Palette.INK_SOFT, 2.0)
+	if highlighted:
+		_sparkle(Vector2(0, -70))
 
 
 func _sparkle(at: Vector2, size: float = 22.0) -> void:

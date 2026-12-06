@@ -2,7 +2,7 @@ class_name HllSaveCodec
 extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
-## File layout (version 4):
+## File layout (version 5):
 ##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
@@ -34,7 +34,7 @@ enum Status {
 }
 
 const FORMAT: String = "hll.save"
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 const OLDEST_VERSION: int = 1
 ## The version of a "player" file, which has its own line of versions.
 const PLAYER_VERSION: int = 4
@@ -93,6 +93,7 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	_migrations[1] = _migrate_v1_to_v2
 	_migrations[2] = _migrate_v2_to_v3
 	_migrations[3] = _migrate_v3_to_v4
+	_migrations[4] = _migrate_v4_to_v5
 	_player_migrations[3] = _migrate_player_v3_to_v4
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
@@ -349,6 +350,33 @@ static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
 	return payload
 
 
+## Version 5 added the life sections of a campaign (D222): `stages` (stage starts, verb
+## history, the elders of an earlier generation), `social` (keepsakes, trust, mentors, story
+## tokens) and `gear` (the generated items, ingredients, recipes). The household's ledger of
+## things keeps the key `items`, so the item generator's section is `gear`. An older save has
+## earned none of it, so it gets the empty sections of the generation its legacy names. A
+## character stage that an older build wrote as a name (infancy, toddlerhood, childhood,
+## adolescence, adulthood) is turned into the stage's index, and stage ids that had other
+## names are the five of HllStageNames. Everything the save already holds is untouched.
+static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
+	if not payload.has("campaign"):
+		return payload
+	var generation := 1
+	var legacy: Variant = payload.get("legacy")
+	if legacy is Dictionary:
+		generation = maxi(int((legacy as Dictionary).get("generation", 1)), 1)
+		HllStageNames.migrate_legacy(legacy as Dictionary)
+	var stages := HllStageBook.empty_dict()
+	var social := HllSocialState.empty_dict()
+	social["generation"] = generation
+	var gear := HllItemSection.empty_dict()
+	gear["generation"] = generation
+	payload["stages"] = stages
+	payload["social"] = social
+	payload["gear"] = gear
+	return payload
+
+
 ## Version 4 player files hold a `look` (part ids and colour indices) in place of the
 ## `onesie` and `skin` numbers. The old numbers become the clothing and skin colours of a
 ## look with the default parts, wrapped into their palettes as they always were when drawn.
@@ -438,6 +466,9 @@ static func campaign_schema() -> Dictionary:
 			"progression",
 			"legacy",
 			"chronicle",
+			"stages",
+			"social",
+			"gear",
 		],
 		"fields":
 		{
@@ -463,6 +494,9 @@ static func campaign_schema() -> Dictionary:
 			"progression": HllCampaignProgress.schema(),
 			"legacy": HllLegacy.schema(),
 			"chronicle": HllMemoryBook.schema(),
+			"stages": HllStageBook.schema(),
+			"social": HllSocialState.schema(),
+			"gear": HllItemSection.schema(),
 			"items":
 			{
 				"type": "dict",

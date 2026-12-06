@@ -27,6 +27,8 @@ const EXTRA_STATES: Array[String] = [
 	"house_day",
 	"battle_round",
 	"workshop",
+	"craft_table",
+	"sticker_stand",
 ]
 
 static var _results: Dictionary = {}
@@ -46,6 +48,8 @@ func _screens() -> Dictionary:
 		await _frames()
 	for extra in EXTRA_STATES:
 		var overlay: Node = _workshop() if extra == "workshop" else _overlay(extra)
+		if extra in ["craft_table", "sticker_stand"]:
+			overlay = _life_panel(extra)
 		add_child(overlay)
 		await _frames()
 		if extra == "pause_settings":
@@ -118,6 +122,38 @@ func _workshop() -> HllWorkshop:
 	return shop
 
 
+## The crafting table (two ingredients and a skill) or the sticker stand (stickers to spend),
+## opened by the life desk over a holder the way the game opens them.
+func _life_panel(kind: String) -> Control:
+	var growth := HllGrowthFront.new()
+	growth.personal_path = "user://test_audit_progress.json"
+	growth.player_path = "user://test_audit_player.json"
+	var state := CampaignState.new()
+	state.rng_seed = 7
+	var memory := HllMemory.new()
+	var actors: Array[StringName] = [&"ana"]
+	growth.begin(state, memory, HllMemory.new(HllLoopRules.habit_config()), actors)
+	growth.life.gear.add_ingredient(&"sock", 2)
+	growth.life.gear.add_ingredient(&"wooden_spoon", 1)
+	growth.personal.balances[&"stickers"] = 3
+	var seat := func() -> HllGrowthSeat:
+		var here := HllGrowthSeat.new()
+		here.actors = actors
+		here.me = &"ana"
+		return here
+	var desk := HllLifeDesk.new(growth, Net, seat)
+	var holder := Control.new()
+	holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	holder.set_meta(&"desk", desk)
+	if kind == "craft_table":
+		holder.tree_entered.connect(func() -> void: desk.open_table.call_deferred(holder))
+	else:
+		var card := HllResultsCard.new()
+		holder.add_child(card)
+		holder.tree_entered.connect(func() -> void: desk.open_stand.call_deferred(card))
+	return holder
+
+
 func _frames() -> void:
 	for i in FRAMES:
 		await get_tree().process_frame
@@ -167,12 +203,16 @@ func test_the_screens_have_controls_to_audit() -> void:
 	assert_int(screens["pause_menu"]["interactive"]).is_equal(3)
 	assert_int(screens["pause_settings"]["interactive"]).is_greater_equal(5)
 	assert_int(screens["story_bubble"]["interactive"]).is_equal(2)
-	# The morning card has the workshop button and the next-day button.
-	assert_int(screens["results_card"]["interactive"]).is_equal(2)
+	# The morning card has the workshop, the sticker stand and the next-day buttons.
+	assert_int(screens["results_card"]["interactive"]).is_equal(3)
 	assert_int(screens["title_continue"]["interactive"]).is_equal(4)
 	assert_int(screens["lobby"]["interactive"]).is_greater_equal(4)
 	# One row per upgrade and DONE.
 	assert_int(screens["workshop"]["interactive"]).is_equal(4)
+	# Two ingredients, NEXT VERB, MAKE IT and DONE.
+	assert_int(screens["craft_table"]["interactive"]).is_equal(5)
+	# Today's offers and DONE.
+	assert_int(screens["sticker_stand"]["interactive"]).is_equal(HllStickerOffers.PER_DAY + 1)
 
 
 func test_every_interactive_control_can_be_reached_and_seen_with_the_keyboard() -> void:

@@ -77,6 +77,8 @@ func notes() -> Array[String]:
 	for step in growth.advanced:
 		var who := HllLoopRules.pretty(step["actor"])
 		lines.append(HllContent.ui_text("workshop.grew") % [who, String(step["stage"])])
+	lines.append_array(growth.life.morning)
+	growth.life.morning.clear()
 	return lines
 
 

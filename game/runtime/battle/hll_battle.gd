@@ -73,9 +73,14 @@ var items: HllItemLedger
 var home: HllHouseholdEngine
 ## The campaign's equipment: the engine asks it for the functions it adds (shockwave).
 var progress: HllCampaignProgress
+var life: HllLifeEffects
 ## Authority: func(move_id: StringName, actor_id: StringName) for each move the
 ## engine accepted, so the game can turn it into a memory.
 var on_move: Callable = Callable()
+## `func() -> Array[Dictionary]`: the mentors a fighter may call now, as cards (D226).
+var mentor_cards: Callable = Callable()
+## `func(mentor: String, battle_id: String) -> String`: asks a mentor for help; the answer.
+var call_mentor: Callable = Callable()
 var net: HllNet
 ## Co-op: the networked battle on every peer (the host also runs the engine through it).
 var net_battle: HllNetBattle
@@ -149,7 +154,10 @@ func start(
 	items = options.get("items")
 	home = options.get("home")
 	progress = options.get("progress")
+	life = options.get("life")
 	on_move = options.get("on_move", Callable())
+	mentor_cards = options.get("mentor_cards", Callable())
+	call_mentor = options.get("call_mentor", Callable())
 	_cheer = options.get("cheer", Callable())
 	owners = options.get("owners", {})
 	net = options.get("net")
@@ -198,6 +206,7 @@ func _seat_for(member: Dictionary) -> HllBattleParticipant:
 func _build_engine(seats: Array[HllBattleParticipant]) -> StringName:
 	engine = HllBattleEngine.new()
 	engine.progress = progress
+	engine.life = life
 	var start_msec := 0
 	if coop:
 		engine.round_msec = COOP_ROUND_MSEC
@@ -317,7 +326,10 @@ func _take_actions(id: StringName) -> Dictionary:
 	var who := _name_of(id)
 	var pick := await _choose_move(id, who)
 	while pick.has("item"):
-		await _use_item(id, pick)
+		if pick.has("mentor"):
+			await _ask_mentor(id, String(pick["mentor"]))
+		else:
+			await _use_item(id, pick)
 		pick = await _choose_move(id, who)
 	var move: HllMove = pick["move"]
 	_stage.caption("%s uses %s!" % [who, _move_name(move)], 2.0)
@@ -404,6 +416,8 @@ func _choose_move(id: StringName, who: String) -> Dictionary:
 	var bottle := HllBattleItems.bottle_of(items, id) if items != null else &""
 	_menu.open(_entries(id, usable, _bottle_cards(id, bottle)), who)
 	var entry: Dictionary = await _menu.picked
+	if entry.has("mentor"):
+		return {"item": entry["item"], "mentor": entry["mentor"]}
 	if entry.has("item"):
 		return {"item": entry["item"], "target": entry["target"]}
 	var chosen: HllMove = entry["move"]
@@ -449,7 +463,44 @@ func _entries(id: StringName, usable: Array, bottles: Array) -> Array[Dictionary
 		entries.append({"move": HllBattleData.move(move_id), "usable": usable.has(move_id)})
 	for card: Dictionary in bottles:
 		entries.append(_item_entry(StringName(card["item"]), StringName(card["target"])))
+	if mentor_cards.is_valid():
+		for card: Dictionary in mentor_cards.call():
+			entries.append(_mentor_entry(card))
 	return entries
+
+
+## A mentor card: a free action, like the bottle, that asks a grown-up for a helping hand.
+func _mentor_entry(card: Dictionary) -> Dictionary:
+	return {
+		"item": &"mentor",
+		"mentor": String(card["mentor"]),
+		"target": enemy.id,
+		"label": String(card["label"]),
+		"flavor": String(card["flavor"]),
+		"info": String(card["info"]),
+		"usable": true,
+	}
+
+
+## The battle's id for a mentor's help: one per night.
+func battle_key() -> String:
+	return "night_%d" % int(campaign.day_index)
+
+
+## Solo: a mentor's help, applied by the game to the engine at once; the events are shown.
+func _ask_mentor(id: StringName, mentor: String) -> void:
+	var mark := engine.event_log.size()
+	var answer := String(call_mentor.call(mentor, battle_key())) if call_mentor.is_valid() else ""
+	var events := engine.event_log.slice(mark)
+	if events.is_empty():
+		_stage.popup(
+			answer if answer != "" else "Nobody came", _stage.actor_pos(id), Palette.MISS, 22
+		)
+		await _wait(EVENT_PAUSE)
+		return
+	_stage.caption(answer, 2.0)
+	_apply_state(HllBattleView.build(engine))
+	await _show_events(events)
 
 
 func _item_entry(item: StringName, target: StringName) -> Dictionary:
@@ -591,6 +642,14 @@ func _begin_net_battle() -> String:
 
 func _publish_view() -> void:
 	_receive_view(net_battle.view())
+
+
+## Host of a co-op battle: the engine changed outside a round (a mentor helped); every peer
+## gets the new view.
+func publish() -> void:
+	if coop and net_battle != null and net.is_host():
+		net.replication.flush()
+		_publish_view()
 
 
 func _on_act_accepted(_pid: int, seat: StringName, move_id: StringName) -> void:
@@ -752,6 +811,13 @@ func _on_coop_pick(entry: Dictionary) -> void:
 	var seat := _menu_seat
 	var round_no := _turn_round
 	_menu_seat = &""
+	if entry.has("mentor"):
+		if call_mentor.is_valid():
+			var answer := String(call_mentor.call(String(entry["mentor"]), battle_key()))
+			if answer != "":
+				_stage.caption(answer, 2.0)
+		_retake_turn()
+		return
 	if entry.has("item"):
 		net_battle.request_bottle(round_no, StringName(entry["target"]))
 		_retake_turn()
@@ -822,6 +888,15 @@ func _show_events(events: Array) -> void:
 				await _hit_stop(0.14)
 			&"weakness":
 				_stage.popup("Weak spot!", pos + Vector2(0, -30), Palette.GOOD, 26)
+			&"mentor_help":
+				_stage.popup("GROWN-UP HELP!", pos + Vector2(0, -60), Palette.PERFECT, 30)
+				_play(&"crit")
+			&"diaper_bomb":
+				_stage.hit_actor(target)
+				_stage.popup("DIAPER BOMB -%d" % ev["amount"], pos, Palette.DAY_ACCENT, 30)
+				_shake = maxf(_shake, 0.5)
+			&"elder_help":
+				_stage.popup("+%d" % ev["amount"], pos, Palette.GOOD, 24)
 			&"guarded":
 				_stage.popup("Guarded", pos + Vector2(0, -10), Palette.INK_SOFT, 22)
 			&"guard_broken":

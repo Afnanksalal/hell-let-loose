@@ -22,7 +22,7 @@ enum Status {
 	NOT_OWNER,
 }
 
-enum Outcome { NONE, CRAFTED, DUD, GRANTED, BOUGHT, DISCARDED }
+enum Outcome { NONE, CRAFTED, DUD, GRANTED, BOUGHT, DISCARDED, EQUIPPED, UNEQUIPPED }
 
 var status: Status = Status.OK
 var outcome: Outcome = Outcome.NONE

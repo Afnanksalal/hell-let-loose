@@ -3,8 +3,9 @@ extends RefCounted
 ## The game's side of growth: what a night pays, what the babies remember, how they age and
 ## what the household owns for it (D080 to D087). The game calls it at fixed points and the
 ## classes underneath stay what they were: HllProgressHost pays and sells, HllMemoryBook
-## turns real events into memories, HllAgeTransition moves a character on at dawn,
-## HllPersonalProgress keeps one player's own stickers and cosmetics.
+## turns real events into memories, HllLifeFront moves a character up a stage at dawn and runs
+## the stage rules, the social systems and the items, HllPersonalProgress keeps one player's
+## own stickers and cosmetics.
 ##
 ## Authority (solo or the host of a co-op game): `begin`, then
 ## - `note_verb`, `note_move` and `note_battle_end` as the household and the battle accept
@@ -25,8 +26,8 @@ const NOTICE_KIND: StringName = &"reward_notices"
 const MISSION_NIGHT: StringName = &"night_battle"
 ## The first win and the dog's friendship are the only milestones the game sets so far (the
 ## stage rules count `milestone_*` flags; more come with more story, D089).
-const MILESTONE_FIRST_WIN: StringName = &"milestone_first_win"
-const MILESTONE_DOG_FRIEND: StringName = &"milestone_dog_friend"
+const MILESTONE_FIRST_WIN: StringName = HllLifeFront.MILESTONE_FIRST_WIN
+const MILESTONE_DOG_FRIEND: StringName = HllLifeFront.MILESTONE_DOG_FRIEND
 const FRIEND_DOG: StringName = &"dog"
 ## Least time between two buy requests from one player is the host's own limiter; this is
 ## the shape a request must have.
@@ -36,7 +37,8 @@ var progress: HllCampaignProgress = HllCampaignProgress.new()
 var legacy: HllLegacy = HllLegacy.new()
 var book: HllMemoryBook
 var host: HllProgressHost
-var rules: HllAgeRules = HllAgeRules.load_default()
+## Life stages, elders, the social systems and the items (D220 to D229).
+var life: HllLifeFront = HllLifeFront.new()
 ## The player's own file of stickers and cosmetics on this machine.
 var personal: HllPersonalProgress = HllPersonalProgress.new()
 var personal_path: String = HllPersonalProgress.PATH
@@ -45,10 +47,13 @@ var player_path: String = HllPlayerData.PATH
 var advanced: Array[Dictionary] = []
 ## The last night's payout, for the morning card.
 var last_payout: HllProgressResult = null
+## The campaign the authority's growth runs on; null on a client.
+var campaign_state: CampaignState = null
 
 var _journal_seen: int = 0
 var _friends: Dictionary = {}
 var _memory: HllMemory
+var _actors: Array[StringName] = []
 var _habits: HllMemory
 
 
@@ -81,12 +86,18 @@ func begin(
 		_friends[FRIEND_DOG] = true
 	for actor in actors:
 		legacy.register_actor(actor, campaign.day_index)
+	_actors = actors.duplicate()
+	campaign_state = campaign
+	life.begin(campaign, progress, legacy.generation, saved)
+	life.start_stages(legacy, book, _actors)
+	life.refresh_effects(legacy, _actors, campaign.day_index)
 	personal = HllPersonalProgress.load_or_default(personal_path)
 
 
 ## A client has no growth of its own: the host's is replicated (`DOMAIN`). It only holds this
 ## machine's own file of stickers.
 func begin_client() -> void:
+	campaign_state = null
 	personal = HllPersonalProgress.load_or_default(personal_path)
 
 
@@ -106,6 +117,7 @@ static func from_state(data: Dictionary, memory: HllMemory, habits: HllMemory) -
 		out["chronicle"] = HllMemoryBook.from_dict(
 			raw as Dictionary, HllMemoryRules.load_default(), memory, habits
 		)
+	out.merge(HllLifeFront.from_state(data))
 	return out
 
 
@@ -114,34 +126,51 @@ static func from_state(data: Dictionary, memory: HllMemory, habits: HllMemory) -
 func state() -> Dictionary:
 	if book == null:
 		return empty_state()
-	return {
+	var out := {
 		"progression": HllSaveCodec.plain_data(progress.to_dict()),
 		"legacy": HllSaveCodec.plain_data(legacy.to_dict()),
 		"chronicle": HllSaveCodec.plain_data(book.to_dict()),
 	}
+	out.merge(life.state())
+	return out
+
+
+## The growth's sections of a campaign save: the progression, the legacy, the chronicle and
+## the life sections.
+func save_sections() -> Dictionary:
+	var sections := {
+		"progression": progress.to_dict(),
+		"legacy": legacy.to_dict(),
+		"chronicle": book.to_dict(),
+	}
+	sections.merge(life.state(), true)
+	return sections
 
 
 ## What a replicated or saved `growth` section looks like.
 static func state_spec() -> Dictionary:
+	var fields := {
+		"progression": HllCampaignProgress.schema(),
+		"legacy": HllLegacy.schema(),
+		"chronicle": HllMemoryBook.schema(),
+	}
+	fields.merge(HllLifeFront.state_fields())
 	return {
 		"type": "dict",
 		"strict": true,
 		"required": ["progression", "legacy", "chronicle"],
-		"fields":
-		{
-			"progression": HllCampaignProgress.schema(),
-			"legacy": HllLegacy.schema(),
-			"chronicle": HllMemoryBook.schema(),
-		},
+		"fields": fields,
 	}
 
 
 static func empty_state() -> Dictionary:
-	return {
+	var out := {
 		"progression": HllCampaignProgress.empty_dict(),
 		"legacy": HllLegacy.empty_dict(),
 		"chronicle": HllMemoryBook.empty_dict(),
 	}
+	out.merge(HllLifeFront.empty_state())
+	return out
 
 
 ## Declares the replicated domain on this peer. The host passes `provider` (a
@@ -165,6 +194,7 @@ func note_verb(verb: StringName, actor: StringName, campaign: CampaignState) -> 
 		HllMemoryEvents.from_household_verb(verb, actor, campaign.day_index, legacy.generation, 0),
 		campaign
 	)
+	life.note_verb(verb, actor, legacy, book, _actors)
 
 
 ## A move the battle accepted. One event per move, actor and day: the battle already uses the
@@ -182,6 +212,7 @@ func note_battle_end(result: Dictionary, enemy: StringName, campaign: CampaignSt
 		HllMemoryEvents.from_battle_result(result, enemy, campaign.day_index, legacy.generation),
 		campaign
 	)
+	life.note_battle_end(StringName(String(result.get("outcome", ""))), enemy, _actors, book)
 
 
 # --- the night ----------------------------------------------------------------------------
@@ -198,6 +229,7 @@ func report_night(
 		last_payout = result
 		if outcome == &"won":
 			campaign.set_q(MILESTONE_FIRST_WIN, true)
+		life.note_night_paid(result, outcome, life.scene_stage(legacy, _actors))
 	return result
 
 
@@ -216,6 +248,16 @@ func apply_notice(notice: Variant, actor: StringName) -> bool:
 	personal.save(personal_path)
 	_mirror_to_player()
 	return true
+
+
+## Buys a shop cosmetic with this player's own stickers (HllItemShop): the purchase is in the
+## player's own files only. `stage` is the youngest stage of the party.
+func buy_cosmetic(id: StringName, stage: int, unlocks: HllCampaignUnlocks) -> HllItemResult:
+	var bought := HllItemShop.buy_cosmetic(personal, id, stage, HllItemUnlocks.new(unlocks))
+	if bought.ok():
+		personal.save(personal_path)
+		_mirror_to_player()
+	return bought
 
 
 func _mirror_to_player() -> void:
@@ -286,9 +328,11 @@ func dawn(campaign: CampaignState) -> int:
 		_journal_seen += 1
 		if not event.is_empty() and book.ingest(event, campaign).ok():
 			taken += 1
+			if event.get("type", "") == "story_choice":
+				life.note_story_choice(book)
 	if campaign.has_flag(&"dog_friend") and not _friends.has(FRIEND_DOG):
 		_friends[FRIEND_DOG] = true
-		campaign.set_q(MILESTONE_DOG_FRIEND, true)
+		life.note_friendship(FRIEND_DOG, book)
 		if (
 			book
 			. ingest(
@@ -299,13 +343,7 @@ func dawn(campaign: CampaignState) -> int:
 		):
 			taken += 1
 	book.end_day(campaign)
-	advanced.clear()
-	var actors: Array = legacy.stages.keys()
-	actors.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
-	for actor: StringName in actors:
-		var step := HllAgeTransition.try_advance(rules, legacy, actor, campaign, Phase.Id.DAWN)
-		if step.advanced():
-			advanced.append({"actor": actor, "stage": rules.stage_id(step.to_stage)})
+	advanced = life.dawn(legacy, book, _actors)
 	return taken
 
 
@@ -315,4 +353,17 @@ func dawn(campaign: CampaignState) -> int:
 func finish_generation(
 	path: String, payload: Dictionary, ending: StringName
 ) -> HllGenerationTransition.Result:
-	return HllGenerationTransition.new().begin(path, payload, ending)
+	var handed := HllStageHandoff.hand_over(
+		HllGenerationTransition.new(),
+		life.catalogue,
+		life.elder_config,
+		path,
+		payload,
+		ending,
+		life.stage_book
+	)
+	if handed.transition != null:
+		return handed.transition
+	var refused := HllGenerationTransition.Result.new()
+	refused.message = handed.message
+	return refused

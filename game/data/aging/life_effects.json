@@ -1,0 +1,60 @@
+{
+	"version": 1,
+	"note": "How the household rules of a life stage reach the engines (D225). Every rule of every stage has a trigger (what the day must hold for it to start) and its effect quality has a stat (what the engines read). Draft numbers for playtest.",
+	"triggers": {
+		"milk_rush": {"kind": "verb_at_least", "verb": "feed", "count": 3},
+		"crib_bars": {"kind": "always"},
+		"nap_clock": {"kind": "verb_missing", "verb": "nap"},
+		"parents_hover": {"kind": "always"},
+		"potty_streak": {"kind": "verb_at_least", "verb": "return_home", "count": 1},
+		"tantrum_cooldown": {"kind": "verb_missing", "verb": "hug"},
+		"crayon_wall": {"kind": "verb_at_least", "verb": "break_vase", "count": 1},
+		"stairs_gate": {"kind": "always"},
+		"homework_hour": {"kind": "every_days", "every": 7, "span": 5},
+		"allowance": {"kind": "verb_at_least", "verb": "feed_dog", "count": 1},
+		"screen_time": {"kind": "verb_missing", "verb": "pet_dog"},
+		"bedtime_negotiation": {"kind": "verb_at_least", "verb": "distract", "count": 1},
+		"curfew": {"kind": "verb_at_least", "verb": "climb", "count": 1},
+		"door_closed": {"kind": "verb_at_least", "verb": "hide", "count": 1},
+		"phone_buzz": {"kind": "always"},
+		"family_dinner": {"kind": "verb_missing", "verb": "eat"},
+		"bills_due": {"kind": "every_days", "every": 10, "span": 2},
+		"little_ones_watch": {"kind": "always"},
+		"tired_adult": {"kind": "verb_at_least", "verb": "take", "count": 6},
+		"neighbor_visit": {"kind": "flag", "flag": "dog_friend"}
+	},
+	"stats": {
+		"suspicion_bonus": {"stat": "suspicion_scale", "per_delta": 0.1},
+		"parent_trust": {"stat": "suspicion_scale", "per_delta": -0.1},
+		"parent_checks": {"stat": "tier_shift", "per_delta": 0.5},
+		"curfew_risk": {"stat": "tier_shift", "per_delta": 0.5},
+		"grumpy": {"stat": "cry_scale", "per_delta": 0.25},
+		"night_diaper_bombs": {"stat": "bomb_damage", "per_delta": 4.0},
+		"battle_distraction": {"stat": "out_scale", "per_delta": -0.05}
+	},
+	"stage_verbs": {
+		"take": {"baby": "grab", "toddler": "tidy_toys", "kid": "trade", "teen": "borrow_pump", "adult": "fix_things"},
+		"hug": {"baby": "snuggle", "toddler": "share_snack", "kid": "trade", "teen": "mix_playlist", "adult": "cook_dinner"},
+		"eat": {"baby": "snuggle", "toddler": "share_snack", "kid": "trade", "teen": "write_diary", "adult": "cook_dinner"},
+		"feed": {"baby": "snuggle", "toddler": "share_snack", "kid": "trade", "teen": "write_diary", "adult": "cook_dinner"},
+		"feed_dog": {"baby": "snuggle", "toddler": "share_snack", "kid": "do_chores", "teen": "write_diary", "adult": "cook_dinner"},
+		"pet_dog": {"baby": "snuggle", "toddler": "toddle", "kid": "ride_bike", "teen": "sigh", "adult": "tell_story"},
+		"hide": {"baby": "crawl", "toddler": "build_fort", "kid": "scheme", "teen": "slam_door", "adult": "stand_guard"},
+		"climb": {"baby": "crawl", "toddler": "climb_chair", "kid": "ride_bike", "teen": "sneak_out", "adult": "stand_guard"},
+		"break_vase": {"baby": "splash", "toddler": "scribble", "kid": "prank", "teen": "slam_door", "adult": "prank_back"},
+		"distract": {"baby": "babble", "toddler": "say_no", "kid": "dare", "teen": "sigh", "adult": "tell_story"},
+		"assist": {"baby": "stack", "toddler": "tidy_toys", "kid": "do_chores", "teen": "study_hard", "adult": "fix_things"}
+	},
+	"limits": {
+		"suspicion_scale": [0.5, 2.0],
+		"tier_shift": [0.0, 1.0],
+		"cry_scale": [1.0, 2.0],
+		"bomb_damage": [0.0, 16.0],
+		"out_scale": [0.7, 1.0]
+	},
+	"elder": {
+		"suspicion_relief": 0.2,
+		"calm_bonus": 1.0,
+		"battle_heal": 0.05
+	}
+}

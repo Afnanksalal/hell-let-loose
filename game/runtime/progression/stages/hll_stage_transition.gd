@@ -1,13 +1,16 @@
 class_name HllStageTransition
 extends RefCounted
-## Moves one character to the next life stage when play says they are ready (D151). It is the
-## progress-driven counterpart of HllAgeTransition and writes the same three things: the stage
-## in HllLegacy, a `stage_<actor>` quality and one `age` journal entry. It also records the
-## signals the new stage starts from in the stage book. It never reads or writes a name, a
-## look, an unlock, a memory, a collection or an item. A refusal leaves the character as they were;
-## the one thing a first look may do is note the signals the current stage starts from.
+## Moves one character to the next life stage when play says they are ready (D151). It is
+## the one aging path of the game (D221) and writes three things: the stage in HllLegacy, a
+## `stage_<actor>` quality and one `age` journal entry. It also records the signals the new
+## stage starts from in the stage book. It never reads or writes a name, a look, an unlock, a
+## memory, a collection or an item. A refusal leaves the character as they were; the one thing
+## a first look may do is note the signals the current stage starts from.
 
 enum Status { ADVANCED, UNKNOWN_ACTOR, WRONG_PHASE, DATA_MISMATCH, NOT_YET }
+
+const QUALITY_PREFIX: String = "stage_"
+const JOURNAL_KIND: StringName = &"age"
 
 var status: Status = Status.NOT_YET
 var pacing: HllStagePacing.Result = null
@@ -57,8 +60,8 @@ static func try_advance(
 	if not out.pacing.ready():
 		return out
 	legacy.stages[actor] = {"stage": stage + 1, "since_day": state.day_index}
-	state.set_q(StringName(HllAgeTransition.QUALITY_PREFIX + String(actor)), stage + 1)
-	state.log_event(HllAgeTransition.JOURNAL_KIND, actor, {"from": stage, "to": stage + 1})
+	state.set_q(StringName(QUALITY_PREFIX + String(actor)), stage + 1)
+	state.log_event(JOURNAL_KIND, actor, {"from": stage, "to": stage + 1})
 	book.enter_stage(actor, stage + 1, now)
 	out.to_stage = stage + 1
 	out.status = Status.ADVANCED

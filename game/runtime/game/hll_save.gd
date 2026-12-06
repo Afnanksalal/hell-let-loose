@@ -53,8 +53,9 @@ static func write_payload(payload: Dictionary, path: String = PATH) -> Error:
 	return _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload).error
 
 
-## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle}
-## (items is the ledger's saved form, household the engine's, story an HllStoryJournal,
+## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle,
+## stages, social, gear} (the last three are the life sections as plain data; items is the
+## ledger's saved form, household the engine's, story an HllStoryJournal,
 ## progression an HllCampaignProgress, legacy an HllLegacy, chronicle an HllMemoryBook), or an
 ## empty dictionary when there is no usable save. `load_result` says why.
 static func load_game(path: String = PATH) -> Dictionary:
@@ -78,6 +79,8 @@ static func load_result(path: String = PATH) -> HllSaveCodec.Loaded:
 
 
 ## When `household` is given its own ledger is saved as the items, so the two never disagree.
+## The life sections are those of a new game; the game's own come from
+## `HllGrowthFront.save_sections`.
 static func payload_of(
 	campaign: CampaignState,
 	memory: HllMemory,
@@ -91,7 +94,7 @@ static func payload_of(
 ) -> Dictionary:
 	if household != null:
 		items = household.ledger
-	return {
+	var out := {
 		"campaign": campaign.to_dict(),
 		"memory": memory.to_dict(),
 		"habits": habits.to_dict(),
@@ -103,6 +106,8 @@ static func payload_of(
 		"legacy": legacy.to_dict() if legacy != null else HllLegacy.empty_dict(),
 		"chronicle": chronicle.to_dict() if chronicle != null else HllMemoryBook.empty_dict(),
 	}
+	out.merge(HllLifeFront.empty_state())
+	return out
 
 
 ## Builds the live objects from a payload that passed the schema.
@@ -127,4 +132,7 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 		HllMemoryBook.from_dict(
 			payload["chronicle"], HllMemoryRules.load_default(), memory, habits
 		),
+		"stages": payload["stages"],
+		"social": payload["social"],
+		"gear": payload["gear"],
 	}

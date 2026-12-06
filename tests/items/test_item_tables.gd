@@ -21,6 +21,7 @@ func test_stage_names_map_to_aging_stage_names() -> void:
 	assert_int(HllItemStage.rank_of(&"giant")).is_equal(-1)
 	assert_str(String(HllItemStage.id_of(4))).is_equal("adult")
 	assert_str(String(HllItemStage.id_of(5))).is_empty()
+	assert_int(HllItemStage.from_aging(&"baby")).is_equal(0)
 	assert_int(HllItemStage.from_aging(&"infancy")).is_equal(0)
 	assert_int(HllItemStage.from_aging(&"adulthood")).is_equal(4)
 	assert_int(HllItemStage.from_aging(&"retirement")).is_equal(-1)

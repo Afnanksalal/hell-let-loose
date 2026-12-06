@@ -26,12 +26,12 @@ func test_the_catalogue_matches_the_age_rules() -> void:
 		HllAgeRules
 		. from_dict(
 			{
-				"version": 1,
-				"trigger": {"boundary": "dawn", "min_days_between": 0},
+				"version": 2,
+				"trigger": {"boundary": "dawn"},
 				"stages":
 				[
-					{"id": "a", "min_age_days": 0, "milestones": 0, "committed": true},
-					{"id": "b", "min_age_days": 1, "milestones": 0, "committed": true},
+					{"id": "a"},
+					{"id": "b"},
 				],
 				"party": {"max_peer_gap": 1, "mentor_power_scale": 0.5, "minor_assist_bonus": 0.1},
 			}

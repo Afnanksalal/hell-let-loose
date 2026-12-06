@@ -63,6 +63,15 @@ func offer(phase: Phase.Id) -> Dictionary:
 	return _open(made, cues)
 
 
+## A reroll token was paid in phase: the waiting offer is thrown away and a new one drawn.
+## Returns the new offer as plain data, or {} when nothing was waiting.
+func reroll(phase: Phase.Id) -> Dictionary:
+	var made := engine.reroll(phase)
+	if made == null:
+		return {}
+	return _open(made)
+
+
 func _open(made: HllStoryEngine.Offer, cues: Array = []) -> Dictionary:
 	_votes.clear()
 	_waited = 0.0

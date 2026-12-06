@@ -16,6 +16,8 @@ const SAVE_VERSION: int = 1
 const HARD_MAX_ITEMS: int = 512
 const HARD_MAX_NAMES: int = 8192
 const MAX_GENERATION: int = 9999
+## How many skills may be equipped at once (owner default, D228).
+const SKILL_SLOTS: int = 3
 
 var tables: HllItemTables
 var seed_value: int = 1
@@ -30,6 +32,8 @@ var seen: Dictionary = {}
 var claimed: Array[String] = []
 var crafts: int = 0
 var dud_streak: int = 0
+## The uids of the skills the household's babies have equipped, at most SKILL_SLOTS (D228).
+var equipped: Array[String] = []
 
 var _name_set: Dictionary = {}
 var _claimed_set: Dictionary = {}
@@ -103,6 +107,7 @@ func remove_item(uid: String) -> HllGeneratedItem:
 		if items[i].uid == uid:
 			var gone := items[i]
 			items.remove_at(i)
+			equipped.erase(uid)
 			return gone
 	return null
 
@@ -269,6 +274,7 @@ func to_dict() -> Dictionary:
 		"claimed": claimed.duplicate(),
 		"crafts": crafts,
 		"dud_streak": dud_streak,
+		"equipped": equipped.duplicate(),
 	}
 
 
@@ -296,6 +302,8 @@ static func from_dict(raw: Dictionary, p_tables: HllItemTables = null) -> HllIte
 		section._claimed_set[claim_id] = true
 	section.crafts = int(raw["crafts"])
 	section.dud_streak = int(raw["dud_streak"])
+	for uid: String in raw["equipped"]:
+		section.equipped.append(uid)
 	return section
 
 
@@ -324,6 +332,7 @@ static func schema() -> Dictionary:
 			"claimed",
 			"crafts",
 			"dud_streak",
+			"equipped",
 		],
 		"fields":
 		{
@@ -346,6 +355,12 @@ static func schema() -> Dictionary:
 			{"type": "array", "max": 4096, "items": {"type": "string", "min": 1, "max": 96}},
 			"crafts": {"type": "int", "min": 0, "max": 1000000},
 			"dud_streak": {"type": "int", "min": 0, "max": 1000000},
+			"equipped":
+			{
+				"type": "array",
+				"max": SKILL_SLOTS,
+				"items": {"type": "string", "pattern": HllGeneratedItem.UID_PATTERN},
+			},
 		},
 	}
 
@@ -373,6 +388,9 @@ static func problem_with(raw: Dictionary, catalog: HllItemCatalog = null) -> Str
 		return "a recipe is listed twice"
 	if (raw["claimed"] as Array).size() != _distinct(raw["claimed"] as Array):
 		return "a claim is listed twice"
+	var equipped_problem := _equipped_problem(raw)
+	if not equipped_problem.is_empty():
+		return equipped_problem
 	if (raw["claimed"] as Array).size() > limits.limit("max_claims"):
 		return "too many claims"
 	if (raw["names"] as Array).size() > limits.limit("max_names"):
@@ -441,6 +459,20 @@ static func _item_problem(entry: Dictionary, raw: Dictionary, known: HllItemCata
 			return "item %s has a bad heirloom mark" % uid
 	elif int(entry["carried"]) != 0 or made != int(raw["generation"]):
 		return "item %s is from an earlier generation without an heirloom mark" % uid
+	return ""
+
+
+static func _equipped_problem(raw: Dictionary) -> String:
+	var skills: Dictionary = {}
+	for entry: Dictionary in raw["items"]:
+		if entry["kind"] == "skill":
+			skills[entry["uid"]] = true
+	var list: Array = raw["equipped"]
+	if list.size() != _distinct(list):
+		return "a skill is equipped twice"
+	for uid: String in list:
+		if not skills.has(uid):
+			return "equipped %s is not an owned skill" % uid
 	return ""
 
 

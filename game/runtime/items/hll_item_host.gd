@@ -10,10 +10,15 @@ extends RefCounted
 ##   {"request_id": int, "kind": "craft", "verb": String, "ingredients": [String, ...]}
 ##   {"request_id": int, "kind": "open_crate"}
 ##   {"request_id": int, "kind": "discard", "uid": String}
+##   {"request_id": int, "kind": "equip" or "unequip", "uid": String}
+## Discarding gives half the parts of the item back (D228): half of the ingredients of the recipe
+## that made it, or half of the toy parts the crate cost. Skills are equipped in 3 slots.
 
 const KIND_CRAFT: String = "craft"
 const KIND_CRATE: String = "open_crate"
 const KIND_DISCARD: String = "discard"
+const KIND_EQUIP: String = "equip"
+const KIND_UNEQUIP: String = "unequip"
 const PHASES: Array[Phase.Id] = [Phase.Id.DAY, Phase.Id.SUNSET]
 const MAX_REQUEST_ID: int = 2147483647
 const MAX_INGREDIENTS: int = 4
@@ -71,6 +76,8 @@ func handle(
 			)
 		KIND_CRATE:
 			result = grants.open_crate(section, progress, stage)
+		KIND_EQUIP, KIND_UNEQUIP:
+			result = _equip(body["uid"] as String, body["kind"] == KIND_EQUIP)
 		_:
 			result = _discard(body["uid"] as String)
 	return _remembered(player_id, request_id, result)
@@ -86,7 +93,63 @@ func _discard(uid: String) -> HllItemResult:
 	var result := HllItemResult.new()
 	result.outcome = HllItemResult.Outcome.DISCARDED
 	result.items.append(gone)
+	_refund(gone, result)
 	return result
+
+
+func _equip(uid: String, on: bool) -> HllItemResult:
+	var found := section.item(uid)
+	if found == null:
+		return HllItemResult.refuse(HllItemResult.Status.UNKNOWN_ITEM, "no such item")
+	var changed := _put_on(found) if on else section.equipped.has(uid)
+	if not on and changed:
+		section.equipped.erase(uid)
+	if not changed:
+		return HllItemResult.refuse(
+			HllItemResult.Status.LOCKED,
+			"only a skill that fits a free slot can be equipped" if on else "not equipped"
+		)
+	var result := HllItemResult.new()
+	result.outcome = HllItemResult.Outcome.EQUIPPED if on else HllItemResult.Outcome.UNEQUIPPED
+	result.items.append(found)
+	return result
+
+
+## Puts an owned skill in a free slot of the SKILL_SLOTS (D228). False for an item that is not
+## a skill, one already equipped, or full slots.
+func _put_on(found: HllGeneratedItem) -> bool:
+	if found.kind != &"skill" or section.equipped.has(found.uid):
+		return false
+	if section.equipped.size() >= HllItemSection.SKILL_SLOTS:
+		return false
+	section.equipped.append(found.uid)
+	return true
+
+
+## Gives half the parts of a discarded item back: the ingredients of its recipe go to the
+## section, the toy parts of its crate go back to the balance. A reward drop has no parts.
+func _refund(gone: HllGeneratedItem, result: HllItemResult) -> void:
+	if gone.origin.begins_with("craft:"):
+		var recipe := (
+			HllItemCatalog.shared().part(
+				HllItemContent.KIND_RECIPE, StringName(gone.origin.trim_prefix("craft:"))
+			)
+			as HllRecipe
+		)
+		if recipe == null:
+			return
+		var parts: Array = Array(recipe.inputs)
+		parts.sort()
+		for i in parts.size() / 2:
+			var id := StringName(parts[i] as String)
+			var kept := section.add_ingredient(id, 1)
+			result.ingredients[id] = int(result.ingredients.get(id, 0)) + kept
+	elif gone.origin.begins_with("crate:"):
+		var cost := grants.tables.crate_cost()
+		for resource: StringName in cost:
+			var back := int(cost[resource]) / 2
+			progress.balances[resource] = progress.balance(resource) + back
+			result.ingredients[resource] = back
 
 
 func _remembered(player_id: int, request_id: int, result: HllItemResult) -> HllItemResult:
@@ -131,7 +194,7 @@ static func _shape_problem(request: Variant) -> String:
 			return _craft_problem(body)
 		KIND_CRATE:
 			return "" if body.size() == 2 else "request has the wrong fields"
-		KIND_DISCARD:
+		KIND_DISCARD, KIND_EQUIP, KIND_UNEQUIP:
 			if body.size() != 3:
 				return "request has the wrong fields"
 			return "" if _is_id(body.get("uid"), HllGeneratedItem.UID_PATTERN) else "bad item id"

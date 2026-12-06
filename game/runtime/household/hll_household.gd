@@ -12,6 +12,8 @@ signal escaped(success: bool)
 ## The dawn is over for this baby. `result` is what the household decided: "clean",
 ## "detected" or "late".
 signal dawn_finished(result: String)
+## The baby asked for a panel of the game: "craft" is the crafting table (D228).
+signal panel_requested(kind: String)
 
 enum Mode { IDLE, DAY, BEDTIME, DAWN }
 
@@ -44,6 +46,7 @@ const CHIP_ICONS: Dictionary = {
 	&"cookie_jar": "cookie",
 	&"bottle": "heart",
 	&"blanket": "heart",
+	&"craft_table": "clue",
 }
 ## Screen y below which popups stay clear of the HUD banner.
 const POPUP_MIN_SCREEN_Y: float = 120.0
@@ -585,6 +588,9 @@ func _interact(it: HllInteractable) -> void:
 	var plan := _plan_for(it)
 	if bool(plan["local_hide"]):
 		_toggle_hide(it)
+		return
+	if String(plan.get("panel", "")) != "":
+		panel_requested.emit(String(plan["panel"]))
 		return
 	if String(plan["line"]) != "":
 		_say(String(plan["line"]), it.kind)

@@ -1,101 +1,112 @@
 extends GdUnitTestSuite
-## Age stages: the trigger is days, milestones and the dawn boundary, never a short session;
-## a transition changes only the stage; mixed-age parties always get a valid result.
+## Aging: one path, the stage transition at dawn, driven by play progress and never by a short
+## session or time alone; a transition changes only the stage; mixed-age parties always get a
+## valid result.
 
+var catalogue: HllStageCatalogue
 var rules: HllAgeRules
 var legacy: HllLegacy
+var book: HllStageBook
 var state: CampaignState
 
 
 func before_test() -> void:
+	catalogue = HllStageSamples.catalogue()
 	rules = HllAgeRules.load_default()
 	legacy = HllLegacy.new()
 	legacy.register_actor(&"ana", 0)
+	book = HllStageBook.new()
 	state = CampaignState.new()
 
 
-func _ready_for_toddler() -> void:
-	state.set_q(HllMemory.AGE_QUALITY, 14.0)
-	state.set_q(&"milestone_first_escape", true)
-	state.day_index = 14
+func _prime() -> HllStageSignals:
+	var start := HllStageSignals.new()
+	book.enter_stage(&"ana", 0, start)
+	return start
 
 
-func test_the_shipped_stages_are_valid_and_start_at_infancy() -> void:
+func _step(now: HllStageSignals, phase: Phase.Id = Phase.Id.DAWN) -> HllStageTransition:
+	return HllStageTransition.try_advance(catalogue, rules, legacy, book, &"ana", state, now, phase)
+
+
+func test_the_shipped_stages_are_valid_and_use_the_five_stage_ids() -> void:
 	assert_array(rules.problems).is_empty()
 	assert_int(rules.stage_count()).is_equal(5)
-	assert_str(String(rules.stage_id(0))).is_equal("infancy")
-	assert_int(rules.index_of(&"adulthood")).is_equal(rules.final_index())
-	assert_bool(rules.is_committed(0)).is_true()
-	assert_bool(rules.is_committed(1)).is_false()
+	var ids: Array[String] = []
+	for i in rules.stage_count():
+		ids.append(String(rules.stage_id(i)))
+	assert_array(ids).is_equal(["baby", "toddler", "kid", "teen", "adult"])
+	assert_int(rules.index_of(&"adult")).is_equal(rules.final_index())
+	assert_int(rules.index_of(&"infancy")).is_equal(-1)
 	assert_str(String(rules.stage_id(99))).is_empty()
 
 
-func test_a_character_advances_at_dawn_when_days_and_milestones_are_met() -> void:
-	_ready_for_toddler()
-	var step := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
+func test_the_stage_catalogue_and_the_age_rules_name_the_same_stages() -> void:
+	assert_array(catalogue.problems_with(rules)).is_empty()
+	for i in rules.stage_count():
+		assert_str(String(catalogue.at(i).id)).is_equal(String(rules.stage_id(i)))
+
+
+func test_a_character_advances_at_dawn_when_play_says_so() -> void:
+	var baby := catalogue.at(0)
+	var start := _prime()
+	state.day_index = baby.min_days
+	var step := _step(HllStageSamples.full_gain(baby, start))
 	assert_bool(step.advanced()).is_true()
-	assert_int(step.from_stage).is_equal(0)
-	assert_int(step.to_stage).is_equal(1)
 	assert_int(legacy.stage_of(&"ana")).is_equal(1)
-	assert_int(legacy.since_day_of(&"ana")).is_equal(14)
 	assert_int(state.get_q(&"stage_ana")).is_equal(1)
 	assert_str(String(state.journal.back()["kind"])).is_equal("age")
 
 
 func test_a_short_session_never_ages_anyone() -> void:
-	_ready_for_toddler()
+	var baby := catalogue.at(0)
+	var start := _prime()
+	state.day_index = baby.min_days
 	for phase: Phase.Id in [Phase.Id.DAY, Phase.Id.SUNSET, Phase.Id.NIGHT, Phase.Id.RESULT]:
-		var step := HllAgeTransition.try_advance(rules, legacy, &"ana", state, phase)
-		assert_int(step.check).is_equal(HllAgeRules.Check.WRONG_PHASE)
+		var step := _step(HllStageSamples.full_gain(baby, start), phase)
+		assert_int(step.status).is_equal(HllStageTransition.Status.WRONG_PHASE)
 	assert_int(legacy.stage_of(&"ana")).is_equal(0)
 	assert_array(state.journal).is_empty()
 
 
-func test_playing_many_short_sessions_does_not_move_the_day_count() -> void:
+func test_time_alone_and_many_short_sessions_do_not_age_anyone() -> void:
+	var start := _prime()
 	var memory := HllMemory.new()
 	for session in 50:
 		memory.learn(StringName("m%d" % session), state)
 	assert_float(float(state.get_q(HllMemory.AGE_QUALITY, 0.0))).is_equal(0.0)
-	var step := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	assert_int(step.check).is_equal(HllAgeRules.Check.TOO_YOUNG)
-
-
-func test_each_requirement_blocks_on_its_own() -> void:
-	state.set_q(HllMemory.AGE_QUALITY, 13.0)
-	state.set_q(&"milestone_a", true)
-	var young := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	assert_int(young.check).is_equal(HllAgeRules.Check.TOO_YOUNG)
-	state.set_q(HllMemory.AGE_QUALITY, 14.0)
-	state.set_q(&"milestone_a", false)
-	var lacking := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	assert_int(lacking.check).is_equal(HllAgeRules.Check.NEEDS_MILESTONES)
-	state.set_q(&"milestone_a", true)
-	state.day_index = 1
-	legacy.stages[&"ana"] = {"stage": 0, "since_day": 0}
-	var cooling := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	assert_int(cooling.check).is_equal(HllAgeRules.Check.COOLING_DOWN)
+	state.day_index = 400
+	var step := _step(start)
+	assert_int(step.status).is_equal(HllStageTransition.Status.NOT_YET)
+	assert_int(step.pacing.check).is_equal(HllStagePacing.Check.NEEDS_PROGRESS)
 	assert_int(legacy.stage_of(&"ana")).is_equal(0)
 
 
 func test_a_step_is_not_repeated_and_the_final_stage_stops() -> void:
-	_ready_for_toddler()
-	HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	var again := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
+	var baby := catalogue.at(0)
+	var start := _prime()
+	state.day_index = baby.min_days
+	assert_bool(_step(HllStageSamples.full_gain(baby, start)).advanced()).is_true()
+	var again := _step(HllStageSamples.full_gain(baby, start))
 	assert_bool(again.advanced()).is_false()
 	legacy.stages[&"ana"] = {"stage": rules.final_index(), "since_day": 0}
-	state.set_q(HllMemory.AGE_QUALITY, 9999.0)
-	var last := HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
-	assert_int(last.check).is_equal(HllAgeRules.Check.FINAL_STAGE)
+	var last := _step(HllStageSamples.signals(999.0, 999.0, 999.0, 999.0))
+	assert_bool(last.advanced()).is_false()
+	assert_int(legacy.stage_of(&"ana")).is_equal(rules.final_index())
 
 
 func test_an_unknown_character_is_refused() -> void:
-	var step := HllAgeTransition.try_advance(rules, legacy, &"ghost", state, Phase.Id.DAWN)
-	assert_int(step.status).is_equal(HllAgeTransition.Status.UNKNOWN_ACTOR)
+	var step := HllStageTransition.try_advance(
+		catalogue, rules, legacy, book, &"ghost", state, HllStageSignals.new(), Phase.Id.DAWN
+	)
+	assert_int(step.status).is_equal(HllStageTransition.Status.UNKNOWN_ACTOR)
 	assert_dict(legacy.stages).has_size(1)
 
 
 func test_the_transition_preserves_identity_memories_collections_and_save_data() -> void:
-	_ready_for_toddler()
+	var baby := catalogue.at(0)
+	var start := _prime()
+	state.day_index = baby.min_days
 	var memory := HllMemory.new()
 	memory.learn(&"friend_biscuit", state, 0.8)
 	var player := HllPlayerData.new()
@@ -108,7 +119,7 @@ func test_the_transition_preserves_identity_memories_collections_and_save_data()
 	var memory_before := memory.to_dict().duplicate(true)
 	var progress_before := progress.to_dict().duplicate(true)
 	var qualities := state.qualities.duplicate()
-	HllAgeTransition.try_advance(rules, legacy, &"ana", state, Phase.Id.DAWN)
+	assert_bool(_step(HllStageSamples.full_gain(baby, start)).advanced()).is_true()
 	assert_dict(player.to_dict()).is_equal(identity)
 	assert_dict(memory.to_dict()).is_equal(memory_before)
 	assert_dict(progress.to_dict()).is_equal(progress_before)
@@ -128,21 +139,20 @@ func test_milestones_count_only_set_milestone_flags() -> void:
 
 func test_bad_stage_data_is_reported() -> void:
 	var bad := {
-		"version": 1,
-		"trigger": {"boundary": "noon", "min_days_between": 1},
-		"stages":
-		[
-			{"id": "a", "min_age_days": 0, "milestones": 0, "committed": true},
-			{"id": "a", "min_age_days": 0, "milestones": 0, "committed": false},
-		],
+		"version": 2,
+		"trigger": {"boundary": "noon"},
+		"stages": [{"id": "a"}, {"id": "a"}],
 		"party": {"max_peer_gap": 1, "mentor_power_scale": 0.5, "minor_assist_bonus": 0.1},
 	}
-	assert_int(HllAgeRules.from_dict(bad).problems.size()).is_equal(3)
+	assert_int(HllAgeRules.from_dict(bad).problems.size()).is_equal(2)
 	assert_bool(HllAgeRules.from_dict({}).is_valid()).is_false()
 	var single := bad.duplicate(true)
 	single["trigger"]["boundary"] = "dawn"
-	single["stages"] = [{"id": "a", "min_age_days": 5, "milestones": 0, "committed": true}]
+	single["stages"] = [{"id": "a"}]
 	assert_bool(HllAgeRules.from_dict(single).is_valid()).is_false()
+	var old := bad.duplicate(true)
+	old["version"] = 1
+	assert_bool(HllAgeRules.from_dict(old).is_valid()).is_false()
 
 
 func test_registering_a_character_checks_the_id_and_the_party_size() -> void:

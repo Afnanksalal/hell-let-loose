@@ -91,6 +91,9 @@ var dawn_finished: bool = false
 ## after setup and after a load; it is not part of the household's own save, the campaign's
 ## progression section holds it.
 var progress: HllCampaignProgress = null
+## What the life stage and the elders do to the day (D225). Null means nothing: the base rules
+## apply. Set by the game; the campaign's qualities hold what it needs, so it is not saved.
+var life: HllLifeEffects = null
 var _babies: Array[StringName] = []
 var _needs: Dictionary[StringName, HllBabyNeeds] = {}
 var _phase_start_msec: int = 0
@@ -150,6 +153,8 @@ func tier() -> int:
 	var base: int = suspicion.tier()
 	if phase == Phase.Id.DAY and second < watch_until:
 		base += watch_bonus
+	if life != null:
+		base += life.tier_shift
 	return clampi(base, 0, tuning.tier_count() - 1)
 
 
@@ -241,7 +246,9 @@ func _noise(
 
 func _raise(cause: StringName, scale: float, result: HllHouseholdResult) -> void:
 	var before := tier()
-	var entry := suspicion.add(cause, day, int(phase), scale)
+	var entry := suspicion.add(
+		cause, day, int(phase), scale * (life.suspicion_scale if life != null else 1.0)
+	)
 	result.events.append({"type": &"suspicion", "entry": entry})
 	var after := tier()
 	if after != before:

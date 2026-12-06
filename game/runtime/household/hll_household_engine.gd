@@ -257,13 +257,14 @@ func _extra_decay() -> float:
 	for baby in _babies:
 		if _needs[baby].state_of(HllHouseholdTuning.NEED_COMFORT) == HllBabyNeeds.STATE_GOOD:
 			extra += tuning.comforted_decay_bonus / float(_babies.size())
-	return extra
+	return extra * (life.calm_scale if life != null else 1.0)
 
 
 func _cry(baby: StringName, needs: HllBabyNeeds, result: HllHouseholdResult) -> void:
 	var low := needs.low_needs()
 	result.events.append({"type": &"cry", "actor": baby, "needs": low})
-	var heard := _noise(&"nursery", tuning.cry_loudness, &"noise_cry", result)
+	var loudness := tuning.cry_loudness * (life.cry_scale if life != null else 1.0)
+	var heard := _noise(&"nursery", loudness, &"noise_cry", result)
 	if heard and phase == Phase.Id.DAY:
 		var amount: float = tuning.need_restore.get(&"parent_soothe", 0.0)
 		var soothed: StringName = needs.lowest_need()

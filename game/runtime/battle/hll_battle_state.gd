@@ -55,7 +55,13 @@ const WAIL_BONUS_MAX_DOWNED := 3
 ## The campaign's equipment (D080). Null means none: the base rules apply. Set by the game
 ## after setup; a replay with the same seed needs the same upgrades to give the same log.
 var progress: HllCampaignProgress = null
+## What the life stage and the elders do to the fight (D225): diaper bombs, a distraction, the
+## elders' healing. Null means nothing. Set by the game with `progress`; a replay with the same
+## seed needs the same effects to give the same log.
+var life: HllLifeEffects = null
 var seed_value: int = 0
+## The share of the next enemy attack a mentor's shield takes away (D226); used up by it.
+var ward: float = 0.0
 var phase: HllBattleState.Phase = HllBattleState.Phase.FINISHED
 var outcome: StringName = &""
 var round_number: int = 1

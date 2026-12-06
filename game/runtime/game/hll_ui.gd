@@ -118,3 +118,15 @@ static func label(text: String, size: int, color: Color, outline: int = 8) -> La
 	l.add_theme_color_override("font_outline_color", Palette.INK)
 	l.add_theme_constant_override("outline_size", outline)
 	return l
+
+
+## The "CHEER!" note the helpers' perfect notes earn, popped over `root` and faded out.
+static func cheer_note(root: Control, bonus: float) -> void:
+	var note := label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
+	note.position = Vector2(380, 70)
+	root.add_child(note)
+	pop_in(note)
+	var tween := note.create_tween()
+	tween.tween_interval(0.9)
+	tween.tween_property(note, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(note.queue_free)

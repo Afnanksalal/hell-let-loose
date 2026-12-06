@@ -147,7 +147,7 @@ func test_it_refuses_while_nobody_is_an_adult() -> void:
 	payload["legacy"] = legacy.to_dict()
 	var result := transition.begin(PATH, payload, ENDING)
 	assert_int(result.status).is_equal(HllGenerationTransition.Status.NOT_READY)
-	assert_str(result.message).contains("adulthood")
+	assert_str(result.message).is_equal("no character has reached adult")
 
 
 func test_an_unknown_ending_and_an_invalid_payload_are_refused() -> void:
