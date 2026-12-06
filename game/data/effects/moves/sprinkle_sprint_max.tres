@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sprinkle_sprint_max"
+display_name = "Sprinkle Sprint Max"
+kind = 2
+power = 0
+status_id = &"sugar_zoom_max"
+status_chance = 1.00
+target = 2
+chart = [{"beat": 0.5, "lane": 3}, {"beat": 3.5, "lane": 1}, {"beat": 4.5, "lane": 0}, {"beat": 5.0, "lane": 3}, {"beat": 6.0, "lane": 1}, {"beat": 7.0, "lane": 3}]
+length_beats = 8.0
+flavor = "A blur with a confetti trail. Please do not look directly at it."

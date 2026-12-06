@@ -7,7 +7,7 @@ const SCENE := "res://game/scenes/battle/battle.tscn"
 func _battle(campaign: CampaignState, options: Dictionary = {}) -> HllBattle:
 	var battle: HllBattle = auto_free(load(SCENE).instantiate())
 	add_child(battle)
-	battle.start(campaign, HllBattle.DEMO_PARTY, &"sock_monster", options)
+	battle.start(campaign, HllBattleDemo.PARTY, &"sock_monster", options)
 	return battle
 
 
@@ -83,7 +83,7 @@ func test_a_bad_enemy_ends_the_battle_without_touching_the_campaign() -> void:
 	var campaign := CampaignState.new()
 	var battle: HllBattle = auto_free(load(SCENE).instantiate())
 	add_child(battle)
-	battle.start(campaign, HllBattle.DEMO_PARTY, &"no_such_enemy")
+	battle.start(campaign, HllBattleDemo.PARTY, &"no_such_enemy")
 	await assert_signal(battle).wait_until(5000).is_emitted("finished", [false])
 	assert_str(String(battle.setup_error)).is_equal("bad_enemy")
 	assert_bool(campaign.has_flag(&"night_lost")).is_false()

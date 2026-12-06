@@ -57,7 +57,7 @@ static func habit_config() -> HllAgingConfig:
 
 
 static func party_solo() -> Array:
-	return HllBattle.DEMO_PARTY.duplicate(true)
+	return HllBattleDemo.PARTY.duplicate(true)
 
 
 ## Builds the party from the connected peers (the first MAX_PARTY by id).

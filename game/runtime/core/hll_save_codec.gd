@@ -3,7 +3,7 @@ extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
 ## File layout (version 5):
-##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
+##   {"format": "hll.save", "version": 5, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
 ## were written. A "campaign" belongs to the host and holds the shared story, the
@@ -358,7 +358,8 @@ static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
 ## sections of the generation its legacy names. A character stage that an older build wrote as
 ## a name (infancy, toddlerhood, childhood, adolescence, adulthood) is turned into the stage's
 ## index, and stage ids that had other names are the five of HllStageNames. World (D210):
-## `variety`, `world` and `reputation`, from HllWorldSections.
+## `variety`, `world` and `reputation`, from HllWorldSections. Battle (D203): `sequences`,
+## `bosses` and `effects`, from HllBattleSections.
 ## Everything the save already holds is untouched, and a section it already has is kept.
 static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
 	if not payload.has("campaign"):
@@ -377,6 +378,7 @@ static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
 	payload["social"] = social
 	payload["gear"] = gear
 	HllWorldSections.fill(payload)
+	HllBattleSections.add_defaults(payload)
 	return payload
 
 
@@ -511,6 +513,7 @@ static func campaign_schema() -> Dictionary:
 	fields["social"] = HllSocialState.schema()
 	fields["gear"] = HllItemSection.schema()
 	fields.merge(HllWorldSections.specs())
+	fields.merge(HllBattleSections.schema_fields())
 	var required: Array[String] = [
 		"campaign",
 		"memory",
@@ -524,6 +527,7 @@ static func campaign_schema() -> Dictionary:
 	]
 	required.append_array(["stages", "social", "gear"])
 	required.append_array(HllWorldSections.KEYS)
+	required.append_array(HllBattleSections.required_names())
 	return {"type": "dict", "strict": true, "required": required, "fields": fields}
 
 

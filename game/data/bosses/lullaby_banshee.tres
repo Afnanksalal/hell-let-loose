@@ -1,0 +1,251 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=26 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="status_2"]
+script = ExtResource("1_status")
+id = &"drowsy"
+display_name = "Drowsy"
+icon_text = "DRO"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 0.6
+damage_in_mult = 1.0
+stacking = 0
+max_turns = 3
+flavor = "Heavy eyelids. Hits come out soft."
+
+[sub_resource type="Resource" id="move_3"]
+script = ExtResource("2_move")
+id = &"lb_hush"
+display_name = "Hush Little Baby"
+kind = 0
+power = 13
+status_id = &"sleepy"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Don't say a word. She means it."
+
+[sub_resource type="Resource" id="bmove_4"]
+script = ExtResource("3_bmove")
+id = &"hush_little_baby"
+kind = 0
+move = SubResource("move_3")
+telegraph = "Hush Little Baby is humming toward %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_5"]
+script = ExtResource("2_move")
+id = &"lb_off_key"
+display_name = "Off-Key Wail"
+kind = 0
+power = 16
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Dogs howl. Windows shudder."
+
+[sub_resource type="Resource" id="bmove_6"]
+script = ExtResource("3_bmove")
+id = &"off_key_wail"
+kind = 0
+move = SubResource("move_5")
+telegraph = "An off-key wail is aimed at %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"tantrum_wail"])
+
+[sub_resource type="Resource" id="bmove_7"]
+script = ExtResource("3_bmove")
+id = &"lullaby"
+kind = 1
+surge_power = 10
+surge_name = "Lullaby"
+telegraph = "The song reaches its last verse! Everyone is about to get sleepy."
+weight = 1
+tag = &"lullaby"
+
+[sub_resource type="Resource" id="phase_8"]
+script = ExtResource("4_phase")
+id = &"first_verse"
+display_name = "First Verse"
+enter_below = 1.0
+enter_line = "A very sweet voice drifts through the nursery. The mobile above the crib is, somehow, humming along."
+guard_mult = 0.6
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_4"), SubResource("bmove_6"), SubResource("bmove_7")])
+sequence_ids = Array[StringName]([&"rhythm", &"needle"])
+
+[sub_resource type="Resource" id="move_9"]
+script = ExtResource("2_move")
+id = &"lb_rockabye"
+display_name = "Rock-a-Bye Crash"
+kind = 0
+power = 18
+status_id = &"sleepy"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "When the bough breaks. Eek."
+
+[sub_resource type="Resource" id="bmove_10"]
+script = ExtResource("3_bmove")
+id = &"rock_a_bye"
+kind = 0
+move = SubResource("move_9")
+telegraph = "The cradle is falling toward %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_11"]
+script = ExtResource("2_move")
+id = &"lb_high_note"
+display_name = "The High Note"
+kind = 0
+power = 17
+status_id = &"spooked"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Glass cracks. Ears ring. A baby giggles."
+
+[sub_resource type="Resource" id="bmove_12"]
+script = ExtResource("3_bmove")
+id = &"high_note"
+kind = 0
+move = SubResource("move_11")
+telegraph = "A very, very high note is aimed at %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"binky_blast"])
+
+[sub_resource type="Resource" id="bmove_13"]
+script = ExtResource("3_bmove")
+id = &"lullaby_two"
+kind = 1
+surge_power = 12
+surge_name = "Lullaby"
+telegraph = "The song reaches its last verse! Everyone is about to get sleepy."
+weight = 1
+tag = &"lullaby"
+
+[sub_resource type="Resource" id="phase_14"]
+script = ExtResource("4_phase")
+id = &"second_verse"
+display_name = "Second Verse"
+enter_below = 0.65
+enter_line = "The banshee's voice swells. The curtains are swaying in time. The cat leaves in protest."
+guard_mult = 0.55
+guard_break_rounds = 2
+weakness = &"teething_chomp"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_10"), SubResource("bmove_12"), SubResource("bmove_13")])
+sequence_ids = Array[StringName]([&"rhythm", &"crawl"])
+params = {"verse_max": 3}
+
+[sub_resource type="Resource" id="move_15"]
+script = ExtResource("2_move")
+id = &"lb_goodnight"
+display_name = "Goodnight Moon"
+kind = 0
+power = 22
+status_id = &"sleepy"
+status_chance = 0.6
+target = 0
+length_beats = 1.0
+flavor = "Goodnight room. Goodnight everything."
+
+[sub_resource type="Resource" id="bmove_16"]
+script = ExtResource("3_bmove")
+id = &"goodnight_moon"
+kind = 0
+move = SubResource("move_15")
+telegraph = "The moon sinks, quietly, toward %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_17"]
+script = ExtResource("2_move")
+id = &"lb_sleepy_sob"
+display_name = "Sleepy Sob"
+kind = 0
+power = 18
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "So sad. So soft. So loud."
+
+[sub_resource type="Resource" id="bmove_18"]
+script = ExtResource("3_bmove")
+id = &"sleepy_sob"
+kind = 0
+move = SubResource("move_17")
+telegraph = "A long sleepy sob is rolling toward %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_19"]
+script = ExtResource("3_bmove")
+id = &"lullaby_final"
+kind = 1
+surge_power = 15
+surge_name = "Lullaby"
+telegraph = "The final verse begins! Everyone is about to get sleepy."
+weight = 1
+tag = &"lullaby"
+
+[sub_resource type="Resource" id="phase_20"]
+script = ExtResource("4_phase")
+id = &"last_verse"
+display_name = "The Last Verse"
+enter_below = 0.3
+enter_line = "The room goes silent. The banshee inhales. This is the verse that ends in 'goodnight'."
+guard_mult = 0.5
+guard_break_rounds = 2
+weakness = &"binky_blast"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_16"), SubResource("bmove_18"), SubResource("bmove_19")])
+sequence_ids = Array[StringName]([&"needle", &"crawl", &"rhythm"])
+params = {"verse_max": 2}
+
+[resource]
+script = ExtResource("5_def")
+id = &"lullaby_banshee"
+display_name = "The Lullaby Banshee"
+look = &"banshee"
+tier = 3
+base_hp = 450
+unlock_id = &"beat_vacuum_wraith"
+mechanic = &"sleep_song"
+mechanic_name = "The Song"
+mechanic_text = "Her song grows one verse every quiet round. At the last verse she sings the whole party drowsy and their hits go soft."
+weak_point_text = "A Wail and Bomb or Wet Chomp duet is a loud duet that rewinds the song. A staggered lullaby or an open weak point stops it for a round."
+flavor = "She used to sing the cradle song, but then the cradle got a mobile and she lost the gig."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_8"), SubResource("phase_14"), SubResource("phase_20")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1"), SubResource("status_2")])
+barks = {"open": ["Sleep, my darlings. Sleep forever. Or until breakfast.", "La la la la LAAAAA!", "I have been singing since before you were born. Please, please clap."], "phase": ["Second verse! Same as the first! Only worse!", "Now the really sad bit."], "exposed": ["My voice! Cracking! CRACK!", "That was a note! A NOTE! You can't just interrupt a note!", "Oh, a duet? Who invited you?"], "hurt": ["My throat... is... scratchy...", "I need tea. And honey. And a nap."], "downed": ["Hush now. Sleep.", "Down they go, little ones. Down."], "adapt": ["I know that rhythm. I wrote it.", "You always hit that beat. It is so, so catchy."], "defeat": ["Goodnight... moon...", "Hum me... one last... time...", "At last... silence... bliss..."], "victory": ["Sweet dreams. Forever. Or until Tuesday.", "Shhh. Shhh. They're asleep."]}
+lines = {"verse_hint": "Verse {verse}."}
+params = {"verse_max": 3}

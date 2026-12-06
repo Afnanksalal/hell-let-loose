@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"gen_glittered"
+display_name = "Glittered"
+icon_text = "GLT"
+turns = 3
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.2
+stacking = 0
+max_turns = 5
+flavor = "Covered in glitter. Easy to spot."
+
+[resource]
+script = ExtResource("2_part")
+id = &"trait_glittery"
+kind = 1
+word = "Glittery"
+unlock_id = &""
+hp_mult = 0.9
+power_mult = 1.0
+bark = "My sparkle! You're ruining my sparkle!"
+status = SubResource("status_1")

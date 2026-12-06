@@ -301,7 +301,7 @@ func test_the_shipped_content_is_consistent_and_localized() -> void:
 
 func test_the_content_registry_finds_everything_the_battle_code_names() -> void:
 	var registry := HllContent.load_all()
-	for member: Dictionary in HllBattle.DEMO_PARTY:
+	for member: Dictionary in HllBattleDemo.PARTY:
 		for id: StringName in member["moves"]:
 			assert_bool(registry.has(HllContent.KIND_MOVE, id)).is_true()
 	for id: StringName in HllBattleStage.STATUS_COLORS:

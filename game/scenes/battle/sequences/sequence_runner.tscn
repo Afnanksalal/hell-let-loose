@@ -1,0 +1,10 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://game/scenes/battle/sequences/hll_sequence_runner.gd" id="1_runner"]
+[ext_resource type="Script" path="res://game/scenes/battle/sequences/hll_sequence_view.gd" id="2_view"]
+
+[node name="SequenceRunner" type="Node2D"]
+script = ExtResource("1_runner")
+
+[node name="View" type="Node2D" parent="."]
+script = ExtResource("2_view")

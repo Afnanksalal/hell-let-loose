@@ -31,6 +31,8 @@ const UI_TEXTS: Dictionary = {
 	"battle.intent.self": "%s on itself",
 	"battle.intent.surge": "%s: hits everyone. A team combo staggers it.",
 	"battle.intent.staggered": "%s is staggered",
+	"battle.boss.phase": "%s: %s",
+	"battle.boss.weak_open": "%s  [WEAK SPOT OPEN]",
 	"settings.subtitle_size": "Subtitle size",
 	"settings.size_value": "%d%%",
 	"settings.subtitle_contrast": "High-contrast subtitles",
@@ -104,6 +106,9 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_LINE_PACK, LINES_DIR)
 	HllWorldContent.scan_into(registry)
 	HllEndingCatalogue.scan(registry)
+	registry.scan_dir(HllBossData.KIND_BOSS, HllBossData.BOSS_DIR)
+	registry.scan_dir(HllBossData.KIND_PART, HllBossData.PART_DIR)
+	HllEffectsContent.scan_into(registry)
 	return registry
 
 
@@ -131,6 +136,13 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_LINE_PACK, &"HllLinePack", _line_pack_refs, _line_pack_texts)
 	HllWorldContent.declare_into(registry)
 	HllEndingCatalogue.declare_kinds(registry)
+	registry.declare(
+		HllBossData.KIND_BOSS, &"HllBossDef", HllBossData.references, HllBossData.texts
+	)
+	registry.declare(
+		HllBossData.KIND_PART, &"HllBossPart", HllBossData.part_references, HllBossData.part_texts
+	)
+	HllEffectsContent.declare_into(registry)
 	return registry
 
 
@@ -143,10 +155,12 @@ static func locale() -> HllLocale:
 	return _locale
 
 
-## `UI_TEXTS` and the texts of the life stages and the elders (game/data/aging), which are data
+## Every text no Resource holds: `UI_TEXTS`, the fight sequence words and the texts of the life
+## stages and the elders (game/data/aging), the social systems and the items, which are data
 ## files and not Resources: key -> source text.
 static func all_ui_texts() -> Dictionary:
 	var out: Dictionary = UI_TEXTS.duplicate()
+	out.merge(HllSequenceTexts.TEXTS)
 	out.merge(HllStageCatalogue.load_default().texts())
 	out.merge(HllElderConfig.load_default().texts())
 	out.merge(HllSocialData.load_default().catalogue())
@@ -155,9 +169,10 @@ static func all_ui_texts() -> Dictionary:
 	return out
 
 
-## The text of a `UI_TEXTS` key in the current language.
+## The text of a `UI_TEXTS` or fight sequence key in the current language.
 static func ui_text(key: String) -> String:
-	return locale().text(key, String(UI_TEXTS.get(key, key)))
+	var source: Variant = UI_TEXTS.get(key, HllSequenceTexts.TEXTS.get(key, key))
+	return locale().text(key, String(source))
 
 
 ## The problems of the shipped content (or of `registry`) and of the base-language
@@ -171,6 +186,8 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	problems.append_array(HllVarietyValidator.validate(registry))
 	problems.append_array(HllWorldContent.validate(registry))
 	problems.append_array(HllEndingValidator.validate(registry))
+	problems.append_array(HllBossData.check(registry))
+	problems.append_array(HllEffectsValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])

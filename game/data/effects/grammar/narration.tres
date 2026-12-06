@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEffectGrammar" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_grammar.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"narration"
+openers = Array[String](["Breaking news from the nursery:", "Around sunset, it happened.", "Uh oh.", "A quiet moment, then this:", "The ghosts noticed first.", "Nobody ordered this, but here it is.", "Right on schedule:", "The crib creaked and then:", "Parents, look away:", "Today's activities have made themselves known:", "The night has a plan, and it goes like this:", "At the stroke of bedtime,"])
+closers = Array[String](["The ghosts have been warned, and are unsure.", "Nobody is surprised.", "This is going on the record.", "The crib has seen worse. Probably.", "Tonight will be memorable.", "A parent sleeps on, unaware.", "The ghosts take a small step back.", "It is not the baby's fault. It is a little the baby's fault.", "The dog gives a long, tired look.", "History will not forget.", "Somewhere a moth faints.", "The night is young. So is everybody."])
+combo_lines = Array[String](["Two things at once! {baby} has become {combo}.", "It all comes together: {baby} is now {combo}.", "The parts click. {baby} is {combo}, and the crib shudders.", "{baby} has combined into {combo}. The ghosts were not told.", "What a combination! {combo} has joined the party.", "Unbelievable. {baby} just went and became {combo}.", "Stand clear, because {combo} is on the loose in {baby}.", "Science cannot explain how {baby} became {combo}."])
+cure_lines = Array[String](["{state} is gone. {baby} looks relieved.", "That did it: {state} is out of the picture for {baby}.", "{baby} feels better, and {state} has packed its bags.", "A little help, and {state} is history.", "{state} says goodbye to {baby}. No hard feelings.", "{baby} has shaken off {state}.", "{state} gives up on {baby} and leaves a small cloud.", "Cured! {baby} is no longer troubled by {state}."])
+fade_lines = Array[String](["{state} fades from {baby} as quietly as it arrived. Mostly.", "{baby} wakes up and {state} is gone.", "The night ends, and so does {state}.", "{state} has run its course for {baby}.", "{baby} yawns, and {state} leaves with the dark.", "Morning light takes {state} away from {baby}.", "{state} waves goodbye to {baby}, a little sadly.", "No more {state} for {baby}, at least for now."])

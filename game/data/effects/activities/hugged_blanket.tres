@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllEffectActivity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_activity.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"hugged_blanket"
+display_name = "Hugged the blanket"
+verb = &"hug"
+item_kind = &""
+amount = 1.0
+daily_cap = 6.0
+hint = "Hug your blanket when you feel low on comfort."

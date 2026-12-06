@@ -51,6 +51,7 @@ var growth: HllGrowthFront = HllGrowthFront.new()
 var variety: HllVariety = HllVariety.new()
 ## The progressive world, the shared novelty history, the reputation and the ending (D210).
 var world_front: HllWorldFront = HllWorldFront.new()
+var fights: HllBattleFront = HllBattleFront.new()  # sequences, bosses, body states (D200)
 ## The household, on every peer: the authority's household or a client's link to it.
 var home: HllHomeFront
 var phase: Phase.Id = Phase.Id.DAY
@@ -128,6 +129,8 @@ func _ready() -> void:
 	problem = HllGrowthFront.declare(Net, growth.state)
 	assert(problem.is_empty(), problem)
 	problem = HllWorldFront.declare(Net, world_front.state)
+	assert(problem.is_empty(), problem)
+	problem = fights.attach(Net, home)
 	assert(problem.is_empty(), problem)
 	problem = Net.register_action(
 		HllGrowthFront.BUY_KIND, HllGrowthFront.buy_spec(), desk.on_buy_request
@@ -257,6 +260,7 @@ func _on_resumed(checkpoint: Dictionary) -> void:
 	_resumed_memories = HllCheckpoint.memories_of(checkpoint)
 	_resumed_growth = HllCheckpoint.growth_of(checkpoint)
 	_resumed_world = HllCheckpoint.world_of(checkpoint)
+	fights.resume_from(checkpoint)
 
 
 ## Host: the memory and habit tables, as the replicated memory domain carries them.
@@ -315,6 +319,7 @@ func _begin_coop() -> void:
 		_resumed_growth = {}
 		home.progress = growth.progress
 		home.life = growth.life.effects
+		home.arena = fights.begin()
 		home.begin(campaign, habits, _party_ids(), mine)
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
@@ -412,6 +417,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
 	home.progress = growth.progress
 	home.life = growth.life.effects
+	home.arena = fights.begin(saved)
 	home.coop = false
 	var refused := home.begin(campaign, habits, [SOLO_ACTOR], SOLO_ACTOR, saved)
 	if not refused.is_empty():
@@ -733,6 +739,7 @@ func _on_story_choice_request(sender: int, payload: Dictionary) -> Variant:
 func _settle_story() -> void:
 	if story.current == null:
 		return
+	fights.note_story(_party_ids(), story.current.storylet.id)
 	var outcome := story.settle()
 	home.adopt_story()
 	if coop:
@@ -759,7 +766,7 @@ func _apply_outcome(outcome: Dictionary) -> void:
 
 
 func _announce_battle() -> void:
-	var enemy: StringName = StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+	var enemy := fights.choose_foe(campaign, campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
 	if coop:
 		Net.broadcast_event(&"battle_begin", {"enemy": enemy})
 	else:
@@ -786,6 +793,7 @@ func _start_battle(enemy: StringName) -> void:
 		options["progress"] = growth.progress
 		options["life"] = growth.life.effects
 		options["on_move"] = _on_battle_move
+		options.merge(fights.battle_options())
 	options["mentor_cards"] = life_desk.mentor_cards
 	options["call_mentor"] = life_desk.call_mentor
 	battle = BATTLE_SCENE.instantiate()
@@ -799,7 +807,7 @@ func _on_battle_finished(_won: bool) -> void:
 	if phase == Phase.Id.NIGHT:
 		if is_authority():
 			var fought := battle.engine if battle != null else null
-			var enemy := StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+			var enemy: StringName = battle.enemy.id if battle != null else DEFAULT_ENEMY
 			desk.pay_night(campaign, fought, enemy, _night_label())
 			world_front.note_battle_end(_night_label(), fought, _actor_ids(), campaign)
 		_phase_done()
@@ -814,6 +822,7 @@ func _on_verb_accepted(verb: StringName, baby: StringName, kind: StringName) -> 
 func _on_battle_move(move_id: StringName, actor_id: StringName) -> void:
 	growth.note_move(move_id, actor_id, campaign)
 	world_front.note_move(move_id, actor_id, campaign)
+	fights.note_move(actor_id, move_id)
 
 
 # --- morning ---------------------------------------------------------------------
@@ -870,14 +879,25 @@ func _save_coop() -> void:
 ## The campaign with everything that is saved with it: the memories, the items, the
 ## household, the story and the growth (progression, legacy, chronicle).
 func _write_save(state: CampaignState, path: String) -> Error:
-	return HllSave.write_payload(_payload(state), path)
+	return HllSave.write_payload(fights.put_in(_payload(state)), path)
 
 
 func _payload(state: CampaignState) -> Dictionary:
 	var sections := growth.save_sections()
 	sections.merge(world_front.state(), true)
-	return HllSave.payload_of(
-		state, memory, habits, items, home.host.engine, story.journal(), null, null, null, sections
+	return fights.put_in(
+		HllSave.payload_of(
+			state,
+			memory,
+			habits,
+			items,
+			home.host.engine,
+			story.journal(),
+			null,
+			null,
+			null,
+			sections
+		)
 	)
 
 

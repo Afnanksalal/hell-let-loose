@@ -112,6 +112,8 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 	}
 	# The world layer (D210): the novelty history and the world carry on, the reputation starts.
 	next.merge(HllWorldSections.next_generation(old))
+	# The world remembers the patterns and the bosses; the body states stay with the old babies.
+	next.merge(HllBattleSections.inherit(old))
 	return next
 
 

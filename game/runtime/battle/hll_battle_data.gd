@@ -36,8 +36,14 @@ static func chart_for(for_move: HllMove, turn_id: int) -> Array:
 	return out
 
 
+## A move by id: a shipped move, or one of the household's lent skills (D201), which the plain
+## tables below do not hold but a card, a caption and a chart must still find.
 static func move(id: StringName) -> HllMove:
-	return HllContent.shared().get_resource(HllContent.KIND_MOVE, id) as HllMove
+	var shared := HllContent.shared()
+	var found := shared.get_resource(HllContent.KIND_MOVE, id) as HllMove
+	if found == null:
+		found = shared.get_resource(HllEffectsContent.KIND_MOVE, id) as HllMove
+	return found
 
 
 static func enemy(id: StringName) -> HllEnemy:
@@ -85,6 +91,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	var source := registry if registry != null else HllContent.shared()
 	var problems := HllContent.check(source)
 	problems.append_array(trial_battles(source))
+	problems.append_array(HllSceneActivities.problems(HllEffectsCatalogue.from_registry(source)))
 	problems.sort()
 	return problems
 

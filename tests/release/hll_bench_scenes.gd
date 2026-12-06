@@ -53,7 +53,7 @@ func _build(name: String, parent: Node) -> Node:
 		"night_battle":
 			var battle: HllBattle = BATTLE.instantiate()
 			parent.add_child(battle)
-			battle.start(CampaignState.new(), HllBattle.DEMO_PARTY, &"sock_monster", {})
+			battle.start(CampaignState.new(), HllBattleDemo.PARTY, &"sock_monster", {})
 			node = battle
 	return node
 

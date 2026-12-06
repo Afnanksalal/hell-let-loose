@@ -15,6 +15,9 @@ extends HllHouseholdState
 ##
 ## Items belong to `ledger` (an HllItemLedger) and to nothing else (D051).
 
+## A baby walked into a room the host measured. The game turns it into a discovery (D204).
+signal room_entered(actor: StringName, room: StringName)
+
 
 ## Prepares a household for `babies` (1 to 6 ids) from a seed. Returns "" or the problem.
 func setup(p_seed: int, p_tuning: HllHouseholdTuning, babies: Array[StringName]) -> String:
@@ -41,6 +44,8 @@ func setup(p_seed: int, p_tuning: HllHouseholdTuning, babies: Array[StringName])
 	parent = HllParentRoutine.new(tuning)
 	powers = HllPowerBook.new(tuning)
 	escape = HllEscape.new(tuning)
+	effects = null
+	_scenes_seen.clear()
 	_babies = babies.duplicate()
 	_needs.clear()
 	_recent.clear()
@@ -61,6 +66,19 @@ func setup(p_seed: int, p_tuning: HllHouseholdTuning, babies: Array[StringName])
 	jar_locked_until = 0
 	next_day = _next_day_none()
 	_phase_start_msec = 0
+	return ""
+
+
+## Turns on body states from the day's activities (D130 to D139) for every baby. The state is
+## the campaign section `effects` (`effects.to_dict()`), which the caller saves and restores.
+## Returns "" or the problem.
+func enable_effects(catalogue: HllEffectsCatalogue = null) -> String:
+	var built := HllEffects.new(catalogue)
+	for baby in _babies:
+		var problem := built.add_actor(baby)
+		if not problem.is_empty():
+			return problem
+	effects = built
 	return ""
 
 
@@ -149,7 +167,10 @@ func handle(
 	var timed := advance(now_msec)
 	if not timed.ok():
 		return timed
+	_noise_source = actor
 	var result := _dispatch(actor, room, distance, request)
+	_noise_source = &""
+	_note_effects(actor, request, result)
 	result.events = timed.events + result.events
 	_remember(actor, request_id, result)
 	return result
@@ -172,6 +193,24 @@ func report_seen(actor: StringName) -> HllHouseholdResult:
 func report_room(actor: StringName, room: StringName) -> void:
 	if _needs.has(actor) and HllHouseholdTuning.ROOMS.has(room):
 		escape.report_room(actor, room, phase)
+		note_scene(actor, StringName(HllSceneActivities.ROOM + String(room)))
+		room_entered.emit(actor, room)
+
+
+## Counts a scene for the baby's body states (D204): the activities `HllSceneActivities` lists
+## for `key`, once a day for each baby. A household without body states, an unknown baby and a
+## scene that counts for nothing change nothing. The events are cures the activity brought.
+func note_scene(actor: StringName, key: StringName) -> HllHouseholdResult:
+	var result := HllHouseholdResult.new()
+	if effects == null or not _needs.has(actor):
+		return result
+	var token := "%s|%s" % [actor, key]
+	if _scenes_seen.has(token):
+		return result
+	for activity in HllSceneActivities.activities_for(key):
+		_scenes_seen[token] = true
+		_append_power_events(effects.record(actor, activity, 1).events, result)
+	return result
 
 
 ## Records how the night ended. Only during the night or the dawn, and only a known
@@ -239,6 +278,9 @@ func _tick_home(now: int, result: HllHouseholdResult) -> void:
 		var needs: HllBabyNeeds = _needs[baby]
 		needs.tick(now)
 		var roll := HllHouseRoll.roll(seed_value, day, now + int(phase) * 100000, index + 1)
+		if effects != null:
+			roll /= float(effects.modifiers(baby)["cry"])
+			_drain_for_effects(baby, needs)
 		if needs.cry_now(roll, now):
 			_cry(baby, needs, result)
 	var missing := HllHouseItems.missing(ledger)
@@ -264,7 +306,10 @@ func _cry(baby: StringName, needs: HllBabyNeeds, result: HllHouseholdResult) -> 
 	var low := needs.low_needs()
 	result.events.append({"type": &"cry", "actor": baby, "needs": low})
 	var loudness := tuning.cry_loudness * (life.cry_scale if life != null else 1.0)
+	_noise_source = baby
 	var heard := _noise(&"nursery", loudness, &"noise_cry", result)
+	_noise_source = &""
+	_note_activity(baby, HllEffectActivity.VERB_CRY, &"", result)
 	if heard and phase == Phase.Id.DAY:
 		var amount: float = tuning.need_restore.get(&"parent_soothe", 0.0)
 		var soothed: StringName = needs.lowest_need()
@@ -319,6 +364,7 @@ func _tick_dawn(now: int, result: HllHouseholdResult) -> void:
 
 
 func _start_day(result: HllHouseholdResult) -> void:
+	_scenes_seen.clear()
 	var carried := suspicion.carry_to_new_day(day)
 	result.events.append({"type": &"suspicion", "entry": carried})
 	parent.reset()
@@ -341,6 +387,8 @@ func _start_day(result: HllHouseholdResult) -> void:
 
 
 func _start_sunset(result: HllHouseholdResult) -> void:
+	if effects != null:
+		_append_power_events(effects.settle(seed_value, day).events, result)
 	parent.reset()
 	escape.begin_sunset(int(tuning.tier_info(tier())["check_interval_sec"]))
 	result.events.append({"type": &"supervision", "info": supervision()})
@@ -366,8 +414,12 @@ func _start_dawn(from: Phase.Id, result: HllHouseholdResult) -> void:
 		escape.put_all_in_crib()
 		_raise(&"seen_escaping", 1.0, result)
 		_append_power_events(powers.reset_on(&"caught_sunset"), result)
+		if effects != null:
+			_append_power_events(effects.reset_on(&"caught_sunset").events, result)
 	else:
 		_append_power_events(powers.night_passed(), result)
+		if effects != null:
+			_append_power_events(effects.night_passed().events, result)
 	var wake: int = maxi(
 		tuning.wake_seconds - tuning.alarm_wake_penalty_seconds * escape.alarmed.size(), 5
 	)
@@ -398,6 +450,8 @@ func _finish_dawn(result: HllHouseholdResult) -> void:
 		if late > 0:
 			_raise(&"late_return", float(late), result)
 		_append_power_events(powers.reset_on(&"detected_return"), result)
+		if effects != null:
+			_append_power_events(effects.reset_on(&"detected_return").events, result)
 		next_day = _next_day_detected()
 	elif clean > 0:
 		_raise(&"clean_return", 1.0, result)
@@ -407,6 +461,35 @@ func _finish_dawn(result: HllHouseholdResult) -> void:
 		next_day["kind"] = NEXT_STAYED
 		next_day["headline"] = tuning.next_day_text.get(NEXT_STAYED, "")
 	result.events.append({"type": &"next_day", "next": next_day.duplicate()})
+
+
+## Counts what an accepted request meant for the baby's body states, during the day and
+## the sunset. The cures an activity brings are events of the request.
+func _note_effects(actor: StringName, request: Dictionary, result: HllHouseholdResult) -> void:
+	if effects == null or not result.ok():
+		return
+	var item: StringName = request["item"]
+	var kind: StringName = ledger.kind_of(item) if ledger.has_item(item) else &""
+	_note_activity(actor, request["verb"], kind, result)
+
+
+func _note_activity(
+	actor: StringName, verb: StringName, kind: StringName, result: HllHouseholdResult
+) -> void:
+	if effects == null or (phase != Phase.Id.DAY and phase != Phase.Id.SUNSET):
+		return
+	_append_power_events(effects.record_verb(actor, verb, kind).events, result)
+
+
+## Body states change how fast a baby's needs fall.
+func _drain_for_effects(baby: StringName, needs: HllBabyNeeds) -> void:
+	var drain: Dictionary = effects.modifiers(baby)["drain"]
+	for need in HllHouseholdTuning.NEEDS:
+		var extra: float = float(drain[need]) / 60.0
+		if extra != 0.0:
+			needs.levels[need] = HllHouseholdTuning.quantize(
+				clampf(needs.levels[need] - extra, 0.0, 1.0)
+			)
 
 
 func _next_day_none() -> Dictionary:

@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cry_fest"
+display_name = "Cry Fest"
+activity = &"cried_loudly"
+min_amount = 3.0
+max_amount = -1.0
+chance = 0.90
+level_step = 1.5
+surprise = 0.10
+prevented_by = Array[StringName]([&"hugged_blanket", &"hugged_dog"])
+outcome_states = Array[StringName]([&"overtired", &"snot_rocket", &"giggle_fit"])
+outcome_weights = Array[int]([3, 4, 1])
+priority = 58
+cause_text = "You cried {amount} times today."
+hint = "Many tears will leave a baby tired and sniffly."

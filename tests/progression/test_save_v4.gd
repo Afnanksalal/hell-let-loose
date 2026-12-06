@@ -1,6 +1,7 @@
 extends GdUnitTestSuite
 ## Campaign save version 4: rewards, generation record and chronicle. Files of versions 1, 2
-## and 3 reach it through the migration chain with everything they held kept.
+## and 3 reach it (and the versions after it) through the migration chain with everything they
+## held kept.
 
 const CAMPAIGN := HllSaveCodec.KIND_CAMPAIGN
 const FIXTURES: String = "res://tests/progression/fixtures/"

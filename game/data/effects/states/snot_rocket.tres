@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"snot_rocket"
+display_name = "Snot Rockets"
+icon_text = "SNT"
+category = &"mess"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = -3
+skills = Array[StringName]([&"snot_rocket"])
+skill_min_level = 1
+noise_per_level = 0.10
+suspicion_per_level = 0.05
+cry_per_level = 0.30
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.06
+cures = Array[StringName]([&"drank_water", &"napped"])
+cure_nights = 1
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Snot Rocket: a glob that sticks to the ghost and slows its hits."
+cost_text = "Costs 3 max hp per level, you cry 30 percent more readily per level, and comfort drains faster."
+counter_text = "Drinking water or a nap clears your head and takes one night off."
+flavor = "The nose is a launch pad now."
+gain_lines = Array[String](["{baby} has a nose with an extremely generous opinion of itself.", "{baby} sneezes and a ghost across the room ducks, correctly.", "{baby} has discovered that one nostril can aim.", "{baby} is stocked with ammunition from both sides."])

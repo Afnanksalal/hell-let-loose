@@ -29,7 +29,7 @@ func test_lane_and_grade_art_exists() -> void:
 func test_stage_poses_follow_hp_and_finale() -> void:
 	var stage: HllBattleStage = auto_free(HllBattleStage.new())
 	var enemy := HllBattleData.enemy(&"sock_monster")
-	var seats := HllBattleParty.participants(HllBattle.DEMO_PARTY, CampaignState.new(), null)
+	var seats := HllBattleParty.participants(HllBattleDemo.PARTY, CampaignState.new(), null)
 	var engine := HllBattleEngine.new()
 	(
 		assert_str(

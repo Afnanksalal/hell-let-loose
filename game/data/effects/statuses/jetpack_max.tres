@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"jetpack_max"
+display_name = "Jetpack Max"
+icon_text = "JTM"
+turns = 3
+per_turn_damage = 0
+per_turn_heal = 0
+damage_out_mult = 1.50
+damage_in_mult = 0.50
+stacking = 1
+max_turns = 4
+beneficial = true
+cancels = Array[StringName]([])
+flavor = "Full thrust. The ceiling is just a suggestion."

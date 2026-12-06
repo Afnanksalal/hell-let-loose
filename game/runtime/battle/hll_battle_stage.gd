@@ -32,6 +32,8 @@ const FX_NATURAL := {
 
 var state: Dictionary = {}
 var enemy: HllEnemy
+## The art the enemy is drawn with: its own, or a stand-in chosen by its look (bosses).
+var art_id: StringName = &""
 var defs: Dictionary = {}
 var active_id: StringName = &""
 ## &"won" or &"lost" once the battle is over, so babies cheer or flop.
@@ -59,6 +61,7 @@ func setup(
 ) -> void:
 	state = new_state
 	enemy = new_enemy
+	art_id = HllBattleArt.enemy_art(new_enemy)
 	defs = new_defs
 	party_look = looks
 	for id: StringName in state["actors"]:
@@ -323,7 +326,7 @@ func _draw_baby(id: StringName, index: int) -> void:
 func _draw_enemy() -> void:
 	var id: StringName = enemy.id
 	var pose := pose_for(id)
-	var path := HllBattleArt.enemy_path(id, pose)
+	var path := HllBattleArt.enemy_path(art_id if art_id != &"" else id, pose)
 	if not FileAccess.file_exists(path) and not ResourceLoader.exists(path):
 		return
 	var flash: float = _flash.get(id, 0.0)
@@ -367,7 +370,11 @@ func _draw_statuses() -> void:
 			var art := &"heal_heart" if sid == &"cozy" else StringName("status_%s" % sid)
 			var natural := Vector2(192, 192) if sid == &"cozy" else Vector2(96, 96)
 			var c := Vector2(x, base.y + sin(_time * 3.0 + x) * 2.5)
-			HllBattleArt.draw_centered(self, HllBattleArt.fx_path(art), natural, c, 40.0)
+			var art_file := HllBattleArt.fx_path(art)
+			if FileAccess.file_exists(art_file) or ResourceLoader.exists(art_file):
+				HllBattleArt.draw_centered(self, art_file, natural, c, 40.0)
+			else:
+				_draw_status_badge(sid, c)
 			var turns := str(actor["statuses"][sid])
 			var at := c + Vector2(6, 26)
 			draw_string_outline(
@@ -375,6 +382,19 @@ func _draw_statuses() -> void:
 			)
 			draw_string(_font, at, turns, HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, Palette.PERFECT)
 			x += 44.0
+
+
+## A status with no art of its own (a boss's, or a body state's) is a coloured badge with the
+## short text the status carries.
+func _draw_status_badge(status_id: StringName, center: Vector2) -> void:
+	var status := defs.get(status_id) as HllStatus
+	var label := status.icon_text if status != null else String(status_id).left(3).to_upper()
+	var color: Color = STATUS_COLORS.get(status_id, Palette.UI_HIGHLIGHT)
+	draw_circle(center, 18.0, Palette.INK)
+	draw_circle(center, 15.0, color)
+	draw_string(
+		_font, center + Vector2(-15, 5), label, HORIZONTAL_ALIGNMENT_CENTER, 30.0, 13, Palette.INK
+	)
 
 
 ## A pulsing label over every downed baby, with the rounds it has been down.

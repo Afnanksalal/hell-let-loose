@@ -32,7 +32,7 @@ func test_the_version_is_five_and_the_world_sections_are_required() -> void:
 		assert_bool(required.has(key)).is_true()
 
 
-func test_the_version_four_fixture_gains_the_world_sections_and_keeps_the_rest() -> void:
+func test_the_version_four_fixture_gains_every_version_five_section_and_keeps_the_rest() -> void:
 	var loaded := HllSaveCodec.new().decode(_v4(), CAMPAIGN)
 	assert_int(loaded.status).is_equal(HllSaveCodec.Status.OK)
 	assert_int(loaded.version).is_equal(4)
@@ -47,10 +47,14 @@ func test_the_version_four_fixture_gains_the_world_sections_and_keeps_the_rest()
 		# The legacy's stage names become indexes (D222); everything else is untouched.
 		if section != "legacy":
 			assert_that(loaded.payload[section]).is_equal(old[section])
-	var life_keys := 3
-	assert_int(loaded.payload.size()).is_equal(
-		old.size() + life_keys + HllWorldSections.KEYS.size()
-	)
+	# The one v4 to v5 step adds the life, world and battle sections, and nothing else (D230).
+	var added: Array[String] = ["stages", "social", "gear"]
+	added.append_array(HllWorldSections.KEYS)
+	added.append_array(HllBattleSections.required_names())
+	for key in added:
+		assert_bool(old.has(key)).is_false()
+		assert_bool(loaded.payload.has(key)).is_true()
+	assert_int(loaded.payload.size()).is_equal(old.size() + added.size())
 
 
 func test_the_migration_is_one_step_and_leaves_a_save_that_has_them_alone() -> void:

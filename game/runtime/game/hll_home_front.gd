@@ -20,6 +20,8 @@ extends RefCounted
 ## The household accepted a verb for a baby (not a claim of being seen). The game turns it into
 ## a memory (HllGrowthFront.note_verb).
 signal verb_accepted(verb: StringName, baby: StringName, kind: StringName)
+## A baby walked into a room (the host measured it). The game turns it into a discovery.
+signal room_entered(baby: StringName, room: StringName)
 
 const ACT_KIND: StringName = &"house_act"
 const SEEN_KIND: StringName = &"house_seen"
@@ -51,6 +53,8 @@ var link: HllHouseLink
 var progress: HllCampaignProgress
 ## The life stage's rules and the elders' help for the household (D225), set like progress.
 var life: HllLifeEffects
+## The battle sections of the save. The household's body states live in its `effects` section.
+var arena: HllBattleSections
 
 var _net: HllNet
 var _campaign: CampaignState
@@ -98,8 +102,7 @@ func begin(
 		if refused.is_empty() and not _follows(p_campaign.day_index):
 			refused = "the saved household is from another day"
 			host.setup(p_campaign.rng_seed, babies)
-	host.engine.progress = progress
-	host.engine.life = life
+	_equip_engine()
 	if saved.is_empty() or not refused.is_empty():
 		host.engine.day = p_campaign.day_index
 	_local = HllLocalHouse.new(host, actor, _changed)
@@ -107,6 +110,21 @@ func begin(
 	host.engine.mirror_to(_campaign)
 	_local.refresh()
 	return refused
+
+
+## What every new household engine needs from the game: the equipment, the body states (the
+## `effects` section of the save, D203) and the room signal.
+func _equip_engine() -> void:
+	var engine := host.engine
+	engine.progress = progress
+	engine.life = life
+	if arena != null:
+		var problem := arena.attach_effects(engine)
+		if not problem.is_empty():
+			push_warning("HllHomeFront: the saved body states were not used: %s" % problem)
+	else:
+		engine.enable_effects()
+	engine.room_entered.connect(room_entered.emit)
 
 
 ## True when the household can go on into the day `day`: it is that day already, or the
@@ -205,10 +223,12 @@ func enter_phase(phase: Phase.Id, day: int) -> HllHouseholdResult:
 ## before `phase`, so it can follow the game from there.
 func catch_up(phase: Phase.Id, day: int) -> void:
 	var babies := host.babies()
+	var old_engine := host.engine
 	var problem := host.setup(_campaign.rng_seed, babies)
 	assert(problem.is_empty(), problem)
-	host.engine.progress = progress
-	host.engine.life = life
+	if arena != null:
+		arena.capture_effects(old_engine)
+	_equip_engine()
 	host.engine.day = day
 	for step: Phase.Id in Phase.CYCLE:
 		if step == phase:

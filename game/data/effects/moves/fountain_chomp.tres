@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"fountain_chomp"
+display_name = "Fountain Chomp"
+kind = 0
+power = 48
+status_id = &"slimed"
+status_chance = 0.50
+target = 0
+chart = [{"beat": 0.0, "lane": 2}, {"beat": 0.5, "lane": 3}, {"beat": 1.5, "lane": 1}, {"beat": 2.0, "lane": 2}, {"beat": 2.5, "lane": 1}, {"beat": 3.5, "lane": 0}, {"beat": 4.5, "lane": 2}, {"beat": 5.5, "lane": 3}, {"beat": 6.0, "lane": 1}, {"beat": 6.5, "lane": 2}, {"beat": 7.0, "lane": 3}, {"beat": 7.5, "lane": 2}]
+length_beats = 8.0
+flavor = "Chomp, spray, repeat. The ghost needs a towel."

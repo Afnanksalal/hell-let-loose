@@ -21,7 +21,7 @@ func test_forgotten_moves_are_not_in_the_seat() -> void:
 func test_the_engine_never_offers_a_forgotten_move() -> void:
 	var campaign := CampaignState.new()
 	campaign.set_q(&"mem_nap_shield", 0.1)
-	var seats := HllBattleParty.participants(HllBattle.DEMO_PARTY, campaign, null)
+	var seats := HllBattleParty.participants(HllBattleDemo.PARTY, campaign, null)
 	var engine := HllBattleEngine.create_default(3, seats, &"sock_monster")
 	assert_array(engine.legal_moves(&"ana")).not_contains([&"nap_shield"])
 	var receipt := engine.submit(

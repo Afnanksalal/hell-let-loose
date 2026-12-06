@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sugar_zoom"
+display_name = "Sugar Zoom"
+icon_text = "ZOM"
+turns = 2
+per_turn_damage = 2
+per_turn_heal = 0
+damage_out_mult = 1.50
+damage_in_mult = 1.25
+stacking = 1
+max_turns = 4
+beneficial = true
+cancels = Array[StringName]([])
+flavor = "Hits like a truck and is just as easy to hit."

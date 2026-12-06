@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sticky_fingers"
+display_name = "Sticky Fingers"
+icon_text = "STK"
+category = &"mess"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 1
+hp_per_level = 0
+skills = Array[StringName]([&"sticky_grab"])
+skill_min_level = 1
+noise_per_level = 0.00
+suspicion_per_level = 0.20
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.03
+cures = Array[StringName]([&"took_bath", &"splashed_water"])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([])
+effect_text = "Lends Sticky Grab: the ghost ends up covered in goo and slowed down."
+cost_text = "Sticky handprints make a parent's worry grow 20 percent faster per level."
+counter_text = "A bath or a splash gets the stickiness off. A parent catching you at sunset wipes your hands."
+flavor = "Sticks to everything, especially things it should not."
+gain_lines = Array[String](["{baby} has hands that stick to the crib, the toy, the wall and a passing sock.", "{baby} waves and a toy waves back because it is stuck.", "{baby} leaves a handprint on the ceiling. The ceiling.", "{baby} has a jam situation and it is spreading."])

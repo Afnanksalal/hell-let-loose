@@ -106,7 +106,7 @@ func _overlay(kind: String) -> Node:
 		battle.tree_entered.connect(
 			func() -> void:
 				battle.start.call_deferred(
-					CampaignState.new(), HllBattle.DEMO_PARTY, &"sock_monster", {}
+					CampaignState.new(), HllBattleDemo.PARTY, &"sock_monster", {}
 				)
 		)
 		return battle

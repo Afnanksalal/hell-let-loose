@@ -108,6 +108,9 @@ func test_the_host_save_holds_no_personal_player_data() -> void:
 				"variety",
 				"world",
 				"reputation",
+				"sequences",
+				"bosses",
+				"effects",
 			]
 		)
 	)
