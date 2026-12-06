@@ -84,6 +84,7 @@ const UI_TEXTS: Dictionary = {
 	"endings.and": "%s and %s",
 	"endings.no_memory": "the Incident Nobody Talks About",
 	"endings.no_neighbour": "the neighbour behind the tall hedge",
+	"endings.generated_boss": "The Spare Parts Monster",
 }
 
 static var _shared: HllRegistry = null

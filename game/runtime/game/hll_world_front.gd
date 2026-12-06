@@ -367,8 +367,9 @@ func facts(campaign: CampaignState, babies: int) -> Dictionary:
 	}
 
 
-## Who the epilogue is about. `party` holds {id, name}.
-func cast(party: Array, generation: int) -> HllEndingCast:
+## Who the epilogue is about. `party` holds {id, name}; `fights` is the battle record
+## (the `bosses` section), whose won fights name the bosses the party beat or spared (D240).
+func cast(party: Array, generation: int, fights: HllBossMemory = null) -> HllEndingCast:
 	var babies: Array[Dictionary] = []
 	for member: Variant in party:
 		if babies.size() >= HllEndingCast.MAX_BABIES:
@@ -385,7 +386,8 @@ func cast(party: Array, generation: int) -> HllEndingCast:
 		var neighbour_name := String(world.memory.neighbour(id).get("name", ""))
 		if HllEndingCast.name_problem(neighbour_name).is_empty():
 			neighbours.append(neighbour_name)
-	return HllEndingCast.make(babies, PARENTS.duplicate(), DOG, neighbours, [], generation)
+	var bosses := HllEndingBosses.of(fights, registry)
+	return HllEndingCast.make(babies, PARENTS.duplicate(), DOG, neighbours, bosses, generation)
 
 
 ## Earns the ending, tells it and starts the generation change through
@@ -402,6 +404,7 @@ func finish_generation(
 ) -> HllEndingHandoff.Result:
 	var failed := HllEndingHandoff.Result.new()
 	var babies := party.size()
+	var fights := HllBossMemory.from_dict_or_default(payload.get(String(HllBattleSections.BOSSES)))
 	var verdict := HllEndingJudge.judge_party(catalogue, reputation, facts(campaign, babies))
 	if not verdict.ok():
 		failed.message = verdict.problem
@@ -411,7 +414,7 @@ func finish_generation(
 		catalogue,
 		verdict,
 		reputation,
-		cast(party, generation),
+		cast(party, generation, fights),
 		facts(campaign, babies),
 		seed_value,
 		ending_novelty
