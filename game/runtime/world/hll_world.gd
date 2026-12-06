@@ -29,7 +29,7 @@ const REQUEST_SCHEMA: Dictionary = {
 	"fields":
 	{
 		"op": {"type": "string", "min": 1, "max": 24},
-		"mark": {"type": "int", "min": 0, "max": HllWorldMemory.MAX_MARKS - 1},
+		"mark": {"type": "int", "min": 0, "max": HllHouseMemory.MAX_MARKS - 1},
 		"id": {"type": "string", "min": 1, "max": 64, "pattern": ID_PATTERN},
 	},
 }
@@ -125,17 +125,17 @@ func leave_mark(part_id: StringName, cause: String) -> String:
 		return "unknown house mark '%s'" % part_id
 	if not unlocks.is_unlocked(StringName("room_%s" % part.room)):
 		return "the %s is not open yet" % part.room
-	return memory.add_mark(part_id, part.room, cause, day)
+	return memory.house.add_mark(part_id, part.room, cause, day)
 
 
 ## Repairs mark `index`. Needs the verb to fix things and a mark that can be repaired.
 func repair_mark(index: int) -> String:
 	if not unlocks.is_unlocked(REPAIR_UNLOCK):
 		return "the party has not learned to fix things"
-	if index < 0 or index >= memory.marks.size():
+	if index < 0 or index >= memory.house.marks.size():
 		return "there is no mark %d" % index
 	var part := (
-		registry.get_resource(HllWorldContent.KIND_DAY_PART, memory.marks[index]["part"])
+		registry.get_resource(HllWorldContent.KIND_DAY_PART, memory.house.marks[index]["part"])
 		as HllDayPart
 	)
 	if part != null and not part.repairable:
@@ -144,7 +144,7 @@ func repair_mark(index: int) -> String:
 	if styles.is_empty():
 		return "nobody knows how to repair this"
 	var pick := hash("%d/repair/%d/%d" % [world_seed, index, day]) % styles.size()
-	return memory.repair(index, styles[pick].id, day)
+	return memory.house.repair(index, styles[pick].id, day)
 
 
 ## An heirloom (an `heirloom` part) is handed down.
@@ -152,7 +152,7 @@ func hand_down(heirloom: StringName, cause: String) -> String:
 	var part := registry.get_resource(HllWorldContent.KIND_DAY_PART, heirloom) as HllDayPart
 	if part == null or part.slot != &"heirloom":
 		return "unknown heirloom '%s'" % heirloom
-	return memory.add_heirloom(heirloom, cause, day)
+	return memory.house.add_heirloom(heirloom, cause, day)
 
 
 ## Ends the generation. Today's plan is dropped so the next day is built fresh.

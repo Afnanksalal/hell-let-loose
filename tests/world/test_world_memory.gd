@@ -143,70 +143,72 @@ func test_generation_has_an_end() -> void:
 
 func test_marks_wear_a_room_until_repaired() -> void:
 	(
-		assert_str(memory.add_mark(&"house_mark_crayon_wall", &"nursery", "a very bored baby", 2))
+		assert_str(
+			memory.house.add_mark(&"house_mark_crayon_wall", &"nursery", "a very bored baby", 2)
+		)
 		. is_empty()
 	)
 	(
-		assert_str(memory.add_mark(&"house_mark_glitter_corner", &"nursery", "craft hour", 3))
+		assert_str(memory.house.add_mark(&"house_mark_glitter_corner", &"nursery", "craft hour", 3))
 		. is_empty()
 	)
-	assert_int(memory.wear(&"nursery")).is_equal(2)
-	assert_int(memory.wear(&"kitchen")).is_equal(0)
-	assert_str(memory.repair(0, &"house_repair_tape", 5)).is_empty()
-	assert_int(memory.wear(&"nursery")).is_equal(1)
-	assert_array(memory.mark_indexes(&"nursery")).is_equal([0, 1])
-	assert_bool(memory.marks[0]["repaired"]).is_true()
-	assert_str(String(memory.marks[0]["repair_style"])).is_equal("house_repair_tape")
+	assert_int(memory.house.wear(&"nursery")).is_equal(2)
+	assert_int(memory.house.wear(&"kitchen")).is_equal(0)
+	assert_str(memory.house.repair(0, &"house_repair_tape", 5)).is_empty()
+	assert_int(memory.house.wear(&"nursery")).is_equal(1)
+	assert_array(memory.house.mark_indexes(&"nursery")).is_equal([0, 1])
+	assert_bool(memory.house.marks[0]["repaired"]).is_true()
+	assert_str(String(memory.house.marks[0]["repair_style"])).is_equal("house_repair_tape")
 
 
 func test_repairs_refuse_bad_requests() -> void:
-	memory.add_mark(&"house_mark_door_dent", &"hall", "a truck", 1)
-	assert_str(memory.repair(3, &"house_repair_tape", 2)).is_not_empty()
-	assert_str(memory.repair(-1, &"house_repair_tape", 2)).is_not_empty()
-	assert_str(memory.repair(0, &"Bad Style", 2)).is_not_empty()
-	assert_str(memory.repair(0, &"house_repair_tape", 2)).is_empty()
-	assert_str(memory.repair(0, &"house_repair_paint", 3)).is_not_empty()
-	assert_str(String(memory.marks[0]["repair_style"])).is_equal("house_repair_tape")
+	memory.house.add_mark(&"house_mark_door_dent", &"hall", "a truck", 1)
+	assert_str(memory.house.repair(3, &"house_repair_tape", 2)).is_not_empty()
+	assert_str(memory.house.repair(-1, &"house_repair_tape", 2)).is_not_empty()
+	assert_str(memory.house.repair(0, &"Bad Style", 2)).is_not_empty()
+	assert_str(memory.house.repair(0, &"house_repair_tape", 2)).is_empty()
+	assert_str(memory.house.repair(0, &"house_repair_paint", 3)).is_not_empty()
+	assert_str(String(memory.house.marks[0]["repair_style"])).is_equal("house_repair_tape")
 
 
 func test_marks_refuse_bad_input_and_have_a_cap() -> void:
-	assert_str(memory.add_mark(&"Bad", &"hall", "x", 1)).is_not_empty()
-	assert_str(memory.add_mark(&"house_mark_a", &"Hall Way", "x", 1)).is_not_empty()
-	assert_str(memory.add_mark(&"house_mark_a", &"hall", "", 1)).is_not_empty()
-	assert_str(memory.add_mark(&"house_mark_a", &"hall", "x", -4)).is_not_empty()
-	assert_int(memory.marks.size()).is_equal(0)
-	for i in HllWorldMemory.MAX_MARKS:
-		assert_str(memory.add_mark(&"house_mark_a", &"hall", "x", i)).is_empty()
-	assert_str(memory.add_mark(&"house_mark_a", &"hall", "x", 1)).is_not_empty()
+	assert_str(memory.house.add_mark(&"Bad", &"hall", "x", 1)).is_not_empty()
+	assert_str(memory.house.add_mark(&"house_mark_a", &"Hall Way", "x", 1)).is_not_empty()
+	assert_str(memory.house.add_mark(&"house_mark_a", &"hall", "", 1)).is_not_empty()
+	assert_str(memory.house.add_mark(&"house_mark_a", &"hall", "x", -4)).is_not_empty()
+	assert_int(memory.house.marks.size()).is_equal(0)
+	for i in HllHouseMemory.MAX_MARKS:
+		assert_str(memory.house.add_mark(&"house_mark_a", &"hall", "x", i)).is_empty()
+	assert_str(memory.house.add_mark(&"house_mark_a", &"hall", "x", 1)).is_not_empty()
 
 
 func test_marks_survive_generations_and_remember_theirs() -> void:
-	memory.add_mark(&"house_mark_door_dent", &"hall", "a truck", 1)
+	memory.house.add_mark(&"house_mark_door_dent", &"hall", "a truck", 1)
 	memory.advance_generation()
-	memory.add_mark(&"house_mark_toast_ceiling", &"kitchen", "breakfast", 40)
-	memory.repair(0, &"house_repair_glue", 41)
-	assert_int(memory.marks.size()).is_equal(2)
-	assert_int(memory.marks[0]["generation"]).is_equal(1)
-	assert_int(memory.marks[1]["generation"]).is_equal(2)
-	assert_bool(memory.marks[0]["repaired"]).is_true()
+	memory.house.add_mark(&"house_mark_toast_ceiling", &"kitchen", "breakfast", 40)
+	memory.house.repair(0, &"house_repair_glue", 41)
+	assert_int(memory.house.marks.size()).is_equal(2)
+	assert_int(memory.house.marks[0]["generation"]).is_equal(1)
+	assert_int(memory.house.marks[1]["generation"]).is_equal(2)
+	assert_bool(memory.house.marks[0]["repaired"]).is_true()
 
 
 func test_heirlooms_carry_their_generation_and_are_unique() -> void:
-	assert_str(memory.add_heirloom(&"heirloom_spoon", "first tooth", 4)).is_empty()
+	assert_str(memory.house.add_heirloom(&"heirloom_spoon", "first tooth", 4)).is_empty()
 	memory.advance_generation()
-	assert_str(memory.add_heirloom(&"heirloom_crown", "won the fort war", 90)).is_empty()
-	assert_str(memory.add_heirloom(&"heirloom_spoon", "again", 91)).is_not_empty()
-	assert_int(memory.heirlooms[0]["generation"]).is_equal(1)
-	assert_int(memory.heirlooms[1]["generation"]).is_equal(2)
-	assert_bool(memory.has_heirloom(&"heirloom_crown")).is_true()
-	assert_str(memory.add_heirloom(&"Bad", "x", 1)).is_not_empty()
-	assert_str(memory.add_heirloom(&"heirloom_x", "", 1)).is_not_empty()
+	assert_str(memory.house.add_heirloom(&"heirloom_crown", "won the fort war", 90)).is_empty()
+	assert_str(memory.house.add_heirloom(&"heirloom_spoon", "again", 91)).is_not_empty()
+	assert_int(memory.house.heirlooms[0]["generation"]).is_equal(1)
+	assert_int(memory.house.heirlooms[1]["generation"]).is_equal(2)
+	assert_bool(memory.house.has_heirloom(&"heirloom_crown")).is_true()
+	assert_str(memory.house.add_heirloom(&"Bad", "x", 1)).is_not_empty()
+	assert_str(memory.house.add_heirloom(&"heirloom_x", "", 1)).is_not_empty()
 
 
 func test_heirlooms_have_a_cap() -> void:
-	for i in HllWorldMemory.MAX_HEIRLOOMS:
-		assert_str(memory.add_heirloom(StringName("heirloom_%d" % i), "x", 1)).is_empty()
-	assert_str(memory.add_heirloom(&"heirloom_extra", "x", 1)).is_not_empty()
+	for i in HllHouseMemory.MAX_HEIRLOOMS:
+		assert_str(memory.house.add_heirloom(StringName("heirloom_%d" % i), "x", 1)).is_empty()
+	assert_str(memory.house.add_heirloom(&"heirloom_extra", "x", 1)).is_not_empty()
 
 
 # --- saving -------------------------------------------------------------------------
@@ -218,9 +220,9 @@ func _busy_memory() -> HllWorldMemory:
 	busy.add_neighbour(id, "Otto Plumtree", &"neighbour_trait_baker", 2)
 	busy.remember(id, &"deed_fence", 6, 3)
 	busy.record_visit(id, 4)
-	busy.add_mark(&"house_mark_cracked_tile", &"kitchen", "a dropped pan", 5)
-	busy.repair(0, &"house_repair_paint", 6)
-	busy.add_heirloom(&"heirloom_bib", "a messy dinner", 7)
+	busy.house.add_mark(&"house_mark_cracked_tile", &"kitchen", "a dropped pan", 5)
+	busy.house.repair(0, &"house_repair_paint", 6)
+	busy.house.add_heirloom(&"heirloom_bib", "a messy dinner", 7)
 	busy.advance_generation()
 	return busy
 
@@ -304,11 +306,15 @@ func test_seeded_play_keeps_every_invariant() -> void:
 					if not ids.is_empty():
 						play.remember(rng.pick(ids), &"deed_x", rng.int_in(-12, 12), step)
 				2:
-					play.add_mark(&"house_mark_a", &"hall", "x", step)
+					play.house.add_mark(&"house_mark_a", &"hall", "x", step)
 				3:
-					play.repair(rng.int_in(-1, play.marks.size()), &"house_repair_tape", step)
+					play.house.repair(
+						rng.int_in(-1, play.house.marks.size()), &"house_repair_tape", step
+					)
 				4:
-					play.add_heirloom(StringName("heirloom_%d" % rng.int_in(0, 70)), "x", step)
+					play.house.add_heirloom(
+						StringName("heirloom_%d" % rng.int_in(0, 70)), "x", step
+					)
 				_:
 					if rng.chance(0.1):
 						play.advance_generation()

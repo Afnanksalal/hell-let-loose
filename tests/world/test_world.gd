@@ -167,7 +167,7 @@ func test_repairs_need_the_verb_and_leave_a_scar() -> void:
 	world.record(&"watched_repair", 2)
 	assert_bool(world.unlocks.is_unlocked(&"verb_fix_things")).is_true()
 	assert_str(world.repair_mark(0)).is_empty()
-	assert_bool(world.memory.marks[0]["repaired"]).is_true()
+	assert_bool(world.memory.house.marks[0]["repaired"]).is_true()
 	assert_str(world.repair_mark(0)).is_not_empty()
 	assert_str(world.repair_mark(5)).is_not_empty()
 
@@ -184,7 +184,7 @@ func test_ending_a_generation_clears_the_day_and_keeps_the_house() -> void:
 	assert_str(world.end_generation()).is_empty()
 	assert_dict(world.plan).is_empty()
 	assert_int(world.memory.generation).is_equal(2)
-	assert_int(world.memory.marks.size()).is_equal(1)
+	assert_int(world.memory.house.marks.size()).is_equal(1)
 	assert_bool(world.begin_day(4).ok()).is_true()
 
 
