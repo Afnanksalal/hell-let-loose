@@ -8,15 +8,19 @@ extends RefCounted
 ## most MAX_ROWS, the token spends first:
 ## - each keepsake and each use it allows now: bring its memory back, open a callback scene it
 ##   fits, or share it with another baby of the party (a trust boost for the two of them);
-## - each story token spend: "Try Again" on the scene offered now, and "Phone a Grown-Up" with
-##   each mentor (a quest). A spend that costs more tokens than the party holds is shown and
-##   says why it cannot be bought.
+## - each story token spend: "Make it Happen" for each scene the party may pick (HllScenePicker),
+##   "Try Again" on the scene offered now, and "Phone a Grown-Up" with each mentor (a quest).
+##   A spend that costs more tokens than the party holds is shown and says why it cannot be
+##   bought.
 ## The panel is keyboard and controller reachable like every HllLifePanel; the host's answer
 ## is shown under the rows.
 
 const MAX_ROWS: int = 16
 const SPEND_REROLL: String = "reroll"
 const SPEND_CALL: String = "call_mentor"
+const SPEND_FORCE: String = "force_storylet"
+## Most scenes a box lists for "Make it Happen".
+const MAX_SCENES: int = 5
 const CALL_MODE: String = "quest"
 const TEXTS: Dictionary = {
 	"life.box.title": "THE MEMORY BOX",
@@ -28,6 +32,7 @@ const TEXTS: Dictionary = {
 	"life.box.spend": "%s (%d tokens): %s",
 	"life.box.call": "call %s",
 	"life.box.reroll": "a different scene",
+	"life.box.force": "play next: %s",
 	"life.box.short": "That needs %d story tokens. Do something legendary.",
 }
 
@@ -40,6 +45,8 @@ var social_view: Callable
 var seat: Callable
 ## `func() -> String`: the id of the scene offered now on this peer, or "".
 var offered: Callable = Callable()
+## `func(limit: int) -> Array[Dictionary]`: the scenes the party may pick, [{id, text}] (D242).
+var scenes: Callable = Callable()
 
 var _requests: Dictionary = {}
 var _data: HllSocialData = HllSocialData.load_default()
@@ -152,6 +159,10 @@ func _token_rows(state: HllSocialState, rows: Array[Dictionary]) -> void:
 	var scene := String(offered.call()) if offered.is_valid() else ""
 	if spends.has(SPEND_REROLL) and not scene.is_empty():
 		_spend_row(state, rows, SPEND_REROLL, HllContent.ui_text("life.box.reroll"), scene)
+	if spends.has(SPEND_FORCE) and scenes.is_valid():
+		for pick: Dictionary in scenes.call(MAX_SCENES):
+			var what := HllContent.ui_text("life.box.force") % pick["text"]
+			_spend_row(state, rows, SPEND_FORCE, what, String(pick["id"]))
 	if spends.has(SPEND_CALL):
 		var mentors: Array = state.mentors.mentors.keys()
 		mentors.sort()

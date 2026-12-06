@@ -2382,6 +2382,7 @@
 		"life.box.call": "call %s",
 		"life.box.callback": "%s: replay %s",
 		"life.box.empty": "The box is empty. Make some memories first. Messy ones count double.",
+		"life.box.force": "play next: %s",
 		"life.box.reroll": "a different scene",
 		"life.box.restore": "%s: remember it again",
 		"life.box.short": "That needs %d story tokens. Do something legendary.",
