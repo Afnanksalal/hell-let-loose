@@ -62,3 +62,14 @@ static func next_generation(old: Dictionary) -> Dictionary:
 		"world": HllSaveCodec.plain_data(kept.to_dict()) if problem.is_empty() else old["world"],
 		"reputation": HllReputation.default_dict(),
 	}
+
+
+## The unlock list of a replicated or checkpointed world state ({variety, world, reputation}),
+## for a client that gates what it shows by unlock id. A state that does not fit gives an
+## empty list.
+static func unlocks_of(state: Dictionary) -> HllUnlocks:
+	var out := HllUnlocks.new()
+	var section: Variant = state.get("world")
+	if section is Dictionary and (section as Dictionary).has("unlocks"):
+		out.load_dict((section as Dictionary)["unlocks"])
+	return out

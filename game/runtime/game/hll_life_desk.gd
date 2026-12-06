@@ -359,7 +359,7 @@ func buy_sticker(id: StringName) -> HllItemResult:
 func unlocks() -> HllUnlocks:
 	if growth.campaign_state != null:
 		return growth.life.unlocks
-	return HllWorldFront.unlocks_of(net.replication.data(HllCheckpoint.WORLD_DOMAIN))
+	return HllWorldSections.unlocks_of(net.replication.data(HllCheckpoint.WORLD_DOMAIN))
 
 
 func _campaign() -> CampaignState:

@@ -6,7 +6,7 @@
 script = ExtResource("1_res")
 id = &"diaper_bombard"
 source = 0
-triggers = Array[StringName]([&"household.effect.diaper_throw"])
+triggers = Array[StringName]([&"household.effect.diarrhea"])
 deltas = {"chaos": 20, "mischief": 15, "bravery": 5}
 tags = Array[StringName]([&"gross", &"prank"])
 daily_cap = 3

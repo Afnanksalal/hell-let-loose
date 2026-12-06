@@ -45,6 +45,8 @@ var hooks: HllWorldHooks
 var reputation: HllReputation
 var variety: HllVariety
 var ending_novelty: HllEndingNovelty
+## Secrets, neighbours, marks, body states, spared bosses, cheers and heirlooms (D233).
+var deeds: HllWorldDeeds
 ## The plan the live day follows, or empty before the first day.
 var plan: Dictionary = {}
 ## The epilogue lines of the ending that was told, for the card.
@@ -81,6 +83,7 @@ func begin(
 	_journal_seen = campaign.journal.size()
 	epilogue_title = ""
 	epilogue_lines = []
+	deeds = HllWorldDeeds.new(world, reputation, variety.novelty, campaign.rng_seed)
 	share_novelty()
 
 
@@ -88,6 +91,8 @@ func begin(
 func share_novelty() -> void:
 	world.novelty.backend = variety.novelty
 	ending_novelty = HllEndingNovelty.bridge(variety.novelty)
+	if deeds != null:
+		deeds.novelty = variety.novelty
 
 
 ## Binds the hooks to a phase machine, once. A new day then starts in the world whenever the
@@ -183,12 +188,20 @@ func _tell(campaign: CampaignState) -> void:
 # --- reports from the game ----------------------------------------------------------
 
 
-## A household request the host accepted: a discovery event and a reputation deed.
-## Returns the discoveries it caused.
+## A household request the host accepted in `room`: a discovery event, a reputation deed, and
+## what the neighbours and the house remember of it (HllWorldDeeds). Returns the discoveries
+## it caused.
 func note_verb(
-	verb: StringName, kind: StringName, actor: StringName, campaign: CampaignState
+	verb: StringName,
+	kind: StringName,
+	actor: StringName,
+	campaign: CampaignState,
+	room: StringName = &""
 ) -> Array[Dictionary]:
 	var found := hooks.on_verb(verb, kind)
+	var doer: Array[StringName] = [actor]
+	deeds.secrets(found, doer, campaign.day_index)
+	deeds.on_verb(verb, actor, room, campaign.day_index)
 	var triggers: Array[StringName] = []
 	if kind != &"":
 		triggers.append(StringName("household.%s.%s" % [verb, kind]))
@@ -207,6 +220,7 @@ func note_night(
 ) -> Array[Dictionary]:
 	var found := hooks.on_night_outcome(outcome)
 	var day := campaign.day_index
+	deeds.secrets(found, actors, day)
 	for actor in actors:
 		if outcome == &"won" or outcome == &"lost":
 			reputation.observe(StringName("battle.night.%s" % outcome), actor, day)
@@ -214,6 +228,7 @@ func note_night(
 		campaign.set_q(Q_BOSSES, mini(int(campaign.get_q(Q_BOSSES, 0)) + 1, MAX_FACT))
 		for actor in actors:
 			reputation.observe(&"battle.boss.defeated", actor, day)
+		deeds.on_night_won(campaign, actors)
 	for event in events:
 		var type := StringName(event.get("type", ""))
 		var who := StringName(event.get("actor", ""))
@@ -258,7 +273,10 @@ func note_dawn(campaign: CampaignState, engine: HllHouseholdEngine) -> Array[Dic
 		var actor := StringName(entry["actor"])
 		var result := StringName(entry["result"])
 		if result == &"clean":
-			found.append_array(hooks.on_night_outcome(&"clean"))
+			var opened := hooks.on_night_outcome(&"clean")
+			var who: Array[StringName] = [actor]
+			deeds.secrets(opened, who, campaign.day_index)
+			found.append_array(opened)
 			reputation.observe(&"household.dawn.clean", actor, campaign.day_index)
 		elif result == &"detected" or result == &"late":
 			reputation.observe(&"household.dawn.detected", actor, campaign.day_index)
@@ -316,17 +334,6 @@ func state() -> Dictionary:
 ## Declares the replicated domain on this peer (see HllCheckpoint.declare_world).
 static func declare(net: HllNet, provider: Callable = Callable()) -> String:
 	return HllCheckpoint.declare_world(net, provider)
-
-
-## The unlock list of a replicated or checkpointed world state ({variety, world, reputation}),
-## for a client that gates what it shows by unlock id. A state that does not fit gives an
-## empty list.
-static func unlocks_of(state: Dictionary) -> HllUnlocks:
-	var out := HllUnlocks.new()
-	var section: Variant = state.get("world")
-	if section is Dictionary and (section as Dictionary).has("unlocks"):
-		out.load_dict((section as Dictionary)["unlocks"])
-	return out
 
 
 # --- the ending ---------------------------------------------------------------------
@@ -417,11 +424,15 @@ func finish_generation(
 		if transition != null
 		else HllEndingTransition.bridge(HllGenerationTransition.new())
 	)
+	# The house keeps an heirloom of this generation; a refused handoff takes it back.
+	var heirloom := deeds.hand_down(generation, campaign.day_index)
 	# The sections are written as they are now, with the novelty the epilogue just marked.
 	var sent := payload.duplicate(true)
 	sent["variety"] = HllSaveCodec.plain_data(variety.to_dict())
 	sent["world"] = HllSaveCodec.plain_data(world.to_dict())
 	var done := HllEndingHandoff.finish(path, sent, reputation, verdict, told, generation, bridge)
+	if not done.ok() and heirloom != &"":
+		world.memory.house.heirlooms.pop_back()
 	if done.ok():
 		epilogue_title = told.title
 		epilogue_lines = told.plain_lines()

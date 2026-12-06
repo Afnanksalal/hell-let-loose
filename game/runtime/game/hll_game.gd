@@ -186,7 +186,7 @@ func _wait_for_votes(delta: float) -> void:
 ## game, which the others see as a drop.
 func _on_title_requested() -> void:
 	if in_game and not coop:
-		_save_solo()
+		HllGameSaves.solo(self)
 	if coop:
 		Net.leave()
 	show_title()
@@ -480,6 +480,7 @@ func _enter_phase(next: Phase.Id) -> void:
 ## the battle bottle is the only thing in their hands.
 func _household_enters(next: Phase.Id) -> void:
 	var moved := home.enter_phase(next, campaign.day_index)
+	world_front.deeds.on_household(moved.events, campaign.day_index)
 	if not moved.ok():
 		# A game resumed from a checkpoint starts mid-day with a new household.
 		home.catch_up(next, campaign.day_index)
@@ -786,7 +787,8 @@ func _start_battle(enemy: StringName) -> void:
 		var squad := HllLoopRules.party_coop(Net.peers)
 		party = squad["party"]
 		owners = squad["owners"]
-		options.merge({"net": Net, "owners": owners, "cheer": HllCheerNote.scorer(Net)})
+		var cheer := HllCheerNote.scorer(Net, world_front.deeds.cheer_hook(campaign, _party_ids()))
+		options.merge({"net": Net, "owners": owners, "cheer": cheer})
 	if is_authority():
 		var ids: Array[StringName] = []
 		for member: Dictionary in party:
@@ -822,7 +824,7 @@ func _on_battle_finished(_won: bool) -> void:
 func _on_verb_accepted(verb: StringName, baby: StringName, kind: StringName) -> void:
 	if is_authority():
 		growth.note_verb(verb, baby, campaign)
-		world_front.note_verb(verb, kind, baby, campaign)
+		world_front.note_verb(verb, kind, baby, campaign, home.host.room_of(baby))
 
 
 func _on_battle_move(move_id: StringName, actor_id: StringName) -> void:
@@ -854,57 +856,14 @@ func _finish_morning() -> void:
 		_before, campaign, memory, habits, _night_result, notes
 	)
 	if coop:
-		_save_coop()
+		HllGameSaves.coop(self)
 		# The clients get the day's last changes before the card that sums them up.
 		Net.replication.flush()
 		Net.broadcast_event(&"morning_results", {"summary": summary})
 		return
 	campaign.day_index += 1
-	_save_solo()
+	HllGameSaves.solo(self)
 	_show_results(summary)
-
-
-## A solo save that fails (a save from a newer version is never replaced) is reported and
-## the game carries on.
-func _save_solo() -> void:
-	var err := _write_save(campaign, HllSave.PATH)
-	if err != OK:
-		push_warning("HllGame: solo save failed: %s" % error_string(err))
-
-
-## The host keeps the co-op campaign. The day counter only rises when the next DAY
-## starts, so the file is written from a copy that already points at that day.
-func _save_coop() -> void:
-	var copy := CampaignState.from_dict(campaign.to_dict())
-	copy.day_index = campaign.day_index + 1
-	var err := _write_save(copy, coop_save_path)
-	if err != OK:
-		push_warning("HllGame: co-op save failed: %s" % error_string(err))
-
-
-## The campaign with everything that is saved with it: the memories, the items, the
-## household, the story and the growth (progression, legacy, chronicle).
-func _write_save(state: CampaignState, path: String) -> Error:
-	return HllSave.write_payload(fights.put_in(_payload(state)), path)
-
-
-func _payload(state: CampaignState) -> Dictionary:
-	var sections := growth.save_sections()
-	sections.merge(world_front.state(), true)
-	return fights.put_in(
-		HllSave.payload_of(
-			state,
-			memory,
-			habits,
-			items,
-			home.host.engine,
-			story.journal(),
-			null,
-			null,
-			null,
-			sections
-		)
-	)
 
 
 ## Who this peer is, for the growth desk.
@@ -922,9 +881,9 @@ func _growth_seat() -> HllGrowthSeat:
 ## The authority's save, written now.
 func _save_now() -> void:
 	if coop:
-		_save_coop()
+		HllGameSaves.coop(self)
 	else:
-		_save_solo()
+		HllGameSaves.solo(self)
 
 
 ## Authority: ends this generation with the ending the party earned (see HllGameEnding).
@@ -934,7 +893,7 @@ func finish_generation() -> HllEndingHandoff.Result:
 
 ## The campaign as it would be saved now, with every section (see HllSave.payload_of).
 func payload_now() -> Dictionary:
-	return _payload(campaign)
+	return HllGameSaves.payload(self, campaign)
 
 
 func _show_results(summary: Dictionary) -> void:

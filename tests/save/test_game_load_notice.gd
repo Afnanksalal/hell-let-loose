@@ -72,6 +72,6 @@ func test_a_save_from_a_newer_version_is_reported_and_never_overwritten() -> voi
 	game.start_solo(true, 9)
 	assert_str(game.load_notice).contains("newer")
 	assert_int(game.campaign.day_index).is_equal(0)
-	game._save_solo()
+	HllGameSaves.solo(game)
 	assert_array(HllSaveSamples.read_bytes(HllSave.PATH)).is_equal(newer)
 	assert_bool(FileAccess.file_exists(HllSave.PATH + HllSaveStore.BACKUP_SUFFIX)).is_false()
