@@ -88,7 +88,7 @@ func test_heirlooms_still_carry_with_their_generation() -> void:
 	for heirloom: Dictionary in heirlooms:
 		assert_int(heirloom["generation"]).is_equal(1)
 	assert_dict(result.transition.payload["memory"]["entries"]).is_empty()
-	assert_dict(result.transition.payload["items"]["items"]).is_empty()
+	_assert_fresh_items(result.transition.payload)
 
 
 func test_an_unfinished_game_does_not_start_and_returns_no_book() -> void:
@@ -204,3 +204,12 @@ func test_the_next_generation_is_played_with_the_old_one_fading_and_a_mixed_part
 	assert_bool(party.ok()).is_true()
 	assert_array(party.fight_styles()).is_equal(catalogue.at(0).fight_style_ids())
 	assert_array(told).is_not_empty()
+
+
+## The items are those of a new household for the same babies, and no old item carries (D260).
+func _assert_fresh_items(payload: Dictionary) -> void:
+	var babies: Array[StringName] = []
+	for name: String in payload["household"]["babies"]:
+		babies.append(StringName(name))
+	var fresh: HllItemLedger = HllHouseItems.build(babies)["ledger"]
+	assert_dict(payload["items"]).is_equal(HllSaveCodec.plain_data(fresh.to_dict()))

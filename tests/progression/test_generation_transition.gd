@@ -98,7 +98,7 @@ func test_what_transfers_what_archives_and_what_starts_fresh() -> void:
 	assert_dict(next["memory"]["entries"]).is_empty()
 	assert_dict(next["habits"]["entries"]).is_empty()
 	assert_array(next["campaign"]["journal"]).is_empty()
-	assert_dict(next["items"]["items"]).is_empty()
+	_assert_fresh_items(next)
 	assert_dict(next["chronicle"]["records"]).is_empty()
 	assert_int(next["chronicle"]["generation"]).is_equal(2)
 	assert_dict(next["legacy"]["stages"]).is_empty()
@@ -189,3 +189,12 @@ func test_an_unknown_ending_and_an_invalid_payload_are_refused() -> void:
 		HllGenerationTransition.Status.INVALID_PAYLOAD
 	)
 	assert_bool(FileAccess.file_exists(HllGenerationTransition.archive_path(PATH, 1))).is_false()
+
+
+## The items are those of a new household for the same babies, and no old item carries (D260).
+func _assert_fresh_items(payload: Dictionary) -> void:
+	var babies: Array[StringName] = []
+	for name: String in payload["household"]["babies"]:
+		babies.append(StringName(name))
+	var fresh: HllItemLedger = HllHouseItems.build(babies)["ledger"]
+	assert_dict(payload["items"]).is_equal(HllSaveCodec.plain_data(fresh.to_dict()))
