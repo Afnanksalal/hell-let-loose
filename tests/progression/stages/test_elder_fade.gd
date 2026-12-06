@@ -123,7 +123,7 @@ func test_an_echo_from_the_start_has_no_presence_but_a_world_line() -> void:
 func test_only_cosmetics_carry_and_they_name_their_generation() -> void:
 	var payload := HllStageSamples.finished_payload_with([&"bea"])
 	var next := HllInheritance.load_default().next_payload(
-		HllSaveCodec.plain_data(payload), &"preserve", {}
+		HllSaveCodec.plain_data(payload), &"the_blob", {}
 	)
 	for heirloom: Dictionary in next["legacy"]["heirlooms"]:
 		assert_int(heirloom["generation"]).is_equal(1)

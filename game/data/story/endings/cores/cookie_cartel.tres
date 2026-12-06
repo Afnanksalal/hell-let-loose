@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cookie_cartel"
+title = "The Cookie Cartel"
+requirements = Array[Dictionary]([{"tag": "snack", "min": 15}, {"axis": "sneakiness", "min": 120}])
+affinity = {"sneakiness": 2, "mischief": 1}
+priority = 1
+fallback = false
+core_a = "What began as {memory} became a cookie economy. Crumbs are currency. {dog} is the bank. The cookie jar has been audited twice and still cannot explain itself."
+core_b = "{party} ran the finest snack-smuggling ring the kitchen has ever seen. Raisins were traded at a loss. Chocolate chips were the gold standard. The fridge door was the stock exchange."
+core_c = "{parents} finally found the hidden stash on day {days}: a shoebox labelled TOYS with nine hundred cookies in it, sorted by flavour. They said nothing. They took two."

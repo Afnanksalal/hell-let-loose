@@ -4,7 +4,7 @@ extends GdUnitTestSuite
 ## and no stage book.
 
 const PATH := "user://test_stage_handoff.json"
-const ENDING: StringName = &"preserve"
+const ENDING: StringName = &"the_blob"
 
 var catalogue: HllStageCatalogue
 var config: HllElderConfig

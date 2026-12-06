@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"the_blob"
+title = "The Blob"
+requirements = Array[Dictionary]([{"axis": "family_bond", "min": 300}])
+affinity = {"family_bond": 3, "kindness": 1}
+priority = 0
+fallback = false
+core_a = "{parents} and {party} became so close that they now move through the house as one large, warm blob. Visitors are greeted by eleven arms. The blob always offers a biscuit."
+core_b = "The group hug that started with {memory} lasted three days. They only stopped because {dog} needed walking, and then {dog} joined in. Neighbours reported a very happy lump on the lawn."
+core_c = "Generation {generation} ended with nobody willing to sleep in a separate room. The family now owns one gigantic bed. It has its own postcode."

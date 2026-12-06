@@ -22,7 +22,6 @@ const STICKERS: int = 10
 const LATER_DAY: int = 10
 ## The longest the host waits by day for the client's craft.
 const HOST_WAIT_CAP_SEC: float = 40.0
-const ENDING: StringName = &"cycle"
 
 var game: HllGame
 var is_host: bool = false
@@ -93,7 +92,9 @@ func drive_day(walk: Callable) -> bool:
 			elif not _status_has(table, verb_name):
 				table.action_button("verb").pressed.emit()
 		2:
-			if not table.message().is_empty():
+			# The answer to the request, not the note a replicated empty table shows meanwhile.
+			var note := table.message()
+			if not note.is_empty() and note != HllContent.ui_text("life.table.empty"):
 				print("COOP craft text=%s" % table.message())
 				table.closed.emit()
 				_crafted = true
@@ -164,14 +165,15 @@ func drive_morning(summary: Dictionary) -> void:
 func finish() -> void:
 	if not is_host:
 		return
-	game.campaign.set_q(&"finale_complete", true)
-	var final_stage := HllAgeRules.load_default().final_index()
+	var final_stage := game.growth.life.catalogue.final_index()
 	for actor: Variant in game.growth.legacy.stages.keys():
 		game.growth.legacy.stages[actor] = {"stage": final_stage, "since_day": 0}
 	var before: Array[String] = []
 	for entry in game.growth.life.gear.items:
 		before.append(String(entry.kind))
-	var done := game.finish_generation(ENDING)
+	var done := game.finish_generation()
+	if not done.ok():
+		print("COOP generation refused: %s" % done.message)
 	var kinds: Array[String] = []
 	var heirlooms := 0
 	if done.ok():

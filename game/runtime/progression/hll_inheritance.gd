@@ -89,7 +89,7 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 	new_legacy.archives.append(archive.duplicate())
 	new_legacy.heirlooms = _heirlooms(legacy.heirlooms, book_data, old["memory"], old["habits"])
 	var seed_text := "%d:%d" % [int(campaign["rng_seed"]), next_generation]
-	return {
+	var next := {
 		"campaign":
 		{
 			"version": CampaignState.SAVE_VERSION,
@@ -110,6 +110,9 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 		"social": _next_social(old, legacy, qualities, next_generation, int(campaign["rng_seed"])),
 		"gear": _next_gear(old),
 	}
+	# The world layer (D210): the novelty history and the world carry on, the reputation starts.
+	next.merge(HllWorldSections.next_generation(old))
+	return next
 
 
 ## The `stages` section of the next generation: the finished generation's adults become its

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HllReputationAxis" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_axis.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sneakiness"
+title = "Sneakiness"
+low_word = "gloriously loud"
+high_word = "sneaky"

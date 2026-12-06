@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"baby_daredevil"
+subject = 1
+conditions = Array[Dictionary]([{"axis": "bravery", "min": 100}])
+endings = Array[StringName]([])
+weight = 3
+text = "{baby} climbed everything, feared nothing and once stared down a vacuum cleaner until it switched itself off."

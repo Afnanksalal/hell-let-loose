@@ -22,6 +22,8 @@ const KIND: StringName = &"checkpoint"
 const MAX_PLAYERS: int = 16
 ## The replicated domain that carries the memory and habit tables.
 const MEMORY_DOMAIN: StringName = &"memory"
+## The replicated domain that carries the world layer's sections (variety, world, reputation).
+const WORLD_DOMAIN: StringName = &"world"
 
 static var _store: HllSaveStore = null
 
@@ -39,6 +41,7 @@ static func schema() -> Dictionary:
 			"items": campaign_fields["items"],
 			"memory": memory_spec(),
 			"growth": HllGrowthFront.state_spec(),
+			"world": HllWorldSections.state_spec(),
 			"players":
 			{
 				"type": "array",
@@ -64,6 +67,23 @@ static func memory_spec() -> Dictionary:
 ## chronicle} as plain data. A checkpoint from before they were saved gives a first generation.
 static func growth_of(data: Dictionary) -> Dictionary:
 	return data.get("growth", HllGrowthFront.empty_state())
+
+
+## The world layer's sections of a checkpoint that passed its schema: {variety, world,
+## reputation} as plain data. A checkpoint from before them gives a campaign that has not played.
+static func world_of(data: Dictionary) -> Dictionary:
+	return data.get("world", HllWorldSections.defaults())
+
+
+## Declares the world domain on this peer. The host passes `provider` (a
+## `func() -> Dictionary`, `HllWorldFront.state`); a client passes none and only accepts
+## what fits.
+static func declare_world(net: HllNet, provider: Callable = Callable()) -> String:
+	return net.replication.declare(WORLD_DOMAIN, _check_world, provider)
+
+
+static func _check_world(data: Dictionary) -> String:
+	return HllSchema.validate(data, HllWorldSections.state_spec())
 
 
 ## Declares the memory domain on this peer. The host passes `provider`, a
@@ -111,12 +131,16 @@ static func capture(net: HllNet) -> Dictionary:
 	var growth := net.replication.data(HllGrowthFront.DOMAIN)
 	if growth.is_empty() or not HllSchema.validate(growth, HllGrowthFront.state_spec()).is_empty():
 		growth = HllGrowthFront.empty_state()
+	var world := net.replication.data(WORLD_DOMAIN)
+	if world.is_empty() or not _check_world(world).is_empty():
+		world = HllWorldSections.defaults()
 	return {
 		"campaign": HllSaveCodec.plain_data(net.state.to_dict()),
 		"phase": phase,
 		"items": {"items": net.replication.data(HllNetItems.DOMAIN)},
 		"memory": tables,
 		"growth": growth,
+		"world": world,
 		"players": names,
 	}
 

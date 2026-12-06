@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"prank_dynasty"
+title = "The Prank Dynasty"
+requirements = Array[Dictionary]([{"axis": "mischief", "min": 300}])
+affinity = {"mischief": 3}
+priority = 0
+fallback = false
+core_a = "It began with {memory} and grew into an empire of whoopee cushions, glued slippers and spoons hidden inside other spoons. {parents} now check every chair before sitting. Even at work."
+core_b = "{party} pranked so thoroughly that the house started pranking back. Doors now creak in a tune. The fridge hums the theme of the dog's favourite cartoon. Nobody knows who taught it."
+core_c = "The prank archive fills three shoeboxes and one very suspicious diaper bag. {parents} have promised to burn it. They keep reading it instead, laughing in the kitchen at midnight."

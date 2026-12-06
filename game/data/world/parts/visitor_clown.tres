@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_clown"
+slot = &"visitor"
+display_name = "Birthday Entertainer Between Gigs"
+flavor = "Half the face paint is on, one shoe honks, and the balloon animals look worried."
+effects = {"mess": 0.8, "noise": 1}

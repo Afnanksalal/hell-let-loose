@@ -11,6 +11,7 @@ const KIND_COMBO: StringName = &"combo"
 const KIND_CLUE: StringName = &"clue"
 const KIND_OBJECTIVE: StringName = &"objective"
 const KIND_NARRATION: StringName = &"narration"
+const KIND_LINE_PACK: StringName = &"linepack"
 
 const MOVE_DIR: String = "res://game/data/moves"
 const STATUS_DIR: String = "res://game/data/moves/statuses"
@@ -20,6 +21,7 @@ const COMBO_DIR: String = "res://game/data/moves/combos"
 const CLUE_DIR: String = "res://game/data/story/clues"
 const OBJECTIVE_DIR: String = "res://game/data/story/objectives"
 const NARRATION_DIR: String = "res://game/data/story/narration"
+const LINES_DIR: String = "res://game/data/lines"
 
 ## Texts the game shows that no authored Resource holds: key -> source text. They
 ## are part of the base-language catalogue and checked with it. Intent labels take
@@ -72,6 +74,14 @@ const UI_TEXTS: Dictionary = {
 	"Toy wagon: lantern. Shows which room the parent checks next.",
 	"workshop.haul": "Night haul: %s",
 	"workshop.grew": "%s grew up: %s.",
+	"world.discovered": "You discovered %s because %s.",
+	"world.neighbour_arrives": "%s stops by.",
+	"epilogue.continue": "BEGIN THE NEXT GENERATION",
+	"world.neighbour_fond": "%s stops by, still fond of the time the party %s.",
+	"world.neighbour_grudge": "%s stops by, still sore about the time the party %s.",
+	"endings.and": "%s and %s",
+	"endings.no_memory": "the Incident Nobody Talks About",
+	"endings.no_neighbour": "the neighbour behind the tall hedge",
 }
 
 static var _shared: HllRegistry = null
@@ -91,6 +101,9 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
 	HllIdentityCatalog.scan(registry)
 	HllItemContent.scan_into(registry)
+	registry.scan_dir(KIND_LINE_PACK, LINES_DIR)
+	HllWorldContent.scan_into(registry)
+	HllEndingCatalogue.scan(registry)
 	return registry
 
 
@@ -115,6 +128,9 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
 	HllIdentityCatalog.declare(registry)
 	HllItemContent.declare_into(registry)
+	registry.declare(KIND_LINE_PACK, &"HllLinePack", _line_pack_refs, _line_pack_texts)
+	HllWorldContent.declare_into(registry)
+	HllEndingCatalogue.declare_kinds(registry)
 	return registry
 
 
@@ -152,6 +168,9 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	var problems := registry.validate()
 	problems.append_array(HllStoryValidator.validate(registry))
 	problems.append_array(HllIdentityCatalog.validate(registry))
+	problems.append_array(HllVarietyValidator.validate(registry))
+	problems.append_array(HllWorldContent.validate(registry))
+	problems.append_array(HllEndingValidator.validate(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])
@@ -280,3 +299,11 @@ static func _narration_refs(resource: Resource) -> Array[Dictionary]:
 
 static func _narration_texts(resource: Resource) -> Dictionary:
 	return {"text": (resource as HllNarrationLine).text}
+
+
+static func _line_pack_refs(resource: Resource) -> Array[Dictionary]:
+	return (resource as HllLinePack).references()
+
+
+static func _line_pack_texts(resource: Resource) -> Dictionary:
+	return (resource as HllLinePack).texts()

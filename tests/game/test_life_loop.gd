@@ -190,9 +190,8 @@ func test_a_whole_life_day_grows_crafts_calls_a_mentor_shops_and_hands_over() ->
 	assert_bool(HllPlayerData.load_or_default(PLAYER_FILE).is_unlocked(offers[0])).is_true()
 	game.life_desk.stand.closed.emit()
 	# The generation change carries only cosmetics, as heirlooms of generation 1.
-	game.campaign.set_q(&"finale_complete", true)
 	game.growth.legacy.stages[&"ana"] = {"stage": 4, "since_day": 0}
-	var done := game.finish_generation(&"cycle")
+	var done := game.finish_generation()
 	assert_bool(done.ok()).is_true()
 	var next: Dictionary = done.payload
 	assert_int(int(next["legacy"]["generation"])).is_equal(2)

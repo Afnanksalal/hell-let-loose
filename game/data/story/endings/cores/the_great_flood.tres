@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"the_great_flood"
+title = "The Great Flood"
+requirements = Array[Dictionary]([{"axis": "chaos", "min": 300}])
+affinity = {"chaos": 3, "mischief": 1}
+priority = 0
+fallback = false
+core_a = "It started with {memory} and ended with the bathtub, the garden hose and a rubber duck the size of a sofa. The street now celebrates Flood Day every year. {party} are the guests of honour. They are not allowed near the parade floats."
+core_b = "By the end, {parents} had stopped asking what that noise was and started asking which room it was in. Insurance sent a card. It just said 'Again?'"
+core_c = "Historians will argue about the exact moment the house gave up. Most point to {memory}. The house itself points to {party}, with a wobbly shelf."

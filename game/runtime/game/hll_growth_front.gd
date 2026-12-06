@@ -215,6 +215,29 @@ func note_battle_end(result: Dictionary, enemy: StringName, campaign: CampaignSt
 	life.note_battle_end(StringName(String(result.get("outcome", ""))), enemy, _actors, book)
 
 
+## The generation handoff the ending runs through (see HllWorldFront.finish_generation): the
+## archive, verify and commit step of HllGenerationTransition, with the stage and elder data
+## checked first and the next generation's stage book derived before anything is written
+## (HllStageHandoff).
+func ending_transition() -> HllEndingTransition:
+	return HllEndingTransition.from_callable(_hand_over)
+
+
+func _hand_over(path: String, payload: Dictionary, ending: StringName) -> Variant:
+	var handed := HllStageHandoff.hand_over(
+		HllGenerationTransition.new(),
+		life.catalogue,
+		life.elder_config,
+		path,
+		payload,
+		ending,
+		life.stage_book
+	)
+	if handed.transition != null:
+		return handed.transition
+	return {"ok": false, "status": HllEndingTransition.BAD_ANSWER, "message": handed.message}
+
+
 # --- the night ----------------------------------------------------------------------------
 
 
@@ -345,25 +368,3 @@ func dawn(campaign: CampaignState) -> int:
 	book.end_day(campaign)
 	advanced = life.dawn(legacy, book, _actors)
 	return taken
-
-
-## The generation change of the finished game in `payload` (see HllGenerationTransition):
-## the finale must be done and the character an adult. Returns the transition's result; on
-## success `result.payload` is the next generation's save.
-func finish_generation(
-	path: String, payload: Dictionary, ending: StringName
-) -> HllGenerationTransition.Result:
-	var handed := HllStageHandoff.hand_over(
-		HllGenerationTransition.new(),
-		life.catalogue,
-		life.elder_config,
-		path,
-		payload,
-		ending,
-		life.stage_book
-	)
-	if handed.transition != null:
-		return handed.transition
-	var refused := HllGenerationTransition.Result.new()
-	refused.message = handed.message
-	return refused

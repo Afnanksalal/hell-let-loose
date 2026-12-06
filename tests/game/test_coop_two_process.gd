@@ -76,7 +76,12 @@ func _final(lines: PackedStringArray) -> Dictionary:
 	return out
 
 
-func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle() -> void:
+## GdUnit's own limit for this test (480 s) is above the pair's TIMEOUT_SEC, so the pair's
+## deadline (and its "COOP timeout" line) decides, not a cut-off of the whole suite run.
+func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle(
+	timeout: int = 480000
+) -> void:
+	assert_int(timeout).is_greater(int(TIMEOUT_SEC * 1000.0))
 	var run := await _run_pair(25300 + randi() % 400)
 	var host: PackedStringArray = run["host"]
 	var client: PackedStringArray = run["client"]

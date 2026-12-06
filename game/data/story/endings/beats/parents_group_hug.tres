@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"parents_group_hug"
+subject = 0
+conditions = Array[Dictionary]([{"axis": "family_bond", "min": 150}])
+endings = Array[StringName]([])
+weight = 3
+text = "{parents} cannot walk through a doorway without being hugged at knee level. They have given up on arriving anywhere on time. They are fine with it."

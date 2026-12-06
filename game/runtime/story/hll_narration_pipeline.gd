@@ -31,6 +31,9 @@ var subtitles: bool = true
 ## Optional Callable(cue: Cue) called for each cue, for audio code that prefers a hook to
 ## a signal.
 var sink: Callable = Callable()
+## Optional variety engine. A line the pipeline tells is remembered there, so the grammar
+## never builds the same sentence again.
+var variety: HllVariety = null
 
 
 ## One line, ready to present.
@@ -128,6 +131,8 @@ func play(phase: Phase.Id, state: CampaignState, journal: HllStoryJournal) -> Ar
 	var cues := plan(phase, state, journal)
 	for cue in cues:
 		journal.mark_narrated(cue.line_id)
+		if variety != null:
+			variety.remember(&"narrator", cue.text)
 		cue_ready.emit(cue)
 		if sink.is_valid():
 			sink.call(cue)

@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## archived generation can be restored.
 
 const PATH := "user://test_generation_recovery.json"
-const ENDING: StringName = &"preserve"
+const ENDING: StringName = &"the_blob"
 
 var transition: HllGenerationTransition
 var store: HllSaveStore
@@ -132,7 +132,7 @@ func test_two_generations_keep_both_archives_and_restore_either() -> void:
 	second_input["campaign"]["qualities"]["finale_complete"] = true
 	second_input["legacy"]["stages"] = {"cy": {"stage": 4, "since_day": 1}}
 	store.write(PATH, HllSaveCodec.KIND_CAMPAIGN, second_input)
-	var second := transition.begin(PATH, second_input, &"cycle")
+	var second := transition.begin(PATH, second_input, &"hedge_war")
 	assert_bool(second.ok()).is_true()
 	assert_int(second.payload["legacy"]["archives"].size()).is_equal(2)
 	assert_bool(FileAccess.file_exists(HllGenerationTransition.archive_path(PATH, 1))).is_true()

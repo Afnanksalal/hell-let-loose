@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"crib_breakout"
+source = 2
+triggers = Array[StringName]([&"story.bed_crib_breakout.0", &"story.bed_crib_breakout.1", &"story.bed_crib_breakout_dark.0", &"story.bed_crib_breakout_dark.1"])
+deltas = {"bravery": 8, "sneakiness": 8, "chaos": 5}
+tags = Array[StringName]([&"escape"])
+daily_cap = 1
+memory = "the Great Crib Breakout"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"closing_days_counted"
+subject = 6
+conditions = Array[Dictionary]([])
+endings = Array[StringName]([])
+weight = 2
+text = "{days} days, {bosses} bosses, uncountable snacks. The family calls it a childhood. The insurance company calls it a case study."

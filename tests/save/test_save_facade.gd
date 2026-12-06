@@ -105,6 +105,9 @@ func test_the_host_save_holds_no_personal_player_data() -> void:
 				"stages",
 				"social",
 				"gear",
+				"variety",
+				"world",
+				"reputation",
 			]
 		)
 	)

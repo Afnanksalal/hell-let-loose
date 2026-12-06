@@ -350,14 +350,16 @@ static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
 	return payload
 
 
-## Version 5 added the life sections of a campaign (D222): `stages` (stage starts, verb
-## history, the elders of an earlier generation), `social` (keepsakes, trust, mentors, story
-## tokens) and `gear` (the generated items, ingredients, recipes). The household's ledger of
-## things keeps the key `items`, so the item generator's section is `gear`. An older save has
-## earned none of it, so it gets the empty sections of the generation its legacy names. A
-## character stage that an older build wrote as a name (infancy, toddlerhood, childhood,
-## adolescence, adulthood) is turned into the stage's index, and stage ids that had other
-## names are the five of HllStageNames. Everything the save already holds is untouched.
+## Version 5 added the sections of the life, world and battle layers in one step (D230).
+## Life (D222): `stages` (stage starts, verb history, the elders of an earlier generation),
+## `social` (keepsakes, trust, mentors, story tokens) and `gear` (the generated items,
+## ingredients, recipes). The household's ledger of things keeps the key `items`, so the item
+## generator's section is `gear`. An older save has earned none of it, so it gets the empty
+## sections of the generation its legacy names. A character stage that an older build wrote as
+## a name (infancy, toddlerhood, childhood, adolescence, adulthood) is turned into the stage's
+## index, and stage ids that had other names are the five of HllStageNames. World (D210):
+## `variety`, `world` and `reputation`, from HllWorldSections.
+## Everything the save already holds is untouched, and a section it already has is kept.
 static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
 	if not payload.has("campaign"):
 		return payload
@@ -374,6 +376,7 @@ static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
 	payload["stages"] = stages
 	payload["social"] = social
 	payload["gear"] = gear
+	HllWorldSections.fill(payload)
 	return payload
 
 
@@ -452,79 +455,76 @@ static func campaign_schema() -> Dictionary:
 			"data": {"type": "dict", "max": 64, "key_max": 64, "values": {"type": "value"}},
 		},
 	}
-	return {
-		"type": "dict",
-		"strict": true,
-		"required":
-		[
-			"campaign",
-			"memory",
-			"habits",
-			"items",
-			"household",
-			"story",
-			"progression",
-			"legacy",
-			"chronicle",
-			"stages",
-			"social",
-			"gear",
-		],
-		"fields":
+	var fields := {
+		"campaign":
 		{
-			"campaign":
+			"type": "dict",
+			"strict": true,
+			"required": ["qualities", "journal", "rng_seed", "day_index"],
+			"fields":
 			{
-				"type": "dict",
-				"strict": true,
-				"required": ["qualities", "journal", "rng_seed", "day_index"],
-				"fields":
-				{
-					"version": {"type": "int", "min": 0, "max": 1000},
-					"qualities":
-					{"type": "dict", "max": 1024, "key_max": 64, "values": {"type": "value"}},
-					"journal": {"type": "array", "max": 4096, "items": journal_entry},
-					"rng_seed": {"type": "int", "min": -9007199254740991, "max": 9007199254740991},
-					"day_index": {"type": "int", "min": 0, "max": MAX_DAY},
-				},
+				"version": {"type": "int", "min": 0, "max": 1000},
+				"qualities":
+				{"type": "dict", "max": 1024, "key_max": 64, "values": {"type": "value"}},
+				"journal": {"type": "array", "max": 4096, "items": journal_entry},
+				"rng_seed": {"type": "int", "min": -9007199254740991, "max": 9007199254740991},
+				"day_index": {"type": "int", "min": 0, "max": MAX_DAY},
 			},
-			"memory": memory,
-			"habits": memory,
-			"household": HllHouseholdEngine.save_schema(),
-			"story": HllStoryJournal.schema(),
-			"progression": HllCampaignProgress.schema(),
-			"legacy": HllLegacy.schema(),
-			"chronicle": HllMemoryBook.schema(),
-			"stages": HllStageBook.schema(),
-			"social": HllSocialState.schema(),
-			"gear": HllItemSection.schema(),
-			"items":
+		},
+		"memory": memory,
+		"habits": memory,
+		"household": HllHouseholdEngine.save_schema(),
+		"story": HllStoryJournal.schema(),
+		"progression": HllCampaignProgress.schema(),
+		"legacy": HllLegacy.schema(),
+		"chronicle": HllMemoryBook.schema(),
+		"items":
+		{
+			"type": "dict",
+			"strict": true,
+			"required": ["items"],
+			"fields":
 			{
-				"type": "dict",
-				"strict": true,
-				"required": ["items"],
-				"fields":
+				"items":
 				{
-					"items":
+					"type": "dict",
+					"max": HllItemLedger.MAX_ITEMS,
+					"key_max": 64,
+					"values":
 					{
 						"type": "dict",
-						"max": HllItemLedger.MAX_ITEMS,
-						"key_max": 64,
-						"values":
+						"strict": true,
+						"required": ["kind", "place"],
+						"fields":
 						{
-							"type": "dict",
-							"strict": true,
-							"required": ["kind", "place"],
-							"fields":
-							{
-								"kind": {"type": "string", "pattern": ID_PATTERN},
-								"place": {"type": "string", "max": 80},
-							},
+							"kind": {"type": "string", "pattern": ID_PATTERN},
+							"place": {"type": "string", "max": 80},
 						},
 					},
 				},
 			},
 		},
 	}
+	# The sections of the life (D222), world (D210) and battle (D203) layers join here, each from
+	# the class that owns it.
+	fields["stages"] = HllStageBook.schema()
+	fields["social"] = HllSocialState.schema()
+	fields["gear"] = HllItemSection.schema()
+	fields.merge(HllWorldSections.specs())
+	var required: Array[String] = [
+		"campaign",
+		"memory",
+		"habits",
+		"items",
+		"household",
+		"story",
+		"progression",
+		"legacy",
+		"chronicle",
+	]
+	required.append_array(["stages", "social", "gear"])
+	required.append_array(HllWorldSections.KEYS)
+	return {"type": "dict", "strict": true, "required": required, "fields": fields}
 
 
 static func player_schema() -> Dictionary:

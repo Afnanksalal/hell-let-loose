@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"parents_chaos_veterans"
+subject = 0
+conditions = Array[Dictionary]([{"axis": "chaos", "min": 150}])
+endings = Array[StringName]([])
+weight = 3
+text = "{parents} now flinch at the sound of anything wobbling. They have bolted the furniture to the floor. Then the floor to the furniture."

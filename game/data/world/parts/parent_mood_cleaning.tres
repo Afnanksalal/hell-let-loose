@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"parent_mood_cleaning"
+slot = &"parent_mood"
+display_name = "Cleaning Frenzy"
+flavor = "Every surface is being wiped, including some that were not dirty and one that was the dog."
+effects = {"mess": -1, "parent_alert": 0.5}

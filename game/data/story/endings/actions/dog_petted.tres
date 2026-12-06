@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_petted"
+source = 0
+triggers = Array[StringName]([&"household.pet_dog"])
+deltas = {"kindness": 10, "family_bond": 6}
+tags = Array[StringName]([&"dog"])
+daily_cap = 4
+memory = "the Four-Hour Belly Rub"

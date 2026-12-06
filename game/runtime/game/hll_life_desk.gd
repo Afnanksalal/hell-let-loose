@@ -180,7 +180,8 @@ func _refresh_table() -> void:
 			)
 		)
 	var bare := HllContent.ui_text("life.table.empty")
-	if rows.is_empty():
+	# An empty table says so, unless it is still telling what was just made.
+	if rows.is_empty() and table.message().is_empty():
 		table.say(bare)
 	elif table.message() == bare:
 		table.say("")

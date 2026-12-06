@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="HllLinePack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/variety/hll_line_pack.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"neighbours"
+label = "The Neighbours"
+fragments = Array[Dictionary]([{"id": "nbr_open_01", "role": "open", "tone": "dry", "text": "Morning, neighbour."},
+{"id": "nbr_open_02", "role": "open", "tone": "dramatic", "text": "I must speak."},
+{"id": "nbr_open_03", "role": "open", "tone": "worried", "text": "Goodness me."},
+{"id": "nbr_open_04", "role": "open", "tone": "smug", "text": "I saw everything."},
+{"id": "nbr_open_05", "role": "open", "tone": "giddy", "text": "Yoo-hoo!"},
+{"id": "nbr_open_06", "role": "open", "tone": "gross", "text": "Pardon my nose."},
+{"id": "nbr_close_01", "role": "close", "tone": "dry", "text": "Anyway, lovely weather."},
+{"id": "nbr_close_02", "role": "close", "tone": "dramatic", "text": "I shall be watching."},
+{"id": "nbr_close_03", "role": "close", "tone": "worried", "text": "Do lock your doors."},
+{"id": "nbr_close_04", "role": "close", "tone": "smug", "text": "I notice things. It is a gift."},
+{"id": "nbr_close_05", "role": "close", "tone": "giddy", "text": "Ta-ta for now!"},
+{"id": "nbr_close_06", "role": "close", "tone": "gross", "text": "Well, I must go air out my hedge."},
+{"id": "nbr_core_01", "role": "core", "tone": "dry", "text": "{item} is on my lawn again. I assume it is yours."},
+{"id": "nbr_core_02", "role": "core", "tone": "dry", "text": "I borrowed {item} in 2019. It still works. You may not have it back."},
+{"id": "nbr_core_03", "role": "core", "tone": "dry", "text": "The bins go out on Thursday. I tell everyone. Nobody listens."},
+{"id": "nbr_core_04", "role": "core", "tone": "dry", "text": "I heard the {action} through the wall. I was not listening. The wall was loud."},
+{"id": "nbr_core_05", "role": "core", "tone": "dramatic", "text": "I saw a shape {place}. It was either a cat or a conspiracy."},
+{"id": "nbr_core_06", "role": "core", "tone": "dramatic", "text": "A neighbour must stand for something. I stand for tidy hedges."},
+{"id": "nbr_core_07", "role": "core", "tone": "dramatic", "text": "The whole street knows about the {action}. The whole street is thrilled."},
+{"id": "nbr_core_08", "role": "core", "tone": "worried", "text": "I heard something {place} at three in the morning. It laughed. A baby laughed."},
+{"id": "nbr_core_09", "role": "core", "tone": "worried", "text": "Your dog is looking at my garden again. His eyes say tulips."},
+{"id": "nbr_core_10", "role": "core", "tone": "worried", "text": "The street has been quiet {callback}. That is not natural."},
+{"id": "nbr_core_11", "role": "core", "tone": "smug", "text": "I have kept a notebook on this street since the nineties. You are in chapter four."},
+{"id": "nbr_core_12", "role": "core", "tone": "smug", "text": "I always know when someone has {item}. Always."},
+{"id": "nbr_core_13", "role": "core", "tone": "smug", "text": "My hedge is the best hedge. Do not argue, the hedge can hear you."},
+{"id": "nbr_core_14", "role": "core", "tone": "sleepy", "text": "I was dozing {place} when a cookie flew past. Naturally, I went back to sleep."},
+{"id": "nbr_core_15", "role": "core", "tone": "sleepy", "text": "It is rather early to be this loud, dear."},
+{"id": "nbr_core_16", "role": "core", "tone": "giddy", "text": "I baked too many muffins! Take {cookies_eaten} of them! Or more!"},
+{"id": "nbr_core_17", "role": "core", "tone": "giddy", "text": "{relative} is visiting, and has brought a trumpet. Isn't that wonderful?"},
+{"id": "nbr_core_18", "role": "core", "tone": "giddy", "text": "I told {parent} about the {action} and {parent} laughed until the kettle cried."},
+{"id": "nbr_core_19", "role": "core", "tone": "gross", "text": "Something smells on your porch. Is it {item}? Is it {body}?"},
+{"id": "nbr_core_20", "role": "core", "tone": "gross", "text": "My roses are wilting. Something about the wind {place}."},
+{"id": "nbr_core_21", "role": "core", "tone": "gross", "text": "I do not want to know what is in that diaper bin. I want to know, and I do not."},
+{"id": "nbr_core_22", "role": "core", "tone": "worried", "text": "I heard a crash {callback}. Was that your vase? It sounded expensive and tragic.", "event": "day_vase_wobble"},
+{"id": "nbr_core_23", "role": "core", "tone": "smug", "text": "Someone ate every cookie off my windowsill. The crumbs led to your door.", "event": "day_cookie_heist"},
+{"id": "nbr_core_24", "role": "core", "tone": "giddy", "text": "Your dog wore my wife's hat. We have photographs. We are keeping them.", "event": "day_dog_tea_party"},
+{"id": "nbr_core_25", "role": "core", "tone": "dramatic", "text": "Your dog barked at midnight. We barked back. We have regrets.", "event": "night_dog_bark"},
+{"id": "nbr_core_26", "role": "core", "tone": "smug", "text": "I am growing my hedge into a swan. It is going well.", "gag": "neighbour_hedge", "stage": 0},
+{"id": "nbr_core_27", "role": "core", "tone": "dry", "text": "The hedge swan now has a beak. The beak is a bit crooked. Do not stare.", "gag": "neighbour_hedge", "stage": 1},
+{"id": "nbr_core_28", "role": "core", "tone": "dramatic", "text": "A pigeon sat on the hedge swan. We are both devastated.", "gag": "neighbour_hedge", "stage": 2},
+{"id": "nbr_core_29", "role": "core", "tone": "giddy", "text": "I made you a casserole. It is mostly cheese, and also a surprise.", "gag": "neighbour_casserole", "stage": 0},
+{"id": "nbr_core_30", "role": "core", "tone": "worried", "text": "I made a second casserole. The first is still looking at me from the fridge.", "gag": "neighbour_casserole", "stage": 1},
+{"id": "nbr_core_31", "role": "core", "tone": "dry", "text": "The casserole has been in the family for three generations. It is still not finished.", "gag": "neighbour_casserole", "stage": 2}])

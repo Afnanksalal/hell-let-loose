@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_retired_hero"
+subject = 2
+conditions = Array[Dictionary]([])
+endings = Array[StringName]([])
+weight = 3
+text = "{dog} retired to the sunniest spot on the rug, where {dog} tells younger dogs about {memory} with dramatic sighs."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"recipe_cookie_trap"
+category = &"recipe"
+display_name = "Cookie Trap"
+flavor = "Bait: cookie. Trap: also a cookie."
+event = &"raided_cookie_jar"
+count = 3
+requires = Array[StringName]([&"room_kitchen"])
+reason = "the party raided the cookie jar {count} times and started thinking about traps"

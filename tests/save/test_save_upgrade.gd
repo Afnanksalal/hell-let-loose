@@ -36,6 +36,7 @@ func _assert_both_sections(payload: Dictionary) -> void:
 				"stages",
 				"social",
 				"gear",
+				"sections",
 			]
 		)
 	)

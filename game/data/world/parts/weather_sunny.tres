@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"weather_sunny"
+slot = &"weather"
+display_name = "Suspiciously Perfect Sunshine"
+flavor = "The sun is out, which means someone will try to put shoes on you."
+tags = Array[StringName]([&"outdoor_ok"])
+effects = {"parent_alert": 0.2, "yard_fun": 1}

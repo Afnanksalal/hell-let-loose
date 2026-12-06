@@ -40,10 +40,11 @@ static func save_game(
 	story: HllStoryJournal = null,
 	progression: HllCampaignProgress = null,
 	legacy: HllLegacy = null,
-	chronicle: HllMemoryBook = null
+	chronicle: HllMemoryBook = null,
+	sections: Dictionary = {}
 ) -> Error:
 	var payload := payload_of(
-		campaign, memory, habits, items, household, story, progression, legacy, chronicle
+		campaign, memory, habits, items, household, story, progression, legacy, chronicle, sections
 	)
 	return write_payload(payload, path)
 
@@ -90,11 +91,12 @@ static func payload_of(
 	story: HllStoryJournal = null,
 	progression: HllCampaignProgress = null,
 	legacy: HllLegacy = null,
-	chronicle: HllMemoryBook = null
+	chronicle: HllMemoryBook = null,
+	sections: Dictionary = {}
 ) -> Dictionary:
 	if household != null:
 		items = household.ledger
-	var out := {
+	var payload := {
 		"campaign": campaign.to_dict(),
 		"memory": memory.to_dict(),
 		"habits": habits.to_dict(),
@@ -106,8 +108,10 @@ static func payload_of(
 		"legacy": legacy.to_dict() if legacy != null else HllLegacy.empty_dict(),
 		"chronicle": chronicle.to_dict() if chronicle != null else HllMemoryBook.empty_dict(),
 	}
-	out.merge(HllLifeFront.empty_state())
-	return out
+	# The sections of the life, world and battle layers: those given by name, else defaults.
+	payload.merge(HllLifeFront.empty_state())
+	payload.merge(sections, true)
+	return HllWorldSections.fill(payload)
 
 
 ## Builds the live objects from a payload that passed the schema.
@@ -135,4 +139,5 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 		"stages": payload["stages"],
 		"social": payload["social"],
 		"gear": payload["gear"],
+		"sections": HllWorldSections.of_payload(payload),
 	}
