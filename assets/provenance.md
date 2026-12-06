@@ -115,6 +115,12 @@ Before adding an asset, record its path, creator, source, permission or license,
 | assets/environments/house/interact_ring.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/house/lamp.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/house/laundry_basket.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
+| assets/environments/house/bathtub.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
+| assets/environments/house/bed.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
+| assets/environments/house/box_stack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
+| assets/environments/house/clothes_rack.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
+| assets/environments/house/nightstand.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
+| assets/environments/house/sink.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code (simple room prop, D241) | Repository license (all rights reserved) | None | None |
 | assets/environments/house/night_light.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/house/plant.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
 | assets/environments/house/rug_round.svg | Hell Let Loose project (AI-assisted) | Original vector art written as SVG code | Repository license (all rights reserved) | None | None |
