@@ -179,8 +179,11 @@ func _refresh_table() -> void:
 				}
 			)
 		)
+	var bare := HllContent.ui_text("life.table.empty")
 	if rows.is_empty():
-		table.say(HllContent.ui_text("life.table.empty"))
+		table.say(bare)
+	elif table.message() == bare:
+		table.say("")
 	table.set_rows(rows)
 
 

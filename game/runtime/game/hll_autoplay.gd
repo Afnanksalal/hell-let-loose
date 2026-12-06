@@ -330,8 +330,14 @@ func _drive_day() -> void:
 				print("COOP house actions done")
 	elif life != null and not life.drive_day(_walk_to):
 		_day_since = Time.get_ticks_msec()
-	elif float(Time.get_ticks_msec() - _day_since) / 1000.0 >= DAY_PLAY_SEC:
+	elif life != null and not life.day_may_end(_waited()):
+		return
+	elif _waited() >= DAY_PLAY_SEC:
 		house.time_left = 0.0
+
+
+func _waited() -> float:
+	return float(Time.get_ticks_msec() - _day_since) / 1000.0
 
 
 ## Waits in the crib while the baby climbs out, then walks to the window.

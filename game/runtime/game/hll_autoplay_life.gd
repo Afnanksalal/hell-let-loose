@@ -20,6 +20,8 @@ const MENTOR_KIND: StringName = &"sneaky_aunt"
 const STICKERS: int = 10
 ## The day the host moves the campaign to, so the babies have been babies for that long.
 const LATER_DAY: int = 10
+## The longest the host waits by day for the client's craft.
+const HOST_WAIT_CAP_SEC: float = 40.0
 const ENDING: StringName = &"cycle"
 
 var game: HllGame
@@ -84,7 +86,8 @@ func drive_day(walk: Callable) -> bool:
 				table.row_button("i:%s" % input).pressed.emit()
 			_craft_step = 1
 		1:
-			if table.message().is_empty() and _status_has(table, verb_name):
+			if _status_has(table, verb_name):
+				table.say("")
 				table.action_button("make").pressed.emit()
 				_craft_step = 2
 			elif not _status_has(table, verb_name):
@@ -95,6 +98,17 @@ func drive_day(walk: Callable) -> bool:
 				table.closed.emit()
 				_crafted = true
 	return _crafted
+
+
+## Whether the day may end for this peer: a client once it crafted, the host once the
+## household also holds the client's cosmetic (or `waited` passed the cap, so a slow client
+## cannot hold the day forever).
+func day_may_end(waited: float) -> bool:
+	if not _crafted:
+		return false
+	if not is_host or waited >= HOST_WAIT_CAP_SEC:
+		return true
+	return not game.growth.life.gear.items_of_kind(&"cosmetic").is_empty()
 
 
 func _status_has(table: HllLifePanel, verb_name: String) -> bool:

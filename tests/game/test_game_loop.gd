@@ -397,10 +397,10 @@ func test_a_character_grows_up_at_dawn_and_the_morning_says_so() -> void:
 	HllSave.delete()
 	var game := _game()
 	game.start_solo(false, 3)
-	await _reach_battle(game)
-	# A baby for ten days already; the firsts of tonight (a fight, a win, a story choice) are
-	# what it still needs (D229).
+	# The eleventh day of a campaign whose baby has been a baby since day 0: the firsts of this
+	# day and night (a fight, a win, a story choice) are what it still needs (D229).
 	game.campaign.day_index = 10
+	await _reach_battle(game)
 	game.battle.engine.fighter(game.battle.enemy.id).hp = 0
 	await _pick(game, "Ana", 2)
 	await _pick(game, "Bo", 2)
