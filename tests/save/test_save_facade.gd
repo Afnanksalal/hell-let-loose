@@ -89,18 +89,24 @@ func test_a_save_written_by_the_first_version_still_loads() -> void:
 
 func test_the_host_save_holds_no_personal_player_data() -> void:
 	var payload := HllSaveSamples.payload()
-	assert_array(payload.keys()).contains_exactly_in_any_order(
-		[
-			"campaign",
-			"memory",
-			"habits",
-			"items",
-			"household",
-			"story",
-			"progression",
-			"legacy",
-			"chronicle"
-		]
+	(
+		assert_array(payload.keys())
+		. contains_exactly_in_any_order(
+			[
+				"campaign",
+				"memory",
+				"habits",
+				"items",
+				"household",
+				"story",
+				"progression",
+				"legacy",
+				"chronicle",
+				"variety",
+				"world",
+				"reputation",
+			]
+		)
 	)
 	HllSaveSamples.write_bytes(PATH, HllSaveSamples.encode_player())
 	assert_bool(HllSave.load_game(PATH).is_empty()).is_true()

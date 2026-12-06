@@ -77,3 +77,7 @@ The validator also proves that every subject has at least five beats and, for ev
 ## Save section
 
 The `reputation` section holds the day, each actor's axes, tags and deed counts, today's counts, the recent source keys, the number of recorded deeds and the `final` record. `HllReputation.schema()` describes it, `default_dict()` is the value for a save that has none, and `restore` refuses data that does not fit and changes nothing. The save version is not changed here.
+
+## In the live game
+
+The ending is played (D211). At dawn, once a character has spent `HllWorldFront.ADULT_DAYS` days in the final aging stage, `HllGame.finish_generation()` judges, composes and hands off through `HllEndingTransition.bridge(HllGenerationTransition)`. The epilogue card is shown on every peer, and its button starts the next generation. The composer's novelty is the campaign's shared `HllNovelty` (D212). The deeds reported from the game are listed in D215, and the facts come from the campaign and the world. The `reputation` section is in campaign save version 5.

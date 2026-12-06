@@ -38,3 +38,7 @@ Neighbours are created by visits, named from a first name, a last name and a tra
 ## Adding content
 
 Add a `.tres` file under `game/data/world/unlocks/` or `game/data/world/parts/`, with an id that matches the file name and starts with its category or slot. Regenerate `game/data/locale/en.json` with `HllContent.base_catalogue_json`, and run the smoke test, which validates the content.
+
+## In the live game
+
+`HllWorldFront` (`game/runtime/game/`) runs the world on the authority (D210 to D217). The world uses the game's shared `HllNovelty` through `HllNoveltyPort.backend`. `HllWorldHooks` is bound to the game's phase machine and fed by accepted household verbs, night outcomes and clean dawn returns. Each day's plan drives the household (suspicion and rest), the `world_*` storylets, the journal and the day banner. The `world` section is saved with `variety` and `reputation` in campaign save version 5 and in checkpoints. The house's marks and heirlooms are in `HllHouseMemory` (`memory.house`).

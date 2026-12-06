@@ -106,11 +106,11 @@ A new generation uses a new generation number in its reward ids, so an old id ca
 - **Aging.** `HllAgeTransition.try_advance` runs for every registered character at dawn; a character who moves up is named on the morning card.
 - **Workshop.** The morning card has a WORKSHOP button. `HllWorkshop` lists the upgrades with their cost; a row that cannot be bought stays focusable and says why. A purchase is a `progress_buy` request on the host (`HllProgressHost.handle`), refused at night; a client sees the result through the replicated `growth` domain. A purchase on the morning card is saved at once.
 - **Saves and checkpoints.** The solo and co-op saves carry the three sections. The host replicates them as the `growth` domain, and a checkpoint holds them (`HllCheckpoint.growth_of`), so a game resumed from a checkpoint keeps its balances, stages and chronicle. A checkpoint written before has none and resumes as a first generation.
-- **Generation change.** `HllGame.finish_generation(ending)` runs `HllGenerationTransition.begin` on the authority's save: it refuses until the finale flag is set and a character is an adult, then archives, commits and restarts from the next generation (solo reloads, a co-op host returns to the lobby). No scene calls it yet, because there is no finale content (D088); it is the host API a finale scene will use, and `tests/game/test_game_loop.gd` drives it.
+- **Generation change.** `HllGame.finish_generation()` ends the generation with the ending the party earned (D211). The game calls it at dawn once a character has spent `HllWorldFront.ADULT_DAYS` days as an adult. It runs `HllGenerationTransition.begin` through `HllEndingTransition`, and the epilogue card starts the next generation. The world layer carries over as D217 says.
 
 ## Migration
 
-The campaign save is version 4 (D086). The v3 to v4 step adds `progression`, `legacy` and `chronicle` in their first-generation form and keeps everything else. Version 1, 2 and 3 fixtures are in `tests/progression/fixtures` and load through the whole chain. A save with an upgrade or balance the data does not allow is refused when loaded.
+The campaign save is version 5: version 4 (D086) plus the world layer sections (D210). The v3 to v4 step adds `progression`, `legacy` and `chronicle` in their first-generation form and keeps everything else. Version 1, 2 and 3 fixtures are in `tests/progression/fixtures` and load through the whole chain. A save with an upgrade or balance the data does not allow is refused when loaded.
 
 ## Open decisions
 

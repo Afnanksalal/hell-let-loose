@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 ## be restored; a failure at any step leaves the save as it was.
 
 const PATH := "user://test_generation.json"
-const ENDING: StringName = &"preserve"
+const ENDING: StringName = &"the_blob"
 
 var transition: HllGenerationTransition
 var store: HllSaveStore
@@ -38,7 +38,7 @@ func _saved() -> HllSaveCodec.Loaded:
 func test_the_shipped_contract_is_valid() -> void:
 	var inheritance := HllInheritance.load_default()
 	assert_array(inheritance.problems).is_empty()
-	assert_bool(inheritance.has_ending(&"preserve")).is_true()
+	assert_bool(inheritance.has_ending(&"the_blob")).is_true()
 	assert_bool(inheritance.has_ending(&"nothing")).is_false()
 
 
@@ -54,7 +54,7 @@ func test_a_finished_game_moves_to_the_next_generation_with_an_archive() -> void
 	assert_bool(FileAccess.file_exists(result.archive_path)).is_true()
 	var entry: Dictionary = next["legacy"]["archives"][0]
 	assert_str(entry["digest"]).is_equal(digest)
-	assert_str(entry["ending"]).is_equal("preserve")
+	assert_str(entry["ending"]).is_equal("the_blob")
 	assert_int(entry["generation"]).is_equal(1)
 	assert_str(entry["file"]).is_equal(PATH.get_file() + ".gen1.archive")
 

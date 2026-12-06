@@ -19,18 +19,22 @@ func _assert_both_sections(payload: Dictionary) -> void:
 	assert_bool(payload.has("household")).is_true()
 	assert_bool(payload.has("story")).is_true()
 	var back := HllSave.from_payload(payload)
-	assert_array(back.keys()).contains_exactly_in_any_order(
-		[
-			"campaign",
-			"memory",
-			"habits",
-			"items",
-			"household",
-			"story",
-			"progression",
-			"legacy",
-			"chronicle"
-		]
+	(
+		assert_array(back.keys())
+		. contains_exactly_in_any_order(
+			[
+				"campaign",
+				"memory",
+				"habits",
+				"items",
+				"household",
+				"story",
+				"progression",
+				"legacy",
+				"chronicle",
+				"sections",
+			]
+		)
 	)
 	assert_dict((back["story"] as HllStoryJournal).objectives).is_empty()
 	assert_array(payload["household"]["babies"]).is_not_empty()
