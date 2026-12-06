@@ -75,6 +75,7 @@ Rules:
 | `HllTestRng` | Seeded generator that never touches the global RNG. `int_in`, `float_in`, `chance`, `pick`, `shuffled`, `bytes`, `text`, and `fork(label)` for an independent derived stream. |
 | `HllFakeClock` | Manual time. `schedule(delay_msec, callable)`, `cancel(id)`, `advance(msec)` runs due callbacks in time order, `advance_until_idle()`, `now_msec`. |
 | `HllFakeTransport` | In-memory message transport on a fake clock and seeded RNG. `register(endpoint, receiver)`, `send(from, to, message)`, per-direction `Link` with delay, jitter, drop, duplicate and reorder rates (`Link.delayed`, `Link.lossy`, `Link.hostile`), `drop_next`, `set_partitioned`, counters and a `delivery_log`. Messages are deep-copied on send and delivery. |
+| `HllCampaignDriver` | A seeded solo campaign played headless through the game's own layers, with `HllCampaignHome` (day, bedtime, dawn) and `HllCampaignNight` (the battle). `play_day`, `play_until_ending`, `resume`, `section_digests`. See [campaign driver](../progression/campaign-driver.md). |
 | `HllFuzz` | Input generators: `random_variant`, `mutate_variant`, `mutate_bytes`, `deeply_nested_json`, hostile string and number lists, and `env_seed` / `env_iterations`. |
 
 Example: a reorder and duplicate test for a message handler.

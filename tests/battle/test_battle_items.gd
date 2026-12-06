@@ -25,6 +25,32 @@ func test_restock_gives_each_baby_one_bottle() -> void:
 	assert_array(ledger.check_invariants()).is_empty()
 
 
+## A bottle a reload put down (its baby is not seated in the household) is picked up again at
+## the next restock instead of a new one being made, so reloading never adds a bottle.
+func test_restock_picks_up_a_bottle_a_reload_put_down() -> void:
+	var ledger := _ledger()
+	ledger.add_spot(&"nursery_floor")
+	assert_str(ledger.remove_actor(BO, &"nursery_floor")).is_empty()
+	assert_str(String(ledger.holder_of(&"bottle_baby_1_0"))).is_empty()
+	var ids: Array[StringName] = [ANA, BO]
+	assert_array(HllBattleItems.restock(ledger, ids, 5)).is_empty()
+	assert_str(String(HllBattleItems.bottle_of(ledger, BO))).is_equal("bottle_baby_1_0")
+	assert_int(ledger.item_ids().size()).is_equal(2)
+	assert_array(ledger.check_invariants()).is_empty()
+
+
+## A used bottle is gone and is not picked up: the next day makes a new one.
+func test_restock_does_not_pick_up_a_used_bottle() -> void:
+	var ledger := _ledger()
+	var engine := HllBattleFixture.engine(1, 2)
+	_down(engine, BO)
+	assert_str(HllBattleItems.revive(ledger, engine, ANA, BO, &"r1")).is_empty()
+	var ids: Array[StringName] = [ANA, BO]
+	assert_array(HllBattleItems.restock(ledger, ids, 2)).is_empty()
+	assert_str(String(HllBattleItems.bottle_of(ledger, ANA))).is_equal("bottle_baby_0_2")
+	assert_bool(ledger.is_gone(&"bottle_baby_0_0")).is_true()
+
+
 func test_restock_twice_does_not_add_a_second_bottle() -> void:
 	var ledger := _ledger()
 	var ids: Array[StringName] = [ANA, BO]

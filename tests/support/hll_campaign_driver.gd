@@ -19,16 +19,10 @@ const SOLO_ACTOR: StringName = &"ana"
 const DEFAULT_ENEMY: StringName = &"sock_monster"
 ## The most days `play_until_ending` plays before it gives up and says why.
 const DEFAULT_DAY_LIMIT: int = 400
-## The arc stand-in: the days of a stage before the first arc, and between two arcs.
-const ARC_FIRST_DAYS: int = 8
-const ARC_EVERY_DAYS: int = 8
 
 var seed_value: int = 1
 ## How well the player plays, 0..1: the share of notes and sequence events it lands.
 var skill: float = 0.9
-## Complete the stage arcs that no shipped storylet can complete (see `_stand_in_arcs`).
-var arc_stand_in: bool = false
-var arcs_stood_in: Array[Dictionary] = []
 var save_path: String = ""
 var personal_path: String = ""
 var player_path: String = ""
@@ -71,7 +65,6 @@ var _before: Dictionary = {}
 var _night_result: String = "none"
 var _last_enemy: StringName = &""
 var _record: Dictionary = {}
-var _story_count: int = 0
 var _home_play: HllCampaignHome
 var _clock: int = 0
 
@@ -394,7 +387,6 @@ func _run_story(for_phase: Phase.Id) -> void:
 			return
 		var said := HllStoryText.compose(storylet, offer, campaign, variety)
 		_note_lines(said, storylet)
-		_story_count += 1
 		var index := _pick_choice(offer["choices"], storylet)
 		var refused := story.vote(actor, index, int(offer["serial"]))
 		if not refused.is_empty():
@@ -454,7 +446,6 @@ func _run_night() -> void:
 ## HllGame._finish_morning, solo: the day's end, the growth, the ending when it is due, the save.
 func _finish_morning() -> void:
 	var notes := HllLoopRules.end_day(campaign, memory, habits)
-	_stand_in_arcs()
 	growth.dawn(campaign)
 	var grew: Array = []
 	for step in growth.advanced:
@@ -573,56 +564,7 @@ func finish_generation() -> HllEndingHandoff.Result:
 	return done
 
 
-## The next generation begins from the save the handoff wrote (HllGameEnding.next_generation).
-func next_generation() -> String:
-	var notice := resume()
-	days.clear()
-	stage_reached.clear()
-	plan_keys.clear()
-	return notice
-
-
 # --- reading -------------------------------------------------------------------------------------
-
-
-## The campaign flags a choice of some storylet sets to true, by flag name.
-func story_flags() -> Dictionary:
-	var flags: Dictionary = {}
-	for storylet in selector.storylets:
-		for choice in storylet.choices:
-			for effect: Dictionary in choice.get("effects", []):
-				if effect.get("op", "") == "set" and str(effect.get("value", false)) == "true":
-					flags[StringName(effect["quality"])] = String(storylet.id)
-	return flags
-
-
-## The arcs of the actor's stage that no storylet can complete (their `arc_<id>` flag is set
-## by nothing the game ships), as ids.
-func unsourced_arcs() -> Array[StringName]:
-	var flags := story_flags()
-	var out: Array[StringName] = []
-	for id in growth.life.catalogue.at(growth.legacy.stage_of(actor)).arc_ids():
-		if not flags.has(StringName(HllStagePacing.ARC_PREFIX + String(id))):
-			out.append(id)
-	return out
-
-
-## Stands in for the story a stage's arcs are missing. Once the character has lived
-## `ARC_FIRST_DAYS` of the stage, one arc without a source is completed every `ARC_EVERY_DAYS`
-## days, by the campaign flag the stage rules read. Off unless `arc_stand_in` is set. Every
-## use is in `arcs_stood_in`, so a report can say how the campaign got through.
-func _stand_in_arcs() -> void:
-	if not arc_stand_in:
-		return
-	var in_stage := campaign.day_index - growth.legacy.since_day_of(actor)
-	if in_stage < ARC_FIRST_DAYS or (in_stage - ARC_FIRST_DAYS) % ARC_EVERY_DAYS != 0:
-		return
-	for id in unsourced_arcs():
-		var flag := StringName(HllStagePacing.ARC_PREFIX + String(id))
-		if not campaign.has_flag(flag):
-			campaign.set_q(flag, true)
-			arcs_stood_in.append({"arc": String(id), "day": campaign.day_index})
-			return
 
 
 ## What the stage rules say about the actor right now (the check HllStageTransition makes at

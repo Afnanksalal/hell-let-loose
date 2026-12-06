@@ -169,6 +169,15 @@ func test_the_ending_is_refused_before_the_final_stage() -> void:
 	assert_int(driver.growth.legacy.generation).is_equal(1)
 
 
+## The day bound fails rather than hangs: a campaign that has not ended stops at the limit.
+func test_play_until_ending_stops_at_its_day_limit() -> void:
+	var driver := _driver(SEEDS[0], "limit")
+	driver.start_new()
+	assert_bool(driver.play_until_ending(3)).is_false()
+	assert_int(driver.days.size()).is_equal(3)
+	assert_int(driver.campaign.day_index).is_equal(3)
+
+
 ## A save that is damaged is not believed: the driver starts a new campaign and says why.
 func test_a_damaged_save_starts_a_new_campaign_with_a_notice() -> void:
 	var driver := _driver(SEEDS[0], "damaged")

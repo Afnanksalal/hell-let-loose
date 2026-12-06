@@ -58,3 +58,5 @@ The `stages` section (`HllStageBook`) has a schema, an empty default, `to_dict` 
 ## Comedy and repetition (D159)
 
 `HllStageVoice` and `HllElderVoice` build lines from parts. A told line is remembered and not told again until the pool is used up. A stage has 100 to 150 distinct lines, and an elder has 64 per known verb.
+
+A headless campaign driver measured how long the stages take in play. See [campaign-driver](campaign-driver.md) for the numbers and the open findings.
