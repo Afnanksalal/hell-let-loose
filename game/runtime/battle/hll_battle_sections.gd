@@ -27,7 +27,6 @@ var bosses: HllBossMemory = HllBossMemory.new()
 ## while a game runs; `capture_effects` copies it here before a save or a replication.
 var effects: Dictionary = HllEffectsData.default_section()
 
-
 # --- the save format ---------------------------------------------------------------------
 
 

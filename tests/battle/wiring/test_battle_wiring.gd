@@ -29,9 +29,11 @@ func test_every_boss_and_ability_names_a_registered_sequence_kind() -> void:
 	for id in HllBossData.boss_ids():
 		for phase in HllBossData.boss(id).phases:
 			for kind in phase.sequence_ids:
-				assert_bool(HllSequenceRegistry.has(kind)).override_failure_message(
-					"%s: %s" % [id, kind]
-				).is_true()
+				(
+					assert_bool(HllSequenceRegistry.has(kind))
+					. override_failure_message("%s: %s" % [id, kind])
+					. is_true()
+				)
 	for item in HllBossData.parts_of(HllBossPart.Kind.ABILITY):
 		assert_bool(HllSequenceRegistry.has(item.sequence_id)).is_true()
 
@@ -50,7 +52,10 @@ func test_a_boss_naming_an_unknown_kind_is_a_content_problem() -> void:
 	var def := HllBossData.boss(&"mismatched_sock_monster").duplicate(true) as HllBossDef
 	def.phases[0].sequence_ids = [&"not_a_kind"]
 	var problems := HllBossData.def_problems(def, HllContent.shared(), true)
-	assert_bool(problems.any(func(line: String) -> bool: return line.contains("not_a_kind"))).is_true()
+	(
+		assert_bool(problems.any(func(line: String) -> bool: return line.contains("not_a_kind")))
+		. is_true()
+	)
 
 
 func test_the_live_adapter_knows_every_registered_kind() -> void:
@@ -121,7 +126,10 @@ func test_every_foe_the_desk_makes_starts_a_fight_with_a_lent_skill() -> void:
 
 func test_a_boss_fight_without_the_arsenal_refuses_a_lent_skill() -> void:
 	var setup := HllBossBattle.Setup.create(
-		1, _seats(1, [&"diaper_barrage"]), HllBossData.boss(&"dust_bunny_queen"), HllBossMemory.new()
+		1,
+		_seats(1, [&"diaper_barrage"]),
+		HllBossData.boss(&"dust_bunny_queen"),
+		HllBossMemory.new()
 	)
 	assert_str(String(HllBossBattle.start(setup).error)).is_not_empty()
 
@@ -134,7 +142,9 @@ func test_a_seeded_boss_night_driven_through_the_foe_ends() -> void:
 		var rounds := 0
 		while foe.engine.phase == HllBattleEngine.Phase.PLANNING and rounds < 200:
 			for id in foe.engine.expected_ids():
-				foe.engine.submit(id, foe.engine.round_number, &"binky_blast", foe.enemy.id, 1.0, 1.0, false, now)
+				foe.engine.submit(
+					id, foe.engine.round_number, &"binky_blast", foe.enemy.id, 1.0, 1.0, false, now
+				)
 			now += 1000
 			foe.tick(now)
 			rounds += 1

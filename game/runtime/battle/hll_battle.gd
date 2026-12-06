@@ -12,8 +12,7 @@ extends Node2D
 ## options (all optional):
 ##   memory: HllMemory. Forgotten moves are filtered out; used moves are reinforced.
 ##   items: HllItemLedger. A baby holding a warm bottle can wake a downed friend.
-##   foe_plan: HllFoeDesk.Plan. The boss of the night (authority only). Without one the
-##     fight is against the classic enemy `enemy_id` names.
+##   foe_plan: HllFoeDesk.Plan, the night's boss (authority); else the enemy `enemy_id` names.
 ##   arena: HllBattleSections. What the save has seen of sequences and bosses.
 ##   home: HllHouseholdEngine (or null). Its powers and needs shape each baby's seat
 ##     (`battle_participant`), and the host tells it how the night ended.
@@ -45,7 +44,6 @@ const SEQUENCE_RUNNER := "res://game/scenes/battle/sequences/sequence_runner.tsc
 const COOP_ROUND_MSEC := 60000
 ## Co-op: the host checks for a round that ran out of time this often.
 const TICK_SEC := 0.1
-const ITEM_LABEL := "Warm bottle"
 const DEMO_PARTY: Array[Dictionary] = [
 	{
 		"id": &"ana",
@@ -120,8 +118,6 @@ var _playing: bool = false
 var _cheer: Callable = Callable()
 ## The seed fight sequences are planned from, chosen so the save has not seen their patterns.
 var _seq_seed: int = 0
-## How many lines of the boss this peer has shown.
-var _lines_seen: int = 0
 
 @onready var _world: Node2D = $World
 @onready var _stage: HllBattleStage = $World/Stage
@@ -215,27 +211,16 @@ func _seat_for(member: Dictionary) -> HllBattleParticipant:
 	return seat
 
 
-## The night's foe. Solo and host build the one engine (a boss fight through the boss layer);
-## co-op runs it on the network clock with a longer window. A client has no engine: its foe is a
-## stand-in the host's views fill in. The household's lent skills are legal in every fight (D201).
+## The night's foe: the authority builds the engine (D201), co-op on the network clock.
 func _build_foe(
 	seats: Array[HllBattleParticipant], enemy_id: StringName, plan: HllFoeDesk.Plan
 ) -> HllFoe:
 	if not _is_authority():
 		return HllFoe.for_client(enemy_id)
 	var seed_value: int = campaign.rng_seed * 31 + campaign.day_index
-	var round_msec := COOP_ROUND_MSEC if coop else 0
 	var start_msec := int(net.now_msec.call()) if coop else 0
-	if plan != null:
-		var setup := plan.setup(seed_value, seats)
-		setup.start_msec = start_msec
-		setup.round_msec = round_msec
-		setup.progress = progress
-		return HllFoe.start_boss(setup)
-	var known := HllBattleData.enemy(enemy_id)
-	if known == null:
-		return HllFoe.new()
-	return HllFoe.start_classic(known, seed_value, seats, progress, round_msec, start_msec)
+	var round_msec := COOP_ROUND_MSEC if coop else 0
+	return HllFoe.for_night(enemy_id, plan, seed_value, seats, progress, round_msec, start_msec)
 
 
 func _start_demo() -> void:
@@ -434,7 +419,7 @@ func _use_item(id: StringName, pick: Dictionary) -> void:
 func _choose_move(id: StringName, who: String) -> Dictionary:
 	var usable := engine.legal_moves(id)
 	var bottle := HllBattleItems.bottle_of(items, id) if items != null else &""
-	_menu.open(_entries(id, usable, _bottle_cards(id, bottle)), who)
+	_menu.open(_entries(id, usable, bottle), who)
 	var entry: Dictionary = await _menu.picked
 	if entry.has("item"):
 		return {"item": entry["item"], "target": entry["target"]}
@@ -467,45 +452,10 @@ func _pick_target(id: StringName, move: HllMove) -> StringName:
 	return best
 
 
-## The cards a baby's menu shows: every move it knows (forgotten ones greyed out)
-## and the item cards. `usable` is what the engine lets the baby use now.
-func _entries(id: StringName, usable: Array, bottles: Array) -> Array[Dictionary]:
-	var seat: HllBattleParticipant = _seats.get(id)
-	if seat == null:
-		var legal: Array[StringName] = []
-		for move_id: Variant in usable:
-			legal.append(StringName(move_id))
-		seat = HllBattleParticipant.make(id, _name_of(id), 1, legal)
-	var entries: Array[Dictionary] = []
-	for move_id in HllBattleParty.card_ids(_party[id], seat):
-		entries.append({"move": HllBattleData.move(move_id), "usable": usable.has(move_id)})
-	for card: Dictionary in bottles:
-		entries.append(_item_entry(StringName(card["item"]), StringName(card["target"])))
-	return entries
-
-
-func _item_entry(item: StringName, target: StringName) -> Dictionary:
-	var who := _name_of(target)
-	return {
-		"item": item,
-		"target": target,
-		"label": ITEM_LABEL,
-		"flavor": "A warm bottle wakes %s. It costs no turn." % who,
-		"info": "WAKE %s" % who.to_upper(),
-		"usable": true,
-	}
-
-
-## Item cards the baby may play now: its bottle on each downed friend.
-func _bottle_cards(id: StringName, bottle: StringName) -> Array[Dictionary]:
-	var cards: Array[Dictionary] = []
-	if bottle == &"" or state["actors"][id]["downed"]:
-		return cards
-	for other: StringName in state["order"]:
-		var member: Dictionary = state["actors"][other]
-		if member["side"] == &"party" and member["downed"]:
-			cards.append({"item": bottle, "target": other})
-	return cards
+## The cards a baby's menu shows: its moves and lent skills, then its bottle on each downed friend.
+func _entries(id: StringName, usable: Array, bottle: StringName) -> Array[Dictionary]:
+	var cards := HllBattleCards.bottle_cards(state, id, bottle)
+	return HllBattleCards.entries(_party[id], _seats.get(id), usable, cards, _names)
 
 
 func _next_turn_id() -> int:
@@ -838,7 +788,7 @@ func _coop_turn(view: Dictionary) -> void:
 		return
 	var legal: Array = (view["legal"] as Dictionary).get(String(seat), [])
 	var bottle := StringName((view["bottles"] as Dictionary).get(String(seat), ""))
-	var entries := _entries(seat, legal, _bottle_cards(seat, bottle))
+	var entries := _entries(seat, legal, bottle)
 	if _menu.is_open and _menu_seat == seat and entries == _menu.entries:
 		return
 	_menu_seat = seat
@@ -909,16 +859,9 @@ func _coop_cheer(round_no: int) -> void:
 		_retake_turn()
 
 
-# --- the boss talks --------------------------------------------------------
-
-
 ## Shows what the boss said since the last call: barks, the phase it entered, its quirk.
 func _show_boss_lines() -> void:
-	if not foe.is_boss():
-		return
-	var said := foe.lines_since(_lines_seen)
-	_lines_seen = int(said["total"])
-	for text: String in (said["lines"] as Array).slice(-2):
+	for text in foe.new_lines(2):
 		_stage.caption(text, 2.4)
 		await _wait(1.1)
 

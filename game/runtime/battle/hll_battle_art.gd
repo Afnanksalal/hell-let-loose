@@ -29,7 +29,6 @@ const ENEMY_CANVAS: float = 440.0
 const ENEMY_FEET: Vector2 = Vector2(220.0, 425.0)
 const ENEMY_HOOK: Vector2 = Vector2(220.0, 24.0)
 
-
 ## Stand-ins for the enemies of the boss layer, which have no art of their own yet: each is
 ## drawn with the art of the enemy that looks closest (D204). Art stays swappable: a boss that
 ## gets files named after its id is drawn with them.

@@ -507,6 +507,7 @@ static func campaign_schema() -> Dictionary:
 	(schema["fields"] as Dictionary).merge(HllBattleSections.schema_fields())
 	return schema
 
+
 static func player_schema() -> Dictionary:
 	return {
 		"type": "dict",

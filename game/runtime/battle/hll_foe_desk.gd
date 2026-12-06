@@ -39,9 +39,7 @@ class Plan:
 		return def.id if def != null else &""
 
 	## The setup of the fight for `seats`. The caller may still set the clock and the equipment.
-	func setup(
-		seed_value: int, seats: Array[HllBattleParticipant]
-	) -> HllBossBattle.Setup:
+	func setup(seed_value: int, seats: Array[HllBattleParticipant]) -> HllBossBattle.Setup:
 		var made := HllBossBattle.Setup.create(seed_value, seats, def, arena.bosses, registry)
 		made.variant = variant
 		return made

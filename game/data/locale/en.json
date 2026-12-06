@@ -2,6 +2,8 @@
 	"format": "hll.locale",
 	"language": "en",
 	"strings": {
+		"battle.boss.phase": "%s: %s",
+		"battle.boss.weak_open": "%s  [WEAK SPOT OPEN]",
 		"battle.intent.attack": "%s on %s",
 		"battle.intent.self": "%s on itself",
 		"battle.intent.staggered": "%s is staggered",

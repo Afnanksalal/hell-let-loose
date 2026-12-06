@@ -21,6 +21,8 @@ const MAX_STATUSES: int = 16
 const MAX_SAID: int = 6
 const SAID_TYPES: Array[StringName] = [&"bark", &"phase", &"quirk"]
 const STAGGERED_KEY: String = "battle.intent.staggered"
+const PHASE_KEY: String = "battle.boss.phase"
+const WEAK_KEY: String = "battle.boss.weak_open"
 
 var kind: StringName = KIND_CLASSIC
 var enemy: HllEnemy = null
@@ -40,11 +42,9 @@ var _plan_round: int = 0
 var _said: Array[Dictionary] = []
 var _said_total: int = 0
 var _phase_name: String = ""
-var _phase: int = 0
 var _phases: int = 1
 var _exposed: bool = false
-var _mechanic: Dictionary = {}
-var _adapt: int = 0
+var _lines_shown: int = 0
 
 
 ## A fight against a classic enemy of the registry, on the engine tables of the live game.
@@ -72,6 +72,29 @@ static func start_classic(
 		start_msec
 	)
 	return foe
+
+
+## The authority's foe of a night: the boss of `plan` when there is one (HllFoeDesk), else the
+## classic enemy `enemy_id`. An unknown enemy gives a foe with no enemy, which the battle refuses.
+static func for_night(
+	enemy_id: StringName,
+	plan: HllFoeDesk.Plan,
+	seed_value: int,
+	seats: Array[HllBattleParticipant],
+	progress: HllCampaignProgress,
+	round_msec: int,
+	start_msec: int
+) -> HllFoe:
+	if plan != null:
+		var setup := plan.setup(seed_value, seats)
+		setup.start_msec = start_msec
+		setup.round_msec = round_msec
+		setup.progress = progress
+		return start_boss(setup)
+	var known := HllBattleData.enemy(enemy_id)
+	if known == null:
+		return HllFoe.new()
+	return start_classic(known, seed_value, seats, progress, round_msec, start_msec)
 
 
 ## A boss fight from a prepared setup. The household's lent skills are legal in it.
@@ -166,10 +189,17 @@ func intent_text(view: Dictionary, locale: HllLocale) -> String:
 		and bool(intent["staggered"])
 		and enemy != null
 	):
-		return locale.text(STAGGERED_KEY, String(HllContent.UI_TEXTS[STAGGERED_KEY])) % enemy.surge_name
+		return (
+			locale.text(STAGGERED_KEY, String(HllContent.UI_TEXTS[STAGGERED_KEY]))
+			% enemy.surge_name
+		)
 	var label := boss.plan.label if boss != null and boss.plan != null else _label
+	var phases := boss.def.phases.size() if boss != null else _phases
+	if phases > 1 and not label.is_empty():
+		var phase_name := boss.current_phase().display_name if boss != null else _phase_name
+		label = locale.text(PHASE_KEY, String(HllContent.UI_TEXTS[PHASE_KEY])) % [phase_name, label]
 	if (boss.is_exposed() if boss != null else _exposed) and not label.is_empty():
-		return "%s  [WEAK SPOT OPEN]" % label
+		return locale.text(WEAK_KEY, String(HllContent.UI_TEXTS[WEAK_KEY])) % label
 	return label
 
 
@@ -239,15 +269,12 @@ func apply_view(data: Dictionary) -> bool:
 	enemy.look = StringName(data["look"])
 	enemy.weakness = StringName(data["weakness"])
 	enemy.surge_name = String(data["surge_name"])
-	_phase = int(data["phase"])
 	_phase_name = String(data["phase_name"])
 	_phases = int(data["phases"])
 	_exposed = bool(data["exposed"])
-	_adapt = int(data["adapt"])
 	_plan_round = int(data["round"])
 	_sequence = StringName(data["sequence"])
 	_label = String(data["label"])
-	_mechanic = data["mechanic"]
 	_defense = _defense_from(data["defense"])
 	enemy.moves = []
 	if _defense != null:
@@ -279,24 +306,16 @@ func lines_since(seen: int) -> Dictionary:
 	return {"lines": out, "total": total}
 
 
-## The phase's name and the mechanic's state, for a screen that wants to show them.
-func describe() -> Dictionary:
-	if boss != null:
-		var snap: Dictionary = boss.snapshot()["boss"]
-		return {
-			"phase": int(snap["phase"]),
-			"phase_name": String(snap["phase_name"]),
-			"phases": int(snap["phases"]),
-			"exposed": bool(snap["exposed"]),
-			"mechanic": snap["mechanic"],
-		}
-	return {
-		"phase": _phase,
-		"phase_name": _phase_name,
-		"phases": _phases,
-		"exposed": _exposed,
-		"mechanic": _mechanic,
-	}
+## The newest lines (at most `most`) the boss said since this was last asked; none for a classic
+## enemy. Each peer has its own foe, so each shows every line once.
+func new_lines(most: int) -> Array[String]:
+	if not is_boss():
+		return []
+	var said := lines_since(_lines_shown)
+	_lines_shown = int(said["total"])
+	var out: Array[String] = []
+	out.assign((said["lines"] as Array).slice(-most))
+	return out
 
 
 ## The spec of the `foe` part of a battle view (see `view`).

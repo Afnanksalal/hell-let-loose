@@ -129,9 +129,7 @@ func _sequences(known: Array[StringName] = []) -> HllBossSequences:
 func test_without_the_framework_every_id_falls_back_to_the_rhythm() -> void:
 	var sequences := _sequences()
 	assert_str(String(sequences.resolve(&"mash"))).is_equal("rhythm")
-	assert_str(String(sequences.pick([&"mash", &"simon"], &""))).is_equal(
-		"rhythm"
-	)
+	assert_str(String(sequences.pick([&"mash", &"simon"], &""))).is_equal("rhythm")
 
 
 func test_with_the_framework_known_ids_are_used_and_unknown_ones_fall_back() -> void:

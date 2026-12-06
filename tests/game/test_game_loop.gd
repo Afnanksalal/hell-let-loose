@@ -78,7 +78,10 @@ func _sneak_out(game: HllGame) -> void:
 	)
 	for i in HllHouseholdTuning.load_default().climb_steps:
 		game.home.advance(1.0)
-		game.home.host.act(game.home.actor, {"id": "climb_%d_%d" % [game.campaign.day_index, i], "verb": "climb", "at": "crib"})
+		game.home.host.act(
+			game.home.actor,
+			{"id": "climb_%d_%d" % [game.campaign.day_index, i], "verb": "climb", "at": "crib"}
+		)
 	(
 		assert_bool(game.home.host.snapshot(game.home.actor)["stage"] >= HllEscape.Stage.FLOOR)
 		. is_true()
@@ -304,8 +307,13 @@ func test_without_a_bottle_a_downed_baby_stays_down_and_no_card_is_offered() -> 
 	var menu: HllMoveMenu = game.battle.get_node("Menu")
 	assert_bool(await _until(func() -> bool: return menu.is_open and menu.title == "Ana")).is_true()
 	# Only move cards: the baby's own moves and any skill its body states lend (D201), no item.
-	assert_int(menu.entries.size()).is_equal(HllBattleParty.card_ids(game.party[0], _seat_of(game, &"ana")).size())
-	assert_bool(menu.entries.any(func(entry: Dictionary) -> bool: return entry.has("item"))).is_false()
+	assert_int(menu.entries.size()).is_equal(
+		HllBattleParty.card_ids(game.party[0], _seat_of(game, &"ana")).size()
+	)
+	(
+		assert_bool(menu.entries.any(func(entry: Dictionary) -> bool: return entry.has("item")))
+		. is_false()
+	)
 	assert_bool(bo.downed).is_true()
 
 
@@ -390,7 +398,10 @@ func test_the_second_night_is_a_boss_fought_with_sequences_and_a_body_state_skil
 	var kinds: Array[StringName] = []
 	kinds.append(await _pick_move(game, "Ana", lent[0]))
 	kinds.append(await _play_first(game, "Bo"))
-	assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 2, 60.0)).is_true()
+	(
+		assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 2, 60.0))
+		. is_true()
+	)
 	var used := battle.engine.event_log.any(
 		func(event: Dictionary) -> bool:
 			return event["type"] == &"move_used" and event["ref"] == lent[0]
@@ -404,7 +415,10 @@ func test_the_second_night_is_a_boss_fought_with_sequences_and_a_body_state_skil
 		assert_str(String(asked_kinds[1])).is_not_equal(String(asked))
 		kinds.append(await _play_first(game, "Ana"))
 		kinds.append(await _play_first(game, "Bo"))
-		assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 3, 60.0)).is_true()
+		(
+			assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 3, 60.0))
+			. is_true()
+		)
 	assert_bool(kinds.any(func(kind: StringName) -> bool: return kind != &"")).is_true()
 	assert_bool(asked_kinds.any(func(kind: StringName) -> bool: return kind != &"rhythm")).is_true()
 	# Round two ends the fight.

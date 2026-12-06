@@ -44,5 +44,7 @@ static func problems(catalogue: HllEffectsCatalogue) -> Array[String]:
 			if def == null:
 				out.append("scene '%s' counts unknown activity '%s'" % [key, id])
 			elif def.verb != &"":
-				out.append("scene '%s' counts '%s', which the verb '%s' counts" % [key, id, def.verb])
+				out.append(
+					"scene '%s' counts '%s', which the verb '%s' counts" % [key, id, def.verb]
+				)
 	return out
