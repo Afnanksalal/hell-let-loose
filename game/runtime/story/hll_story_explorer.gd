@@ -39,6 +39,10 @@ var _caught_slot: int = 0
 var _won_slot: int = 0
 var _lost_slot: int = 0
 var _episodes: Array[Dictionary] = []
+## The teen arcs' flags and beats are explored on their own (see `_check_arcs`) so the day
+## states of the rest of the story are not multiplied by them: name -> index.
+var _arc_slots: Dictionary = {}
+var _candidates_seen: Dictionary = {}
 
 
 ## A storylet, reduced to what the exploration reads.
@@ -53,6 +57,7 @@ class StoryStep:
 	var away: PackedInt32Array = PackedInt32Array()
 	var fallback: int = -1
 	var branches: Array[Branch] = []
+	var arc_conds: PackedInt32Array = PackedInt32Array()
 
 
 ## One choice of a storylet.
@@ -62,6 +67,8 @@ class Branch:
 	var writes: PackedInt32Array = PackedInt32Array()
 	var follow: int = -1
 	var closes: Array[bool] = []
+	var arc_conds: PackedInt32Array = PackedInt32Array()
+	var arc_writes: PackedInt32Array = PackedInt32Array()
 
 
 ## Explores `storylets` (id -> HllStorylet). Returns the problems found.
@@ -73,6 +80,8 @@ static func explore(
 	explorer._flags = flags
 	explorer._compile(storylets)
 	explorer._run()
+	if explorer.problems.is_empty():
+		explorer._check_arcs()
 	return explorer.problems
 
 
@@ -86,10 +95,16 @@ func _slot(quality: StringName) -> int:
 
 
 func _compile(storylets: Dictionary) -> void:
+	for arc: Dictionary in HllStoryContract.ARCS:
+		_arc_slots[arc["flag"]] = _arc_slots.size()
+		_arc_slots[arc["beat"]] = _arc_slots.size()
+		_arc_slots[arc["milestone"]] = _arc_slots.size()
 	for flag in _flags:
-		_slot(flag)
+		if not _arc_slots.has(flag):
+			_slot(flag)
 	for quality: StringName in HllStoryContract.ENUMS:
-		_slot(quality)
+		if not _arc_slots.has(quality):
+			_slot(quality)
 	_caught_slot = _slot(&"bedtime_caught")
 	_won_slot = _slot(&"night_won")
 	_lost_slot = _slot(&"night_lost")
@@ -126,7 +141,8 @@ func _fill(node: StoryStep, s: HllStorylet) -> void:
 	node.priority = s.priority
 	node.once = s.once
 	node.conds = _conds(s.conditions)
-	node.counter_gated = _gated(s.conditions)
+	node.arc_conds = _conds(s.conditions, _arc_slots)
+	node.counter_gated = _gated(s.conditions) or not node.arc_conds.is_empty()
 	node.fallback = _by_id.get(s.fallback_id, NONE)
 	var away := PackedInt32Array()
 	for who in s.participants:
@@ -137,6 +153,8 @@ func _fill(node: StoryStep, s: HllStorylet) -> void:
 		var branch := Branch.new()
 		branch.conds = _conds(choice.get("conditions", []))
 		branch.writes = _writes(choice)
+		branch.arc_conds = _conds(choice.get("conditions", []), _arc_slots)
+		branch.arc_writes = _arc_writes(choice)
 		branch.follow = _by_id.get(StringName(choice.get("follow_up", "")), NONE)
 		for episode in _episodes:
 			branch.closes.append(_closes(choice, episode))
@@ -144,19 +162,30 @@ func _fill(node: StoryStep, s: HllStorylet) -> void:
 
 
 ## Conditions on flags and enums as [slot, byte, 1 = must equal | 0 = must differ] triples.
-func _conds(list: Array) -> PackedInt32Array:
+func _conds(list: Array, slots: Dictionary = _slots) -> PackedInt32Array:
 	var out := PackedInt32Array()
 	for cond: Dictionary in list:
 		var quality := StringName(cond.get("quality", ""))
-		if not _slots.has(quality):
+		if not slots.has(quality):
 			continue
 		var op := String(cond.get("op", ""))
-		var slot: int = _slots[quality]
-		_read[slot] = true
+		var slot: int = slots[quality]
+		if slots == _slots:
+			_read[slot] = true
 		if op == "flag" or op == "not_flag":
 			out.append_array([slot, FLAG_TRUE, 1 if op == "flag" else 0])
 		elif op == "==":
 			out.append_array([slot, _byte_of(quality, cond.get("value")), 1])
+	return out
+
+
+## What a choice writes to the arc flags and beats, as [arc slot, byte] pairs.
+func _arc_writes(choice: Dictionary) -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for effect: Dictionary in choice.get("effects", []):
+		var quality := StringName(effect.get("quality", ""))
+		if String(effect.get("op", "")) == "set" and _arc_slots.has(quality):
+			out.append_array([_arc_slots[quality], _byte_of(quality, effect.get("value"))])
 	return out
 
 
@@ -262,7 +291,8 @@ func _blank() -> PackedByteArray:
 	for i in state.size():
 		state[i] = FLAG_FALSE
 	for quality: StringName in HllStoryContract.ENUMS:
-		state[_slots[quality]] = ENUM_UNSET
+		if _slots.has(quality):
+			state[_slots[quality]] = ENUM_UNSET
 	return state
 
 
@@ -337,6 +367,7 @@ func _candidates(state: PackedByteArray, phase: Phase.Id) -> Array[StoryStep]:
 	for node in possible:
 		if node.priority >= guaranteed_top:
 			out.append(node)
+			_candidates_seen[node.id] = true
 	return out
 
 
@@ -421,6 +452,129 @@ func _check_episodes(state: PackedByteArray, candidates: Array[StoryStep], phase
 							% [episode["started"], Phase.label(phase), played.id, i]
 						)
 					)
+
+
+## Explores the teen arcs on their own, over only their flags and beats. A storylet can play
+## when its arc conditions hold and the main exploration found a state where it could be picked
+## (its priority is not below a storylet that is sure to play). Every arc a story tells must
+## be completable from every state it can reach: whichever choices were made, its flag can still
+## be set (HllStoryContract.ARCS). The conditions on the stage and the day are counters, which
+## count as met when asking what can happen.
+func _check_arcs() -> void:
+	var told: Array[Dictionary] = []
+	for arc: Dictionary in HllStoryContract.ARCS:
+		if _arc_told(arc):
+			told.append(arc)
+	if told.is_empty():
+		return
+	var fired := _once_slots()
+	var blank := PackedByteArray()
+	blank.resize(_arc_slots.size() + fired.size())
+	for i in blank.size():
+		blank[i] = FLAG_FALSE
+	for arc: Dictionary in told:
+		blank[_arc_slots[arc["beat"]]] = ENUM_UNSET
+	var states: Dictionary = {blank.get_string_from_ascii(): blank}
+	var edges: Dictionary = {}
+	var frontier: Array[PackedByteArray] = [blank]
+	while not frontier.is_empty():
+		var state: PackedByteArray = frontier.pop_back()
+		var next_keys: Array[String] = []
+		for node in _nodes:
+			if not _candidates_seen.has(node.id) or not _holds(node.arc_conds, state):
+				continue
+			var once_slot: int = fired.get(node.id, NONE)
+			if once_slot != NONE and state[once_slot] == FLAG_TRUE:
+				continue
+			for branch in node.branches:
+				if branch.arc_writes.is_empty() or not _holds(branch.arc_conds, state):
+					continue
+				var after := state.duplicate()
+				if once_slot != NONE:
+					after[once_slot] = FLAG_TRUE
+				for j in range(0, branch.arc_writes.size(), 2):
+					after[branch.arc_writes[j]] = branch.arc_writes[j + 1]
+				var after_key := after.get_string_from_ascii()
+				next_keys.append(after_key)
+				if not states.has(after_key):
+					states[after_key] = after
+					frontier.append(after)
+		edges[state.get_string_from_ascii()] = next_keys
+	for arc: Dictionary in told:
+		_check_arc_finishes(arc, states, edges)
+
+
+## The state slot of each storylet that plays once and touches an arc: it is true once played.
+func _once_slots() -> Dictionary:
+	var out: Dictionary = {}
+	for node in _nodes:
+		var touches := not node.arc_conds.is_empty()
+		for branch in node.branches:
+			touches = touches or not branch.arc_writes.is_empty()
+		if node.once and touches:
+			out[node.id] = _arc_slots.size() + out.size()
+	return out
+
+
+## An arc finishes from every state: some path of plays from there sets its flag.
+func _check_arc_finishes(arc: Dictionary, states: Dictionary, edges: Dictionary) -> void:
+	var done: int = _arc_slots[arc["flag"]]
+	var reaches: Dictionary = {}
+	for key: String in states:
+		if (states[key] as PackedByteArray)[done] == FLAG_TRUE:
+			reaches[key] = true
+	if reaches.is_empty():
+		_report_once("story flow: arc '%s' can never be completed" % arc["flag"])
+		return
+	var grew := true
+	while grew:
+		grew = false
+		for key: String in edges:
+			if reaches.has(key):
+				continue
+			for next_key: String in edges[key]:
+				if reaches.has(next_key):
+					reaches[key] = true
+					grew = true
+					break
+	var stalled: Array[String] = []
+	for key: String in states:
+		if not reaches.has(key):
+			stalled.append(_describe_arc(states[key]))
+	stalled.sort()
+	if not stalled.is_empty():
+		_report_once("story flow: arc '%s' can stall in the state %s" % [arc["flag"], stalled[0]])
+
+
+## True when some storylet reads or writes the arc's flag or beat.
+func _arc_told(arc: Dictionary) -> bool:
+	var names: Array = [arc["flag"], arc["beat"]]
+	for node in _nodes:
+		for i in node.arc_conds.size() / 3:
+			if names.has(_arc_name_of(node.arc_conds[i * 3])):
+				return true
+		for branch in node.branches:
+			for i in branch.arc_writes.size() / 2:
+				if names.has(_arc_name_of(branch.arc_writes[i * 2])):
+					return true
+	return false
+
+
+func _arc_name_of(slot: int) -> StringName:
+	for quality: StringName in _arc_slots:
+		if _arc_slots[quality] == slot:
+			return quality
+	return &""
+
+
+func _describe_arc(state: PackedByteArray) -> String:
+	var held: Array[String] = []
+	for quality: StringName in _arc_slots:
+		var value := state[_arc_slots[quality]]
+		if value != FLAG_FALSE and value != ENUM_UNSET:
+			held.append(String(quality))
+	held.sort()
+	return "[%s]" % ", ".join(held)
 
 
 func _report_once(message: String) -> void:

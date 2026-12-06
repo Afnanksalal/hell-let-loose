@@ -1,35 +1,15 @@
 class_name HllStageSignals
 extends RefCounted
 ## The four things that show how much a character has lived through (D151): story
-## milestones, memories that are still recalled, story choices remembered and mastery of
-## skills and habits. The numbers only ever come from the host's own records. A stage keeps
-## the numbers it started with, so progress is measured inside the stage, not since birth.
+## milestones, memories, story choices and mastery of skills and habits. The numbers are what
+## the character has earned by what they did (HllStageEarning, D250): they only ever rise. A
+## stage keeps the totals it started with, so progress is measured inside the stage, not since
+## birth.
 
 var milestones: float = 0.0
 var memories: float = 0.0
 var story: float = 0.0
 var mastery: float = 0.0
-
-
-## Reads the campaign: `book` may be null, which counts as no memories.
-static func from_campaign(state: CampaignState, book: HllMemoryBook) -> HllStageSignals:
-	var out := HllStageSignals.new()
-	out.milestones = float(HllAgeRules.count_milestones(state))
-	if book == null:
-		return out
-	var ids: Array = book.records.keys()
-	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
-	for id: StringName in ids:
-		var record: Dictionary = book.records[id]
-		var strength := book.strength_of(id)
-		var kind := StringName(record["kind"] as String)
-		if strength >= book.rules.cite_strength:
-			out.memories += 1.0
-		if kind == &"story" and strength > 0.0:
-			out.story += 1.0
-		if kind == &"skill" or kind == &"habit":
-			out.mastery += strength
-	return out
 
 
 func value_of(name: StringName) -> float:
@@ -43,6 +23,18 @@ func value_of(name: StringName) -> float:
 		&"mastery":
 			return mastery
 	return 0.0
+
+
+func set_value(name: StringName, value: float) -> void:
+	match name:
+		&"milestones":
+			milestones = value
+		&"memories":
+			memories = value
+		&"story":
+			story = value
+		&"mastery":
+			mastery = value
 
 
 ## What was gained since `baseline`; never below zero, so a fading memory cannot cost progress.

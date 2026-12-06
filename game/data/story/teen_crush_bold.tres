@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_crush_bold"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 8}, {"quality": &"crush_beat", "op": "==", "value": &"bold"}])
+weight = 1.0
+priority = 6
+once = true
+text = "Your marker reply has traveled the whole school and been laminated by someone. The mystery writer answers: Meet at the vending machine. Bring exact change for a feeling."
+choices = Array[Dictionary]([{"label": "Show up early and lean on the machine casually. It beeps.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}, {"label": "Rehearse your hello in the mirror with four different eyebrows.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}, {"label": "Bring snacks. Snacks are a language.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}])

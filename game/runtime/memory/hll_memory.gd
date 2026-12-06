@@ -160,7 +160,11 @@ func ids_forgotten() -> Array[StringName]:
 
 
 func to_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "entries": entries.duplicate(true)}
+	var used: Array[String] = []
+	for id: Variant in _used_today:
+		used.append(String(id))
+	used.sort()
+	return {"version": SAVE_VERSION, "entries": entries.duplicate(true), "used_today": used}
 
 
 static func from_dict(data: Dictionary, p_config: HllAgingConfig = null) -> HllMemory:
@@ -171,6 +175,10 @@ static func from_dict(data: Dictionary, p_config: HllAgingConfig = null) -> HllM
 		memory.entries[StringName(id)] = make_entry(
 			StringName(id), float(entry.get("strength", 0.0)), int(entry.get("last_used_day", 0))
 		)
+	# Saves from before the list existed have none: nothing was reinforced yet today.
+	for id: Variant in data.get("used_today", []):
+		if memory.entries.has(StringName(id)):
+			memory._used_today[StringName(id)] = true
 	return memory
 
 

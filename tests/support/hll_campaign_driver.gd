@@ -574,7 +574,7 @@ func stage_check() -> Dictionary:
 	var catalogue := growth.life.catalogue
 	var stage := legacy.stage_of(actor)
 	var profile := catalogue.at(stage)
-	var now := HllStageSignals.from_campaign(campaign, growth.book)
+	var now := growth.life.stage_book.earned
 	var gained := now.gained_since(growth.life.stage_book.baseline_for(actor, stage, now))
 	var found := HllStagePacing.evaluate(
 		profile,
@@ -615,10 +615,8 @@ func state_digest() -> String:
 	return HllGenerationTransition.new().digest_of(payload_now())
 
 
-## The fingerprint of each saved section, by name, to show where two campaigns differ. With
-## `without_strengths`, memory strengths (and their `mem_*` copies in the campaign) are left out:
-## see docs/progression/campaign-driver.md for why a reload moves them a little.
-func section_digests(without_strengths: bool = false) -> Dictionary:
+## The fingerprint of each saved section, by name, to show where two campaigns differ.
+func section_digests() -> Dictionary:
 	var transition := HllGenerationTransition.new()
 	var encoded := transition.store.codec.encode(HllSaveCodec.KIND_CAMPAIGN, payload_now())
 	var loaded := transition.store.codec.decode(
@@ -627,27 +625,8 @@ func section_digests(without_strengths: bool = false) -> Dictionary:
 	var out: Dictionary = {}
 	for key: Variant in loaded.payload:
 		var plain: Variant = _rounded(HllSaveCodec.plain_data(loaded.payload[key]))
-		if without_strengths:
-			plain = _without_strengths(plain)
 		out[key] = JSON.stringify(plain, "", true).md5_text()
 	return out
-
-
-static func _without_strengths(value: Variant) -> Variant:
-	if value is Dictionary:
-		var out: Dictionary = {}
-		for key: Variant in value:
-			var name := String(key)
-			if name == "strength" or name.begins_with("mem_"):
-				continue
-			out[key] = _without_strengths((value as Dictionary)[key])
-		return out
-	if value is Array:
-		var out: Array = []
-		for entry: Variant in value:
-			out.append(_without_strengths(entry))
-		return out
-	return value
 
 
 ## `value` with every float rounded to 9 decimals: a save keeps about 14 digits, so a memory

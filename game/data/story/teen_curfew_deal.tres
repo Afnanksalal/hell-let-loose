@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_curfew_deal"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 53}, {"quality": &"truce_beat", "op": "==", "value": &"deal"}])
+weight = 1.0
+priority = 6
+once = true
+text = "The handshake takes four tries and ends in a thumb war nobody understands. Dad wins by default. Mom is writing a clause about the dog's whistle."
+choices = Array[Dictionary]([{"label": "Appeal the thumb war.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}, {"label": "Shake again. Use the other hand.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}, {"label": "Ask what a clause is.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}])

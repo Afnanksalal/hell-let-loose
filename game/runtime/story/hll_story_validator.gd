@@ -42,6 +42,7 @@ func _run(registry: HllRegistry, explore: bool) -> Array[String]:
 		_check_storylet(_storylets[id] as HllStorylet)
 	_check_fallback_chains()
 	_check_follow_up_cycles()
+	_check_arcs()
 	_check_journal_content()
 	_check_narration()
 	if explore and _problems.is_empty():
@@ -52,6 +53,71 @@ func _run(registry: HllRegistry, explore: bool) -> Array[String]:
 		if unique.is_empty() or unique[unique.size() - 1] != line:
 			unique.append(line)
 	return unique
+
+
+## The teen arcs (HllStoryContract.ARCS): the flag and the beat are declared, every beat a choice
+## can write is read by a later storylet and every beat a storylet reads can be written (so no
+## path stops halfway), a storylet that writes the flag or a beat is a teen's only, and the
+## flag is written by one.
+func _check_arcs() -> void:
+	for arc: Dictionary in HllStoryContract.ARCS:
+		var flag: StringName = arc["flag"]
+		var beat: StringName = arc["beat"]
+		var where := "arc '%s'" % flag
+		if not HllStoryContract.is_flag(flag) or not HllStoryContract.is_enum(beat):
+			_add("%s: the flag or the beat is not declared in the contract" % where)
+			continue
+		var written: Dictionary = {}
+		var read: Dictionary = {}
+		var sets_flag := false
+		var sets_milestone := false
+		var told := false
+		for id in _storylets:
+			var s := _storylets[id] as HllStorylet
+			var writes_arc := false
+			for cond: Dictionary in s.conditions:
+				told = told or StringName(cond.get("quality", "")) in [flag, beat]
+				if (
+					StringName(cond.get("quality", "")) == beat
+					and String(cond.get("op", "")) == "=="
+				):
+					read[StringName(str(cond.get("value", "")))] = true
+			for choice: Dictionary in s.choices:
+				for effect: Dictionary in choice.get("effects", []):
+					var quality := StringName(effect.get("quality", ""))
+					if quality == beat:
+						written[StringName(str(effect.get("value", "")))] = true
+						writes_arc = true
+					elif quality == flag:
+						sets_flag = true
+						writes_arc = true
+					elif quality == StringName(arc["milestone"]):
+						sets_milestone = true
+			if writes_arc and not _only_for_teens(s):
+				_add("%s: storylet '%s' is not limited to teens" % [where, s.id])
+		if not told and not sets_flag and written.is_empty():
+			continue  # this story has no such arc
+		for value: StringName in HllStoryContract.ENUMS[beat]:
+			if not read.has(value):
+				_add("%s: no storylet reads the beat '%s'" % [where, value])
+			if not written.has(value):
+				_add("%s: no choice writes the beat '%s'" % [where, value])
+		if not sets_flag:
+			_add("%s: no storylet sets %s" % [where, flag])
+		elif not sets_milestone:
+			_add("%s: no storylet sets its milestone %s" % [where, arc["milestone"]])
+
+
+## True when the storylet needs the party's youngest stage to be the teen's.
+func _only_for_teens(s: HllStorylet) -> bool:
+	for cond: Dictionary in s.conditions:
+		if (
+			StringName(cond.get("quality", "")) == &"scene_stage"
+			and String(cond.get("op", "")) == "=="
+			and int(cond.get("value", -1)) == HllStoryContract.TEEN_STAGE
+		):
+			return true
+	return false
 
 
 func _add(problem: String) -> void:

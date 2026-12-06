@@ -163,7 +163,17 @@ func test_the_section_holds_nothing_that_carries_power() -> void:
 	var keys: Array = HllStageBook.empty_dict().keys()
 	keys.sort()
 	assert_array(keys).is_equal(
-		["baselines", "elders", "history", "last_season", "seen", "version"]
+		[
+			"baselines",
+			"earned",
+			"elders",
+			"history",
+			"last_season",
+			"observed",
+			"repeats",
+			"seen",
+			"version"
+		]
 	)
 	var elder_keys: Array = _populated().elder(&"bea").to_dict().keys()
 	elder_keys.sort()

@@ -27,6 +27,16 @@ const FLAGS: Array[StringName] = [
 	&"ep1_hidden",
 	&"ep1_gifted",
 	&"ep1_done",
+	## The teen arcs (see ARCS): each is done when its flag is set, through play, and its finale
+	## is also a story milestone (HllAgeRules counts `milestone_*` flags).
+	&"arc_first_crush",
+	&"arc_rival_band",
+	&"arc_big_secret",
+	&"arc_curfew_truce",
+	&"milestone_arc_first_crush",
+	&"milestone_arc_rival_band",
+	&"milestone_arc_big_secret",
+	&"milestone_arc_curfew_truce",
 ]
 
 ## Numbers with the range every write stays inside.
@@ -39,6 +49,10 @@ const COUNTERS: Dictionary = {
 	&"plan_incident": [0, 1],
 	&"plan_has_visitor": [0, 1],
 	&"plan_weather": [0, 1],
+	## Set by the life systems at each dawn (HllLifeFront): the youngest stage of the party, and how
+	## many days the party has been in it.
+	&"scene_stage": [0, 4],
+	&"scene_stage_days": [0, 9999],
 }
 
 ## Qualities that hold one of a fixed set of ids (unset until written).
@@ -46,6 +60,10 @@ const ENUMS: Dictionary = {
 	&"night_enemy": [&"sock_monster", &"haunted_mobile"],
 	&"ep1_outcome": [&"triumph", &"defeat", &"caught", &"slept"],
 	&"ep1_aftermath": [&"proud", &"wary", &"sleepy"],
+	&"crush_beat": [&"bold", &"shy", &"plan"],
+	&"band_beat": [&"loud", &"soft", &"deal"],
+	&"secret_beat": [&"hide", &"trap", &"leak"],
+	&"truce_beat": [&"argue", &"deal", &"talk"],
 }
 
 ## Flags that must never be true together.
@@ -83,6 +101,43 @@ const EPISODES: Array = [
 		"close_phase": Phase.Id.DAWN,
 	},
 ]
+
+## The four teen arcs, in the order they are told. Each is a branching chain of storylets that
+## only a teen sees (`scene_stage` is 3): a first step, one of two middle steps chosen by the
+## first choice, and a finale that sets the arc's `flag` and `milestone` whichever way the
+## choices went. The validator proves, for every arc, that its flag can be set through play
+## (HllStoryExplorer) and that no beat a choice can write is left without a storylet that reads
+## it (HllStoryValidator). The stage rules read `flag` as the arc being done
+## (HllStagePacing.arcs_done_in).
+const ARCS: Array = [
+	{
+		"flag": &"arc_first_crush",
+		"milestone": &"milestone_arc_first_crush",
+		"beat": &"crush_beat",
+		"after": &"",
+	},
+	{
+		"flag": &"arc_rival_band",
+		"milestone": &"milestone_arc_rival_band",
+		"beat": &"band_beat",
+		"after": &"arc_first_crush",
+	},
+	{
+		"flag": &"arc_big_secret",
+		"milestone": &"milestone_arc_big_secret",
+		"beat": &"secret_beat",
+		"after": &"arc_rival_band",
+	},
+	{
+		"flag": &"arc_curfew_truce",
+		"milestone": &"milestone_arc_curfew_truce",
+		"beat": &"truce_beat",
+		"after": &"arc_big_secret",
+	},
+]
+
+## The stage index of a teen, the only one that sees the arcs.
+const TEEN_STAGE: int = 3
 
 
 static func is_flag(quality: StringName) -> bool:

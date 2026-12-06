@@ -28,7 +28,8 @@ func test_a_version_four_fixture_gains_the_life_sections_and_keeps_the_rest() ->
 	assert_bool(loaded.migrated).is_true()
 	for section in LIFE:
 		assert_bool(loaded.payload.has(section)).is_true()
-	assert_dict(loaded.payload["stages"]).is_equal(HllStageBook.empty_dict())
+	var stages := HllStageBook.from_dict(loaded.payload["stages"] as Dictionary)
+	assert_dict(stages.to_dict()).is_equal(HllStageBook.empty_dict())
 	assert_int(int(loaded.payload["social"]["generation"])).is_equal(1)
 	assert_array(loaded.payload["gear"]["items"]).is_empty()
 	assert_int(loaded.payload["campaign"]["day_index"]).is_equal(6)

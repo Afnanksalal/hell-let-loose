@@ -5,6 +5,9 @@ extends RefCounted
 ##
 ##   - baselines: each character's signals at the start of their stage (HllStageSignals), so
 ##     progress is measured inside the stage;
+##   - earned: everything the campaign has earned toward growing up so far (HllStageEarning).
+##     It only rises. `repeats` counts how often each thing was credited (the discount for
+##     doing it again) and `observed` is what the last dawn saw;
 ##   - history: what each character did by trait and by verb, the record the next generation's
 ##     grown-ups are made from;
 ##   - elders: the grown-ups of the past generation (HllElder) and the season they have reached;
@@ -21,8 +24,21 @@ const MAX_ELDERS: int = 16
 const MAX_SEEN: int = 512
 const MAX_VERBS_PER_ACTOR: int = 64
 const MAX_COUNT: int = 100000
+const MAX_REPEATS: int = 1024
+## Each time a thing is credited again it is worth this much of its last credit (D251).
+const REPEAT_FACTOR: float = 0.6
+## The least a repeat is ever worth, so doing the same thing is slow, not worthless.
+const REPEAT_FLOOR: float = 0.03
+## The first time a character uses one of their stage's own verbs is a milestone of that stage.
+const VERB_MILESTONE: float = 1.0
 
 var last_season: int = 0
+## Everything earned since the campaign began, by signal. It never goes down.
+var earned: HllStageSignals = HllStageSignals.new()
+## "signal:key" -> how many times it was credited
+var repeats: Dictionary = {}
+## What the last dawn saw: {ready, milestones, memories: {id: last_used_day}}.
+var observed: Dictionary = {"ready": true, "milestones": 0, "memories": {}}
 ## actor -> {"stage": int, "signals": {milestones, memories, story, mastery}}
 var baselines: Dictionary = {}
 ## actor -> {"traits": {trait: count}, "verbs": {verb: count}}
@@ -41,6 +57,24 @@ func baseline_for(actor: StringName, stage: int, now: HllStageSignals) -> HllSta
 		enter_stage(actor, stage, now)
 		return now
 	return HllStageSignals.from_dict(entry["signals"])
+
+
+## Earns `amount` toward the signal `name` for the thing named `key`. Each time the same thing is
+## credited again it is worth REPEAT_FACTOR of the time before, down to REPEAT_FLOOR of the
+## amount, so one repeated deed is slow and many different ones are fast. A thing the book
+## has no room to count is worth the floor. Returns what was earned.
+func credit(name: StringName, key: String, amount: float) -> float:
+	var slot := "%s:%s" % [name, key]
+	var times := int(repeats.get(slot, 0))
+	var worth := amount * maxf(pow(REPEAT_FACTOR, float(times)), REPEAT_FLOOR)
+	if repeats.has(slot) or repeats.size() < MAX_REPEATS:
+		repeats[slot] = mini(times + 1, MAX_COUNT)
+	else:
+		worth = amount * REPEAT_FLOOR
+	if not HllStageProfile.SIGNALS.has(name):
+		return 0.0
+	earned.set_value(name, minf(earned.value_of(name) + worth, float(MAX_COUNT)))
+	return worth
 
 
 ## Records that `actor` starts `stage` with the given signals. False when the book is full of
@@ -70,6 +104,8 @@ func note_verb(
 		return Note.FULL
 	var trait_id: String = profile.verb(verb_id)["trait"]
 	var verb_key := String(verb_id)
+	if int(verbs.get(verb_key, 0)) == 0:
+		credit(&"milestones", "verb:%s:%s" % [profile.id, verb_id], VERB_MILESTONE)
 	verbs[verb_key] = mini(int(verbs.get(verb_key, 0)) + 1, MAX_COUNT)
 	var traits: Dictionary = entry["traits"]
 	traits[trait_id] = mini(int(traits.get(trait_id, 0)) + 1, MAX_COUNT)
@@ -148,6 +184,9 @@ func to_dict() -> Dictionary:
 		"version": SAVE_VERSION,
 		"last_season": last_season,
 		"baselines": baselines.duplicate(true),
+		"earned": earned.to_dict(),
+		"repeats": repeats.duplicate(),
+		"observed": observed.duplicate(true),
 		"history": history_table,
 		"elders": elder_table,
 		"seen": seen.duplicate(),
@@ -159,6 +198,15 @@ static func from_dict(raw: Dictionary) -> HllStageBook:
 	out.last_season = int(raw["last_season"])
 	for actor: Variant in raw["baselines"]:
 		out.baselines[StringName(actor)] = (raw["baselines"][actor] as Dictionary).duplicate(true)
+	# A section saved before earning existed has no totals: its baselines were in the old units,
+	# so they start again, and the first dawn only looks (nothing is earned for the past).
+	if raw.has("earned"):
+		out.earned = HllStageSignals.from_dict(raw["earned"])
+		out.repeats = (raw.get("repeats", {}) as Dictionary).duplicate()
+		out.observed = (raw["observed"] as Dictionary).duplicate(true)
+	else:
+		out.baselines.clear()
+		out.observed = {"ready": false, "milestones": 0, "memories": {}}
 	for actor: Variant in raw["history"]:
 		out.history[StringName(actor)] = (raw["history"][actor] as Dictionary).duplicate(true)
 	for id: Variant in raw["elders"]:
@@ -189,6 +237,26 @@ static func schema() -> Dictionary:
 		{
 			"version": {"type": "int", "min": 0, "max": 1000},
 			"last_season": {"type": "int", "min": 0, "max": HllElder.MAX_SEASONS},
+			"earned": HllStageSignals.schema(),
+			"repeats": {"type": "dict", "max": MAX_REPEATS, "key_max": 128, "values": count},
+			"observed":
+			{
+				"type": "dict",
+				"strict": true,
+				"required": ["ready", "milestones", "memories"],
+				"fields":
+				{
+					"ready": {"type": "bool"},
+					"milestones": {"type": "int", "min": 0, "max": MAX_COUNT},
+					"memories":
+					{
+						"type": "dict",
+						"max": HllMemoryBook.MAX_RECORDS,
+						"key_max": 64,
+						"values": {"type": "int", "min": 0, "max": HllSaveCodec.MAX_DAY},
+					},
+				},
+			},
 			"baselines":
 			{
 				"type": "dict",

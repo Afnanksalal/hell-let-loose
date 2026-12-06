@@ -425,6 +425,7 @@ static func campaign_schema() -> Dictionary:
 		"fields":
 		{
 			"version": {"type": "int", "min": 0, "max": 1000},
+			"used_today": {"type": "array", "max": 512, "items": id_text},
 			"entries":
 			{
 				"type": "dict",

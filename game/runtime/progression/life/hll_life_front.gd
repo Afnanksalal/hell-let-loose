@@ -20,6 +20,10 @@ const SECTIONS: Array[String] = ["stages", "social", "gear"]
 ## paid night (HllGrowthFront.report_night).
 const MILESTONE_FIRST_WIN: StringName = &"milestone_first_win"
 const MILESTONE_DOG_FRIEND: StringName = &"milestone_dog_friend"
+## The campaign quality that holds the party's youngest stage index, for story to read (D253).
+const SCENE_STAGE_QUALITY: StringName = &"scene_stage"
+## ... and how many days they have been in it.
+const SCENE_STAGE_DAYS_QUALITY: StringName = &"scene_stage_days"
 ## The household verbs that are a milestone the first time they happen (D229).
 const VERB_MILESTONES: Array[StringName] = [
 	&"take",
@@ -384,9 +388,9 @@ func fight_mentors() -> Array[StringName]:
 
 
 ## Every character the stage book has not seen starts counting their stage from what the
-## campaign holds now, so what they live through from the first day counts (D151).
-func start_stages(legacy: HllLegacy, book: HllMemoryBook, actors: Array) -> void:
-	var now := HllStageSignals.from_campaign(_campaign, book)
+## book has earned so far, so what they live through from then on counts (D151).
+func start_stages(legacy: HllLegacy, _book: HllMemoryBook, actors: Array) -> void:
+	var now := stage_book.earned
 	for actor: Variant in actors:
 		var id := StringName(actor)
 		if legacy.stages.has(id):
@@ -401,6 +405,20 @@ func scene_stage(legacy: HllLegacy, actors: Array) -> int:
 		if stage >= 0 and (youngest < 0 or stage < youngest):
 			youngest = stage
 	return maxi(youngest, 0)
+
+
+## How many days the party's youngest character has been in their stage on `day`: the least of
+## those of the youngest stage, 0 for nobody (D253).
+func scene_days(legacy: HllLegacy, actors: Array, day: int) -> int:
+	var youngest := scene_stage(legacy, actors)
+	var days := -1
+	for actor: Variant in actors:
+		var id := StringName(actor)
+		if legacy.stage_of(id) != youngest:
+			continue
+		var here := maxi(day - legacy.since_day_of(id), 0)
+		days = here if days < 0 else mini(days, here)
+	return clampi(days, 0, 9999)
 
 
 ## The help of the elders who are still present, 0..1.
@@ -422,7 +440,8 @@ func dawn(legacy: HllLegacy, book: HllMemoryBook, actors: Array) -> Array[Dictio
 	var advanced: Array[Dictionary] = []
 	var names: Array = legacy.stages.keys()
 	names.sort_custom(func(a: Variant, b: Variant) -> bool: return String(a) < String(b))
-	var now := HllStageSignals.from_campaign(_campaign, book)
+	HllStageEarning.observe(stage_book, _campaign, book, youngest)
+	var now := stage_book.earned
 	for actor: StringName in names:
 		var step := HllStageTransition.try_advance(
 			catalogue, rules, legacy, stage_book, actor, _campaign, now, Phase.Id.DAWN
@@ -443,7 +462,10 @@ func dawn(legacy: HllLegacy, book: HllMemoryBook, actors: Array) -> Array[Dictio
 
 ## Works out the rules in force for `day` (the day being played, or the next one).
 func refresh_effects(legacy: HllLegacy, actors: Array, day: int) -> void:
-	effects.refresh(_campaign, catalogue, scene_stage(legacy, actors), elder_help(), day)
+	var stage := scene_stage(legacy, actors)
+	_campaign.set_q(SCENE_STAGE_QUALITY, stage)
+	_campaign.set_q(SCENE_STAGE_DAYS_QUALITY, scene_days(legacy, actors, day))
+	effects.refresh(_campaign, catalogue, stage, elder_help(), day)
 
 
 # --- helpers ----------------------------------------------------------------------------

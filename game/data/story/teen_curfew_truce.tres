@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_curfew_truce"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 58}, {"quality": &"truce_beat", "op": "==", "value": &"talk"}, {"quality": &"arc_curfew_truce", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "The truce is signed on a napkin. Home by 10:15. Dishes on odd days. The dog gets a vote. Both sides regret it, and both sides keep it."
+choices = Array[Dictionary]([{"label": "Sign with your fanciest signature.", "effects": Array[Dictionary]([{"quality": &"arc_curfew_truce", "op": "set", "value": true}, {"quality": &"milestone_arc_curfew_truce", "op": "set", "value": true}])}, {"label": "Frame the napkin.", "effects": Array[Dictionary]([{"quality": &"arc_curfew_truce", "op": "set", "value": true}, {"quality": &"milestone_arc_curfew_truce", "op": "set", "value": true}])}, {"label": "Hug it out. Briefly. For legal reasons.", "effects": Array[Dictionary]([{"quality": &"arc_curfew_truce", "op": "set", "value": true}, {"quality": &"milestone_arc_curfew_truce", "op": "set", "value": true}])}])

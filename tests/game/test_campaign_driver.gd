@@ -8,6 +8,8 @@ const SEEDS: Array[int] = [11, 23, 37]
 const DAYS: int = 30
 ## The whole suite's time bound: a campaign that runs longer fails instead of hanging.
 const TIME_LIMIT_MSEC: int = 240000
+## A save keeps about 14 digits, so a strength that was written and read is compared to this.
+const SAVED_PRECISION: float = 0.000000001
 const SPLIT_DAY: int = 6
 const AFTER_SPLIT: int = 5
 
@@ -118,26 +120,24 @@ func test_a_save_and_load_mid_campaign_changes_nothing() -> void:
 				. override_failure_message("day %d differs in %s" % [tail[i]["day"], key])
 				. is_equal(str(tail[i][key]))
 			)
-	# Everything the save holds agrees, except memory strengths: a memory a dawn reinforces after
-	# the day's fade skips the next fade in a running game but not in a reloaded one (the table's
-	# used-today set is not saved; see docs/progression/campaign-driver.md). The drift is small and
-	# the same memories exist.
-	_same_sections(loaded, straight, [], true)
+	# Everything the save holds agrees, memory strengths included: the used-today list is saved.
+	_same_sections(loaded, straight)
 	for id: StringName in straight.memory.entries:
-		assert_bool(loaded.memory.entries.has(id)).is_true()
-		var drift := absf(loaded.memory.strength_of(id) - straight.memory.strength_of(id))
-		assert_float(drift).override_failure_message("%s drifted %f" % [id, drift]).is_less(0.05)
+		assert_float(loaded.memory.strength_of(id)).is_equal_approx(
+			straight.memory.strength_of(id), SAVED_PRECISION
+		)
+	for id: StringName in straight.habits.entries:
+		assert_float(loaded.habits.strength_of(id)).is_equal_approx(
+			straight.habits.strength_of(id), SAVED_PRECISION
+		)
 	assert_array(loaded.problems).is_empty()
 
 
 func _same_sections(
-	got: HllCampaignDriver,
-	wanted: HllCampaignDriver,
-	except: Array[String] = [],
-	without_strengths: bool = false
+	got: HllCampaignDriver, wanted: HllCampaignDriver, except: Array[String] = []
 ) -> void:
-	var mine := got.section_digests(without_strengths)
-	var theirs := wanted.section_digests(without_strengths)
+	var mine := got.section_digests()
+	var theirs := wanted.section_digests()
 	var differ: Array[String] = []
 	for key: Variant in theirs:
 		if not except.has(String(key)) and mine.get(key, "") != theirs[key]:

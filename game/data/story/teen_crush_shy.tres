@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_crush_shy"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 8}, {"quality": &"crush_beat", "op": "==", "value": &"shy"}])
+weight = 1.0
+priority = 6
+once = true
+text = "Your pencil reply was erased by your own sleeve and re-sent by a helpful friend as a poem. It rhymes sneeze with please and cheese. The mystery writer sends back a thumbs-up drawn as a sandwich."
+choices = Array[Dictionary]([{"label": "Read the poem again. Regret nothing, mostly.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}, {"label": "Move to another country. Come back by lunch.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}, {"label": "Draw a sandwich thumbs-up in return.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"plan"}])}])
