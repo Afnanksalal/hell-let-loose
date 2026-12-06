@@ -70,7 +70,8 @@ const INTERACTABLES: Array[Array] = [
 	[&"door", "Reach the front door", Vector2(2850, 330), 60.0],
 ]
 
-## Floor props: [art, floor point, scale, flipped]. Walkable, y-sorted with the babies.
+## Floor props of the nursery, hallway and kitchen: [art, floor point, scale, flipped]. Walkable,
+## y-sorted with the babies. The side rooms' props are in HllRoomArt.
 const DECOR: Array[Array] = [
 	[&"bookshelf", Vector2(520, 132), 0.85, false],
 	[&"plant", Vector2(905, 178), 0.85, false],
@@ -94,12 +95,6 @@ const DECOR: Array[Array] = [
 	[&"high_chair", Vector2(2110, 440), 0.85, false],
 	[&"cereal_box", Vector2(2330, 330), 0.7, false],
 	[&"bottle", Vector2(2300, 340), 0.7, false],
-	[&"laundry_basket", Vector2(1120, 560), 0.8, false],
-	[&"bookshelf", Vector2(1210, 470), 0.7, false],
-	[&"toy_duck", Vector2(1460, 600), 0.9, false],
-	[&"plant", Vector2(1550, 470), 0.8, true],
-	[&"lamp", Vector2(1690, 470), 0.9, false],
-	[&"sofa", Vector2(1780, 640), 0.6, false],
 ]
 ## Wall windows: centers in the back wall band, lined up with the sun patches baked into the
 ## room floors (nursery 207 and 707, kitchen 2587).

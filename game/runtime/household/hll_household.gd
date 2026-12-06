@@ -218,7 +218,7 @@ func _ensure_built() -> void:
 		_actors.add_child(it)
 		_interactables[row[0]] = it
 		it.peek_skin = Palette.SKIN[int(HllBabySprite.look_for_seed(look_seed)["skin"])]
-	for row: Array in HllHouseLayout.DECOR:
+	for row: Array in HllHouseLayout.DECOR + HllRoomArt.decor():
 		var prop := HllDecor.new().setup(row[0], row[2], row[3])
 		prop.position = row[1]
 		_actors.add_child(prop)
