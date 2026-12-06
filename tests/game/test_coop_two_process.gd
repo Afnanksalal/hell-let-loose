@@ -3,6 +3,8 @@ extends GdUnitTestSuite
 ## scene with the autoplay driver (HllAutoplay) for one whole day: the story votes, the
 ## household (requests, position reports, the crib escape and the walk home), the night's
 ## battle on HllNetBattle from both players' hit logs, the morning and the start of day 2.
+## With `--life` both also play the life systems (HllAutoplayLife): the crafting table, a
+## mentor's help in the fight, the sticker stand, growing up and the generation change.
 ## The suite checks what each process printed. It takes a few minutes, because the battle
 ## is played out in real time.
 
@@ -28,6 +30,7 @@ func _run_pair(port: int) -> Dictionary:
 				mode,
 				"--port=%d" % port,
 				"--autoplay",
+				"--life",
 				"--days=2",
 				"--timeout=%d" % int(TIMEOUT_SEC - 20.0),
 			]
@@ -101,3 +104,31 @@ func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle() -> void:
 	assert_array(paid_host).is_not_empty()
 	assert_array(paid_client).is_equal(paid_host)
 	assert_bool(paid_host[0].contains("toy_parts")).is_true()
+	# Life: each player crafted at the table in the house, the client's call brought the
+	# mentor into the host's fight, both bought a cosmetic with their own stickers, the
+	# babies grew past the baby stage, and the next generation kept only cosmetics.
+	for lines: PackedStringArray in [host, client]:
+		assert_array(_with(lines, "COOP craft text=You made")).is_not_empty()
+		assert_array(_with(lines, "COOP sticker id=")).is_not_empty()
+		assert_bool(_with(lines, "COOP sticker id=")[0].contains("is yours")).is_true()
+		assert_bool(_with(lines, "COOP grew ")[0].contains("toddler")).is_true()
+	assert_array(_with(client, "COOP mentor called=gran")).is_not_empty()
+	assert_str(_with(host, "COOP mentor helps=")[0]).is_equal("COOP mentor helps=1")
+	var handed := _with(host, "COOP generation ok=true gen=2 ")
+	assert_array(handed).is_not_empty()
+	var fields := _fields(handed[0])
+	assert_array(String(fields["before"]).split(",")).contains(["gear", "cosmetic"])
+	var after := String(fields["after"]).split(",")
+	for kind in after:
+		assert_str(kind).is_equal("cosmetic")
+	assert_int(int(fields["heirlooms"])).is_equal(after.size())
+	assert_int(int(fields["mentors"])).is_greater_equal(2)
+
+
+## "COOP x a=1 b=2" -> {a: "1", b: "2"}.
+func _fields(line: String) -> Dictionary:
+	var out: Dictionary = {}
+	for part in line.split(" "):
+		if part.contains("="):
+			out[part.get_slice("=", 0)] = part.get_slice("=", 1)
+	return out

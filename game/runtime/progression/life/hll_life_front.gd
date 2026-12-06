@@ -175,6 +175,32 @@ static func from_state(data: Dictionary) -> Dictionary:
 	return out
 
 
+## A recipe a baby with no unlocks can make whose result is of `result_kind` (gear, skill or
+## cosmetic), the first in the catalogue's order, or null. The autoplay driver crafts it.
+static func starter_recipe(result_kind: StringName) -> HllRecipe:
+	var catalog := HllItemCatalog.shared()
+	for recipe in catalog.recipes():
+		var verb := catalog.tables.verb(recipe.verb)
+		if recipe.result_kind != result_kind or not _open_at_start(recipe):
+			continue
+		if verb.is_empty() or int(verb["min_stage"]) > 0 or String(verb["unlock"]) != "":
+			continue
+		var result := catalog.item_part(recipe.result_kind, recipe.result_id)
+		if result == null or not _open_at_start(result):
+			continue
+		var inputs_open := true
+		for input: String in recipe.inputs:
+			var part := catalog.part(HllItemContent.KIND_INGREDIENT, StringName(input))
+			inputs_open = inputs_open and part != null and _open_at_start(part)
+		if inputs_open:
+			return recipe
+	return null
+
+
+static func _open_at_start(part: HllItemPart) -> bool:
+	return part.available_at(0) and part.unlock_id == &""
+
+
 ## The problems of the shipped life data: stage ids, rules and triggers, social data, items.
 static func data_problems() -> Array[String]:
 	var out: Array[String] = []

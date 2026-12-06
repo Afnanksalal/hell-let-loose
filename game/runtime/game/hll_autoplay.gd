@@ -15,6 +15,7 @@ extends Node
 ##   --drop-at-night=SEC    client: quit SEC seconds into the battle
 ##   --quit-at-night=SEC    host: quit SEC seconds into the battle
 ##   --expect-host-loss     client: quit 2 seconds after being sent back to the lobby
+##   --life                 play the life systems too (HllAutoplayLife)
 ##   --timeout=SEC          give up and exit with code 3, default 900
 ##
 ## The host saves to user://autoplay_coop_save.json, and the players' own files go to
@@ -42,6 +43,8 @@ var play: bool = false
 var drop_after: float = -1.0
 var quit_after: float = -1.0
 var expect_host_loss: bool = false
+## The life part of the driver, or null without `--life`.
+var life: HllAutoplayLife = null
 
 var _rng := RandomNumberGenerator.new()
 var _started: bool = false
@@ -87,6 +90,8 @@ func run(p_game: HllGame, args: PackedStringArray) -> void:
 	drop_after = float(_value(args, "--drop-at-night", "-1"))
 	quit_after = float(_value(args, "--quit-at-night", "-1"))
 	expect_host_loss = "--expect-host-loss" in args
+	if "--life" in args:
+		life = HllAutoplayLife.new(game, is_host)
 	game.coop_save_path = "user://autoplay_coop_save.json"
 	game.growth.personal_path = "user://autoplay_progress.json"
 	game.growth.player_path = "user://autoplay_player.json"
@@ -147,9 +152,13 @@ func _hook_logging() -> void:
 func _on_phase_entered(next: Phase.Id) -> void:
 	var day := game.campaign.day_index + 1
 	print("COOP phase=%s day=%d peers=%d" % [Phase.label(next).to_upper(), day, Net.peers.size()])
+	if life != null and next == Phase.Id.DAY:
+		life.prepare()
 	if next == Phase.Id.DAY and day >= target_day and not _finished:
 		_finished = true
 		print("COOP done day=%d" % day)
+		if life != null:
+			get_tree().create_timer(1.0).timeout.connect(life.finish)
 		get_tree().create_timer(2.0).timeout.connect(get_tree().quit)
 	_day_step = 0
 	_path_step = 0
@@ -158,6 +167,8 @@ func _on_phase_entered(next: Phase.Id) -> void:
 
 func _on_results(summary: Dictionary) -> void:
 	_results_since = Time.get_ticks_msec()
+	if life != null:
+		life.drive_morning(summary)
 	var plain := {}
 	for key: Variant in game.campaign.qualities:
 		plain[str(key)] = game.campaign.qualities[key]
@@ -176,6 +187,9 @@ func _on_results(summary: Dictionary) -> void:
 
 func _on_battle_started() -> void:
 	_battle_since = Time.get_ticks_msec()
+	if life != null and is_host:
+		var battle := game.battle
+		battle.finished.connect(func(_won: bool) -> void: life.report_battle(battle.engine))
 	var delay := quit_after if is_host else drop_after
 	if delay >= 0.0:
 		get_tree().create_timer(delay).timeout.connect(_leave_now)
@@ -307,6 +321,8 @@ func _drive_day() -> void:
 			if _day_step == _day_plan.size():
 				_day_since = Time.get_ticks_msec()
 				print("COOP house actions done")
+	elif life != null and not life.drive_day(_walk_to):
+		_day_since = Time.get_ticks_msec()
 	elif float(Time.get_ticks_msec() - _day_since) / 1000.0 >= DAY_PLAY_SEC:
 		house.time_left = 0.0
 
@@ -342,6 +358,8 @@ func _drive_night() -> void:
 	if battle == null:
 		return
 	var menu: HllMoveMenu = battle._menu
+	if life != null and life.drive_night(menu):
+		return
 	if menu.is_open:
 		for entry: Dictionary in menu.entries:
 			if entry["usable"] and entry.has("move"):

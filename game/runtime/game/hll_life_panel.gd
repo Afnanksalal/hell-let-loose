@@ -60,6 +60,10 @@ func set_status(text: String) -> void:
 	_status.text = text
 
 
+func status() -> String:
+	return _status.text
+
+
 func say(text: String) -> void:
 	_message.text = text
 

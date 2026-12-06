@@ -47,9 +47,11 @@ func _screens() -> Dictionary:
 		node.queue_free()
 		await _frames()
 	for extra in EXTRA_STATES:
-		var overlay: Node = _workshop() if extra == "workshop" else _overlay(extra)
+		var overlay: Node = _workshop() if extra == "workshop" else null
 		if extra in ["craft_table", "sticker_stand"]:
 			overlay = _life_panel(extra)
+		elif overlay == null:
+			overlay = _overlay(extra)
 		add_child(overlay)
 		await _frames()
 		if extra == "pause_settings":

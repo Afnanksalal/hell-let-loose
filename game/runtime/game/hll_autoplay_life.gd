@@ -1,0 +1,178 @@
+class_name HllAutoplayLife
+extends RefCounted
+## The life part of the autoplay driver (`--life`, D229): it sets the scene up the way a later
+## generation finds it, then plays the life systems through the real game and prints what
+## happened as `COOP ` lines for the two-process test.
+##
+## Set-up, once on the first day: the host makes every baby a baby for ten days already (so the
+## firsts of the first day are what it still needs to grow up), welcomes a mentor from an
+## earlier generation, and puts the ingredients of two starter recipes on the table; every peer
+## gets ten stickers in its own file. Then:
+## - by day each peer walks to the crafting table and makes its recipe through the panel
+##   (the host a piece of gear, a client a cosmetic);
+## - at night a client plays the mentor card once;
+## - each morning each peer buys one cosmetic at the sticker stand;
+## - when the last day begins the host ends the generation and prints what carried.
+
+const MENTOR: StringName = &"gran"
+const MENTOR_KIND: StringName = &"sneaky_aunt"
+const STICKERS: int = 10
+const ENDING: StringName = &"cycle"
+
+var game: HllGame
+var is_host: bool = false
+
+var _seeded: bool = false
+var _crafted: bool = false
+var _craft_step: int = 0
+var _mentor_called: bool = false
+var _stand_day: int = -1
+
+
+func _init(p_game: HllGame, p_is_host: bool) -> void:
+	game = p_game
+	is_host = p_is_host
+
+
+## The first day: the set-up described above. Runs once.
+func prepare() -> void:
+	if _seeded:
+		return
+	_seeded = true
+	game.growth.personal.balances[&"stickers"] = STICKERS
+	if not is_host:
+		return
+	var life := game.growth.life
+	for actor: Variant in game.growth.legacy.stages.keys():
+		game.growth.legacy.stages[actor] = {"stage": 0, "since_day": -10}
+	life.social.mentors.adopt(MENTOR, 1, 80, 0, game.campaign.rng_seed, MENTOR_KIND)
+	for kind: StringName in [&"gear", &"cosmetic"]:
+		for input: String in HllLifeFront.starter_recipe(kind).inputs:
+			life.gear.add_ingredient(StringName(input), 1)
+	Net.replication.flush()
+	print("COOP life seeded")
+
+
+func _recipe() -> HllRecipe:
+	return HllLifeFront.starter_recipe(&"gear" if is_host else &"cosmetic")
+
+
+## By day: walk to the crafting table, open it and make the recipe. Returns true when done.
+## `walk` is `func(target: Vector2) -> bool`, true once the baby is there.
+func drive_day(walk: Callable) -> bool:
+	if _crafted:
+		return true
+	var house := game.household
+	var desk := game.life_desk
+	if desk.table == null:
+		if walk.call(house.position_of(&"craft_table")):
+			print("COOP debug interact=%s" % house.interact_with(&"craft_table"))
+		return false
+	print("COOP debug step=%d status=%s msg=%s" % [_craft_step, desk.table.status(), desk.table.message()])
+	var table := desk.table
+	var recipe := _recipe()
+	var verb_name := String(HllItemCatalog.shared().tables.verb(recipe.verb)["name"])
+	match _craft_step:
+		0:
+			for input: String in recipe.inputs:
+				var row := table.row_button("i:%s" % input)
+				if row == null:
+					return false
+			for input: String in recipe.inputs:
+				table.row_button("i:%s" % input).pressed.emit()
+			_craft_step = 1
+		1:
+			if table.message().is_empty() and _status_has(table, verb_name):
+				table.action_button("make").pressed.emit()
+				_craft_step = 2
+			elif not _status_has(table, verb_name):
+				table.action_button("verb").pressed.emit()
+		2:
+			if not table.message().is_empty():
+				print("COOP craft text=%s" % table.message())
+				table.closed.emit()
+				_crafted = true
+	return _crafted
+
+
+func _status_has(table: HllLifePanel, verb_name: String) -> bool:
+	return table.status().begins_with("Verb: %s." % verb_name)
+
+
+## At night a client plays the mentor card once, when its menu offers it.
+func drive_night(menu: HllMoveMenu) -> bool:
+	if is_host or _mentor_called or not menu.is_open:
+		return false
+	for entry: Dictionary in menu.entries:
+		if entry.has("mentor"):
+			_mentor_called = true
+			print("COOP mentor called=%s" % entry["mentor"])
+			menu.close()
+			menu.picked.emit(entry)
+			return true
+	return false
+
+
+## A battle ended on the host: how many times a mentor helped.
+func report_battle(engine: HllBattleEngine) -> void:
+	if engine == null:
+		return
+	var helps := 0
+	for event: Dictionary in engine.event_log:
+		if event["type"] == &"mentor_help":
+			helps += 1
+	print("COOP mentor helps=%d" % helps)
+
+
+## Each morning: the facts about growing up, then one cosmetic from the sticker stand.
+func drive_morning(summary: Dictionary) -> void:
+	for fact: Variant in summary.get("facts", []):
+		if String(fact).contains("grew up"):
+			print("COOP grew %s" % fact)
+	var day := int(summary.get("day", 0))
+	if _stand_day == day or game.results == null:
+		return
+	_stand_day = day
+	var desk := game.life_desk
+	desk.open_stand(game.results)
+	for id in desk.stand_offers():
+		var row := desk.stand.row_button(String(id))
+		if row != null:
+			row.pressed.emit()
+			print("COOP sticker id=%s text=%s" % [id, desk.stand.message()])
+			break
+	desk.stand.closed.emit()
+
+
+## The last day began: the host ends the generation and prints what the next one holds.
+func finish() -> void:
+	if not is_host:
+		return
+	game.campaign.set_q(&"finale_complete", true)
+	var final_stage := HllAgeRules.load_default().final_index()
+	for actor: Variant in game.growth.legacy.stages.keys():
+		game.growth.legacy.stages[actor] = {"stage": final_stage, "since_day": 0}
+	var before: Array[String] = []
+	for entry in game.growth.life.gear.items:
+		before.append(String(entry.kind))
+	var done := game.finish_generation(ENDING)
+	var kinds: Array[String] = []
+	var heirlooms := 0
+	if done.ok():
+		for entry: Dictionary in done.payload["gear"]["items"]:
+			kinds.append(String(entry["kind"]))
+			if int(entry["heirloom"]) > 0:
+				heirlooms += 1
+	print(
+		(
+			"COOP generation ok=%s gen=%d before=%s after=%s heirlooms=%d mentors=%d"
+			% [
+				done.ok(),
+				int(done.payload.get("legacy", {}).get("generation", 0)),
+				",".join(before),
+				",".join(kinds),
+				heirlooms,
+				(done.payload.get("social", {}).get("mentors", {}).get("mentors", {}) as Dictionary).size(),
+			]
+		)
+	)
