@@ -6,6 +6,7 @@ extends RefCounted
 ## driver's skill (HllSequenceAutoplayer), or presses every note of a rhythm chart a little
 ## early or late. Nothing here decides the outcome: the engine does, from the accuracies.
 
+
 ## What a night left behind, for the driver's report.
 class Result:
 	extends RefCounted
@@ -75,7 +76,9 @@ func play(enemy_id: StringName) -> Result:
 		return result
 	_foe.engine.life = driver.growth.life.effects
 	var guard := 0
-	while _foe.engine.phase == HllBattleEngine.Phase.PLANNING and guard < HllBattleEngine.MAX_ROUNDS:
+	while (
+		_foe.engine.phase == HllBattleEngine.Phase.PLANNING and guard < HllBattleEngine.MAX_ROUNDS
+	):
 		guard += 1
 		_play_round()
 	_finish()

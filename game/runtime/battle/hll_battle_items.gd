@@ -40,6 +40,13 @@ static func restock(ledger: HllItemLedger, party_ids: Array[StringName], day: in
 				continue
 		if bottle_of(ledger, id) != &"":
 			continue
+		# A bottle of this baby that lies about (a loaded save puts down what a baby the
+		# household does not seat was holding) is picked up again, so a reload never makes one.
+		var lying := _lying_bottle(ledger, id)
+		if lying != &"":
+			var again := ledger.pick_up(id, lying, 0.0, StringName("restock_%s_%d" % [lying, day]))
+			if again.ok():
+				continue
 		var item := StringName("%s%s_%d" % [ID_PREFIX, id, day])
 		var added := ledger.add_item(item, KIND, SPOT)
 		if added.is_empty():
@@ -57,6 +64,22 @@ static func bottle_of(ledger: HllItemLedger, actor: StringName) -> StringName:
 		if ledger.kind_of(item) == KIND:
 			return item
 	return &""
+
+
+## An unused bottle stocked for `actor` that nobody holds, or &"". The lowest id first.
+static func _lying_bottle(ledger: HllItemLedger, actor: StringName) -> StringName:
+	var prefix := "%s%s_" % [ID_PREFIX, actor]
+	var found: Array[StringName] = []
+	for item in ledger.item_ids():
+		if (
+			String(item).begins_with(prefix)
+			and ledger.kind_of(item) == KIND
+			and ledger.holder_of(item) == &""
+			and not ledger.is_gone(item)
+		):
+			found.append(item)
+	found.sort()
+	return found[0] if not found.is_empty() else &""
 
 
 ## Uses the actor's bottle on a downed baby. The engine is asked first, so a

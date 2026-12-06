@@ -215,7 +215,9 @@ func party_ids() -> Array[StringName]:
 ## A generator that depends only on the seed, the day and `label`.
 func rng_for(label: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = hash("%d/%d/%s/%d" % [seed_value, campaign.day_index, label, _story_count])
+	rng.seed = hash(
+		"%d/%d/%s/%d" % [seed_value, campaign.day_index, label, campaign.journal.size()]
+	)
 	return rng
 
 
@@ -360,6 +362,7 @@ func _run_phase(current: Phase.Id) -> void:
 		_run_story(current)
 	match current:
 		Phase.Id.DAY:
+			_craft()
 			_record["accepted"] = _home_play.play_day()
 		Phase.Id.SUNSET:
 			_record["escaped"] = _home_play.play_bedtime()
@@ -476,11 +479,11 @@ func _finish_morning() -> void:
 	_spend_morning()
 
 
-## What a player does at the morning card: buys an upgrade, makes something, buys a sticker.
-## Each goes through the entry point of its desk; a refusal is a normal answer.
+## What a player does at the morning card: buys an upgrade (the desk saves it, as in the game)
+## and a sticker (the player's own file). Crafting is a day thing (_craft). A refusal is a
+## normal answer.
 func _spend_morning() -> void:
 	_buy_upgrade()
-	_craft()
 	_buy_sticker()
 
 
@@ -512,7 +515,11 @@ func _craft() -> void:
 		"ingredients": inputs,
 	}
 	var made := growth.life.handle_item(
-		HllGrowthDesk.SOLO_PLAYER_ID, request, Phase.Id.DAY, clock_msec(), 0
+		HllGrowthDesk.SOLO_PLAYER_ID,
+		request,
+		Phase.Id.DAY,
+		clock_msec(),
+		growth.life.scene_stage(growth.legacy, actor_ids())
 	)
 	if made.ok():
 		_record["crafted"] = String(recipe.result_id)
@@ -584,7 +591,7 @@ func story_flags() -> Dictionary:
 	for storylet in selector.storylets:
 		for choice in storylet.choices:
 			for effect: Dictionary in choice.get("effects", []):
-				if effect.get("op", "") == "set" and effect.get("value", false) == true:
+				if effect.get("op", "") == "set" and str(effect.get("value", false)) == "true":
 					flags[StringName(effect["quality"])] = String(storylet.id)
 	return flags
 
@@ -659,9 +666,61 @@ func stage_days() -> Dictionary:
 	return out
 
 
-## A fingerprint of the layers that decide the rest of a campaign: two campaigns with the same
+## A fingerprint of the layers that decide the rest of a campaign, as the save file would hold
+## them (through the codec, so number forms match a read). Two campaigns with the same
 ## fingerprint at a morning play the same days from there.
 func state_digest() -> String:
-	var payload := payload_now()
-	payload["campaign"]["day_index"] = campaign.day_index
-	return JSON.stringify(HllSaveCodec.plain_data(payload), "", true).sha256_text()
+	return HllGenerationTransition.new().digest_of(payload_now())
+
+
+## The fingerprint of each saved section, by name, to show where two campaigns differ. With
+## `without_strengths`, memory strengths (and their `mem_*` copies in the campaign) are left out:
+## see docs/progression/campaign-driver.md for why a reload moves them a little.
+func section_digests(without_strengths: bool = false) -> Dictionary:
+	var transition := HllGenerationTransition.new()
+	var encoded := transition.store.codec.encode(HllSaveCodec.KIND_CAMPAIGN, payload_now())
+	var loaded := transition.store.codec.decode(
+		encoded.text.to_utf8_buffer(), HllSaveCodec.KIND_CAMPAIGN
+	)
+	var out: Dictionary = {}
+	for key: Variant in loaded.payload:
+		var plain: Variant = _rounded(HllSaveCodec.plain_data(loaded.payload[key]))
+		if without_strengths:
+			plain = _without_strengths(plain)
+		out[key] = JSON.stringify(plain, "", true).md5_text()
+	return out
+
+
+static func _without_strengths(value: Variant) -> Variant:
+	if value is Dictionary:
+		var out: Dictionary = {}
+		for key: Variant in value:
+			var name := String(key)
+			if name == "strength" or name.begins_with("mem_"):
+				continue
+			out[key] = _without_strengths((value as Dictionary)[key])
+		return out
+	if value is Array:
+		var out: Array = []
+		for entry: Variant in value:
+			out.append(_without_strengths(entry))
+		return out
+	return value
+
+
+## `value` with every float rounded to 9 decimals: a save keeps about 14 digits, so a memory
+## that faded from a loaded value can differ from one that did not in the last of them.
+static func _rounded(value: Variant) -> Variant:
+	if value is float:
+		return snappedf(value as float, 0.000000001)
+	if value is Dictionary:
+		var out: Dictionary = {}
+		for key: Variant in value:
+			out[key] = _rounded((value as Dictionary)[key])
+		return out
+	if value is Array:
+		var out: Array = []
+		for entry: Variant in value:
+			out.append(_rounded(entry))
+		return out
+	return value
