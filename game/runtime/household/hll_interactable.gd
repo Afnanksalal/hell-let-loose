@@ -64,6 +64,8 @@ func _draw() -> void:
 			_draw_chest()
 		&"craft_table":
 			_draw_craft_table()
+		&"memory_box":
+			_draw_memory_box()
 		&"flashlight":
 			_draw_flashlight()
 		&"crib":
@@ -109,6 +111,24 @@ func _draw_craft_table() -> void:
 	draw_arc(Vector2(18, -38), 8.0, 0.0, TAU, 16, Palette.INK_SOFT, 2.0)
 	if highlighted:
 		_sparkle(Vector2(0, -70))
+
+
+## A shoebox with a heart on the lid and a sock hanging out of it.
+func _draw_memory_box() -> void:
+	var body := Rect2(-30, -30, 60, 34)
+	draw_rect(body, Palette.ONESIE[2])
+	draw_rect(body, Palette.INK_SOFT, false, 2.0)
+	var lid := Rect2(-34, -40, 68, 12)
+	draw_rect(lid, Palette.DAY_ACCENT)
+	draw_rect(lid, Palette.INK_SOFT, false, 2.0)
+	draw_circle(Vector2(-4, -34), 4.0, Palette.MISS)
+	draw_circle(Vector2(4, -34), 4.0, Palette.MISS)
+	draw_colored_polygon(
+		PackedVector2Array([Vector2(-8, -33), Vector2(8, -33), Vector2(0, -25)]), Palette.MISS
+	)
+	draw_rect(Rect2(18, -28, 8, 18), Palette.ONESIE[0])
+	if highlighted:
+		_sparkle(Vector2(0, -64))
 
 
 func _sparkle(at: Vector2, size: float = 22.0) -> void:

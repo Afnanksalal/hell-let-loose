@@ -28,6 +28,8 @@ var story: HllStoryFront
 var show_offer: Callable = Callable()
 var table: HllLifePanel
 var stand: HllLifePanel
+## The memory box in the nursery: keepsakes and story tokens (D234).
+var box: HllMemoryBox
 
 var _serial: int = 0
 var _verb: int = 0
@@ -38,6 +40,7 @@ func _init(p_growth: HllGrowthFront, p_net: HllNet, p_seat: Callable) -> void:
 	growth = p_growth
 	net = p_net
 	seat = p_seat
+	box = HllMemoryBox.new(_send_social, func() -> Dictionary: return _view()["social"], _seat)
 
 
 func _seat() -> HllGrowthSeat:
@@ -92,10 +95,15 @@ func scene_stage() -> int:
 # --- the crafting table -------------------------------------------------------------------
 
 
-## The house asked for a panel: the crafting table opens over `parent`, by day only.
+## The house asked for a panel over `parent`, by day only: the crafting table ("craft") or the
+## memory box ("box").
 func on_panel(kind: String, parent: Node) -> void:
-	if kind == "craft" and _seat().phase == Phase.Id.DAY:
+	if _seat().phase != Phase.Id.DAY:
+		return
+	if kind == "craft":
 		open_table(parent)
+	elif kind == "box":
+		box.open(parent)
 
 
 ## Opens the crafting table over `parent` (the house's interface layer).
@@ -477,13 +485,17 @@ func on_result(payload: Dictionary) -> void:
 
 
 func _show(text: String, _player_id: int) -> void:
+	box.say(text)
 	if table != null:
 		_refresh_table()
 		table.say(text)
 
 
 func on_replica_changed(domain: StringName) -> void:
-	if domain == HllGrowthFront.DOMAIN and table != null and not _seat().authority:
+	if domain != HllGrowthFront.DOMAIN or _seat().authority:
+		return
+	box.refresh()
+	if table != null:
 		_refresh_table()
 
 
@@ -495,3 +507,4 @@ func drop_panels() -> void:
 	if is_instance_valid(stand):
 		stand.queue_free()
 	stand = null
+	box.close()

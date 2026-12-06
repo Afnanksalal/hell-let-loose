@@ -61,6 +61,7 @@ const INTERACTABLES: Array[Array] = [
 	[&"toy_pile", "E  Throw a toy", Vector2(470, 470), 60.0],
 	[&"toy_chest", "E  Hide in the toy chest", Vector2(780, 450), 70.0],
 	[&"craft_table", "E  Tinker at the craft table", Vector2(660, 230), 64.0],
+	[&"memory_box", "E  Open the memory box", Vector2(110, 470), 60.0],
 	[&"vase", "E  Nudge the vase", Vector2(1400, 262), 60.0],
 	[&"dog", "E  Feed the dog a cookie", Vector2(1760, 345), 64.0],
 	[&"cookie_jar", "E  Raid the cookie jar", Vector2(2150, 120), 60.0],

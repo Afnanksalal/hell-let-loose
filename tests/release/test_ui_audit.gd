@@ -29,6 +29,7 @@ const EXTRA_STATES: Array[String] = [
 	"workshop",
 	"craft_table",
 	"sticker_stand",
+	"memory_box",
 ]
 
 static var _results: Dictionary = {}
@@ -48,7 +49,7 @@ func _screens() -> Dictionary:
 		await _frames()
 	for extra in EXTRA_STATES:
 		var overlay: Node = _workshop() if extra == "workshop" else null
-		if extra in ["craft_table", "sticker_stand"]:
+		if extra in ["craft_table", "sticker_stand", "memory_box"]:
 			overlay = _life_panel(extra)
 		elif overlay == null:
 			overlay = _overlay(extra)
@@ -124,9 +125,19 @@ func _workshop() -> HllWorkshop:
 	return shop
 
 
-## The crafting table (two ingredients and a skill) or the sticker stand (stickers to spend),
-## opened by the life desk over a holder the way the game opens them.
+## The crafting table (two ingredients and a skill), the sticker stand (stickers to spend) or
+## the memory box (keepsakes and story tokens), opened by the life desk over a holder the way
+## the game opens them.
 func _life_panel(kind: String) -> Control:
+	if kind == "memory_box":
+		var box := HllBoxFixture.make(
+			"user://test_audit_box_progress.json", "user://test_audit_box_player.json"
+		)
+		var shelf := Control.new()
+		shelf.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		shelf.set_meta(&"desk", box.desk)
+		shelf.tree_entered.connect(func() -> void: box.desk.on_panel.call_deferred("box", shelf))
+		return shelf
 	var growth := HllGrowthFront.new()
 	growth.personal_path = "user://test_audit_progress.json"
 	growth.player_path = "user://test_audit_player.json"
@@ -215,6 +226,8 @@ func test_the_screens_have_controls_to_audit() -> void:
 	assert_int(screens["craft_table"]["interactive"]).is_equal(5)
 	# Today's offers and DONE.
 	assert_int(screens["sticker_stand"]["interactive"]).is_equal(HllStickerOffers.PER_DAY + 1)
+	# The memory box: keepsake uses, token spends and the done button.
+	assert_int(screens["memory_box"]["interactive"]).is_greater(2)
 
 
 func test_every_interactive_control_can_be_reached_and_seen_with_the_keyboard() -> void:

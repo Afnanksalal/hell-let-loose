@@ -47,6 +47,7 @@ const CHIP_ICONS: Dictionary = {
 	&"bottle": "heart",
 	&"blanket": "heart",
 	&"craft_table": "clue",
+	&"memory_box": "heart",
 }
 ## Screen y below which popups stay clear of the HUD banner.
 const POPUP_MIN_SCREEN_Y: float = 120.0

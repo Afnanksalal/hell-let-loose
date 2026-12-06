@@ -137,6 +137,8 @@ func _ready() -> void:
 	)
 	assert(problem.is_empty(), problem)
 	problem = life_desk.register(story, _on_story_show, func() -> HllBattle: return battle)
+	life_desk.box.offered = func() -> String:
+		return String(current_story.id) if current_story else ""
 	assert(problem.is_empty(), problem)
 	home.verb_accepted.connect(_on_verb_accepted)
 	Net.replica_changed.connect(desk.on_replica_changed)

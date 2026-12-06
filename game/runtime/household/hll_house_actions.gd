@@ -85,6 +85,9 @@ static func _day(out: Dictionary, kind: StringName, held: Array, view: Dictionar
 		&"craft_table":
 			out["usable"] = true
 			out["panel"] = "craft"
+		&"memory_box":
+			out["usable"] = true
+			out["panel"] = "box"
 
 
 static func _sunset(out: Dictionary, kind: StringName, held: Array, view: Dictionary) -> void:

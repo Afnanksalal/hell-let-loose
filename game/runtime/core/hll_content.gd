@@ -166,6 +166,7 @@ static func all_ui_texts() -> Dictionary:
 	out.merge(HllSocialData.load_default().catalogue())
 	out.merge(HllItemContent.extra_texts())
 	out.merge(HllLifeFront.TEXTS)
+	out.merge(HllMemoryBox.TEXTS)
 	return out
 
 
