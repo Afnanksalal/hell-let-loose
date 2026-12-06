@@ -4,8 +4,9 @@ extends RefCounted
 ## generation finds it, then plays the life systems through the real game and prints what
 ## happened as `COOP ` lines for the two-process test.
 ##
-## Set-up, once on the first day: the host makes every baby a baby for ten days already (so the
-## firsts of the first day are what it still needs to grow up), welcomes a mentor from an
+## Set-up: the host starts the campaign on its eleventh day (`LATER_DAY`), and on that first day
+## it records every baby as a baby since day 0, so the firsts of this day are what it still
+## needs to grow up; it also welcomes a mentor from an
 ## earlier generation, and puts the ingredients of two starter recipes on the table; every peer
 ## gets ten stickers in its own file. Then:
 ## - by day each peer walks to the crafting table and makes its recipe through the panel
@@ -17,6 +18,8 @@ extends RefCounted
 const MENTOR: StringName = &"gran"
 const MENTOR_KIND: StringName = &"sneaky_aunt"
 const STICKERS: int = 10
+## The day the host moves the campaign to, so the babies have been babies for that long.
+const LATER_DAY: int = 10
 const ENDING: StringName = &"cycle"
 
 var game: HllGame
@@ -44,7 +47,7 @@ func prepare() -> void:
 		return
 	var life := game.growth.life
 	for actor: Variant in game.growth.legacy.stages.keys():
-		game.growth.legacy.stages[actor] = {"stage": 0, "since_day": -10}
+		game.growth.legacy.stages[actor] = {"stage": 0, "since_day": 0}
 	life.social.mentors.adopt(MENTOR, 1, 80, 0, game.campaign.rng_seed, MENTOR_KIND)
 	for kind: StringName in [&"gear", &"cosmetic"]:
 		for input: String in HllLifeFront.starter_recipe(kind).inputs:
@@ -66,9 +69,8 @@ func drive_day(walk: Callable) -> bool:
 	var desk := game.life_desk
 	if desk.table == null:
 		if walk.call(house.position_of(&"craft_table")):
-			print("COOP debug interact=%s" % house.interact_with(&"craft_table"))
+			house.interact_with(&"craft_table")
 		return false
-	print("COOP debug step=%d status=%s msg=%s" % [_craft_step, desk.table.status(), desk.table.message()])
 	var table := desk.table
 	var recipe := _recipe()
 	var verb_name := String(HllItemCatalog.shared().tables.verb(recipe.verb)["name"])

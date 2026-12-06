@@ -57,10 +57,10 @@ func _put(game: HllGame, pos: Vector2) -> void:
 	game.home.host.place(game.home.actor, pos)
 
 
-## A later generation's start: a baby for ten days already, a mentor of an earlier generation,
+## A later day of a campaign: a baby for ten days already, a mentor of an earlier generation,
 ## the ingredients of a cosmetic recipe and some stickers.
 func _set_up(game: HllGame) -> HllRecipe:
-	game.growth.legacy.stages[&"ana"] = {"stage": 0, "since_day": -10}
+	game.campaign.day_index = 10
 	var life := game.growth.life
 	(
 		assert_bool(

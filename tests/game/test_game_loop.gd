@@ -400,7 +400,7 @@ func test_a_character_grows_up_at_dawn_and_the_morning_says_so() -> void:
 	await _reach_battle(game)
 	# A baby for ten days already; the firsts of tonight (a fight, a win, a story choice) are
 	# what it still needs (D229).
-	game.growth.legacy.stages[&"ana"] = {"stage": 0, "since_day": -10}
+	game.campaign.day_index = 10
 	game.battle.engine.fighter(game.battle.enemy.id).hp = 0
 	await _pick(game, "Ana", 2)
 	await _pick(game, "Bo", 2)

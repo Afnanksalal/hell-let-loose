@@ -61,6 +61,8 @@ var _delta: float = 0.0
 ## No mischief: the day stays calm, so the parent sleeps through the escape.
 var _day_plan: Array[StringName] = [&"blanket", &"blanket"]
 var _day_step: int = 0
+## The days this driver has seen begin (the day number it prints and counts to `--days`).
+var _days_begun: int = 0
 var _path_step: int = 0
 
 
@@ -150,7 +152,9 @@ func _hook_logging() -> void:
 
 
 func _on_phase_entered(next: Phase.Id) -> void:
-	var day := game.campaign.day_index + 1
+	if next == Phase.Id.DAY:
+		_days_begun += 1
+	var day := _days_begun
 	print("COOP phase=%s day=%d peers=%d" % [Phase.label(next).to_upper(), day, Net.peers.size()])
 	if life != null and next == Phase.Id.DAY:
 		life.prepare()
@@ -259,11 +263,14 @@ func _drive_lobby() -> void:
 				return
 		_started = true
 		print("COOP starting peers=%d" % Net.peers.size())
-		Session.start()
+		Session.start(HllAutoplayLife.LATER_DAY if life != null else 0)
 		Net.broadcast_event(&"start_game")
 	elif Net.mode == HllNet.Mode.CLIENT and Net.peers.has(Net.local_id()) and not _started:
 		_started = true
 		print("COOP joined id=%d" % Net.local_id())
+		Net.replication.client.refused.connect(
+			func(why: String) -> void: print("COOP replica_refused reason=%s" % why)
+		)
 		Net.set_ready(true)
 
 

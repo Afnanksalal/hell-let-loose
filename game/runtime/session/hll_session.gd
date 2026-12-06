@@ -63,13 +63,13 @@ func day_index() -> int:
 	return net.state.day_index
 
 
-## Host only: start at DAY of day 0 and clear everyone's ready flag.
-func start() -> void:
+## Host only: start at DAY of `day` (0 for a new campaign) and clear everyone's ready flag.
+func start(day: int = 0) -> void:
 	if not net.is_host():
 		return
 	net.set_started(true)
 	net.clear_ready()
-	machine.start(0)
+	machine.start(day)
 
 
 ## Host only: move to the next phase now.
