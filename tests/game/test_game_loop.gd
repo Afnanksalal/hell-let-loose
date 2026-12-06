@@ -396,7 +396,17 @@ func test_the_second_night_is_a_boss_fought_with_sequences_and_a_body_state_skil
 			return event["type"] == &"move_used" and event["ref"] == lent[0]
 	)
 	assert_bool(used).is_true()
+	# The boss never asks for the same sequence twice in a row when its phase has another, so a
+	# round that was played on the rhythm lanes is followed by one that is not.
+	var asked_kinds: Array[StringName] = [asked]
+	if not kinds.any(func(kind: StringName) -> bool: return kind != &""):
+		asked_kinds.append(battle.foe.sequence_for(2))
+		assert_str(String(asked_kinds[1])).is_not_equal(String(asked))
+		kinds.append(await _play_first(game, "Ana"))
+		kinds.append(await _play_first(game, "Bo"))
+		assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 3, 60.0)).is_true()
 	assert_bool(kinds.any(func(kind: StringName) -> bool: return kind != &"")).is_true()
+	assert_bool(asked_kinds.any(func(kind: StringName) -> bool: return kind != &"rhythm")).is_true()
 	# Round two ends the fight.
 	battle.engine.fighter(battle.enemy.id).hp = 0
 	await _play_first(game, "Ana")
