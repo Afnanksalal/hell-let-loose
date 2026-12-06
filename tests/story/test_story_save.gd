@@ -34,7 +34,7 @@ func _save(journal: HllStoryJournal) -> void:
 
 
 func test_the_journal_is_part_of_the_current_save_version() -> void:
-	assert_int(HllSaveCodec.CURRENT_VERSION).is_equal(4)
+	assert_int(HllSaveCodec.CURRENT_VERSION).is_equal(5)
 	assert_bool(HllSaveSamples.payload().has("story")).is_true()
 
 
