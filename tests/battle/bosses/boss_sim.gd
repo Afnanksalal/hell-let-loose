@@ -40,7 +40,14 @@ static func setup_for(
 	memory: HllBossMemory,
 	variant: HllBossVariant = null
 ) -> HllBossBattle.Setup:
-	var setup := HllBossBattle.Setup.create(seed_value, party(size), def, memory)
+	var setup := HllBossBattle.Setup.create(
+		seed_value,
+		party(size),
+		def,
+		memory,
+		HllBossShared.novelty(memory),
+		HllBossShared.unlocks(memory)
+	)
 	setup.unlocks.grant(def.unlock_id, &"test")
 	setup.variant = variant
 	return setup

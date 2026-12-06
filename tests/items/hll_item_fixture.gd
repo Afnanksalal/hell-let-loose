@@ -1,24 +1,25 @@
 class_name HllItemFixture
 extends RefCounted
-## One item system wired for tests: the shipped catalogue, a local unlock set, a section
-## whose `seen` table is the novelty history and a generator over all of them.
+## One item system wired for tests: the shipped catalogue, a campaign unlock list and novelty
+## history of its own (the world's HllUnlocks and the variety's HllNovelty in the game), a
+## section and a generator over all of them.
 
 var catalog: HllItemCatalog
-var unlocks: HllItemUnlocks
+var unlocks: HllUnlocks
 var section: HllItemSection
-var novelty: HllItemNovelty
+var novelty: HllNovelty
 var generator: HllItemGenerator
 
 
 static func make(seed_value: int = 1, open_everything: bool = true) -> HllItemFixture:
 	var fixture := HllItemFixture.new()
 	fixture.catalog = HllItemCatalog.shared()
-	fixture.unlocks = HllItemUnlocks.new()
+	fixture.unlocks = HllUnlocks.new()
 	if open_everything:
 		fixture.open_everything()
 	fixture.section = HllItemSection.new(fixture.catalog.tables)
 	fixture.section.seed_value = seed_value
-	fixture.novelty = HllItemNovelty.new(fixture.section.seen)
+	fixture.novelty = HllNovelty.new()
 	fixture.generator = HllItemGenerator.new(fixture.catalog, fixture.unlocks, fixture.novelty)
 	return fixture
 

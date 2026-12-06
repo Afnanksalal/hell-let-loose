@@ -21,7 +21,7 @@ func test_catalogue_meets_the_content_floor() -> void:
 
 func test_every_stage_has_content_of_every_kind() -> void:
 	var catalog := HllItemCatalog.shared()
-	var open := HllItemUnlocks.new()
+	var open := HllUnlocks.new()
 	for stage in HllItemStage.COUNT:
 		for registry_kind: StringName in [
 			HllItemContent.KIND_GEAR, HllItemContent.KIND_SKILL, HllItemContent.KIND_COSMETIC
@@ -35,8 +35,8 @@ func test_every_stage_has_content_of_every_kind() -> void:
 
 func test_unlock_gates_hide_parts_until_granted() -> void:
 	var catalog := HllItemCatalog.shared()
-	var closed := HllItemUnlocks.new()
-	var open := HllItemUnlocks.new()
+	var closed := HllUnlocks.new()
+	var open := HllUnlocks.new()
 	for id in catalog.unlock_ids():
 		open.grant(id, "test")
 	var gated := 0
@@ -50,10 +50,8 @@ func test_unlock_gates_hide_parts_until_granted() -> void:
 
 func test_parts_respect_stage_limits() -> void:
 	var catalog := HllItemCatalog.shared()
-	var baby := catalog.eligible(HllItemContent.KIND_GEAR, HllItemStage.BABY, HllItemUnlocks.new())
-	var adult := catalog.eligible(
-		HllItemContent.KIND_GEAR, HllItemStage.ADULT, HllItemUnlocks.new()
-	)
+	var baby := catalog.eligible(HllItemContent.KIND_GEAR, HllItemStage.BABY, HllUnlocks.new())
+	var adult := catalog.eligible(HllItemContent.KIND_GEAR, HllItemStage.ADULT, HllUnlocks.new())
 	for entry in baby:
 		assert_int(entry.min_stage).is_equal(0)
 	(

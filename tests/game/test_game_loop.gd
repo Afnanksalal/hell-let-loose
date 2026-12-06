@@ -141,7 +141,9 @@ func _play_sequence_if_any(game: HllGame) -> StringName:
 ## The memory key of the first night's foe of the growth campaign: the warm-up minion the enemy
 ## generator builds for a new save from its seed (D202). The same seed always builds the same one.
 func _first_foe() -> StringName:
-	var plan := HllFoeDesk.choose(HllBattleSections.new(), GROWTH_SEED, 0)
+	var plan := HllFoeDesk.choose(
+		HllBattleSections.new(), HllNovelty.new(), HllUnlocks.new(), GROWTH_SEED, 0
+	)
 	assert_bool(plan.def.tags.has(HllBossBattle.GENERATED_TAG)).is_true()
 	return StringName("foe_%s" % plan.enemy_id())
 
@@ -678,4 +680,25 @@ func test_the_day_plan_drives_the_live_day() -> void:
 		)
 		. is_true()
 	)
+	HllSave.delete()
+
+
+## One unlock list and one novelty history for the whole campaign (D231): the world's, shared
+## by the life systems and the fights, and a baby walking into the closet opens it there.
+func test_the_campaign_shares_one_unlock_list_and_one_novelty_history() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 11)
+	var unlocks := game.world_front.world.unlocks
+	var novelty := game.variety.novelty
+	assert_bool(game.growth.life.unlocks == unlocks).is_true()
+	assert_bool(game.growth.life.social.unlocks == unlocks).is_true()
+	assert_bool(game.growth.life.social.lines.novelty == novelty).is_true()
+	assert_bool(game.growth.life.item_host.grants.generator.novelty == novelty).is_true()
+	assert_bool(game.fights.unlocks == unlocks).is_true()
+	assert_bool(game.fights.novelty == novelty).is_true()
+	assert_bool(game.world_front.world.novelty.backend == novelty).is_true()
+	assert_bool(unlocks.is_unlocked(&"room_closet")).is_false()
+	game.home.host.place(HllGame.SOLO_ACTOR, HllHouseLayout.CLOSET.get_center())
+	assert_bool(unlocks.is_unlocked(&"room_closet")).is_true()
 	HllSave.delete()

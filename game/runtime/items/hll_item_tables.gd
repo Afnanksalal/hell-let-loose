@@ -17,7 +17,6 @@ const LIMIT_KEYS: Array[String] = [
 	"max_stack",
 	"max_heirlooms",
 	"max_tried",
-	"max_seen",
 	"max_names",
 	"max_claims",
 ]

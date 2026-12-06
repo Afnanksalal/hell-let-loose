@@ -1,7 +1,8 @@
 class_name HllSocialState
 extends RefCounted
-## The `social` section of the campaign: keepsakes, trust, mentors, story tokens and the memory
-## of the feedback lines already shown (D160 to D163). It joins the four systems so one host
+## The `social` section of the campaign: keepsakes, trust, mentors and story tokens (D160 to
+## D163). The feedback lines are marked in the campaign's shared novelty history and the unlocks
+## go to the world's shared list (D231). It joins the four systems so one host
 ## action can touch several of them without ever leaving one half done:
 ##
 ##   a keepsake bond changes trust, a gate that opens grants an unlock and earns a token,
@@ -20,7 +21,11 @@ const KIND_TRUST: String = "trust"
 const KIND_MENTOR: String = "mentor"
 
 var data: HllSocialData
-var links: HllSocialLinks
+## The campaign's unlock list (the world's HllUnlocks): opened gates and keepsakes grant here.
+var unlocks: HllUnlocks
+## `func(id: StringName) -> bool`: may this storylet be forced to play next? Unset, the
+## storylet must exist in the content.
+var storylet_ok: Callable = Callable()
 var generation: int = 1
 var keepsakes: HllKeepsakes
 var trust: HllTrust
@@ -29,15 +34,20 @@ var tokens: HllStoryTokens
 var lines: HllSocialLines
 
 
-func _init(p_data: HllSocialData, p_generation: int = 1, p_links: HllSocialLinks = null) -> void:
+func _init(
+	p_data: HllSocialData,
+	p_generation: int = 1,
+	p_unlocks: HllUnlocks = null,
+	p_novelty: HllNovelty = null
+) -> void:
 	data = p_data
-	links = p_links if p_links != null else HllSocialLinks.new()
+	unlocks = p_unlocks if p_unlocks != null else HllUnlocks.new()
 	generation = p_generation
 	keepsakes = HllKeepsakes.new(data, generation)
 	trust = HllTrust.new(data)
 	mentors = HllMentors.new(data)
 	tokens = HllStoryTokens.new(data)
-	lines = HllSocialLines.new(data)
+	lines = HllSocialLines.new(data, p_novelty)
 
 
 # --- what the host observes ---------------------------------------------------------
@@ -113,7 +123,7 @@ func use_keepsake(
 				keepsake_id, StringName(target), event_id, state.day_index
 			)
 			if result.ok():
-				links.grant(StringName(result.data["unlock"] as String), "keepsake")
+				unlocks.grant(StringName(result.data["unlock"] as String), "keepsake")
 		HllSocialData.USE_BOND:
 			result = _use_bond(keepsake_id, target, event_id, state)
 		_:
@@ -322,7 +332,7 @@ func end_day(state: CampaignState, book: HllMemoryBook = null) -> Array[HllSocia
 			"day_%d" % day
 		)
 		if bool(change["opened"]):
-			links.grant(StringName("gate_%s" % change["gate"]), "trust")
+			unlocks.grant(StringName("gate_%s" % change["gate"]), "trust")
 		out.append(result)
 	for id: String in keepsakes.end_day(day):
 		var gone := HllSocialResult.success({"kind": KIND_KEEPSAKE, "retired": id})
@@ -426,20 +436,21 @@ func to_dict() -> Dictionary:
 		"trust": trust.to_dict(),
 		"mentors": mentors.to_dict(),
 		"tokens": tokens.to_dict(),
-		"lines": lines.to_dict(),
 	}
 
 
 ## Builds the section from a dictionary that passed `problem_with`.
 static func from_dict(
-	raw: Dictionary, p_data: HllSocialData, p_links: HllSocialLinks = null
+	raw: Dictionary,
+	p_data: HllSocialData,
+	p_unlocks: HllUnlocks = null,
+	p_novelty: HllNovelty = null
 ) -> HllSocialState:
-	var out := HllSocialState.new(p_data, int(raw["generation"]), p_links)
+	var out := HllSocialState.new(p_data, int(raw["generation"]), p_unlocks, p_novelty)
 	out.keepsakes = HllKeepsakes.from_dict(raw["keepsakes"] as Dictionary, p_data)
 	out.trust = HllTrust.from_dict(raw["trust"] as Dictionary, p_data)
 	out.mentors = HllMentors.from_dict(raw["mentors"] as Dictionary, p_data)
 	out.tokens = HllStoryTokens.from_dict(raw["tokens"] as Dictionary, p_data)
-	out.lines.load_dict(raw["lines"] as Dictionary)
 	return out
 
 
@@ -470,7 +481,7 @@ static func schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["generation", "keepsakes", "trust", "mentors", "tokens", "lines"],
+		"required": ["generation", "keepsakes", "trust", "mentors", "tokens"],
 		"fields":
 		{
 			"version": {"type": "int", "min": 0, "max": 1000},
@@ -479,7 +490,6 @@ static func schema() -> Dictionary:
 			"trust": {"type": "dict"},
 			"mentors": {"type": "dict"},
 			"tokens": {"type": "dict"},
-			"lines": HllSocialLines.schema(),
 		},
 	}
 
@@ -493,7 +503,6 @@ static func empty_dict() -> Dictionary:
 		"trust": HllTrust.empty_dict(),
 		"mentors": HllMentors.empty_dict(),
 		"tokens": HllStoryTokens.empty_dict(),
-		"lines": HllSocialLines.empty_dict(),
 	}
 
 
@@ -514,10 +523,18 @@ func _use_bond(
 	return result
 
 
+## True when the storylet may be forced: `storylet_ok` says so, or without it the storylet
+## exists in the content.
+func _can_force(storylet: StringName) -> bool:
+	if storylet_ok.is_valid():
+		return bool(storylet_ok.call(storylet))
+	return HllContent.shared().has(HllContent.KIND_STORYLET, storylet)
+
+
 func _force(arg: String, state: CampaignState) -> HllSocialResult:
 	if RegEx.create_from_string(HllSocialData.ID_PATTERN).search(arg) == null:
 		return HllSocialResult.refuse(HllSocialResult.Status.INVALID, "bad storylet")
-	if not links.can_force(StringName(arg)):
+	if not _can_force(StringName(arg)):
 		return HllSocialResult.refuse(
 			HllSocialResult.Status.NOT_ALLOWED, "that scene cannot be forced"
 		)
@@ -622,7 +639,7 @@ func _after_trust(
 	into: HllSocialResult
 ) -> void:
 	for gate: String in change["opened"]:
-		links.grant(StringName("gate_%s" % gate), "trust")
+		unlocks.grant(StringName("gate_%s" % gate), "trust")
 		_note(
 			into,
 			&"gate_open",

@@ -188,6 +188,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	problems.append_array(HllEndingValidator.validate(registry))
 	problems.append_array(HllBossData.check(registry))
 	problems.append_array(HllEffectsValidator.validate(registry))
+	problems.append_array(HllUnlockCatalog.problems(registry))
 	var loaded := HllLocale.load_file(HllLocale.path_for(HllLocale.BASE_LANGUAGE))
 	if not loaded.ok():
 		problems.append("locale %s: %s" % [HllLocale.BASE_LANGUAGE, loaded.error])

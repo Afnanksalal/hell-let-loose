@@ -221,4 +221,6 @@ func test_a_hostile_link_that_duplicates_and_replays_changes_nothing_extra() -> 
 		now += 5000
 		_ask(request, Phase.Id.DAY, now)
 	assert_dict(w.social.to_dict()["mentors"]).is_equal(clean_world.social.to_dict()["mentors"])
-	assert_dict(w.social.to_dict()["lines"]).is_equal(clean_world.social.to_dict()["lines"])
+	assert_dict(w.social.lines.novelty.to_dict()).is_equal(
+		clean_world.social.lines.novelty.to_dict()
+	)

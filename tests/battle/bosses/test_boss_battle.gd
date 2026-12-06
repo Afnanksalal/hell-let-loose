@@ -67,7 +67,14 @@ func test_start_refuses_a_missing_or_incomplete_setup() -> void:
 func test_a_locked_boss_does_not_start() -> void:
 	var def := HllBossFixture.shipped(&"vacuum_wraith")
 	var memory := HllBossMemory.new()
-	var setup := HllBossBattle.Setup.create(1, HllBossSim.party(2), def, memory)
+	var setup := HllBossBattle.Setup.create(
+		1,
+		HllBossSim.party(2),
+		def,
+		memory,
+		HllBossShared.novelty(memory),
+		HllBossShared.unlocks(memory)
+	)
 	assert_str(String(HllBossBattle.start(setup).error)).is_equal("locked")
 	setup.unlocks.grant(def.unlock_id, &"test")
 	assert_str(String(HllBossBattle.start(setup).error)).is_empty()
@@ -85,7 +92,9 @@ func test_a_boss_with_problems_does_not_start() -> void:
 func test_the_engine_refuses_a_party_of_none_or_seven() -> void:
 	for size in [0, 7]:
 		var def := HllBossFixture.shipped(SOCK)
-		var setup := HllBossBattle.Setup.create(1, HllBossSim.party(size), def, HllBossMemory.new())
+		var setup := HllBossBattle.Setup.create(
+			1, HllBossSim.party(size), def, HllBossMemory.new(), HllNovelty.new(), HllUnlocks.new()
+		)
 		assert_str(String(HllBossBattle.start(setup).error)).is_equal("party_size")
 
 
@@ -458,11 +467,14 @@ func test_beating_a_boss_unlocks_what_it_guards() -> void:
 	var memory := HllBossMemory.new()
 	var battle := _fight(SOCK, 3, 2, memory)
 	_play_out(battle, SMART)
-	assert_bool(HllBossUnlocks.local(memory).is_unlocked(&"beat_mismatched_sock_monster")).is_true()
+	(
+		assert_bool(HllBossShared.unlocks(memory).is_unlocked(&"beat_mismatched_sock_monster"))
+		. is_true()
+	)
 	var lost := _fight(&"dust_bunny_queen", 3, 2, memory)
 	_play_out(lost, SLEEPY)
 	assert_str(String(lost.engine.outcome)).is_equal("lost")
-	assert_bool(HllBossUnlocks.local(memory).is_unlocked(&"beat_dust_bunny_queen")).is_false()
+	assert_bool(HllBossShared.unlocks(memory).is_unlocked(&"beat_dust_bunny_queen")).is_false()
 	assert_int(int((memory.fights["dust_bunny_queen"] as Dictionary)["lost"])).is_equal(1)
 
 
@@ -529,28 +541,20 @@ func test_bark_text_comes_from_the_catalogue() -> void:
 	assert_str(String(entry["text"])).is_equal(HllContent.locale().text(key))
 
 
-func test_an_external_novelty_source_drives_the_bark_choice() -> void:
+func test_the_campaign_novelty_history_drives_the_bark_choice() -> void:
 	var memory := HllBossMemory.new()
-	var fake := FakeNovelty.new()
-	fake.scores["boss_bark|mismatched_sock_monster:open:2"] = 1.0
+	var history := HllBossShared.novelty(memory)
+	var lines: Array = HllBossFixture.shipped(SOCK).barks["open"]
+	for n in lines.size():
+		if n != 2:
+			for _i in 5:
+				history.mark(HllBossBattle.BARK_NOVELTY, "mismatched_sock_monster:open:%d" % n)
 	var setup := HllBossSim.setup_for(1, HllBossFixture.shipped(SOCK), 2, memory)
-	setup.novelty = HllBossNovelty.with_source(memory, fake)
 	var battle := HllBossBattle.start(setup)
 	var entry := _logged(battle, &"bark")[0]
 	assert_int(int(entry["amount"])).is_equal(2)
-	assert_bool(fake.marks.has("boss_bark|mismatched_sock_monster:open:2")).is_true()
-
-
-class FakeNovelty:
-	extends RefCounted
-	var marks: Array[String] = []
-	var scores: Dictionary = {}
-
-	func score(kind: StringName, key: StringName) -> float:
-		return float(scores.get("%s|%s" % [kind, key], 0.1))
-
-	func mark(kind: StringName, key: StringName) -> void:
-		marks.append("%s|%s" % [kind, key])
+	var key := "mismatched_sock_monster:open:2"
+	assert_int(history.seen_count(HllBossBattle.BARK_NOVELTY, key)).is_equal(1)
 
 
 # --- sequences --------------------------------------------------------------------

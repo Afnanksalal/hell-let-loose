@@ -20,12 +20,12 @@ const MIN_VARIANT_HP_MULT := 0.7
 const ID_PREFIX := "gen_"
 
 var registry: HllRegistry = null
-var novelty: HllBossNovelty = null
-var unlocks: HllBossUnlocks = null
+var novelty: HllNovelty = null
+var unlocks: HllUnlocks = null
 
 
 static func create(
-	for_novelty: HllBossNovelty, for_unlocks: HllBossUnlocks, for_registry: HllRegistry = null
+	for_novelty: HllNovelty, for_unlocks: HllUnlocks, for_registry: HllRegistry = null
 ) -> HllEnemyGenerator:
 	var generator := HllEnemyGenerator.new()
 	generator.novelty = for_novelty

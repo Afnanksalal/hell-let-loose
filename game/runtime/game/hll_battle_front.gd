@@ -6,11 +6,11 @@ extends RefCounted
 ## as daily activities. The game calls it at fixed points; the authority runs it, a client only
 ## holds the replicated copy.
 
-## Household rooms whose discovery id differs from `room_<room>`: the parents sleep in the
-## household's `bedroom`, which the bosses know as the parents' bedroom.
-const ROOM_DISCOVERY: Dictionary = {&"bedroom": &"room_parents_bedroom"}
-
 var arena: HllBattleSections = HllBattleSections.new()
+## The campaign's shared unlock list and novelty history (the world's and the variety's, D231),
+## set by the game before `begin`: rooms are discovered in it and the foe is chosen from it.
+var unlocks: HllUnlocks = HllUnlocks.new()
+var novelty: HllNovelty = HllNovelty.new()
 ## The household of the game (the authority's engine is `home.host.engine`).
 var home: HllHomeFront
 
@@ -54,7 +54,7 @@ func begin(saved: Dictionary = {}) -> HllBattleSections:
 ## Authority: tonight's foe. Returns the enemy id every peer is told: the chosen boss's, or
 ## `fallback` (the story's `night_enemy`) when no boss can be made.
 func choose_foe(campaign: CampaignState, fallback: StringName) -> StringName:
-	_plan = HllFoeDesk.choose(arena, campaign.rng_seed, campaign.day_index)
+	_plan = HllFoeDesk.choose(arena, novelty, unlocks, campaign.rng_seed, campaign.day_index)
 	return _plan.enemy_id() if _plan != null else fallback
 
 
@@ -65,10 +65,10 @@ func battle_options() -> Dictionary:
 	return out
 
 
-## A baby walked into a room: the room is discovered, which can open a boss.
+## A baby walked into a room: the room is discovered (HllUnlockCatalog.room_unlock), which can
+## open a boss or an item.
 func on_room_entered(room: StringName) -> void:
-	var id: StringName = ROOM_DISCOVERY.get(room, StringName("room_%s" % room))
-	HllBossUnlocks.local(arena.bosses).grant(id, &"entered_room")
+	unlocks.grant(HllUnlockCatalog.room_unlock(room), HllUnlockCatalog.ROOM_CAUSE)
 
 
 ## The battle accepted a move: a move that is a scene (a burp, a gnaw) counts as an activity.

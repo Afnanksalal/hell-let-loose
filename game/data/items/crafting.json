@@ -6,7 +6,6 @@
 		"max_stack": 99,
 		"max_heirlooms": 24,
 		"max_tried": 512,
-		"max_seen": 1024,
 		"max_names": 4096,
 		"max_claims": 1024
 	},

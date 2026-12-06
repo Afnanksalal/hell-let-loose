@@ -43,7 +43,7 @@ func test_a_loaded_section_keeps_generating_without_repeating_names() -> void:
 	var loaded := HllItemSection.from_dict(fixture.section.to_dict())
 	var again := HllItemFixture.make(4)
 	again.section = loaded
-	again.novelty = HllItemNovelty.new(loaded.seen)
+	again.novelty = HllNovelty.from_dict(fixture.novelty.to_dict())
 	again.generator = HllItemGenerator.new(again.catalog, again.unlocks, again.novelty)
 	var before := loaded.names.size()
 	again.roll(&"gear", 3, 30)

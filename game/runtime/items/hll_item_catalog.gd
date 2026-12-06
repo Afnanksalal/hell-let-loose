@@ -95,7 +95,7 @@ func count_of(registry_kind: StringName) -> int:
 
 
 ## The parts of a registry kind a character at `stage` can find with these unlocks.
-func eligible(registry_kind: StringName, stage: int, unlocks: HllItemUnlocks) -> Array[HllItemPart]:
+func eligible(registry_kind: StringName, stage: int, unlocks: HllUnlocks) -> Array[HllItemPart]:
 	var out: Array[HllItemPart] = []
 	for candidate in parts_of(registry_kind):
 		if candidate.available_at(stage) and unlocks.is_unlocked(candidate.unlock_id):

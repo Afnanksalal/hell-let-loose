@@ -1,16 +1,17 @@
 class_name HllItemSection
 extends RefCounted
 ## The item system's campaign section, `items` (D147): the items the household owns, the
-## ingredient stacks, the recipes found, the combinations tried, the names already used, the
-## novelty history and the ids of the rewards already turned into drops. It has a schema, a
+## ingredient stacks, the recipes found, the combinations tried, the names already used and
+## the ids of the rewards already turned into drops. What the save has seen is in the shared
+## novelty history (HllNovelty, campaign section `variety`, D231). It has a schema, a
 ## default, `to_dict` and `from_dict`, and a checker that compares a saved section with the
 ## catalogue (`problem_with`). The integrator adds it to the campaign payload with the
 ## version bump; nothing here touches the save codec.
 ##
 ## Only cosmetics outlive a generation (D146). `next_generation` builds the next section
 ## from this one: the cosmetics come along as heirlooms marked with the generation they came
-## from, and so do the used names and the novelty history, so no name repeats within one
-## save. Items, ingredients, recipes and paid reward ids start fresh.
+## from, and so do the used names, so no name repeats within one save. Items, ingredients,
+## recipes and paid reward ids start fresh.
 
 const SAVE_VERSION: int = 1
 const HARD_MAX_ITEMS: int = 512
@@ -28,7 +29,6 @@ var ingredients: Dictionary = {}
 var recipes: Array[StringName] = []
 var tried: Dictionary = {}
 var names: Array[String] = []
-var seen: Dictionary = {}
 var claimed: Array[String] = []
 var crafts: int = 0
 var dud_streak: int = 0
@@ -214,7 +214,7 @@ func claims_full() -> bool:
 ## The section of the next generation (D146). Only cosmetics carry, each as an heirloom
 ## marked with the generation it first belonged to. `chosen` limits the carry to those uids
 ## when it is not empty; at most `max_heirlooms` come along, the strongest first. Used names
-## and the novelty history carry too, because they belong to the save, not to the items.
+## carry too, because they belong to the save, not to the items.
 ## This section is not changed.
 func next_generation(chosen: Array[String] = []) -> HllItemSection:
 	var next := HllItemSection.new(tables)
@@ -238,7 +238,6 @@ func next_generation(chosen: Array[String] = []) -> HllItemSection:
 		next._record_name(text)
 	for entry in next.items:
 		next._record_name(entry.display_name)
-	next.seen = seen.duplicate()
 	return next
 
 
@@ -270,7 +269,6 @@ func to_dict() -> Dictionary:
 		"recipes": recipes.duplicate(),
 		"tried": tried.duplicate(),
 		"names": names.duplicate(),
-		"seen": seen.duplicate(),
 		"claimed": claimed.duplicate(),
 		"crafts": crafts,
 		"dud_streak": dud_streak,
@@ -295,8 +293,6 @@ static func from_dict(raw: Dictionary, p_tables: HllItemTables = null) -> HllIte
 	for text: String in raw["names"]:
 		section.names.append(text)
 		section._name_set[text] = true
-	for key: String in raw["seen"]:
-		section.seen[key] = int(raw["seen"][key])
 	for claim_id: String in raw["claimed"]:
 		section.claimed.append(claim_id)
 		section._claimed_set[claim_id] = true
@@ -328,7 +324,6 @@ static func schema() -> Dictionary:
 			"recipes",
 			"tried",
 			"names",
-			"seen",
 			"claimed",
 			"crafts",
 			"dud_streak",
@@ -350,7 +345,6 @@ static func schema() -> Dictionary:
 				"max": HARD_MAX_NAMES,
 				"items": {"type": "string", "min": 1, "max": HllGeneratedItem.MAX_NAME}
 			},
-			"seen": {"type": "dict", "max": 4096, "key_max": 100, "values": count},
 			"claimed":
 			{"type": "array", "max": 4096, "items": {"type": "string", "min": 1, "max": 96}},
 			"crafts": {"type": "int", "min": 0, "max": 1000000},
@@ -397,8 +391,6 @@ static func problem_with(raw: Dictionary, catalog: HllItemCatalog = null) -> Str
 		return "too many names"
 	if (raw["tried"] as Dictionary).size() > limits.limit("max_tried"):
 		return "too many tried combinations"
-	if (raw["seen"] as Dictionary).size() > limits.limit("max_seen"):
-		return "novelty history is too large"
 	return ""
 
 

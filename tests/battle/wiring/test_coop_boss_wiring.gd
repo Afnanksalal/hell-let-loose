@@ -46,7 +46,13 @@ func _night() -> void:
 	]
 	var arena := HllBattleSections.new()
 	var setup := HllBossBattle.Setup.create(
-		9, seats, HllBossData.boss(BOSS), arena.bosses, HllContent.shared()
+		9,
+		seats,
+		HllBossData.boss(BOSS),
+		arena.bosses,
+		HllNovelty.new(),
+		HllUnlocks.new(),
+		HllContent.shared()
 	)
 	setup.round_msec = 600000
 	_foe = HllFoe.start_boss(setup)

@@ -119,7 +119,7 @@ func test_discard_removes_an_item_but_never_an_heirloom() -> void:
 	var host := _host(7)
 	var fixture_items := HllItemFixture.make(7)
 	fixture_items.section = host.section
-	fixture_items.novelty = HllItemNovelty.new(host.section.seen)
+	fixture_items.novelty = host.grants.generator.novelty
 	fixture_items.generator = HllItemGenerator.new(
 		fixture_items.catalog, fixture_items.unlocks, fixture_items.novelty
 	)

@@ -363,8 +363,6 @@ func _check_lines() -> void:
 				problems.append("texts: slot %s of %s has no parts" % [id, name])
 			if not _template_uses(situation["templates"], name):
 				problems.append("texts: slot %s of %s is never used" % [id, name])
-		if int(lines["seen_per_situation"]) < 1:
-			problems.append("texts: seen_per_situation must be at least 1")
 
 
 func _template_uses(templates: Array, slot: String) -> bool:
@@ -920,12 +918,11 @@ static func _lines_schema() -> Dictionary:
 	return {
 		"type": "dict",
 		"strict": true,
-		"required": ["version", "seen_per_situation", "situations"],
+		"required": ["version", "situations"],
 		"fields":
 		{
 			"version": _count(1, 1),
 			"note": _words(400),
-			"seen_per_situation": _count(1, 256),
 			"situations": {"type": "dict", "max": 64, "key_max": 64, "values": situation},
 		},
 	}

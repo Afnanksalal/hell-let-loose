@@ -14,8 +14,6 @@ func _filled() -> HllBossMemory:
 	memory.record_fight(&"vacuum_wraith", false, 12)
 	memory.record_bark("boss.x.bark_open_0")
 	memory.record_sequence(&"mash")
-	memory.record_novelty(&"enemy_part", &"body_sock")
-	memory.unlocks["room_closet"] = "story"
 	return memory
 
 
@@ -129,11 +127,20 @@ func test_counts_stop_at_the_largest_allowed_value() -> void:
 	assert_bool(memory.move_use.has("binky_blast")).is_false()
 
 
-func test_a_very_long_novelty_key_is_cut_so_the_save_stays_valid() -> void:
+func test_a_very_long_bark_key_is_cut_so_the_save_stays_valid() -> void:
 	var memory := HllBossMemory.new()
-	memory.record_novelty(&"kind", StringName("k".repeat(300)))
+	memory.record_bark("k".repeat(300))
 	assert_str(HllBossMemory.problem_with(memory.to_dict())).is_empty()
-	assert_int(memory.novelty_count(&"kind", StringName("k".repeat(300)))).is_equal(1)
+	assert_int(memory.barks.size()).is_equal(1)
+	assert_int(String(memory.barks.keys()[0]).length()).is_equal(HllBossMemory.MAX_KEY)
+
+
+func test_the_section_keeps_no_history_or_unlock_list_of_its_own() -> void:
+	var keys: Array = _filled().to_dict().keys()
+	assert_array(keys).not_contains(["novelty", "unlocks"])
+	var old := _filled().to_dict()
+	old["unlocks"] = {"room_closet": "story"}
+	assert_str(HllBossMemory.problem_with(old)).is_not_empty()
 
 
 func test_damaged_documents_never_load_into_a_bad_memory() -> void:

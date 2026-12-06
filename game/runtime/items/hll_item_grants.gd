@@ -16,8 +16,8 @@ const REWARD_PREFIX: String = "reward:"
 var generator: HllItemGenerator
 var catalog: HllItemCatalog
 var tables: HllItemTables
-var unlocks: HllItemUnlocks
-var novelty: HllItemNovelty
+var unlocks: HllUnlocks
+var novelty: HllNovelty
 
 var _naming: HllItemNaming
 

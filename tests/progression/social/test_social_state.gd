@@ -101,11 +101,12 @@ func test_a_gate_that_opens_grants_its_unlock_and_earns_a_token_once() -> void:
 	assert_int(s.trust.value_of(&"ana", &"bo")).is_equal(37)
 	assert_bool(before.data.has("notes")).is_false()
 	var opener := _trust(&"covered_for")
-	assert_bool(s.links.is_unlocked(&"gate_team_combos")).is_true()
+	assert_bool(s.unlocks.is_unlocked(&"gate_team_combos")).is_true()
 	assert_int(s.tokens.balance).is_equal(1)
 	assert_str("\n".join(opener.data["notes"] as Array)).contains("Team combos")
-	assert_bool(s.links.granted.has(&"gate_team_combos")).is_true()
-	assert_int(s.links.granted.count(&"gate_team_combos")).is_equal(1)
+	assert_bool(s.unlocks == w.unlocks).is_true()
+	assert_str(s.unlocks.cause_of(&"gate_team_combos")).is_equal("trust")
+	assert_bool(s.unlocks.grant(&"gate_team_combos", "again")).is_false()
 
 
 func test_a_gate_that_closes_is_reported() -> void:
@@ -132,7 +133,7 @@ func test_restoring_a_memory_through_the_state_reports_a_line() -> void:
 func test_a_callback_use_grants_the_unlock_of_that_scene() -> void:
 	var result := _use(STORY, &"unlock_callback", "sock_reunion")
 	assert_bool(result.ok()).is_true()
-	assert_bool(s.links.is_unlocked(&"callback_sock_reunion")).is_true()
+	assert_bool(s.unlocks.is_unlocked(&"callback_sock_reunion")).is_true()
 	assert_str(result.line).is_not_empty()
 	var again := _use(&"friend_dog", &"unlock_callback", "sock_reunion")
 	assert_int(again.status).is_equal(STATUS.NOT_ALLOWED)
@@ -236,7 +237,7 @@ func test_a_storylet_that_cannot_be_forced_costs_nothing() -> void:
 
 func test_the_game_can_wire_its_own_forcing_check() -> void:
 	_fund(3)
-	s.links.storylet_ok = func(id: StringName) -> bool: return id == &"only_this_one"
+	s.storylet_ok = func(id: StringName) -> bool: return id == &"only_this_one"
 	assert_int(_spend(&"force_storylet", "ep1_day_sock_trail").status).is_equal(STATUS.NOT_ALLOWED)
 	assert_bool(_spend(&"force_storylet", "only_this_one").ok()).is_true()
 
@@ -415,7 +416,8 @@ func test_a_damaged_section_is_refused_with_a_reason() -> void:
 	broken["trust"]["relations"] = {"a|b": 1}
 	assert_str(HllSocialState.problem_with(broken, data)).is_not_empty()
 	broken = good.duplicate(true)
-	broken["lines"]["seen"] = 4
+	# A section from before the lines moved to the shared history (D231) is refused.
+	broken["lines"] = {"version": 1, "seen": {}}
 	assert_str(HllSocialState.problem_with(broken, data)).is_not_empty()
 
 

@@ -69,7 +69,7 @@ func test_new_items_in_the_next_generation_never_clash_with_heirlooms() -> void:
 	var next := fixture.section.next_generation()
 	var again := HllItemFixture.make(3)
 	again.section = next
-	again.novelty = HllItemNovelty.new(next.seen)
+	again.novelty = HllNovelty.from_dict(fixture.novelty.to_dict())
 	again.generator = HllItemGenerator.new(again.catalog, again.unlocks, again.novelty)
 	var heir_uids := next.items.map(func(e: HllGeneratedItem) -> String: return e.uid)
 	var fresh := again.roll(&"cosmetic", 3, 12)
@@ -88,7 +88,7 @@ func test_names_stay_unique_across_generations() -> void:
 		assert_bool(next.has_name(text)).is_true()
 	var again := HllItemFixture.make(3)
 	again.section = next
-	again.novelty = HllItemNovelty.new(next.seen)
+	again.novelty = HllNovelty.from_dict(fixture.novelty.to_dict())
 	again.generator = HllItemGenerator.new(again.catalog, again.unlocks, again.novelty)
 	for entry in again.roll(&"gear", 3, 40):
 		assert_array(old_names).not_contains([entry.display_name.to_lower()])
@@ -127,7 +127,7 @@ func test_property_random_play_across_generations_stays_valid() -> void:
 		for generation in rng.int_in(2, 5):
 			var gen_fixture := HllItemFixture.make(fixture.section.seed_value)
 			gen_fixture.section = section
-			gen_fixture.novelty = HllItemNovelty.new(section.seen)
+			gen_fixture.novelty = fixture.novelty
 			gen_fixture.generator = HllItemGenerator.new(
 				gen_fixture.catalog, gen_fixture.unlocks, gen_fixture.novelty
 			)

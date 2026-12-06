@@ -80,7 +80,7 @@ func test_every_boss_has_barks_for_the_moments_that_matter() -> void:
 
 func test_bosses_are_gated_by_discovery_and_the_first_ones_are_open() -> void:
 	var memory := HllBossMemory.new()
-	var unlocks := HllBossUnlocks.local(memory)
+	var unlocks := HllBossShared.unlocks(memory)
 	var open := HllBossData.unlocked_boss_ids(unlocks)
 	assert_array(open).contains([&"mismatched_sock_monster", &"dust_bunny_queen"])
 	assert_array(open).not_contains([&"vacuum_wraith", &"dentist_phantom"])

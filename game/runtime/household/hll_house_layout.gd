@@ -1,18 +1,27 @@
 class_name HllHouseLayout
 extends RefCounted
-## Fixed floor plan: nursery, hallway and kitchen side by side, about three
-## screens wide. Coordinates are world pixels.
+## Fixed floor plan: nursery, hallway and kitchen side by side, about three screens wide,
+## and three small rooms behind doors in the hallway's front wall: the closet, the bathroom and
+## the parents' bedroom (D232). Coordinates are world pixels.
 
-const WORLD: Rect2 = Rect2(0, 0, 2880, 540)
+const WORLD: Rect2 = Rect2(0, 0, 2880, 780)
 const NURSERY: Rect2 = Rect2(0, 0, 960, 540)
 const HALLWAY: Rect2 = Rect2(960, 126, 960, 274)
 const KITCHEN: Rect2 = Rect2(1920, 0, 960, 540)
+## The rooms off the hallway. A baby is in one of them once it is past the hallway's front
+## wall (`SIDE_ROOM_Y`).
+const CLOSET: Rect2 = Rect2(1000, 424, 280, 336)
+const BATHROOM: Rect2 = Rect2(1320, 424, 280, 336)
+const BEDROOM: Rect2 = Rect2(1640, 424, 264, 336)
+const SIDE_ROOM_Y: float = 424.0
 ## Height of the painted back wall in the nursery and kitchen.
 const BACK_WALL: float = 90.0
 const HALL_BACK_WALL: float = 104.0
 
-## The household's rooms this floor plan has. The bedroom is off the plan.
-const FLOOR_ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen"]
+## The household's rooms this floor plan has: every room of HllHouseholdTuning.ROOMS.
+const FLOOR_ROOMS: Array[StringName] = [
+	&"nursery", &"hall", &"kitchen", &"closet", &"bathroom", &"bedroom"
+]
 
 const BABY_START: Vector2 = Vector2(280, 340)
 const CRIB_POS: Vector2 = Vector2(160, 190)
@@ -26,7 +35,17 @@ const WALLS: Array[Rect2] = [
 	Rect2(936, 90, 24, 160),
 	Rect2(936, 390, 24, 150),
 	Rect2(960, 126, 960, 104),
-	Rect2(960, 400, 960, 24),
+	# The hallway's front wall, with a door to the closet, the bathroom and the bedroom.
+	Rect2(960, 400, 120, 24),
+	Rect2(1200, 400, 200, 24),
+	Rect2(1520, 400, 200, 24),
+	Rect2(1840, 400, 80, 24),
+	# The rooms off the hallway: outer walls and the walls between them.
+	Rect2(976, 424, 24, 360),
+	Rect2(1280, 424, 40, 336),
+	Rect2(1600, 424, 40, 336),
+	Rect2(1904, 424, 24, 360),
+	Rect2(976, 760, 952, 24),
 	Rect2(1920, -24, 960, 114),
 	Rect2(1920, 540, 960, 24),
 	Rect2(1920, 90, 24, 160),
@@ -74,6 +93,12 @@ const DECOR: Array[Array] = [
 	[&"high_chair", Vector2(2110, 440), 0.85, false],
 	[&"cereal_box", Vector2(2330, 330), 0.7, false],
 	[&"bottle", Vector2(2300, 340), 0.7, false],
+	[&"laundry_basket", Vector2(1120, 560), 0.8, false],
+	[&"bookshelf", Vector2(1210, 470), 0.7, false],
+	[&"toy_duck", Vector2(1460, 600), 0.9, false],
+	[&"plant", Vector2(1550, 470), 0.8, true],
+	[&"lamp", Vector2(1690, 470), 0.9, false],
+	[&"sofa", Vector2(1780, 640), 0.6, false],
 ]
 ## Wall windows: centers in the back wall band, lined up with the sun patches baked into the
 ## room floors (nursery 207 and 707, kitchen 2587).
@@ -107,14 +132,19 @@ const ROUTE: Array[Array] = [
 const PARENT_START: Vector2 = Vector2(820, 250)
 
 
-## The room (an HllHouseholdTuning room id) a floor position is in. The floor plan has no
-## bedroom, so the household's bedroom is never a place a baby can stand in.
+## The room (an HllHouseholdTuning room id) a floor position is in.
 static func room_at(pos: Vector2) -> StringName:
 	if pos.x < HALLWAY.position.x:
 		return &"nursery"
-	if pos.x < KITCHEN.position.x:
+	if pos.x >= KITCHEN.position.x:
+		return &"kitchen"
+	if pos.y < SIDE_ROOM_Y:
 		return &"hall"
-	return &"kitchen"
+	if pos.x < BATHROOM.position.x:
+		return &"closet"
+	if pos.x < BEDROOM.position.x:
+		return &"bathroom"
+	return &"bedroom"
 
 
 ## Where an interactable stands, or INF when there is none of that kind. The host measures
@@ -126,14 +156,19 @@ static func interactable_position(kind: StringName) -> Vector2:
 	return Vector2.INF
 
 
-## A point in a room, where the parent stands when the household puts them there. The
-## household also has a bedroom; the floor plan has none, so it is the hall.
+## A point in a room, where the parent stands when the household puts them there.
 static func room_anchor(room: StringName) -> Vector2:
 	match room:
 		&"nursery":
 			return Vector2(620, 330)
 		&"kitchen":
 			return Vector2(2200, 300)
+		&"closet":
+			return CLOSET.get_center()
+		&"bathroom":
+			return BATHROOM.get_center()
+		&"bedroom":
+			return BEDROOM.get_center()
 	return Vector2(1440, 320)
 
 

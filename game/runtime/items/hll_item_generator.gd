@@ -18,13 +18,13 @@ const TAG_BONUS: float = 1.0
 const STALE_FLOOR: float = 0.1
 
 var catalog: HllItemCatalog
-var unlocks: HllItemUnlocks
-var novelty: HllItemNovelty
+var unlocks: HllUnlocks
+var novelty: HllNovelty
 
 var _naming: HllItemNaming
 
 
-func _init(p_catalog: HllItemCatalog, p_unlocks: HllItemUnlocks, p_novelty: HllItemNovelty) -> void:
+func _init(p_catalog: HllItemCatalog, p_unlocks: HllUnlocks, p_novelty: HllNovelty) -> void:
 	catalog = p_catalog
 	unlocks = p_unlocks
 	novelty = p_novelty

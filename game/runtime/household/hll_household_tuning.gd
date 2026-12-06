@@ -10,7 +10,10 @@ const NEED_HUNGER: StringName = &"hunger"
 const NEED_REST: StringName = &"rest"
 const NEED_COMFORT: StringName = &"comfort"
 const NEEDS: Array[StringName] = [NEED_HUNGER, NEED_REST, NEED_COMFORT]
-const ROOMS: Array[StringName] = [&"nursery", &"hall", &"kitchen", &"bedroom"]
+## The house's rooms. New rooms join at the end, so a saved room index keeps its meaning.
+const ROOMS: Array[StringName] = [
+	&"nursery", &"hall", &"kitchen", &"bedroom", &"closet", &"bathroom"
+]
 
 @export_group("Phases")
 @export var day_seconds: int = 90

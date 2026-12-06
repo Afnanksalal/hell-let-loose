@@ -186,22 +186,25 @@ func test_a_reroll_draws_a_different_scene() -> void:
 # --- unlocks and the sticker stand ---------------------------------------------------------
 
 
-func test_campaign_unlocks_are_flags_granted_once_with_a_cause() -> void:
-	var state := CampaignState.new()
-	var unlocks := HllCampaignUnlocks.new(state)
-	assert_bool(unlocks.is_unlocked(&"")).is_true()
-	assert_bool(unlocks.is_unlocked(&"room_kitchen")).is_true()
-	assert_bool(unlocks.is_unlocked(&"room_attic")).is_false()
-	assert_bool(unlocks.grant(&"room_attic", "a test")).is_true()
-	assert_bool(unlocks.grant(&"room_attic", "again")).is_false()
-	assert_bool(unlocks.grant(&"Bad Id", "x")).is_false()
-	assert_bool(unlocks.is_unlocked(&"room_attic")).is_true()
-	assert_str(String(state.journal.back()["kind"])).is_equal("unlock")
-	assert_bool(HllItemUnlocks.new(unlocks).uses_source()).is_true()
+func test_the_life_systems_share_the_campaign_unlock_list_and_novelty_history() -> void:
+	var unlocks := HllUnlocks.new()
+	var novelty := HllNovelty.new()
+	var life := HllLifeFront.new()
+	life.begin(CampaignState.new(), HllCampaignProgress.new(), 1, {}, unlocks, novelty)
+	assert_bool(life.unlocks == unlocks).is_true()
+	assert_bool(life.social.unlocks == unlocks).is_true()
+	assert_bool(life.social.lines.novelty == novelty).is_true()
+	assert_bool(life.item_host.grants.generator.unlocks == unlocks).is_true()
+	assert_bool(life.item_host.grants.generator.novelty == novelty).is_true()
+	var alone := HllLifeFront.new()
+	alone.begin(CampaignState.new(), HllCampaignProgress.new(), 1, {})
+	assert_bool(alone.unlocks == unlocks).is_false()
+	assert_bool(alone.unlocks.is_unlocked(&"")).is_true()
+	assert_bool(alone.unlocks.is_unlocked(&"room_attic")).is_false()
 
 
 func test_the_sticker_stand_is_the_same_everywhere_and_changes_by_day() -> void:
-	var unlocks := HllCampaignUnlocks.new(CampaignState.new())
+	var unlocks := HllUnlocks.new()
 	var today := HllStickerOffers.today(5, 3, 0, unlocks)
 	assert_int(today.size()).is_equal(HllStickerOffers.PER_DAY)
 	assert_array(HllStickerOffers.today(5, 3, 0, unlocks)).is_equal(today)

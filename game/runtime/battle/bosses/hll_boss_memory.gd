@@ -1,8 +1,8 @@
 class_name HllBossMemory
 extends RefCounted
 ## What the bosses remember about this campaign: which moves the party leans on, how
-## each boss fight went, which lines and sequences were already seen, and the local
-## unlock list used until the world's own list is connected. It is the campaign
+## each boss fight went and which lines and sequences were already asked for. Freshness and
+## unlocks live in the campaign's shared HllNovelty and HllUnlocks (D231). It is the campaign
 ## section `bosses`. The host owns the only writable copy.
 ##
 ## Saved data is untrusted: `from_dict` returns null for anything that does not fit
@@ -45,15 +45,7 @@ const SCHEMA: Dictionary = {
 			},
 		},
 		"barks": COUNTS_SPEC,
-		"novelty": COUNTS_SPEC,
 		"sequences": COUNTS_SPEC,
-		"unlocks":
-		{
-			"type": "dict",
-			"max": MAX_ENTRIES,
-			"key_max": MAX_KEY,
-			"values": {"type": "string", "max": MAX_KEY},
-		},
 	},
 }
 
@@ -63,12 +55,8 @@ var move_use: Dictionary = {}
 var fights: Dictionary = {}
 ## bark key -> times said
 var barks: Dictionary = {}
-## "kind|key" -> times picked, the local novelty history
-var novelty: Dictionary = {}
 ## sequence id -> times asked for
 var sequences: Dictionary = {}
-## unlock id -> cause, the local unlock list
-var unlocks: Dictionary = {}
 
 
 static func default() -> HllBossMemory:
@@ -91,9 +79,6 @@ static func problem_with(data: Variant) -> String:
 	for key: Variant in section.get("fights", {}) as Dictionary:
 		if pattern.search(String(key)) == null:
 			return "$.fights: '%s' is not an id" % key
-	for key: Variant in section.get("unlocks", {}) as Dictionary:
-		if pattern.search(String(key)) == null:
-			return "$.unlocks: '%s' is not an id" % key
 	return ""
 
 
@@ -105,7 +90,6 @@ static func from_dict(data: Variant) -> HllBossMemory:
 	var memory := HllBossMemory.new()
 	memory.move_use = _counts(section.get("move_use", {}))
 	memory.barks = _counts(section.get("barks", {}))
-	memory.novelty = _counts(section.get("novelty", {}))
 	memory.sequences = _counts(section.get("sequences", {}))
 	for boss_id: Variant in section.get("fights", {}) as Dictionary:
 		var row: Dictionary = (section["fights"] as Dictionary)[boss_id]
@@ -115,8 +99,6 @@ static func from_dict(data: Variant) -> HllBossMemory:
 			"lost": int(row.get("lost", 0)),
 			"best_rounds": int(row.get("best_rounds", 0)),
 		}
-	for unlock_id: Variant in section.get("unlocks", {}) as Dictionary:
-		memory.unlocks[String(unlock_id)] = String((section["unlocks"] as Dictionary)[unlock_id])
 	return memory
 
 
@@ -134,9 +116,7 @@ func to_dict() -> Dictionary:
 		"move_use": move_use.duplicate(),
 		"fights": out_fights,
 		"barks": barks.duplicate(),
-		"novelty": novelty.duplicate(),
 		"sequences": sequences.duplicate(),
-		"unlocks": unlocks.duplicate(),
 	}
 
 
@@ -181,18 +161,6 @@ func record_bark(key: String) -> void:
 
 func record_sequence(sequence_id: StringName) -> void:
 	_bump(sequences, String(sequence_id), 1)
-
-
-func record_novelty(kind: StringName, key: StringName) -> void:
-	_bump(novelty, novelty_key(kind, key), 1)
-
-
-func novelty_count(kind: StringName, key: StringName) -> int:
-	return int(novelty.get(novelty_key(kind, key).left(MAX_KEY), 0))
-
-
-static func novelty_key(kind: StringName, key: StringName) -> String:
-	return "%s|%s" % [kind, key]
 
 
 ## Records the end of one fight. Keeps the fastest win.

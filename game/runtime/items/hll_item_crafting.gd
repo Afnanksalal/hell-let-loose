@@ -15,8 +15,8 @@ extends RefCounted
 var generator: HllItemGenerator
 var catalog: HllItemCatalog
 var tables: HllItemTables
-var unlocks: HllItemUnlocks
-var novelty: HllItemNovelty
+var unlocks: HllUnlocks
+var novelty: HllNovelty
 
 var _naming: HllItemNaming
 
@@ -213,7 +213,7 @@ func _dud(
 	var seed_value := HllItemSeed.derive(section.seed_value, "dud:%s" % key)
 	var rng := HllBattleRng.from_seed(seed_value)
 	if again:
-		var neutral := HllItemNaming.new(tables, HllItemNovelty.new())
+		var neutral := HllItemNaming.new(tables, HllNovelty.new())
 		result.text = neutral.build_dud(rng, locked)
 		return result
 	result.text = _naming.build_dud(rng, locked)

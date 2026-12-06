@@ -251,10 +251,13 @@ func claim_seen(actor: StringName, bedtime: bool) -> Dictionary:
 	return out
 
 
-## The household's parent room as a room of the floor plan, or &"" when the parent is in
-## the bedroom, which the floor plan does not have: a parent asleep there sees nobody.
+## The household's parent room as a room that can catch a baby, or &"" when the parent is in
+## the bedroom: a parent there is asleep or resting and sees nobody, so the bedroom is the one
+## room a baby can sneak into while the parent is in it.
 static func floor_room(room: StringName) -> StringName:
-	return room if HllHouseLayout.FLOOR_ROOMS.has(room) else &""
+	if room == &"bedroom" or not HllHouseLayout.FLOOR_ROOMS.has(room):
+		return &""
+	return room
 
 
 func caught_of(actor: StringName) -> int:

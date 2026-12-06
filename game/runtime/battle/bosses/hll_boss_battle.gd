@@ -59,7 +59,8 @@ var _quirk_strength: int = 0
 var _quirk_bark: String = ""
 
 
-## Everything a fight needs. `create` fills the adapters with the local ones.
+## Everything a fight needs. `novelty` and `unlocks` are the campaign's shared history and
+## unlock list (D231): the variety's HllNovelty and the world's HllUnlocks.
 class Setup:
 	extends RefCounted
 	var seed_value: int = 0
@@ -67,8 +68,8 @@ class Setup:
 	var def: HllBossDef = null
 	var registry: HllRegistry = null
 	var memory: HllBossMemory = null
-	var novelty: HllBossNovelty = null
-	var unlocks: HllBossUnlocks = null
+	var novelty: HllNovelty = null
+	var unlocks: HllUnlocks = null
 	var sequences: HllBossSequences = null
 	var variant: HllBossVariant = null
 	var start_msec: int = 0
@@ -84,6 +85,8 @@ class Setup:
 		party_in: Array[HllBattleParticipant],
 		def_in: HllBossDef,
 		memory_in: HllBossMemory,
+		novelty_in: HllNovelty,
+		unlocks_in: HllUnlocks,
 		registry_in: HllRegistry = null
 	) -> Setup:
 		var setup := Setup.new()
@@ -92,12 +95,13 @@ class Setup:
 		setup.def = def_in
 		setup.memory = memory_in
 		setup.registry = registry_in if registry_in != null else HllContent.shared()
-		setup.novelty = HllBossNovelty.local(memory_in)
-		setup.unlocks = HllBossUnlocks.local(memory_in)
+		setup.novelty = novelty_in
+		setup.unlocks = unlocks_in
 		setup.sequences = HllBossSequences.live(memory_in, setup.novelty)
 		return setup
 
-	## A setup with `size` babies who know every baby move and a fresh memory.
+	## A setup with `size` babies who know every baby move, a fresh memory, a fresh history and
+	## an unlock list that opens this boss: the content check's own fight, not a campaign's.
 	static func trial(def_in: HllBossDef, size: int, registry_in: HllRegistry) -> Setup:
 		var moves := HllBattleData.baby_move_ids(registry_in)
 		var seats: Array[HllBattleParticipant] = []
@@ -107,8 +111,10 @@ class Setup:
 					StringName("trial_%d" % i), "Trial %d" % i, HllBattleData.CHECK_SEAT_HP, moves
 				)
 			)
-		var setup := Setup.create(0, seats, def_in, HllBossMemory.new(), registry_in)
-		setup.unlocks.grant(def_in.unlock_id, &"trial")
+		var setup := Setup.create(
+			0, seats, def_in, HllBossMemory.new(), HllNovelty.new(), HllUnlocks.new(), registry_in
+		)
+		setup.unlocks.grant(def_in.unlock_id, "trial")
 		return setup
 
 
@@ -572,7 +578,7 @@ func _finish() -> void:
 	var key := GENERATED_KEY if def.tags.has(GENERATED_TAG) else String(def.id)
 	_setup.memory.record_fight(StringName(key), won, engine.round_number)
 	if won and not def.tags.has(GENERATED_TAG):
-		_setup.unlocks.grant(StringName("beat_%s" % def.id), &"boss_defeated")
+		_setup.unlocks.grant(StringName("beat_%s" % def.id), "boss_defeated")
 
 
 # --- planning -------------------------------------------------------------------

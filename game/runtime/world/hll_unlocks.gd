@@ -21,8 +21,9 @@ var _next_seq: int = 1
 var _id_pattern: RegEx = RegEx.create_from_string(ID_PATTERN)
 
 
+## True when `id` is open. The empty id is always open: content without a gate names none.
 func is_unlocked(id: StringName) -> bool:
-	return _entries.has(id)
+	return id == &"" or _entries.has(id)
 
 
 ## Opens `id` for `cause`. True when it was newly opened, false when it was already

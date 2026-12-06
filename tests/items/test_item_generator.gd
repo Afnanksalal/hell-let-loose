@@ -191,7 +191,7 @@ func test_novelty_prefers_fresh_parts() -> void:
 	var stale := HllItemFixture.make(15)
 	var stale_bases: Dictionary = {}
 	for i in 60:
-		var blank := HllItemNovelty.new({})
+		var blank := HllNovelty.new()
 		var generator := HllItemGenerator.new(stale.catalog, stale.unlocks, blank)
 		var made := generator.generate(HllItemSeed.derive(15, "x:%d" % i), _spec(&"gear", 2), {})
 		stale_bases[made.base] = int(stale_bases.get(made.base, 0)) + 1

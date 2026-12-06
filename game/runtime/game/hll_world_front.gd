@@ -318,6 +318,17 @@ static func declare(net: HllNet, provider: Callable = Callable()) -> String:
 	return HllCheckpoint.declare_world(net, provider)
 
 
+## The unlock list of a replicated or checkpointed world state ({variety, world, reputation}),
+## for a client that gates what it shows by unlock id. A state that does not fit gives an
+## empty list.
+static func unlocks_of(state: Dictionary) -> HllUnlocks:
+	var out := HllUnlocks.new()
+	var section: Variant = state.get("world")
+	if section is Dictionary and (section as Dictionary).has("unlocks"):
+		out.load_dict((section as Dictionary)["unlocks"])
+	return out
+
+
 # --- the ending ---------------------------------------------------------------------
 
 

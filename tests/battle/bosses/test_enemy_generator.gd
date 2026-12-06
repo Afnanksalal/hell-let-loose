@@ -11,11 +11,11 @@ const GATES: Array[StringName] = [&"room_bathroom", &"room_closet", &"room_kitch
 
 func _generator(memory: HllBossMemory = null) -> HllEnemyGenerator:
 	var mem := memory if memory != null else HllBossMemory.new()
-	return HllEnemyGenerator.create(HllBossNovelty.local(mem), HllBossUnlocks.local(mem))
+	return HllEnemyGenerator.create(HllBossShared.novelty(mem), HllBossShared.unlocks(mem))
 
 
 func _open_everything(memory: HllBossMemory) -> void:
-	var unlocks := HllBossUnlocks.local(memory)
+	var unlocks := HllBossShared.unlocks(memory)
 	for gate in GATES:
 		unlocks.grant(gate, &"test")
 
@@ -121,7 +121,7 @@ func test_a_minion_fight_is_recorded_without_flooding_the_save() -> void:
 			HllBossSim.step(battle, SMART)
 	assert_int(memory.fights_against(&"generated")).is_equal(40)
 	assert_int(memory.fights.size()).is_equal(1)
-	assert_int(memory.unlocks.size()).is_equal(0)
+	assert_int(HllBossShared.unlocks(memory).count()).is_equal(0)
 	assert_str(HllBossMemory.problem_with(memory.to_dict())).is_empty()
 
 
@@ -156,7 +156,7 @@ func test_parts_are_used_evenly_over_a_hundred_minions() -> void:
 
 func test_a_fresh_history_is_preferred_over_a_worn_one() -> void:
 	var memory := HllBossMemory.new()
-	var novelty := HllBossNovelty.local(memory)
+	var novelty := HllBossShared.novelty(memory)
 	for _i in 8:
 		novelty.mark(HllEnemyGenerator.NOVELTY_PART, &"body_sock")
 	var generator := _generator(memory)
@@ -183,7 +183,9 @@ func test_the_novelty_history_stays_small_and_saveable() -> void:
 	for seed_value in 300:
 		generator.generate_minion(seed_value)
 	assert_str(HllBossMemory.problem_with(memory.to_dict())).is_empty()
-	assert_int(memory.novelty.size()).is_less_equal(HllBossMemory.MAX_ENTRIES)
+	var history := HllBossShared.novelty(memory)
+	assert_int(history.total()).is_less_equal(HllNovelty.MAX_TOTAL_KEYS)
+	assert_str(HllNovelty.problem(HllSaveCodec.plain_data(history.to_dict()))).is_empty()
 
 
 # --- unlock gating ----------------------------------------------------------------
@@ -225,37 +227,23 @@ func test_a_kind_with_nothing_unlocked_makes_nothing() -> void:
 			)
 	var memory := HllBossMemory.new()
 	var generator := HllEnemyGenerator.create(
-		HllBossNovelty.local(memory), HllBossUnlocks.local(memory), registry
+		HllBossShared.novelty(memory), HllBossShared.unlocks(memory), registry
 	)
 	assert_object(generator.generate_minion(1)).is_null()
 	assert_object(generator.generate_variant(HllBossFixture.shipped(&"vacuum_wraith"), 1)).is_null()
 	assert_int(generator.pool_size()).is_equal(0)
 
 
-func test_an_external_unlock_source_gates_parts() -> void:
-	var fake := FakeUnlocks.new()
-	var memory := HllBossMemory.new()
-	var generator := HllEnemyGenerator.create(
-		HllBossNovelty.local(memory), HllBossUnlocks.with_source(memory, fake)
-	)
+func test_the_campaign_unlock_list_gates_parts() -> void:
+	var unlocks := HllUnlocks.new()
+	var generator := HllEnemyGenerator.create(HllNovelty.new(), unlocks)
 	for seed_value in 60:
 		assert_bool(_parts_of(generator.generate_minion(seed_value)).has("body_duck")).is_false()
-	fake.open[&"room_bathroom"] = true
+	assert_bool(unlocks.grant(&"room_bathroom", HllUnlockCatalog.ROOM_CAUSE)).is_true()
 	var seen := false
 	for seed_value in 200:
 		seen = seen or _parts_of(generator.generate_minion(seed_value)).has("body_duck")
 	assert_bool(seen).is_true()
-
-
-class FakeUnlocks:
-	extends RefCounted
-	var open: Dictionary = {}
-
-	func is_unlocked(id: StringName) -> bool:
-		return open.has(id)
-
-	func grant(id: StringName, _cause: StringName) -> void:
-		open[id] = true
 
 
 # --- boss variants ----------------------------------------------------------------
@@ -437,13 +425,13 @@ func test_a_new_discovery_brings_in_a_new_boss_first() -> void:
 	var generator := _generator(memory)
 	for seed_value in 4:
 		generator.pick_boss(seed_value)
-	HllBossUnlocks.local(memory).grant(&"room_closet", &"test")
+	HllBossShared.unlocks(memory).grant(&"room_closet", &"test")
 	assert_str(String(generator.pick_boss(9).id)).is_equal("vacuum_wraith")
 
 
 func test_with_no_boss_open_nothing_is_picked() -> void:
 	var memory := HllBossMemory.new()
 	var generator := HllEnemyGenerator.create(
-		HllBossNovelty.local(memory), HllBossUnlocks.local(memory), HllContent.declare()
+		HllBossShared.novelty(memory), HllBossShared.unlocks(memory), HllContent.declare()
 	)
 	assert_object(generator.pick_boss(1)).is_null()

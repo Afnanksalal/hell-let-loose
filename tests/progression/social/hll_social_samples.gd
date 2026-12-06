@@ -31,13 +31,15 @@ class World:
 	var habits: HllMemory = HllMemory.new(HllLoopRules.habit_config())
 	var book: HllMemoryBook
 	var social: HllSocialState
-	var links: HllSocialLinks = HllSocialLinks.new()
+	## The campaign's shared unlock list and novelty history (D231).
+	var unlocks: HllUnlocks = HllUnlocks.new()
+	var novelty: HllNovelty = HllNovelty.new()
 
 	func _init(p_seed: int) -> void:
 		state.rng_seed = p_seed
 		state.day_index = 1
 		book = HllMemoryBook.new(rules, memory, habits)
-		social = HllSocialState.new(HllSocialSamples.data(), 1, links)
+		social = HllSocialState.new(HllSocialSamples.data(), 1, unlocks, novelty)
 
 
 static func world(p_seed: int = 7) -> World:

@@ -49,6 +49,10 @@ var advanced: Array[Dictionary] = []
 var last_payout: HllProgressResult = null
 ## The campaign the authority's growth runs on; null on a client.
 var campaign_state: CampaignState = null
+## The campaign's shared unlock list and novelty history (the world's and the variety's, D231),
+## set by the game before `begin`. Null gives the life systems lists of their own.
+var unlocks: HllUnlocks = null
+var novelty: HllNovelty = null
 
 var _journal_seen: int = 0
 var _friends: Dictionary = {}
@@ -88,7 +92,7 @@ func begin(
 		legacy.register_actor(actor, campaign.day_index)
 	_actors = actors.duplicate()
 	campaign_state = campaign
-	life.begin(campaign, progress, legacy.generation, saved)
+	life.begin(campaign, progress, legacy.generation, saved, unlocks, novelty)
 	life.start_stages(legacy, book, _actors)
 	life.refresh_effects(legacy, _actors, campaign.day_index)
 	personal = HllPersonalProgress.load_or_default(personal_path)
@@ -275,8 +279,8 @@ func apply_notice(notice: Variant, actor: StringName) -> bool:
 
 ## Buys a shop cosmetic with this player's own stickers (HllItemShop): the purchase is in the
 ## player's own files only. `stage` is the youngest stage of the party.
-func buy_cosmetic(id: StringName, stage: int, unlocks: HllCampaignUnlocks) -> HllItemResult:
-	var bought := HllItemShop.buy_cosmetic(personal, id, stage, HllItemUnlocks.new(unlocks))
+func buy_cosmetic(id: StringName, stage: int, unlocks: HllUnlocks) -> HllItemResult:
+	var bought := HllItemShop.buy_cosmetic(personal, id, stage, unlocks)
 	if bought.ok():
 		personal.save(personal_path)
 		_mirror_to_player()

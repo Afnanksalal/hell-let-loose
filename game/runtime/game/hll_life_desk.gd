@@ -309,7 +309,7 @@ func stand_offers() -> Array[StringName]:
 		campaign.rng_seed,
 		campaign.day_index,
 		scene_stage(),
-		HllCampaignUnlocks.new(campaign),
+		unlocks(),
 		func(id: StringName) -> bool: return personal.owns_cosmetic(id)
 	)
 
@@ -352,8 +352,14 @@ func buy_sticker(id: StringName) -> HllItemResult:
 		return HllItemResult.refuse(
 			HllItemResult.Status.UNKNOWN_COSMETIC, HllContent.ui_text("life.stand.gone")
 		)
-	var campaign := _campaign()
-	return growth.buy_cosmetic(id, scene_stage(), HllCampaignUnlocks.new(campaign))
+	return growth.buy_cosmetic(id, scene_stage(), unlocks())
+
+
+## The campaign's unlock list: the authority's own, or on a client the replicated world's.
+func unlocks() -> HllUnlocks:
+	if growth.campaign_state != null:
+		return growth.life.unlocks
+	return HllWorldFront.unlocks_of(net.replication.data(HllCheckpoint.WORLD_DOMAIN))
 
 
 func _campaign() -> CampaignState:

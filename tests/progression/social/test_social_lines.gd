@@ -1,6 +1,6 @@
 extends GdUnitTestSuite
 ## Funny feedback lines built from parts: deterministic, filled in, and not repeated until
-## every combination of a situation has been shown.
+## every combination of a situation has been shown, in the campaign's shared novelty history.
 
 var data: HllSocialData
 var lines: HllSocialLines
@@ -54,7 +54,7 @@ func test_no_line_repeats_until_the_situation_is_used_up() -> void:
 	for situation: String in HllSocialData.REQUIRED_LINES:
 		var fresh := HllSocialLines.new(data)
 		var total := fresh.combinations(StringName(situation))
-		var limit := mini(total, int(data.lines["seen_per_situation"]))
+		var limit := mini(total, 64)
 		var args := _args_for(situation)
 		var shown: Dictionary = {}
 		for i in limit:
@@ -63,29 +63,43 @@ func test_no_line_repeats_until_the_situation_is_used_up() -> void:
 			shown[text] = true
 
 
-func test_a_used_up_situation_starts_again() -> void:
+func test_a_used_up_situation_starts_again_with_the_stalest_line() -> void:
 	var total := lines.combinations(&"token_reroll")
 	for i in total:
 		lines.line(&"token_reroll", {}, 2, "a%d" % i)
-	assert_int((lines.seen[&"token_reroll"] as Array).size()).is_equal(total)
+	for code in total:
+		var key := HllSocialLines.key_of(&"token_reroll", code)
+		assert_int(lines.novelty.seen_count(HllSocialLines.NOVELTY_KIND, key)).is_equal(1)
 	var next := lines.line(&"token_reroll", {}, 2, "again")
 	assert_str(next).is_not_empty()
-	assert_int((lines.seen[&"token_reroll"] as Array).size()).is_equal(1)
+	var twice := 0
+	for code in total:
+		var key := HllSocialLines.key_of(&"token_reroll", code)
+		if lines.novelty.seen_count(HllSocialLines.NOVELTY_KIND, key) == 2:
+			twice += 1
+	assert_int(twice).is_equal(1)
 
 
-func test_the_memory_of_shown_lines_is_bounded_by_the_data() -> void:
-	var raw: Dictionary = {}
-	for name in HllSocialData.FILE_NAMES:
-		var text := FileAccess.get_file_as_string("res://game/data/social/%s.json" % name)
-		raw[name] = HllSaveCodec.revive(JSON.parse_string(text))
-	raw["texts"]["seen_per_situation"] = 5
-	var small := HllSocialData.from_dicts(raw)
-	assert_bool(small.is_valid()).is_true()
-	var tight := HllSocialLines.new(small)
-	for i in 30:
-		tight.line(&"keepsake_restore", {"thing": "T"}, 9, "k%d" % i)
-		assert_int((tight.seen[&"keepsake_restore"] as Array).size()).is_less_equal(5)
-	assert_int((tight.seen[&"keepsake_restore"] as Array).size()).is_equal(5)
+func test_lines_are_marked_in_the_shared_novelty_history() -> void:
+	var shared := HllNovelty.new()
+	var first := HllSocialLines.new(data, shared)
+	var second := HllSocialLines.new(data, shared)
+	var shown: Dictionary = {}
+	for i in 6:
+		shown[first.line(&"refused", {"reason": "r"}, 4, "z")] = true
+		shown[second.line(&"refused", {"reason": "r"}, 4, "z")] = true
+	assert_int(shown.size()).is_equal(mini(12, first.combinations(&"refused")))
+	assert_int(shared.size(HllSocialLines.NOVELTY_KIND)).is_equal(shown.size())
+
+
+func test_a_saved_history_keeps_the_lines_fresh_after_a_load() -> void:
+	var shared := HllNovelty.new()
+	var before := HllSocialLines.new(data, shared)
+	for i in 5:
+		before.line(&"refused", {"reason": "r"}, 4, "z%d" % i)
+	var loaded := HllSocialLines.new(data, HllNovelty.from_dict(shared.to_dict()))
+	var continued := before.line(&"refused", {"reason": "r"}, 4, "next")
+	assert_str(loaded.line(&"refused", {"reason": "r"}, 4, "next")).is_equal(continued)
 
 
 func test_an_unknown_situation_gives_no_line() -> void:
@@ -93,35 +107,6 @@ func test_an_unknown_situation_gives_no_line() -> void:
 	assert_int(lines.combinations(&"nonsense")).is_equal(0)
 	assert_str(lines.render(&"refused", -1, {})).is_empty()
 	assert_str(lines.render(&"refused", 9999, {})).is_empty()
-
-
-func test_the_memory_saves_and_loads_and_drops_codes_that_do_not_fit() -> void:
-	for i in 5:
-		lines.line(&"refused", {"reason": "r"}, 4, "z%d" % i)
-	var saved := lines.to_dict()
-	assert_str(HllSchema.validate(saved, HllSocialLines.schema())).is_empty()
-	var loaded := HllSocialLines.new(data)
-	loaded.load_dict(saved)
-	assert_array(loaded.seen[&"refused"]).is_equal(lines.seen[&"refused"])
-	var hostile := {"version": 1, "seen": {"refused": [0, 99999, -1], "ghost": [1]}}
-	loaded.load_dict(hostile)
-	assert_array(loaded.seen[&"refused"]).is_equal([0])
-	assert_bool(loaded.seen.has(&"ghost")).is_false()
-
-
-func test_the_empty_section_is_valid_and_the_schema_rejects_junk() -> void:
-	assert_str(HllSchema.validate(HllSocialLines.empty_dict(), HllSocialLines.schema())).is_empty()
-	(
-		assert_str(HllSchema.validate({"seen": {"refused": ["a"]}}, HllSocialLines.schema()))
-		. is_not_empty()
-	)
-	assert_str(HllSchema.validate({"seen": 3}, HllSocialLines.schema())).is_not_empty()
-
-
-func test_forget_clears_the_memory() -> void:
-	lines.line(&"refused", {"reason": "r"}, 1, "a")
-	lines.forget()
-	assert_dict(lines.seen).is_empty()
 
 
 func test_the_roll_is_stable_and_in_range() -> void:

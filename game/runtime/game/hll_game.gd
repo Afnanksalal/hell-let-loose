@@ -309,6 +309,8 @@ func _begin_coop() -> void:
 		HllLoopRules.learn_party(memory, campaign, party)
 		if not habits.has_memory(HllLoopRules.HABIT_SNEAK):
 			habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		_begin_world(_resumed_world)
+		_resumed_world = {}
 		growth.begin(
 			campaign,
 			memory,
@@ -325,8 +327,7 @@ func _begin_coop() -> void:
 		items = home.host.engine.ledger
 		story.begin(campaign)
 		story.engine.tokens = growth.life.social.tokens
-		_begin_world(_resumed_world)
-		_resumed_world = {}
+		story.narration.variety = variety
 		world_front.bind(Session.machine)
 		_refresh_voters()
 	else:
@@ -414,6 +415,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		memory = saved["memory"]
 		habits = saved["habits"]
 		journal = saved["story"]
+	_begin_world(saved.get("sections", {}))
 	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
 	home.progress = growth.progress
 	home.life = growth.life.effects
@@ -425,7 +427,7 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 	items = home.host.engine.ledger
 	story.begin(campaign, journal)
 	story.engine.tokens = growth.life.social.tokens
-	_begin_world(saved.get("sections", {}))
+	story.narration.variety = variety
 	world_front.bind(_solo)
 	story.set_voters([SOLO_ACTOR])
 	_solo.day = campaign.day_index
@@ -434,11 +436,15 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 
 
 ## The authority starts the world layer on a fresh variety history (D210); `saved` holds the
-## saved sections of a resumed game.
+## saved sections of a resumed game. The growth and the fights then share the world's unlock
+## list and the variety's novelty history (D231).
 func _begin_world(saved: Dictionary) -> void:
 	variety = HllVariety.new()
-	story.narration.variety = variety
 	world_front.begin(campaign, variety, saved)
+	growth.unlocks = world_front.world.unlocks
+	growth.novelty = variety.novelty
+	fights.unlocks = world_front.world.unlocks
+	fights.novelty = variety.novelty
 
 
 # --- phases ------------------------------------------------------------------

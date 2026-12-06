@@ -12,7 +12,9 @@ extends RefCounted
 ## make room. It is saved in the campaign section `variety` (see HllVariety).
 
 const VERSION: int = 1
-const MAX_KINDS: int = 32
+## Every generator of the campaign marks its own kinds here (lines, day parts, endings, items,
+## bosses, feedback lines; D231). The total size is bounded by MAX_TOTAL_KEYS, not by this.
+const MAX_KINDS: int = 64
 const MAX_KEYS_PER_KIND: int = 4096
 ## Keys across every kind (D212). The whole history then fits the campaign save and the
 ## replicated world domain: at most about 0.5 MB of JSON with the longest keys.

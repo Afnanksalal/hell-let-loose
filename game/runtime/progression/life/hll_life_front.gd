@@ -78,7 +78,10 @@ var social: HllSocialState
 var social_host: HllSocialHost
 var gear: HllItemSection
 var item_host: HllItemHost
-var unlocks: HllCampaignUnlocks
+## The campaign's shared unlock list and novelty history (the world's HllUnlocks and the
+## variety's HllNovelty, D231). The items and the social systems read and write them.
+var unlocks: HllUnlocks = HllUnlocks.new()
+var novelty: HllNovelty = HllNovelty.new()
 ## What the last dawn did, for the morning card: the lines of the social systems, the elders
 ## and the stage changes.
 var morning: Array[String] = []
@@ -90,26 +93,30 @@ var _seen_events: Dictionary = {}
 
 
 ## Starts the life of a game. `saved` holds the plain-data sections of a loaded save or a
-## checkpoint (any missing one starts fresh). `generation` is the legacy's.
+## checkpoint (any missing one starts fresh). `generation` is the legacy's. `shared_unlocks`
+## and `shared_novelty` are the campaign's own; null gives this life lists of its own.
 func begin(
-	campaign: CampaignState, progress: HllCampaignProgress, generation: int, saved: Dictionary
+	campaign: CampaignState,
+	progress: HllCampaignProgress,
+	generation: int,
+	saved: Dictionary,
+	shared_unlocks: HllUnlocks = null,
+	shared_novelty: HllNovelty = null
 ) -> void:
 	_campaign = campaign
 	_progress = progress
 	morning.clear()
 	_seen_events.clear()
-	unlocks = HllCampaignUnlocks.new(campaign)
-	var links := HllSocialLinks.new()
-	links.grant_unlock = unlocks.grant
-	links.unlocked_check = unlocks.is_unlocked
+	unlocks = shared_unlocks if shared_unlocks != null else HllUnlocks.new()
+	novelty = shared_novelty if shared_novelty != null else HllNovelty.new()
 	var raw: Variant = saved.get("stages")
 	stage_book = HllStageBook.new()
 	if raw is Dictionary and HllStageBook.problem_with(raw as Dictionary).is_empty():
 		stage_book = HllStageBook.from_dict(raw as Dictionary)
 	raw = saved.get("social")
-	social = HllSocialState.new(_data, generation, links)
+	social = HllSocialState.new(_data, generation, unlocks, novelty)
 	if raw is Dictionary and HllSocialState.problem_with(raw, _data).is_empty():
-		social = HllSocialState.from_dict(raw as Dictionary, _data, links)
+		social = HllSocialState.from_dict(raw as Dictionary, _data, unlocks, novelty)
 	raw = saved.get("gear")
 	var catalog := HllItemCatalog.shared()
 	gear = HllItemSection.new(catalog.tables)
@@ -117,9 +124,7 @@ func begin(
 	gear.seed_value = absi(campaign.rng_seed) % 2147483647
 	if raw is Dictionary and HllItemSection.problem_with(raw as Dictionary, catalog).is_empty():
 		gear = HllItemSection.from_dict(raw as Dictionary, catalog.tables)
-	var generator := HllItemGenerator.new(
-		catalog, HllItemUnlocks.new(unlocks), HllItemNovelty.new(gear.seen)
-	)
+	var generator := HllItemGenerator.new(catalog, unlocks, novelty)
 	item_host = HllItemHost.new(gear, progress, generator)
 	social_host = HllSocialHost.new(social)
 

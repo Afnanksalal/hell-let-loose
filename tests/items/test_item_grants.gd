@@ -61,7 +61,7 @@ func test_a_reload_between_the_reward_and_the_retry_still_blocks_it() -> void:
 	_grants(fixture).on_reward(fixture.section, paid, &"won", 1)
 	var reloaded := HllItemFixture.make(3)
 	reloaded.section = HllItemSection.from_dict(fixture.section.to_dict())
-	reloaded.novelty = HllItemNovelty.new(reloaded.section.seen)
+	reloaded.novelty = HllNovelty.from_dict(fixture.novelty.to_dict())
 	reloaded.generator = HllItemGenerator.new(reloaded.catalog, reloaded.unlocks, reloaded.novelty)
 	var again := _grants(reloaded).on_reward(reloaded.section, paid, &"won", 1)
 	assert_int(again.status).is_equal(HllItemResult.Status.DUPLICATE)

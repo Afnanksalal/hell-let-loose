@@ -49,7 +49,7 @@ static func parts_of(kind: HllBossPart.Kind, registry: HllRegistry = null) -> Ar
 
 ## Bosses the party may meet now: not gated, or gated behind a discovery it has made.
 static func unlocked_boss_ids(
-	unlocks: HllBossUnlocks, registry: HllRegistry = null
+	unlocks: HllUnlocks, registry: HllRegistry = null
 ) -> Array[StringName]:
 	var out: Array[StringName] = []
 	for id in boss_ids(registry):

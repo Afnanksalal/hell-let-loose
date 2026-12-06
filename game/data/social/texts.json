@@ -1,7 +1,6 @@
 {
 	"version": 1,
 	"note": "Feedback line grammars. A line is one template with each {slot} filled from its parts; {args} come from the game. Keys are social.line.<situation>.t<i> and social.line.<situation>.<slot>.<i>.",
-	"seen_per_situation": 48,
 	"situations": {
 		"keepsake_made": {
 			"args": [

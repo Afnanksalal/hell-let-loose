@@ -14,10 +14,10 @@ const ORDINALS: Array[String] = [
 ]
 
 var _tables: HllItemTables
-var _novelty: HllItemNovelty
+var _novelty: HllNovelty
 
 
-func _init(p_tables: HllItemTables, p_novelty: HllItemNovelty) -> void:
+func _init(p_tables: HllItemTables, p_novelty: HllNovelty) -> void:
 	_tables = p_tables
 	_novelty = p_novelty
 

@@ -2,42 +2,55 @@ class_name HllSocialLines
 extends RefCounted
 ## Builds the feedback lines from parts (game/data/social/texts.json). A line is one template
 ## with every slot filled from its parts, so one situation gives many different lines. The
-## pick is seeded, and the lines already shown for a situation are remembered (saved with the
-## campaign) so the same line does not come back until every combination has been shown, or
-## until the memory of that situation is full.
+## pick is seeded, and what was shown is marked in the campaign's shared novelty history
+## (HllNovelty, campaign section `variety`, D231), so the same line does not come back until
+## every combination of its situation has been shown; then the stalest one comes first.
 
-const SAVE_VERSION: int = 1
-const MAX_SITUATIONS: int = 64
+## The novelty kind of every feedback line. The key is "<situation>.<code>".
+const NOVELTY_KIND: StringName = &"social_line"
 
 var data: HllSocialData
-## situation -> the codes of the lines shown lately, oldest first.
-var seen: Dictionary = {}
+## The shared history the lines are marked in.
+var novelty: HllNovelty
 
 
-func _init(p_data: HllSocialData) -> void:
+func _init(p_data: HllSocialData, p_novelty: HllNovelty = null) -> void:
 	data = p_data
+	novelty = p_novelty if p_novelty != null else HllNovelty.new()
 
 
 ## One line for a situation. `args` fill the situation's {arguments}. The same seed, salt and
-## memory always give the same line.
+## history always give the same line.
 func line(situation: StringName, args: Dictionary, seed_value: int, salt: String) -> String:
-	var spec := _situation(situation)
-	if spec.is_empty():
-		return ""
 	var total := combinations(situation)
-	var shown: Array = seen.get(situation, [])
+	if total <= 0:
+		return ""
 	var start := HllSocialRoll.pick(seed_value, "%s|%s" % [situation, salt], total)
-	var code := _first_unseen(start, total, shown)
-	if code < 0:
-		shown = []
-		code = start
-	shown.append(code)
-	var keep := int(data.lines["seen_per_situation"])
-	while shown.size() > keep:
-		shown.pop_front()
-	if seen.size() < MAX_SITUATIONS or seen.has(situation):
-		seen[situation] = shown
+	var code := pick_code(situation, start, total)
+	novelty.mark(NOVELTY_KIND, key_of(situation, code))
 	return render(situation, code, args)
+
+
+## The code to show next, from `start` on: the first one never shown, else the stalest one
+## (the highest novelty score; the first from `start` among equals).
+func pick_code(situation: StringName, start: int, total: int) -> int:
+	var best := start
+	var best_score := -1.0
+	for step in total:
+		var code := (start + step) % total
+		var key := key_of(situation, code)
+		if novelty.seen_count(NOVELTY_KIND, key) == 0:
+			return code
+		var score := novelty.score(NOVELTY_KIND, key)
+		if score > best_score:
+			best_score = score
+			best = code
+	return best
+
+
+## The novelty key of one line of a situation.
+static func key_of(situation: StringName, code: int) -> String:
+	return "%s.%d" % [situation, code]
 
 
 ## How many different lines a situation can give: for each template, every way to fill the
@@ -74,60 +87,6 @@ func render(situation: StringName, code: int, args: Dictionary) -> String:
 	return ""
 
 
-func forget() -> void:
-	seen.clear()
-
-
-func to_dict() -> Dictionary:
-	var out: Dictionary = {}
-	for situation: Variant in seen:
-		out[String(situation)] = (seen[situation] as Array).duplicate()
-	return {"version": SAVE_VERSION, "seen": out}
-
-
-## Rebuilds the memory from a dictionary that passed `schema`. Codes a situation cannot make
-## are dropped.
-func load_dict(raw: Dictionary) -> void:
-	seen.clear()
-	for situation: String in raw["seen"]:
-		var id := StringName(situation)
-		var total := combinations(id)
-		var kept: Array = []
-		for code: Variant in raw["seen"][situation]:
-			if int(code) >= 0 and int(code) < total:
-				kept.append(int(code))
-		if not kept.is_empty():
-			seen[id] = kept
-
-
-static func schema() -> Dictionary:
-	return {
-		"type": "dict",
-		"strict": true,
-		"required": ["seen"],
-		"fields":
-		{
-			"version": {"type": "int", "min": 0, "max": 1000},
-			"seen":
-			{
-				"type": "dict",
-				"max": MAX_SITUATIONS,
-				"key_max": 64,
-				"values":
-				{
-					"type": "array",
-					"max": 256,
-					"items": {"type": "int", "min": 0, "max": 1000000},
-				},
-			},
-		},
-	}
-
-
-static func empty_dict() -> Dictionary:
-	return {"version": SAVE_VERSION, "seen": {}}
-
-
 func _situation(situation: StringName) -> Dictionary:
 	var all: Dictionary = data.lines["situations"]
 	return all.get(String(situation), {})
@@ -149,13 +108,3 @@ func _fills(spec: Dictionary, template: String) -> int:
 	for name in _slots_used(spec, template):
 		count *= (spec["slots"][name] as Array).size()
 	return count
-
-
-func _first_unseen(start: int, total: int, shown: Array) -> int:
-	if shown.size() >= total:
-		return -1
-	for step in total:
-		var code := (start + step) % total
-		if not shown.has(code):
-			return code
-	return -1

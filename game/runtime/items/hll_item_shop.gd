@@ -31,7 +31,7 @@ static func buy_cosmetic(
 	personal: HllPersonalProgress,
 	cosmetic_id: StringName,
 	stage: int,
-	unlocks: HllItemUnlocks,
+	unlocks: HllUnlocks,
 	catalog: HllItemCatalog = null
 ) -> HllItemResult:
 	var known := catalog if catalog != null else HllItemCatalog.shared()

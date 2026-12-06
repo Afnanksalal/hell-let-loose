@@ -11,9 +11,11 @@ extends RefCounted
 
 const ADJACENT: Dictionary = {
 	&"nursery": [&"hall"],
-	&"hall": [&"nursery", &"kitchen", &"bedroom"],
+	&"hall": [&"nursery", &"kitchen", &"bedroom", &"closet", &"bathroom"],
 	&"kitchen": [&"hall"],
 	&"bedroom": [&"hall"],
+	&"closet": [&"hall"],
+	&"bathroom": [&"hall"],
 }
 
 var investigate_room: StringName = &""

@@ -12,12 +12,12 @@ const FALLBACK: StringName = &"rhythm"
 const NOVELTY_KIND: StringName = &"boss_sequence"
 
 var known_ids: Array[StringName] = []
-var novelty: HllBossNovelty = null
+var novelty: HllNovelty = null
 var memory: HllBossMemory = null
 
 
 static func create(
-	for_memory: HllBossMemory, for_novelty: HllBossNovelty, known: Array[StringName] = []
+	for_memory: HllBossMemory, for_novelty: HllNovelty, known: Array[StringName] = []
 ) -> HllBossSequences:
 	var adapter := HllBossSequences.new()
 	adapter.memory = for_memory
@@ -27,7 +27,7 @@ static func create(
 
 
 ## An adapter that knows every kind the sequence registry makes now.
-static func live(for_memory: HllBossMemory, for_novelty: HllBossNovelty) -> HllBossSequences:
+static func live(for_memory: HllBossMemory, for_novelty: HllNovelty) -> HllBossSequences:
 	return HllBossSequences.create(for_memory, for_novelty, HllSequenceRegistry.kinds())
 
 

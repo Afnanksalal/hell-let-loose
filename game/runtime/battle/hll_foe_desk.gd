@@ -33,6 +33,8 @@ class Plan:
 	var variant: HllBossVariant = null
 	var registry: HllRegistry = null
 	var arena: HllBattleSections = null
+	var novelty: HllNovelty = null
+	var unlocks: HllUnlocks = null
 
 	## The enemy id every peer is told. A variant keeps its boss's id.
 	func enemy_id() -> StringName:
@@ -40,25 +42,33 @@ class Plan:
 
 	## The setup of the fight for `seats`. The caller may still set the clock and the equipment.
 	func setup(seed_value: int, seats: Array[HllBattleParticipant]) -> HllBossBattle.Setup:
-		var made := HllBossBattle.Setup.create(seed_value, seats, def, arena.bosses, registry)
+		var made := HllBossBattle.Setup.create(
+			seed_value, seats, def, arena.bosses, novelty, unlocks, registry
+		)
 		made.variant = variant
 		return made
 
 
 ## The foe of night `day`, or null when no boss can be built (an empty registry). The choice
-## is recorded in the section's novelty counts, so the next night prefers something new.
+## is marked in the campaign's shared novelty history, so the next night prefers something new;
+## `unlocks` is the world's list, which opens the gated bosses (D231).
 static func choose(
-	arena: HllBattleSections, seed_value: int, day: int, registry: HllRegistry = null
+	arena: HllBattleSections,
+	novelty: HllNovelty,
+	unlocks: HllUnlocks,
+	seed_value: int,
+	day: int,
+	registry: HllRegistry = null
 ) -> Plan:
 	var source := registry if registry != null else HllContent.shared()
-	var novelty := HllBossNovelty.local(arena.bosses)
-	var unlocks := HllBossUnlocks.local(arena.bosses)
 	var generator := HllEnemyGenerator.create(novelty, unlocks, source)
 	var night_seed := seed_value * 31 + day * 7919 + SEED_SALT
 	var roll := HllFightSequence.hash_text("%d|%d" % [seed_value, day]) % ROLL_SIZE
 	var plan := Plan.new()
 	plan.registry = source
 	plan.arena = arena
+	plan.novelty = novelty
+	plan.unlocks = unlocks
 	var minion_night := day < BOSS_FROM_DAY or (day >= ROLL_FROM_DAY and roll < MINION_SHARE)
 	if minion_night:
 		var tier := clampi(1 + day / TIER_EVERY_DAYS, 1, MAX_TIER)

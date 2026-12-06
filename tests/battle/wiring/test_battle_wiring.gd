@@ -60,7 +60,7 @@ func test_a_boss_naming_an_unknown_kind_is_a_content_problem() -> void:
 
 func test_the_live_adapter_knows_every_registered_kind() -> void:
 	var memory := HllBossMemory.new()
-	var live := HllBossSequences.live(memory, HllBossNovelty.local(memory))
+	var live := HllBossSequences.live(memory, HllBossShared.novelty(memory))
 	assert_array(live.known_ids).is_equal(HllSequenceRegistry.kinds())
 	assert_str(String(live.resolve(&"simon"))).is_equal("simon")
 	assert_str(String(live.resolve(&"nope"))).is_equal(String(HllBossSequences.FALLBACK))
@@ -68,7 +68,12 @@ func test_the_live_adapter_knows_every_registered_kind() -> void:
 
 func test_a_boss_plan_shapes_the_director_plan_and_keeps_its_seed() -> void:
 	var setup := HllBossBattle.Setup.create(
-		4, _seats(2), HllBossData.boss(&"mismatched_sock_monster"), HllBossMemory.new()
+		4,
+		_seats(2),
+		HllBossData.boss(&"mismatched_sock_monster"),
+		HllBossMemory.new(),
+		HllNovelty.new(),
+		HllUnlocks.new()
 	)
 	var foe := HllFoe.start_boss(setup)
 	assert_str(String(foe.error)).is_empty()
@@ -84,9 +89,13 @@ func test_a_boss_plan_shapes_the_director_plan_and_keeps_its_seed() -> void:
 
 func test_the_first_night_is_a_minion_and_the_second_a_designed_boss() -> void:
 	var arena := HllBattleSections.new()
-	var first := HllFoeDesk.choose(arena, 3, 0)
+	var first := HllFoeDesk.choose(
+		arena, HllBossShared.novelty(arena.bosses), HllBossShared.unlocks(arena.bosses), 3, 0
+	)
 	assert_bool(first.def.tags.has(HllBossBattle.GENERATED_TAG)).is_true()
-	var second := HllFoeDesk.choose(arena, 3, 1)
+	var second := HllFoeDesk.choose(
+		arena, HllBossShared.novelty(arena.bosses), HllBossShared.unlocks(arena.bosses), 3, 1
+	)
 	assert_bool(second.def.tags.has(HllBossBattle.GENERATED_TAG)).is_false()
 	assert_object(second.variant).is_null()
 	assert_str(String(second.def.unlock_id)).is_empty()
@@ -94,8 +103,12 @@ func test_the_first_night_is_a_minion_and_the_second_a_designed_boss() -> void:
 
 func test_the_choice_is_the_same_for_the_same_seed_day_and_history() -> void:
 	for day in 6:
-		var a := HllFoeDesk.choose(HllBattleSections.new(), 41, day)
-		var b := HllFoeDesk.choose(HllBattleSections.new(), 41, day)
+		var a := HllFoeDesk.choose(
+			HllBattleSections.new(), HllNovelty.new(), HllUnlocks.new(), 41, day
+		)
+		var b := HllFoeDesk.choose(
+			HllBattleSections.new(), HllNovelty.new(), HllUnlocks.new(), 41, day
+		)
 		assert_str(String(a.enemy_id())).is_equal(String(b.enemy_id()))
 
 
@@ -103,13 +116,15 @@ func test_bosses_rotate_and_gated_ones_wait_for_their_discovery() -> void:
 	var arena := HllBattleSections.new()
 	var met: Dictionary = {}
 	for day in range(1, 12):
-		var plan := HllFoeDesk.choose(arena, 8, day)
+		var plan := HllFoeDesk.choose(
+			arena, HllBossShared.novelty(arena.bosses), HllBossShared.unlocks(arena.bosses), 8, day
+		)
 		if not plan.def.tags.has(HllBossBattle.GENERATED_TAG):
 			met[plan.def.id] = true
 			assert_str(String(plan.def.unlock_id)).is_empty()
 	assert_dict(met).contains_keys([&"mismatched_sock_monster", &"dust_bunny_queen"])
-	HllBossUnlocks.local(arena.bosses).grant(&"room_kitchen", &"entered_room")
-	assert_array(HllBossData.unlocked_boss_ids(HllBossUnlocks.local(arena.bosses))).contains(
+	HllBossShared.unlocks(arena.bosses).grant(&"room_kitchen", &"entered_room")
+	assert_array(HllBossData.unlocked_boss_ids(HllBossShared.unlocks(arena.bosses))).contains(
 		[&"broccoli_lich"]
 	)
 
@@ -117,7 +132,9 @@ func test_bosses_rotate_and_gated_ones_wait_for_their_discovery() -> void:
 func test_every_foe_the_desk_makes_starts_a_fight_with_a_lent_skill() -> void:
 	var arena := HllBattleSections.new()
 	for day in 10:
-		var plan := HllFoeDesk.choose(arena, 17, day)
+		var plan := HllFoeDesk.choose(
+			arena, HllBossShared.novelty(arena.bosses), HllBossShared.unlocks(arena.bosses), 17, day
+		)
 		var setup := plan.setup(day, _seats(2, [&"diaper_barrage"]))
 		var foe := HllFoe.start_boss(setup)
 		assert_str(String(foe.error)).override_failure_message(String(plan.enemy_id())).is_empty()
@@ -129,14 +146,18 @@ func test_a_boss_fight_without_the_arsenal_refuses_a_lent_skill() -> void:
 		1,
 		_seats(1, [&"diaper_barrage"]),
 		HllBossData.boss(&"dust_bunny_queen"),
-		HllBossMemory.new()
+		HllBossMemory.new(),
+		HllNovelty.new(),
+		HllUnlocks.new()
 	)
 	assert_str(String(HllBossBattle.start(setup).error)).is_not_empty()
 
 
 func test_a_seeded_boss_night_driven_through_the_foe_ends() -> void:
 	for seed_value in 20:
-		var plan := HllFoeDesk.choose(HllBattleSections.new(), seed_value, 1)
+		var plan := HllFoeDesk.choose(
+			HllBattleSections.new(), HllNovelty.new(), HllUnlocks.new(), seed_value, 1
+		)
 		var foe := HllFoe.start_boss(plan.setup(seed_value, _seats(2)))
 		var now := 0
 		var rounds := 0
