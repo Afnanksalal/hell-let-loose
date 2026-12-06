@@ -60,21 +60,21 @@ A forgotten memory keeps its chronicle record. Repeating the event does not revi
 
 ## Age transitions and mixed parties (#45, D084, D085)
 
-The trigger is not a session count. `age_days` rises once per finished day. A character moves up one stage only at dawn, and only when all of these hold: enough days (`min_age_days` of the next stage), enough `milestone_*` flags set by the story, and `min_days_between` days since the last change. A short session that ends before dawn changes nothing. `HllAgeTransition` writes only the stage, a `stage_<actor>` quality and one journal entry.
+The trigger is not a session count. A character moves up one stage only at dawn, when play says they are ready: the milestones, memories, story choices and mastery gained inside the stage meet a per-stage curve, after the stage's minimum days (D151, D221). A short session that ends before dawn changes nothing. `HllStageTransition` writes only the stage, a `stage_<actor>` quality and one journal entry.
 
 For friends at different stages `HllMixedParty.resolve` always gives a result when the party can play at all. The scene is built for the youngest stage. A friend within `max_peer_gap` (1) stages is a peer. A friend further ahead is a mentor at 0.75 power, and the youngest get a 0.1 assist bonus while a mentor is present. Each friend keeps their own stage and looks. An empty party, more than six or an out-of-range stage is refused with a reason.
 
 ### Requirements per stage
 
-Only infancy exists as playable content (`committed: true` in `stages.json`). The rest are placeholders until D089 is decided.
+All five stages ship as data (D150); the stage ids are baby, toddler, kid, teen and adult (D220), and play progress decides when a character moves on (D151, D221).
 
 | Stage | Committed | Content | Customization | Scene |
 | --- | --- | --- | --- | --- |
-| Infancy | Yes | The current game | Current parts | The house |
-| Toddlerhood | No | Open | Open | Open |
-| Childhood | No | Open | Open | Open |
-| Adolescence | No | Open | Open | Open |
-| Adulthood | No | Open | Open | Open |
+| Baby | Yes | The current game | Current parts | The house |
+| Toddler | No | Open | Open | Open |
+| Kid | No | Open | Open | Open |
+| Teen | No | Open | Open | Open |
+| Adult | No | Open | Open | Open |
 
 ## Finale and inheritance (#47, D087)
 
@@ -103,7 +103,7 @@ A new generation uses a new generation number in its reward ids, so an old id ca
 - **Start.** `start_solo` and the co-op start call `HllGrowthFront.begin` with the campaign, both memory tables and the party, and the loaded `progression`, `legacy` and `chronicle` when there is a save or a checkpoint. Every party member is registered at stage 0 the first time.
 - **Memories.** A household verb the host accepted (`HllHomeFront.verb_accepted`) and a move the battle accepted (`HllBattle.on_move`) go to `HllMemoryBook.ingest`, once per verb or move, actor and day. A finished battle's `HllBattleEngine.result()` is ingested when the night ends. At dawn, after the tables' own day end, the day's story choices are taken from the campaign journal, a new dog friendship becomes a friend memory and the milestone `milestone_dog_friend`, and `HllMemoryBook.end_day` runs.
 - **Night payout.** When the night ends, `HllProgressHost.report_outcome` pays `night_battle` with the outcome (won, lost, or abandoned when nobody fought) under the day's reward id. A first win sets `milestone_first_win`. The personal part leaves as one notice per baby: solo applies it at once, co-op broadcasts `reward_notices` and each peer applies the notice for its own baby with `HllPersonalProgress.apply_notice` into its own `user://progress_v1.json` and mirrors owned cosmetics into its player file. The morning card lists the haul.
-- **Aging.** `HllAgeTransition.try_advance` runs for every registered character at dawn; a character who moves up is named on the morning card.
+- **Aging.** `HllStageTransition.try_advance` runs for every registered character at dawn (through `HllLifeFront.dawn`); a character who moves up is named on the morning card.
 - **Workshop.** The morning card has a WORKSHOP button. `HllWorkshop` lists the upgrades with their cost; a row that cannot be bought stays focusable and says why. A purchase is a `progress_buy` request on the host (`HllProgressHost.handle`), refused at night; a client sees the result through the replicated `growth` domain. A purchase on the morning card is saved at once.
 - **Saves and checkpoints.** The solo and co-op saves carry the three sections. The host replicates them as the `growth` domain, and a checkpoint holds them (`HllCheckpoint.growth_of`), so a game resumed from a checkpoint keeps its balances, stages and chronicle. A checkpoint written before has none and resumes as a first generation.
 - **Generation change.** `HllGame.finish_generation(ending)` runs `HllGenerationTransition.begin` on the authority's save: it refuses until the finale flag is set and a character is an adult, then archives, commits and restarts from the next generation (solo reloads, a co-op host returns to the lobby). No scene calls it yet, because there is no finale content (D088); it is the host API a finale scene will use, and `tests/game/test_game_loop.gd` drives it.
