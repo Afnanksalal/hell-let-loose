@@ -426,24 +426,66 @@ func test_the_battle_asks_the_campaign_for_the_shockwave() -> void:
 	HllSave.delete()
 
 
-func test_the_generation_changes_only_at_the_finale_and_the_game_goes_on_from_it() -> void:
+func test_the_generation_does_not_end_before_the_final_adult_stage_is_over() -> void:
 	HllSave.delete()
 	var game := _game()
 	game.start_solo(false, 3)
-	var early := game.finish_generation(&"preserve")
-	assert_int(early.status).is_equal(HllGenerationTransition.Status.NOT_READY)
+	var early := game.finish_generation()
+	assert_int(early.status).is_equal(HllEndingHandoff.Status.TRANSITION_REFUSED)
+	assert_int(early.transition_status).is_equal(HllGenerationTransition.Status.NOT_READY)
+	assert_bool(game.campaign.has_flag(&"finale_complete")).is_false()
+	assert_bool(game.world_front.reputation.final.is_empty()).is_true()
 	assert_bool(HllSave.exists()).is_false()
-	game.campaign.set_q(&"finale_complete", true)
+	(
+		assert_bool(
+			game.world_front.finale_ready(
+				game.campaign, game.growth.legacy, game.growth.rules, [&"ana"] as Array[StringName]
+			)
+		)
+		. is_false()
+	)
+	HllSave.delete()
+
+
+## A played ending in solo: the adult stage runs out at the end of a real night and dawn, the
+## ending is earned from what the baby did, told on the epilogue card, and the next
+## generation starts from the save the handoff wrote.
+func test_a_played_ending_starts_the_next_generation_in_solo() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 3)
+	# Ana has been an adult for the whole final stage.
 	game.growth.legacy.stages[&"ana"] = {"stage": 4, "since_day": 0}
+	game.campaign.day_index = HllWorldFront.ADULT_DAYS
 	game.growth.progress.balances[&"toy_parts"] = 5
-	var done := game.finish_generation(&"preserve")
-	assert_int(done.status).is_equal(HllGenerationTransition.Status.COMMITTED)
+	await _reach_battle(game)
+	game.battle.engine.fighter(game.battle.enemy.id).hp = 0
+	await _pick(game, "Ana", 2)
+	await _pick(game, "Bo", 2)
+	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
+	await _come_home(game)
+	assert_bool(await _until(func() -> bool: return game.epilogue != null)).is_true()
+	assert_object(game.results).is_null()
+	assert_str(game.epilogue.title_label.text).is_not_empty()
+	assert_str(game.epilogue.lines_label.text).is_not_empty()
+	var ending := StringName(game.world_front.reputation.final["ending"])
+	assert_bool(game.world_front.catalogue.endings.has(ending)).is_true()
+	assert_bool(HllInheritance.load_default().has_ending(ending)).is_true()
 	var archive := HllGenerationTransition.archive_path(HllSave.PATH, 1)
 	assert_bool(HllSaveStore.exists(archive)).is_true()
+	var heard := game.variety.novelty.total()
+	assert_int(heard).is_greater(0)
+	game.epilogue.continue_button.pressed.emit()
+	assert_bool(await _in_phase(game, Phase.Id.DAY)).is_true()
 	assert_int(game.growth.legacy.generation).is_equal(2)
+	assert_str(String(game.growth.legacy.ending)).is_equal(String(ending))
 	assert_int(game.growth.legacy.stage_of(&"ana")).is_equal(0)
 	assert_int(game.growth.progress.balance(&"toy_parts")).is_equal(0)
 	assert_bool(game.campaign.has_flag(&"finale_complete")).is_false()
+	# The world remembers and the reputation starts again.
+	assert_int(game.world_front.world.memory.generation).is_equal(2)
+	assert_bool(game.world_front.reputation.final.is_empty()).is_true()
+	assert_int(game.variety.novelty.total()).is_greater_equal(heard)
 	HllSave.delete()
 	HllSave.delete(archive)
 
@@ -451,6 +493,28 @@ func test_the_generation_changes_only_at_the_finale_and_the_game_goes_on_from_it
 func test_a_client_cannot_end_a_generation() -> void:
 	var game := _game()
 	game.coop = true
-	var refused := game.finish_generation(&"preserve")
+	var refused := game.finish_generation()
 	assert_bool(refused.ok()).is_false()
 	assert_str(refused.message).is_not_empty()
+
+
+## The day generator's plan drives the live day: the banner, the parent's watchfulness, the
+## story and the journal.
+func test_the_day_plan_drives_the_live_day() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, 5)
+	assert_bool(await _until(func() -> bool: return game.household != null)).is_true()
+	var plan := game.world_front.plan
+	assert_dict(plan).is_not_empty()
+	assert_int(int(plan["day"])).is_equal(0)
+	var log: Array[Dictionary] = game.home.host.engine.suspicion.log
+	assert_bool(log.any(func(e: Dictionary) -> bool: return e["cause"] == &"day_plan")).is_true()
+	assert_int(int(game.campaign.get_q(&"plan_weather", 0))).is_equal(1)
+	(
+		assert_bool(
+			game.campaign.journal.any(func(e: Dictionary) -> bool: return e["kind"] == &"world_day")
+		)
+		. is_true()
+	)
+	HllSave.delete()

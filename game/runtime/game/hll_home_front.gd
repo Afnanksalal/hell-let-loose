@@ -19,7 +19,7 @@ extends RefCounted
 
 ## The household accepted a verb for a baby (not a claim of being seen). The game turns it into
 ## a memory (HllGrowthFront.note_verb).
-signal verb_accepted(verb: StringName, baby: StringName)
+signal verb_accepted(verb: StringName, baby: StringName, kind: StringName)
 
 const ACT_KIND: StringName = &"house_act"
 const SEEN_KIND: StringName = &"house_seen"
@@ -223,12 +223,14 @@ func catch_up(phase: Phase.Id, day: int) -> void:
 
 ## Something the household did for one of the babies: the campaign follows it, and feeding
 ## or petting the dog is practising the dog habit.
-func _changed(verb: StringName, result: HllHouseholdResult, baby: StringName = &"") -> void:
+func _changed(
+	verb: StringName, result: HllHouseholdResult, baby: StringName = &"", kind: StringName = &""
+) -> void:
 	host.engine.mirror_to(_campaign)
 	if result.ok() and DOG_VERBS.has(verb):
 		HllLoopRules.practise(_habits, _campaign, HllLoopRules.HABIT_DOG)
 	if result.ok() and verb != &"seen":
-		verb_accepted.emit(verb, baby if baby != &"" else actor)
+		verb_accepted.emit(verb, baby if baby != &"" else actor, kind)
 	_dirty = true
 
 
@@ -244,7 +246,7 @@ func _on_act(sender: int, payload: Dictionary) -> Variant:
 	var data := payload.duplicate()
 	data.erase("actor")
 	var result := host.act(baby, data)
-	_changed(StringName(payload["verb"]), result, baby)
+	_changed(StringName(payload["verb"]), result, baby, StringName(payload.get("kind", "")))
 	if baby == actor:
 		_local.refresh()
 	payload["peer"] = sender

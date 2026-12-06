@@ -14,6 +14,9 @@ extends RefCounted
 const VERSION: int = 1
 const MAX_KINDS: int = 32
 const MAX_KEYS_PER_KIND: int = 4096
+## Keys across every kind (D212). The whole history then fits the campaign save and the
+## replicated world domain: at most about 0.5 MB of JSON with the longest keys.
+const MAX_TOTAL_KEYS: int = 6144
 const MAX_KEY_LENGTH: int = 64
 const MAX_COUNT: int = 1000
 const MAX_DAY: int = 100000
@@ -70,6 +73,8 @@ func mark(kind: StringName, key: String) -> bool:
 	if not table.has(key):
 		if table.size() >= MAX_KEYS_PER_KIND:
 			_evict(table)
+		elif total() >= MAX_TOTAL_KEYS:
+			_evict(_largest_table())
 		table[key] = {"n": 0, "d": _day}
 	var entry: Dictionary = table[key]
 	entry["n"] = mini(int(entry["n"]) + 1, MAX_COUNT)
@@ -80,6 +85,14 @@ func mark(kind: StringName, key: String) -> bool:
 ## Number of remembered keys of a kind.
 func size(kind: StringName) -> int:
 	return (_seen[kind] as Dictionary).size() if _seen.has(kind) else 0
+
+
+## Number of remembered keys of every kind.
+func total() -> int:
+	var count := 0
+	for kind: StringName in _seen:
+		count += (_seen[kind] as Dictionary).size()
+	return count
 
 
 func clear() -> void:
@@ -128,7 +141,15 @@ static func from_dict(data: Variant) -> HllNovelty:
 
 ## The first problem of untrusted section data, or "".
 static func problem(data: Variant) -> String:
-	return HllSchema.validate(data, schema())
+	var found := HllSchema.validate(data, schema())
+	if not found.is_empty():
+		return found
+	var count := 0
+	for kind: Variant in (data as Dictionary)["seen"]:
+		count += ((data as Dictionary)["seen"][kind] as Dictionary).size()
+	if count > MAX_TOTAL_KEYS:
+		return "$.seen: more than %d keys" % MAX_TOTAL_KEYS
+	return ""
 
 
 static func schema() -> Dictionary:
@@ -171,8 +192,9 @@ func _read_table(kind: StringName, table: Dictionary) -> void:
 	var keys: Array = table.keys()
 	keys.sort()
 	var kept: Dictionary = {}
+	var room := MAX_TOTAL_KEYS - total()
 	for key: Variant in keys:
-		if kept.size() >= MAX_KEYS_PER_KIND:
+		if kept.size() >= MAX_KEYS_PER_KIND or kept.size() >= room:
 			break
 		var pair: Variant = table[key]
 		if not (key is String) or not _valid(kind, key) or not pair is Array:
@@ -217,6 +239,18 @@ func _evict(table: Dictionary) -> void:
 			worst_score = value
 			worst_key = key
 	table.erase(worst_key)
+
+
+## The table with the most keys, the first kind by name among equals.
+func _largest_table() -> Dictionary:
+	var names: Array = _seen.keys()
+	names.sort()
+	var best: Dictionary = {}
+	for kind: StringName in names:
+		var table: Dictionary = _seen[kind]
+		if table.size() > best.size():
+			best = table
+	return best
 
 
 static func _is_number(value: Variant) -> bool:

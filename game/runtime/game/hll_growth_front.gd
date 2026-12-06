@@ -307,12 +307,3 @@ func dawn(campaign: CampaignState) -> int:
 		if step.advanced():
 			advanced.append({"actor": actor, "stage": rules.stage_id(step.to_stage)})
 	return taken
-
-
-## The generation change of the finished game in `payload` (see HllGenerationTransition):
-## the finale must be done and the character an adult. Returns the transition's result; on
-## success `result.payload` is the next generation's save.
-func finish_generation(
-	path: String, payload: Dictionary, ending: StringName
-) -> HllGenerationTransition.Result:
-	return HllGenerationTransition.new().begin(path, payload, ending)

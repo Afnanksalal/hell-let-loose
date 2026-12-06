@@ -34,8 +34,8 @@ func _assert_first_generation(payload: Dictionary) -> void:
 	assert_bool(objects["chronicle"] is HllMemoryBook).is_true()
 
 
-func test_the_version_is_four_and_the_oldest_is_still_one() -> void:
-	assert_int(HllSaveCodec.CURRENT_VERSION).is_equal(4)
+func test_version_four_is_in_the_chain_and_the_oldest_is_still_one() -> void:
+	assert_int(HllSaveCodec.CURRENT_VERSION).is_greater(4)
 	assert_int(HllSaveCodec.OLDEST_VERSION).is_equal(1)
 
 
@@ -76,7 +76,7 @@ func test_a_version_three_fixture_gains_only_the_new_sections() -> void:
 		)
 
 
-func test_a_migrated_save_is_written_back_as_version_four_and_stays_stable() -> void:
+func test_a_migrated_save_is_written_back_as_the_current_version_and_stays_stable() -> void:
 	HllSaveSamples.write_bytes(PATH, _fixture("campaign_v3.json"))
 	var loaded := HllSave.load_game(PATH)
 	assert_bool(loaded.is_empty()).is_false()
@@ -94,7 +94,7 @@ func test_a_migrated_save_is_written_back_as_version_four_and_stays_stable() -> 
 	)
 	assert_int(error).is_equal(OK)
 	var again := HllSave.load_result(PATH)
-	assert_int(again.version).is_equal(4)
+	assert_int(again.version).is_equal(HllSaveCodec.CURRENT_VERSION)
 	assert_bool(again.migrated).is_false()
 	assert_dict(again.payload["progression"]).is_equal(HllCampaignProgress.empty_dict())
 
@@ -169,6 +169,6 @@ func test_a_save_with_an_upgrade_the_game_does_not_know_is_not_loaded() -> void:
 
 
 func test_a_newer_version_is_refused_and_never_overwritten() -> void:
-	var future := HllSaveSamples.envelope("campaign", "{}", 5)
+	var future := HllSaveSamples.envelope("campaign", "{}", HllSaveCodec.CURRENT_VERSION + 1)
 	var loaded := HllSaveCodec.new().decode(future, CAMPAIGN)
 	assert_int(loaded.status).is_equal(HllSaveCodec.Status.UNSUPPORTED)

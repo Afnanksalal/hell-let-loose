@@ -35,6 +35,10 @@ const COUNTERS: Dictionary = {
 	&"cookies_eaten": [0, 99],
 	&"clue_count": [0, 99],
 	&"haunt_level": [0, 9],
+	## Set to 1 by the day's plan (HllWorldFront) when it has an incident, a visitor, weather.
+	&"plan_incident": [0, 1],
+	&"plan_has_visitor": [0, 1],
+	&"plan_weather": [0, 1],
 }
 
 ## Qualities that hold one of a fixed set of ids (unset until written).

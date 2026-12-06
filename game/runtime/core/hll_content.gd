@@ -76,6 +76,7 @@ const UI_TEXTS: Dictionary = {
 	"workshop.grew": "%s grew up: %s.",
 	"world.discovered": "You discovered %s because %s.",
 	"world.neighbour_arrives": "%s stops by.",
+	"epilogue.continue": "BEGIN THE NEXT GENERATION",
 	"world.neighbour_fond": "%s stops by, still fond of the time the party %s.",
 	"world.neighbour_grudge": "%s stops by, still sore about the time the party %s.",
 	"endings.and": "%s and %s",

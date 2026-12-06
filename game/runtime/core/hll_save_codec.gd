@@ -2,7 +2,7 @@ class_name HllSaveCodec
 extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
-## File layout (version 4):
+## File layout (version 5):
 ##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
@@ -34,7 +34,7 @@ enum Status {
 }
 
 const FORMAT: String = "hll.save"
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 const OLDEST_VERSION: int = 1
 ## The version of a "player" file, which has its own line of versions.
 const PLAYER_VERSION: int = 4
@@ -93,6 +93,7 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	_migrations[1] = _migrate_v1_to_v2
 	_migrations[2] = _migrate_v2_to_v3
 	_migrations[3] = _migrate_v3_to_v4
+	_migrations[4] = _migrate_v4_to_v5
 	_player_migrations[3] = _migrate_player_v3_to_v4
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
@@ -349,6 +350,15 @@ static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
 	return payload
 
 
+## Version 5, world layer (D210): the `variety`, `world` and `reputation` sections. An older
+## save has played none of it, so it gets each section's default. Everything it holds is
+## untouched. Other groups' version 5 sections are added in their own steps below this one.
+static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
+	if not payload.has("campaign"):
+		return payload
+	return HllWorldSections.fill(payload)
+
+
 ## Version 4 player files hold a `look` (part ids and colour indices) in place of the
 ## `onesie` and `skin` numbers. The old numbers become the clothing and skin colours of a
 ## look with the default parts, wrapped into their palettes as they always were when drawn.
@@ -424,73 +434,71 @@ static func campaign_schema() -> Dictionary:
 			"data": {"type": "dict", "max": 64, "key_max": 64, "values": {"type": "value"}},
 		},
 	}
-	return {
-		"type": "dict",
-		"strict": true,
-		"required":
-		[
-			"campaign",
-			"memory",
-			"habits",
-			"items",
-			"household",
-			"story",
-			"progression",
-			"legacy",
-			"chronicle",
-		],
-		"fields":
+	var fields := {
+		"campaign":
 		{
-			"campaign":
+			"type": "dict",
+			"strict": true,
+			"required": ["qualities", "journal", "rng_seed", "day_index"],
+			"fields":
 			{
-				"type": "dict",
-				"strict": true,
-				"required": ["qualities", "journal", "rng_seed", "day_index"],
-				"fields":
-				{
-					"version": {"type": "int", "min": 0, "max": 1000},
-					"qualities":
-					{"type": "dict", "max": 1024, "key_max": 64, "values": {"type": "value"}},
-					"journal": {"type": "array", "max": 4096, "items": journal_entry},
-					"rng_seed": {"type": "int", "min": -9007199254740991, "max": 9007199254740991},
-					"day_index": {"type": "int", "min": 0, "max": MAX_DAY},
-				},
+				"version": {"type": "int", "min": 0, "max": 1000},
+				"qualities":
+				{"type": "dict", "max": 1024, "key_max": 64, "values": {"type": "value"}},
+				"journal": {"type": "array", "max": 4096, "items": journal_entry},
+				"rng_seed": {"type": "int", "min": -9007199254740991, "max": 9007199254740991},
+				"day_index": {"type": "int", "min": 0, "max": MAX_DAY},
 			},
-			"memory": memory,
-			"habits": memory,
-			"household": HllHouseholdEngine.save_schema(),
-			"story": HllStoryJournal.schema(),
-			"progression": HllCampaignProgress.schema(),
-			"legacy": HllLegacy.schema(),
-			"chronicle": HllMemoryBook.schema(),
-			"items":
+		},
+		"memory": memory,
+		"habits": memory,
+		"household": HllHouseholdEngine.save_schema(),
+		"story": HllStoryJournal.schema(),
+		"progression": HllCampaignProgress.schema(),
+		"legacy": HllLegacy.schema(),
+		"chronicle": HllMemoryBook.schema(),
+		"items":
+		{
+			"type": "dict",
+			"strict": true,
+			"required": ["items"],
+			"fields":
 			{
-				"type": "dict",
-				"strict": true,
-				"required": ["items"],
-				"fields":
+				"items":
 				{
-					"items":
+					"type": "dict",
+					"max": HllItemLedger.MAX_ITEMS,
+					"key_max": 64,
+					"values":
 					{
 						"type": "dict",
-						"max": HllItemLedger.MAX_ITEMS,
-						"key_max": 64,
-						"values":
+						"strict": true,
+						"required": ["kind", "place"],
+						"fields":
 						{
-							"type": "dict",
-							"strict": true,
-							"required": ["kind", "place"],
-							"fields":
-							{
-								"kind": {"type": "string", "pattern": ID_PATTERN},
-								"place": {"type": "string", "max": 80},
-							},
+							"kind": {"type": "string", "pattern": ID_PATTERN},
+							"place": {"type": "string", "max": 80},
 						},
 					},
 				},
 			},
 		},
 	}
+	# The world layer's sections (D210) join the schema here, apart from the sections above.
+	fields.merge(HllWorldSections.specs())
+	var required: Array[String] = [
+		"campaign",
+		"memory",
+		"habits",
+		"items",
+		"household",
+		"story",
+		"progression",
+		"legacy",
+		"chronicle",
+	]
+	required.append_array(HllWorldSections.KEYS)
+	return {"type": "dict", "strict": true, "required": required, "fields": fields}
 
 
 static func player_schema() -> Dictionary:
