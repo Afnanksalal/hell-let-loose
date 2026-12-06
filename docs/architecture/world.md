@@ -42,3 +42,5 @@ Add a `.tres` file under `game/data/world/unlocks/` or `game/data/world/parts/`,
 ## In the live game
 
 `HllWorldFront` (`game/runtime/game/`) runs the world on the authority (D210 to D217). The world uses the game's shared `HllNovelty` through `HllNoveltyPort.backend`. `HllWorldHooks` is bound to the game's phase machine and fed by accepted household verbs, night outcomes and clean dawn returns. Each day's plan drives the household (suspicion and rest), the `world_*` storylets, the journal and the day banner. The `world` section is saved with `variety` and `reputation` in campaign save version 5 and in checkpoints. The house's marks and heirlooms are in `HllHouseMemory` (`memory.house`).
+
+The visiting neighbour (`HllVisitor`, D243) keeps its mood and line in the optional `visitor` field of the `world` section (D261), so a day resumed halfway shows them as they were. A save without the field gives a calm neighbour.

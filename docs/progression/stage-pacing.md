@@ -62,4 +62,4 @@ What was tuned, and why:
 
 ## Open
 
-Upgrades still carry to the next generation (`inheritance.json`, D087), which is wider than the owner's rule that only cosmetics carry (D259).
+Only cosmetics carry to the next generation; upgrades are reset (``inheritance.json``, D259).

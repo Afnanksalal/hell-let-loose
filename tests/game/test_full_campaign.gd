@@ -178,7 +178,9 @@ func _game() -> HllGame:
 	return game
 
 
-## Each saved section of the game's payload and of the driver's has the same fingerprint, except\n## the ones the game's first story of the day changes as soon as it starts the day (the driver\n## offers it later, as it plays), whose journals still agree.
+## Each saved section of the game's payload and of the driver's has the same fingerprint, except
+## the ones the game's first story of the day changes as soon as it starts the day (the driver
+## offers it later, as it plays), whose journals still agree.
 func _assert_same_saves(game_payload: Dictionary, driver: HllCampaignDriver, what: String) -> void:
 	var from_game := driver.section_digests(game_payload)
 	var from_driver := driver.section_digests()

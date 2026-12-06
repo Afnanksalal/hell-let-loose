@@ -5,7 +5,9 @@ extends RefCounted
 ## generation's campaign payload from the finished one. It is pure and deterministic: the
 ## same payload and ending always give the same result, and it never changes its input.
 ##
-## Transfers: personal files (never opened here), the listed world flags and cosmetics (through the gear section). Upgrades do not carry (D259). Archives: the whole finished save (see
+## Transfers: personal files (never opened here), the listed world flags and
+## cosmetics (through the gear section).
+## Upgrades do not carry (D259). Archives: the whole finished save (see
 ## HllGenerationTransition) and its chronicle, kept as heirlooms. Starts fresh: day count,
 ## journal, story progress, household needs, memories, habits, resource balances and paid
 ## reward ids.
@@ -233,7 +235,9 @@ func _load(raw: Dictionary) -> void:
 	for flag in moves["world_flags"]:
 		world_flags.append(StringName(flag as String))
 	if not (moves["item_kinds"] as Array).is_empty():
-		problems.append("transfers.item_kinds must be empty: the new household owns its items (D260)")
+		problems.append(
+			"transfers.item_kinds must be empty: the new household owns its items (D260)"
+		)
 	max_heirlooms = int(raw["max_heirlooms"])
 
 

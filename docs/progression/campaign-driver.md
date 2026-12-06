@@ -38,5 +38,5 @@ One played day costs about 0.5 s headless.
 
 ## Smaller notes
 
-- The handoff's save holds a stand-in household (`HllHouseholdEngine.fresh_save`). Starting from it, `HllGame` and the driver both warn that the saved household was not used and start a new one. `test_full_campaign.gd` expects exactly that notice.
-- Upgrades still carry to the next generation (D259).
+- The handoff writes a fresh household and item ledger for the babies of the finished generation (D260), so `HllGame` and the driver take it without a notice. `test_full_campaign.gd` asserts there is none.
+- Upgrades do not carry to the next generation; only cosmetics do (D259).

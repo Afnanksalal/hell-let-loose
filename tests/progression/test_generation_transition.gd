@@ -57,7 +57,9 @@ func test_the_next_household_is_fresh_and_for_the_same_babies() -> void:
 	var babies: Array = ["bo", "ana"]
 	payload["household"] = HllHouseholdEngine.fresh_save([&"bo", &"ana"])
 	var next := HllInheritance.load_default().next_payload(
-		payload, ENDING, {"generation": 1, "file": "x", "digest": "d", "ending": "the_blob", "day": 9}
+		payload,
+		ENDING,
+		{"generation": 1, "file": "x", "digest": "d", "ending": "the_blob", "day": 9}
 	)
 	var names: Array = next["household"]["babies"]
 	names.sort()
