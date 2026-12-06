@@ -49,11 +49,11 @@ The engine scales boss hp and extra attacks by party size. `HllBossScaling` adds
 
 `HllEnemyGenerator` builds a monster from a body, a trait, an ability, a weakness and a quirk (`HllBossPart`). Each request draws 12 seeded candidates and keeps the freshest by novelty, then marks it. `generate_minion` returns a one-phase `HllBossDef`. `generate_variant` returns an `HllBossVariant` for a hand-designed boss. `pick_boss` chooses the least met unlocked boss. A part with an `unlock_id` stays out of the pool until that discovery is made.
 
-## Interfaces not yet connected
+## Interfaces and their connection
 
 | Interface | Adapter | Until it is connected |
 | --- | --- | --- |
-| `HllFightSequence` ids | `HllBossSequences` | Every id resolves to `rhythm_lanes`. Fill `known_ids` once the framework lists its ids. |
+| `HllFightSequence` ids | `HllBossSequences` | Connected (D200): `HllBossSequences.live` knows every registered kind. An empty list resolves to `rhythm`. |
 | `HllNovelty` | `HllBossNovelty` | Local counts in the `bosses` section. Pass the real object as `source`. |
 | `HllUnlocks` | `HllBossUnlocks` | A local unlock list in the `bosses` section. Pass the real object as `source`. |
 

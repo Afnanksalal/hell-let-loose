@@ -14,8 +14,6 @@ Daily activity becomes body states at sunset, and body states become temporary b
 
 All content is data under `game/data/effects`: `activities`, `rules`, `states`, `grammar`, and the lent `moves`, `statuses` and team `combos`. `HllEffectsValidator` runs in `HllContent.check`. Regenerate `game/data/locale/en.json` with `HllContent.base_catalogue_json` after a change.
 
-## Wiring for the integrator
+## Wiring
 
-- Call `HllHouseholdEngine.enable_effects()` after `setup`; save `engine.effects.to_dict()` as the campaign section `effects` and restore with `engine.effects.restore(section, babies)`. Add the section to the campaign schema and bump the save version.
-- Pass `HllEffectsBattle.shared().moves()`, `statuses()` and `combos()` where the battle builds its engine and seats, so lent skills are legal.
-- A scene that serves mashed peas, mud or a bath calls `effects.record(baby, &"ate_mashed_peas")` and so on.
+The live game wires this as described in [battle-wiring.md](battle-wiring.md) (D201, D203, D204): `HllHomeFront` turns body states on for every household and restores the `effects` section, every battle engine uses the tables of `HllEffectsBattle`, and scenes count the activities no verb counts.

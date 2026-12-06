@@ -91,6 +91,7 @@ static func check(registry: HllRegistry = null) -> Array[String]:
 	var source := registry if registry != null else HllContent.shared()
 	var problems := HllContent.check(source)
 	problems.append_array(trial_battles(source))
+	problems.append_array(HllSceneActivities.problems(HllEffectsCatalogue.from_registry(source)))
 	problems.sort()
 	return problems
 

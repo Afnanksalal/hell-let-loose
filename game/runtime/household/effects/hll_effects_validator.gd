@@ -38,7 +38,6 @@ static func validate(registry: HllRegistry) -> Array[String]:
 	_check_states(catalogue, registry, problems)
 	_check_grammar(catalogue, problems)
 	_check_reachability(catalogue, problems)
-	problems.append_array(HllSceneActivities.problems(catalogue))
 	problems.sort()
 	return problems
 
