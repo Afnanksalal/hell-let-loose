@@ -16,6 +16,7 @@ const OUT_ENV: String = "HLL_UI_AUDIT_OUT"
 const DEVELOPER_SCENES: Array[String] = [
 	"art_showcase", "audio_demo", "first_room", "story_demo", "memory_debug"
 ]
+const LOBBY_CHECKPOINT: String = "user://test_ui_audit_checkpoint.json"
 const FRAMES: int = 6
 ## Screens and overlays a scene file does not show on its own.
 const EXTRA_STATES: Array[String] = [
@@ -42,9 +43,17 @@ func _screens() -> Dictionary:
 	for path in _scene_paths():
 		var name := path.get_file().get_basename()
 		var node: Node = (load(path) as PackedScene).instantiate()
+		if name == "lobby":
+			# RESUME shows only when a checkpoint exists, so the audit gives the lobby one of its
+			# own instead of depending on what a player's or another test's run left behind.
+			var stub := FileAccess.open(LOBBY_CHECKPOINT, FileAccess.WRITE)
+			stub.store_string("{}")
+			stub.close()
+			node.set("checkpoint_path", LOBBY_CHECKPOINT)
 		add_child(node)
 		await _frames()
 		_results[name] = audit.audit(node, get_viewport(), not name in DEVELOPER_SCENES)
+		DirAccess.remove_absolute(LOBBY_CHECKPOINT)
 		node.queue_free()
 		await _frames()
 	for extra in EXTRA_STATES:
