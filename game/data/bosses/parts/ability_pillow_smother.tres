@@ -23,4 +23,4 @@ word = "Pillow Smother"
 unlock_id = &""
 move = SubResource("move_1")
 telegraph = "A big pillow is aiming at %s!"
-sequence_id = &"hide_and_seek"
+sequence_id = &"dodge"

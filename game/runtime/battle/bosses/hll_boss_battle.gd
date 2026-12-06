@@ -72,6 +72,12 @@ class Setup:
 	var sequences: HllBossSequences = null
 	var variant: HllBossVariant = null
 	var start_msec: int = 0
+	## The length of a planning window. 0 keeps the engine's own.
+	var round_msec: int = 0
+	## The campaign's equipment, for the functions it adds to the engine. Optional.
+	var progress: HllCampaignProgress = null
+	## Extra moves, statuses and combos the party may bring (the household's lent skills, D201).
+	var arsenal: HllEffectsBattle = null
 
 	static func create(
 		seed_in: int,
@@ -88,7 +94,7 @@ class Setup:
 		setup.registry = registry_in if registry_in != null else HllContent.shared()
 		setup.novelty = HllBossNovelty.local(memory_in)
 		setup.unlocks = HllBossUnlocks.local(memory_in)
-		setup.sequences = HllBossSequences.create(memory_in, setup.novelty)
+		setup.sequences = HllBossSequences.live(memory_in, setup.novelty)
 		return setup
 
 	## A setup with `size` babies who know every baby move and a fresh memory.
@@ -309,6 +315,16 @@ func digest() -> int:
 	return JSON.stringify([engine.event_log, log]).hash()
 
 
+## The moves of this fight, keyed by id: the shipped ones, the boss's own and the lent skills.
+func move_table() -> Dictionary:
+	return _moves
+
+
+## The statuses of this fight, keyed by id: the shipped ones and the boss's own.
+func status_table() -> Dictionary:
+	return _statuses
+
+
 func snapshot() -> Dictionary:
 	var out := engine.snapshot()
 	out["boss"] = {
@@ -378,14 +394,16 @@ func _begin(setup: Setup) -> StringName:
 		_add_variant_content(setup.variant)
 	_build_enemy()
 	engine = HllBattleEngine.new()
+	engine.progress = setup.progress
+	if setup.round_msec > 0:
+		engine.round_msec = setup.round_msec
+	var combos := HllBossData.combo_list(setup.registry)
+	if setup.arsenal != null:
+		_moves.merge(setup.arsenal.moves())
+		_statuses.merge(setup.arsenal.statuses())
+		combos = setup.arsenal.combos()
 	var failure := engine.setup(
-		setup.seed_value,
-		setup.party,
-		enemy,
-		_moves,
-		_statuses,
-		HllBossData.combo_list(setup.registry),
-		setup.start_msec
+		setup.seed_value, setup.party, enemy, _moves, _statuses, combos, setup.start_msec
 	)
 	if failure != &"":
 		engine = null

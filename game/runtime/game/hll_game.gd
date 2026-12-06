@@ -47,6 +47,9 @@ var story: HllStoryFront = HllStoryFront.new()
 ## What the nights paid, what the babies remember and how they grow (HllGrowthFront). The
 ## authority runs it; a client holds only this machine's own files and the replicated copy.
 var growth: HllGrowthFront = HllGrowthFront.new()
+## The sections of the battle wiring: the fight patterns played, the boss history and the babies'
+## body states (D203). The authority runs them; a client holds the replicated copy.
+var arena: HllBattleSections = HllBattleSections.new()
 ## The household, on every peer: the authority's household or a client's link to it.
 var home: HllHomeFront
 var phase: Phase.Id = Phase.Id.DAY
@@ -90,6 +93,10 @@ var _offer: Dictionary = {}
 var _resumed_memories: Dictionary = {}
 ## Host: the growth sections of that checkpoint (plain data), likewise.
 var _resumed_growth: Dictionary = {}
+## Host: the battle sections of that checkpoint (plain data), likewise.
+var _resumed_arena: Dictionary = {}
+## Authority: the boss chosen for the battle that is starting (see HllFoeDesk).
+var _foe_plan: HllFoeDesk.Plan = null
 var _last_echo: String = ""
 var _night_result: String = "none"
 ## Bumped on every reset, so a phase left running from an abandoned game can stop itself.
@@ -121,6 +128,9 @@ func _ready() -> void:
 	assert(problem.is_empty(), problem)
 	problem = HllGrowthFront.declare(Net, growth.state)
 	assert(problem.is_empty(), problem)
+	problem = HllBattleSections.declare(Net, _arena_state)
+	assert(problem.is_empty(), problem)
+	home.room_entered.connect(_on_room_entered)
 	problem = Net.register_action(
 		HllGrowthFront.BUY_KIND, HllGrowthFront.buy_spec(), desk.on_buy_request
 	)
@@ -293,6 +303,7 @@ func open_lobby(message: String = "") -> void:
 func _on_resumed(checkpoint: Dictionary) -> void:
 	_resumed_memories = HllCheckpoint.memories_of(checkpoint)
 	_resumed_growth = HllCheckpoint.growth_of(checkpoint)
+	_resumed_arena = HllCheckpoint.arena_of(checkpoint)
 
 
 ## Host: the memory and habit tables, as the replicated memory domain carries them.
@@ -349,7 +360,10 @@ func _begin_coop() -> void:
 			HllGrowthFront.from_state(_resumed_growth, memory, habits)
 		)
 		_resumed_growth = {}
+		arena = HllBattleSections.from_state(_resumed_arena)
+		_resumed_arena = {}
 		home.progress = growth.progress
+		home.arena = arena
 		home.begin(campaign, habits, _party_ids(), mine)
 		home.seat(Net.peers, owners)
 		items = home.host.engine.ledger
@@ -433,7 +447,9 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		habits = saved["habits"]
 		journal = saved["story"]
 	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
+	arena = saved.get("arena", HllBattleSections.new())
 	home.progress = growth.progress
+	home.arena = arena
 	home.coop = false
 	var refused := home.begin(campaign, habits, [SOLO_ACTOR], SOLO_ACTOR, saved)
 	if not refused.is_empty():
@@ -742,8 +758,11 @@ func _on_story_choice_request(sender: int, payload: Dictionary) -> Variant:
 func _settle_story() -> void:
 	if story.current == null:
 		return
+	var told: StringName = story.current.storylet.id
 	var outcome := story.settle()
 	home.adopt_story()
+	for baby in _party_ids():
+		home.host.engine.note_scene(baby, StringName(HllSceneActivities.STORY + String(told)))
 	if coop:
 		Net.broadcast_event(STORY_OUTCOME_KIND, outcome)
 	else:
@@ -767,8 +786,13 @@ func _apply_outcome(outcome: Dictionary) -> void:
 # --- night ---------------------------------------------------------------------
 
 
+## Authority: the enemy generator picks tonight's foe (D202). The story's `night_enemy` is the
+## fallback for a game with no boss to meet, and the id every peer is told.
 func _announce_battle() -> void:
 	var enemy: StringName = StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+	_foe_plan = HllFoeDesk.choose(arena, campaign.rng_seed, campaign.day_index)
+	if _foe_plan != null:
+		enemy = _foe_plan.enemy_id()
 	if coop:
 		Net.broadcast_event(&"battle_begin", {"enemy": enemy})
 	else:
@@ -794,6 +818,9 @@ func _start_battle(enemy: StringName) -> void:
 		options["home"] = home.host.engine
 		options["progress"] = growth.progress
 		options["on_move"] = _on_battle_move
+		options["arena"] = arena
+		options["foe_plan"] = _foe_plan
+		_foe_plan = null
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
@@ -805,7 +832,11 @@ func _on_battle_finished(_won: bool) -> void:
 	if phase == Phase.Id.NIGHT:
 		if is_authority():
 			var fought := battle.engine if battle != null else null
-			var enemy := StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+			var enemy := (
+				battle.enemy.id
+				if battle != null and battle.enemy != null
+				else StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+			)
 			desk.pay_night(campaign, fought, enemy, _night_label())
 		_phase_done()
 
@@ -817,6 +848,13 @@ func _on_verb_accepted(verb: StringName, baby: StringName) -> void:
 
 func _on_battle_move(move_id: StringName, actor_id: StringName) -> void:
 	growth.note_move(move_id, actor_id, campaign)
+	home.host.engine.note_scene(actor_id, StringName(HllSceneActivities.MOVE + String(move_id)))
+
+
+## A baby walked into a room: the room is discovered, which can open a boss (D202), and the
+## room may serve an activity (the engine counts that itself, see HllSceneActivities).
+func _on_room_entered(_baby: StringName, room: StringName) -> void:
+	HllBossUnlocks.local(arena.bosses).grant(StringName("room_%s" % room), &"entered_room")
 
 
 # --- morning ---------------------------------------------------------------------
@@ -870,9 +908,26 @@ func _write_save(state: CampaignState, path: String) -> Error:
 func _payload(state: CampaignState) -> Dictionary:
 	var engine := home.host.engine
 	var book := growth.book
+	arena.capture_effects(engine)
 	return HllSave.payload_of(
-		state, memory, habits, items, engine, story.journal(), growth.progress, growth.legacy, book
+		state,
+		memory,
+		habits,
+		items,
+		engine,
+		story.journal(),
+		growth.progress,
+		growth.legacy,
+		book,
+		arena
 	)
+
+
+## Host: the battle sections as the replicated `arena` domain carries them.
+func _arena_state() -> Dictionary:
+	if home.host != null:
+		arena.capture_effects(home.host.engine)
+	return arena.state()
 
 
 ## Who this peer is, for the growth desk.

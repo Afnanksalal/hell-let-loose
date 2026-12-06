@@ -99,7 +99,10 @@ func test_the_host_save_holds_no_personal_player_data() -> void:
 			"story",
 			"progression",
 			"legacy",
-			"chronicle"
+			"chronicle",
+			"sequences",
+			"bosses",
+			"effects"
 		]
 	)
 	HllSaveSamples.write_bytes(PATH, HllSaveSamples.encode_player())

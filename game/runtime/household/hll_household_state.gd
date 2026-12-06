@@ -101,6 +101,8 @@ var _recent: Dictionary[StringName, Array] = {}
 var _id_pattern: RegEx
 ## The baby whose action is being handled, so a noise it makes can be scaled by its states.
 var _noise_source: StringName = &""
+## "baby|scene key" of the scenes already counted for the body states today (D204).
+var _scenes_seen: Dictionary = {}
 
 
 ## True when an owned upgrade adds the function `function_id`.

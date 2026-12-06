@@ -78,6 +78,9 @@ var cheer_modifier: Callable = Callable()
 var sequence_seed: int = 0
 ## Host: what the save has seen, updated with every accepted sequence. Optional.
 var sequence_history: HllSequenceHistory = null
+## Host: the night's foe. A boss is ticked through it, names the sequence kind of each round and
+## is described in the view (see HllFoe). Optional: without one the engine is ticked directly.
+var foe: HllFoe = null
 ## pid -> seat id (a StringName the engine knows)
 var _seats: Dictionary = {}
 var _done: bool = false
@@ -188,6 +191,7 @@ static func view_spec() -> Dictionary:
 			"guarded": {"type": "bool"},
 			"guard_open_rounds": {"type": "int", "min": 0, "max": HllBattleEngine.MAX_ROUNDS},
 			"seq_seed": {"type": "int", "min": 0, "max": HllNetCodec.SAFE_INT},
+			"foe": HllFoe.view_spec(),
 			"submitted": {"type": "array", "max": 8, "items": id},
 			"seats": {"type": "dict", "max": 8, "key_max": 12, "values": id},
 			"legal":
@@ -263,7 +267,8 @@ func tick() -> void:
 		return
 	_mark_absent()
 	var round_before := engine.round_number
-	if engine.tick(int(clock.call())):
+	var now := int(clock.call())
+	if foe.tick(now) if foe != null else engine.tick(now):
 		round_resolved.emit(round_before)
 	if engine.phase == HllBattleEngine.Phase.FINISHED:
 		_settle()
@@ -333,9 +338,10 @@ func sequence_plan_for(seat: StringName, move_id: StringName, round_number: int)
 	var move := HllBattleData.move(move_id)
 	if move == null:
 		return {}
-	return HllSequenceDirector.plan_for_seat(
+	var plan := HllSequenceDirector.plan_for_seat(
 		sequence_seed & 0x7FFFFFFF, round_number, seat, int(move.kind)
 	)
+	return foe.shape_plan(plan, round_number) if foe != null else plan
 
 
 ## The number of notes a move's chart has in a round (what the hit log must match).
@@ -398,7 +404,7 @@ func view() -> Dictionary:
 		if bottle != &"":
 			bottles[String(seat)] = String(bottle)
 	var tail: Array = engine.event_log.slice(maxi(0, engine.event_log.size() - EVENT_TAIL))
-	return {
+	var out := {
 		"active": true,
 		"id": String(battle_id),
 		"round": engine.round_number,
@@ -419,6 +425,9 @@ func view() -> Dictionary:
 		"log_digest": engine.log_digest(),
 		"events": tail,
 	}
+	if foe != null and foe.is_boss():
+		out["foe"] = foe.view()
+	return out
 
 
 # ---------------------------------------------------------------- internals
@@ -507,8 +516,12 @@ func _on_cheer(sender: int, payload: Dictionary) -> Variant:
 	var problem := ""
 	var defense: HllMove = null
 	if engine != null:
-		defense = HllBattleView.defense_move(
-			engine.intent.to_dict(), HllBattleData.enemy(engine.enemy_id)
+		defense = (
+			foe.defense_move(engine.intent.to_dict())
+			if foe != null
+			else HllBattleView.defense_move(
+				engine.intent.to_dict(), HllBattleData.enemy(engine.enemy_id)
+			)
 		)
 	if engine == null or _done:
 		problem = "no battle is running"

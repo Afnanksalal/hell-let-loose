@@ -103,23 +103,32 @@ static func from_replica(replica: Dictionary, names: Dictionary, enemy: HllEnemy
 
 ## The enemy move whose chart the party defends this round, from an intent as the view
 ## holds it. A surge uses the enemy's first move; an enemy that only buffs itself needs no
-## defense, and then this returns null.
-static func defense_move(intent: Dictionary, enemy: HllEnemy) -> HllMove:
+## defense, and then this returns null. A boss fight passes its `foe`, which knows the boss's own
+## moves.
+static func defense_move(intent: Dictionary, enemy: HllEnemy, foe: HllFoe = null) -> HllMove:
 	if intent.is_empty() or enemy == null:
 		return null
 	if int(intent["kind"]) == HllBattleIntent.Kind.SURGE:
-		return enemy.moves[0]
-	var planned := HllBattleData.move(StringName(intent["move"]))
+		return enemy.moves[0] if not enemy.moves.is_empty() else null
+	var planned := (
+		foe.move(StringName(intent["move"]))
+		if foe != null
+		else HllBattleData.move(StringName(intent["move"]))
+	)
 	if planned == null or planned.target == HllMove.Target.SELF:
 		return null
 	return planned
 
 
 ## The enemy's announced action as a sentence, from the view of a battle.
-static func intent_text(view: Dictionary, enemy: HllEnemy, locale: HllLocale) -> String:
+static func intent_text(
+	view: Dictionary, enemy: HllEnemy, locale: HllLocale, foe: HllFoe = null
+) -> String:
 	var intent: Dictionary = view.get("intent", {})
 	if intent.is_empty() or enemy == null:
 		return ""
+	if foe != null and foe.is_boss():
+		return foe.intent_text(view, locale)
 	if int(intent["kind"]) == HllBattleIntent.Kind.SURGE:
 		var surge := locale.text(
 			HllRegistry.loc_key(HllContent.KIND_ENEMY, enemy.id, "surge_name"), enemy.surge_name

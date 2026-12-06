@@ -30,7 +30,7 @@ static func _phase(id: StringName, enter: float, weakness: StringName) -> HllBos
 	phase.enter_below = enter
 	phase.weakness = weakness
 	phase.weak_combos = [&"wail_and_bomb"]
-	phase.sequence_ids = [&"rhythm_lanes"]
+	phase.sequence_ids = [&"rhythm"]
 	var hit := HllBossMove.new()
 	hit.id = StringName("%s_hit" % id)
 	hit.move = HllBattleFixture.make_move(

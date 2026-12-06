@@ -126,18 +126,18 @@ func _sequences(known: Array[StringName] = []) -> HllBossSequences:
 	return HllBossSequences.create(memory, HllBossNovelty.local(memory), known)
 
 
-func test_without_the_framework_every_id_falls_back_to_the_rhythm_lanes() -> void:
+func test_without_the_framework_every_id_falls_back_to_the_rhythm() -> void:
 	var sequences := _sequences()
-	assert_str(String(sequences.resolve(&"tug_of_war"))).is_equal("rhythm_lanes")
-	assert_str(String(sequences.pick([&"tug_of_war", &"match_pairs"], &""))).is_equal(
-		"rhythm_lanes"
+	assert_str(String(sequences.resolve(&"mash"))).is_equal("rhythm")
+	assert_str(String(sequences.pick([&"mash", &"simon"], &""))).is_equal(
+		"rhythm"
 	)
 
 
 func test_with_the_framework_known_ids_are_used_and_unknown_ones_fall_back() -> void:
-	var sequences := _sequences([&"tug_of_war", &"match_pairs"])
-	assert_str(String(sequences.resolve(&"tug_of_war"))).is_equal("tug_of_war")
-	assert_str(String(sequences.resolve(&"not_a_sequence"))).is_equal("rhythm_lanes")
+	var sequences := _sequences([&"mash", &"simon"])
+	assert_str(String(sequences.resolve(&"mash"))).is_equal("mash")
+	assert_str(String(sequences.resolve(&"not_a_sequence"))).is_equal("rhythm")
 
 
 func test_picking_prefers_what_was_seen_least_and_skips_the_last_one() -> void:
@@ -157,4 +157,4 @@ func test_a_single_candidate_is_used_even_when_it_was_the_last() -> void:
 
 
 func test_no_candidates_give_the_fallback() -> void:
-	assert_str(String(_sequences([&"a"]).pick([], &""))).is_equal("rhythm_lanes")
+	assert_str(String(_sequences([&"a"]).pick([], &""))).is_equal("rhythm")

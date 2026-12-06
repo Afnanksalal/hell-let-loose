@@ -23,4 +23,4 @@ word = "Drool Drip"
 unlock_id = &""
 move = SubResource("move_1")
 telegraph = "A long drool drip falls toward %s!"
-sequence_id = &"steady_hand"
+sequence_id = &"needle"

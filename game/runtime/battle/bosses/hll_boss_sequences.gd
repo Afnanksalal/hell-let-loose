@@ -1,15 +1,14 @@
 class_name HllBossSequences
 extends RefCounted
-## Chooses which fight sequence a boss asks for each round, by id. Sequence ids belong
-## to the fight sequence framework (`HllFightSequence`); a boss only names them.
+## Chooses which fight sequence a boss asks for each round, by id. Sequence ids are the kinds
+## of the fight sequence framework (`HllSequenceRegistry`); a boss only names them.
 ##
-## `known_ids` is the list of ids the framework can set up. While it is empty (the
-## framework is not connected), every id resolves to `FALLBACK`, the rhythm lanes the
-## battle already plays, so a boss is playable before the framework lands. Once the
-## framework is connected the integrator fills `known_ids`, and an id it does not
-## know also falls back instead of failing a night.
+## `known_ids` is the list of ids the framework can set up. `live` fills it from the registry,
+## which is what a real fight uses (D200). A list that is empty makes every id resolve to
+## `FALLBACK`, the rhythm lanes, and an id the list does not know also falls back instead of
+## failing a night.
 
-const FALLBACK: StringName = &"rhythm_lanes"
+const FALLBACK: StringName = &"rhythm"
 const NOVELTY_KIND: StringName = &"boss_sequence"
 
 var known_ids: Array[StringName] = []
@@ -25,6 +24,11 @@ static func create(
 	adapter.novelty = for_novelty
 	adapter.known_ids = known.duplicate()
 	return adapter
+
+
+## An adapter that knows every kind the sequence registry makes now.
+static func live(for_memory: HllBossMemory, for_novelty: HllBossNovelty) -> HllBossSequences:
+	return HllBossSequences.create(for_memory, for_novelty, HllSequenceRegistry.kinds())
 
 
 ## The id the framework will actually run for `wanted`.

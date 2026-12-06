@@ -23,4 +23,4 @@ word = "Crumb Barrage"
 unlock_id = &""
 move = SubResource("move_1")
 telegraph = "Crumbs rain toward %s!"
-sequence_id = &"stack_blocks"
+sequence_id = &"chord"

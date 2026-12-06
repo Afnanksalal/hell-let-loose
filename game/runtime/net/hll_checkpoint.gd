@@ -13,6 +13,9 @@ extends RefCounted
 ## the legacy (generation and aging stages) and the chronicle, replicated as the `growth`
 ## domain (`HllGrowthFront.declare`). A checkpoint written before the tables were part of
 ## it has none; it still loads, and `memories_of` and `growth_of` give empty ones for it.
+## The sections of the battle wiring (fight sequences played, boss history, body states) travel
+## the same way, as the `arena` domain (`HllBattleSections.declare`), and `arena_of` gives the
+## defaults for a checkpoint that has none.
 ## The file uses the save codec: a version marker, a size cap, schema validation, an atomic
 ## write with a backup, and an explicit status when the file is damaged or from a newer
 ## version.
@@ -39,6 +42,7 @@ static func schema() -> Dictionary:
 			"items": campaign_fields["items"],
 			"memory": memory_spec(),
 			"growth": HllGrowthFront.state_spec(),
+			"arena": HllBattleSections.state_spec(),
 			"players":
 			{
 				"type": "array",
@@ -64,6 +68,12 @@ static func memory_spec() -> Dictionary:
 ## chronicle} as plain data. A checkpoint from before they were saved gives a first generation.
 static func growth_of(data: Dictionary) -> Dictionary:
 	return data.get("growth", HllGrowthFront.empty_state())
+
+
+## The battle sections of a checkpoint that passed its schema, as plain data: {sequences, bosses,
+## effects}. A checkpoint from before they were saved gives the defaults.
+static func arena_of(data: Dictionary) -> Dictionary:
+	return data.get("arena", HllBattleSections.empty_state())
 
 
 ## Declares the memory domain on this peer. The host passes `provider`, a
@@ -111,12 +121,16 @@ static func capture(net: HllNet) -> Dictionary:
 	var growth := net.replication.data(HllGrowthFront.DOMAIN)
 	if growth.is_empty() or not HllSchema.validate(growth, HllGrowthFront.state_spec()).is_empty():
 		growth = HllGrowthFront.empty_state()
+	var arena := net.replication.data(HllBattleSections.DOMAIN)
+	if arena.is_empty() or not HllSchema.validate(arena, HllBattleSections.state_spec()).is_empty():
+		arena = HllBattleSections.empty_state()
 	return {
 		"campaign": HllSaveCodec.plain_data(net.state.to_dict()),
 		"phase": phase,
 		"items": {"items": net.replication.data(HllNetItems.DOMAIN)},
 		"memory": tables,
 		"growth": growth,
+		"arena": arena,
 		"players": names,
 	}
 

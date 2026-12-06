@@ -2,8 +2,8 @@ class_name HllSaveCodec
 extends RefCounted
 ## Turns save data into text and back. Pure: it touches no files (see HllSaveStore).
 ##
-## File layout (version 4):
-##   {"format": "hll.save", "version": 3, "kind": "campaign", "sha256": "...",
+## File layout (version 5):
+##   {"format": "hll.save", "version": 5, "kind": "campaign", "sha256": "...",
 ##    "payload": "<the payload as JSON text>"}
 ## The payload is kept as text so the checksum is taken over exactly the bytes that
 ## were written. A "campaign" belongs to the host and holds the shared story, the
@@ -34,7 +34,7 @@ enum Status {
 }
 
 const FORMAT: String = "hll.save"
-const CURRENT_VERSION: int = 4
+const CURRENT_VERSION: int = 5
 const OLDEST_VERSION: int = 1
 ## The version of a "player" file, which has its own line of versions.
 const PLAYER_VERSION: int = 4
@@ -93,6 +93,7 @@ func _init(p_current_version: int = CURRENT_VERSION) -> void:
 	_migrations[1] = _migrate_v1_to_v2
 	_migrations[2] = _migrate_v2_to_v3
 	_migrations[3] = _migrate_v3_to_v4
+	_migrations[4] = _migrate_v4_to_v5
 	_player_migrations[3] = _migrate_player_v3_to_v4
 	_schemas[KIND_CAMPAIGN] = campaign_schema()
 	_schemas[KIND_PLAYER] = player_schema()
@@ -349,6 +350,16 @@ static func _migrate_v3_to_v4(payload: Dictionary) -> Variant:
 	return payload
 
 
+## Version 5 added the battle wiring's sections `sequences`, `bosses` and `effects` (see
+## HllBattleSections). An older save has played no fight sequence, met no boss and held no body
+## state, so it gets their defaults. Other groups' sections join this step as one call each.
+static func _migrate_v4_to_v5(payload: Dictionary) -> Variant:
+	if not payload.has("campaign"):
+		return payload
+	HllBattleSections.add_defaults(payload)
+	return payload
+
+
 ## Version 4 player files hold a `look` (part ids and colour indices) in place of the
 ## `onesie` and `skin` numbers. The old numbers become the clothing and skin colours of a
 ## look with the default parts, wrapped into their palettes as they always were when drawn.
@@ -424,7 +435,7 @@ static func campaign_schema() -> Dictionary:
 			"data": {"type": "dict", "max": 64, "key_max": 64, "values": {"type": "value"}},
 		},
 	}
-	return {
+	var schema := {
 		"type": "dict",
 		"strict": true,
 		"required":
@@ -491,7 +502,10 @@ static func campaign_schema() -> Dictionary:
 			},
 		},
 	}
-
+	# --- version 5: the sections of the battle wiring (HllBattleSections) ---
+	(schema["required"] as Array).append_array(HllBattleSections.required_names())
+	(schema["fields"] as Dictionary).merge(HllBattleSections.schema_fields())
+	return schema
 
 static func player_schema() -> Dictionary:
 	return {

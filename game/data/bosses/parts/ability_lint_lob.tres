@@ -23,4 +23,4 @@ word = "Lint Lob"
 unlock_id = &""
 move = SubResource("move_1")
 telegraph = "A lint lob is launched at %s!"
-sequence_id = &"rhythm_lanes"
+sequence_id = &"rhythm"

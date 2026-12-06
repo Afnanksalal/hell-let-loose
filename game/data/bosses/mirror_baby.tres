@@ -94,7 +94,7 @@ guard_break_rounds = 2
 weakness = &"binky_blast"
 weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
 moves = Array[ExtResource("3_bmove")]([SubResource("bmove_3"), SubResource("bmove_5"), SubResource("bmove_7")])
-sequence_ids = Array[StringName]([&"match_pairs", &"rhythm_lanes"])
+sequence_ids = Array[StringName]([&"simon", &"rhythm"])
 params = {"copy_every": 3}
 
 [sub_resource type="Resource" id="move_9"]
@@ -181,7 +181,7 @@ guard_break_rounds = 2
 weakness = &"spit_up_splash"
 weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
 moves = Array[ExtResource("3_bmove")]([SubResource("bmove_10"), SubResource("bmove_12"), SubResource("bmove_14"), SubResource("bmove_15")])
-sequence_ids = Array[StringName]([&"match_pairs", &"hide_and_seek"])
+sequence_ids = Array[StringName]([&"simon", &"dodge"])
 params = {"copy_every": 2}
 
 [sub_resource type="Resource" id="move_17"]
@@ -268,7 +268,7 @@ guard_break_rounds = 2
 weakness = &"teething_chomp"
 weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
 moves = Array[ExtResource("3_bmove")]([SubResource("bmove_18"), SubResource("bmove_20"), SubResource("bmove_22"), SubResource("bmove_23")])
-sequence_ids = Array[StringName]([&"hide_and_seek", &"mash_to_wail", &"rhythm_lanes"])
+sequence_ids = Array[StringName]([&"dodge", &"crawl", &"rhythm"])
 params = {"copy_every": 2}
 
 [resource]

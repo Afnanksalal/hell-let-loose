@@ -23,4 +23,4 @@ word = "Bubble Burp"
 unlock_id = &"room_bathroom"
 move = SubResource("move_1")
 telegraph = "A giant burp is rising toward %s!"
-sequence_id = &"bubble_pop"
+sequence_id = &"throw"

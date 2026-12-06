@@ -89,7 +89,7 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 	new_legacy.archives.append(archive.duplicate())
 	new_legacy.heirlooms = _heirlooms(legacy.heirlooms, book_data, old["memory"], old["habits"])
 	var seed_text := "%d:%d" % [int(campaign["rng_seed"]), next_generation]
-	return {
+	var next := {
 		"campaign":
 		{
 			"version": CampaignState.SAVE_VERSION,
@@ -107,6 +107,9 @@ func next_payload(old: Dictionary, ending: StringName, archive: Dictionary) -> D
 		"legacy": new_legacy.to_dict(),
 		"chronicle": _fresh_chronicle(next_generation),
 	}
+	# The world remembers the patterns and the bosses; the body states stay with the old babies.
+	next.merge(HllBattleSections.inherit(old))
+	return next
 
 
 ## The heirloom records of a finished chronicle added to those already inherited. When the

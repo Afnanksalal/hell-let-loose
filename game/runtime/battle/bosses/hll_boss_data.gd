@@ -288,10 +288,13 @@ static func part_problems(item: HllBossPart, registry: HllRegistry) -> Array[Str
 				item.move == null
 				or item.move.id == &""
 				or item.telegraph.count("%s") != 1
-				or item.sequence_id == &""
+				or not HllSequenceRegistry.has(item.sequence_id)
 			):
 				out.append(
-					"%s: an ability needs a move, a telegraph with one %%s and a sequence" % who
+					(
+						"%s: an ability needs a move, a telegraph with one %%s and a sequence kind"
+						% who
+					)
 				)
 			elif registry.has(HllContent.KIND_MOVE, item.move.id):
 				out.append("%s: move id collides with a registry move" % who)
@@ -344,6 +347,9 @@ static func _phase_problems(
 			out.append("%s: weakness must be a baby attack move" % where)
 		if phase.sequence_ids.is_empty() or phase.display_name.is_empty():
 			out.append("%s: needs a name and fight sequences" % where)
+		for sequence_id in phase.sequence_ids:
+			if not HllSequenceRegistry.has(sequence_id):
+				out.append("%s: '%s' is not a fight sequence kind" % [where, sequence_id])
 		out.append_array(_weak_combo_problems(phase, registry, where))
 		out.append_array(_phase_move_problems(def, phase, registry, where))
 	return out

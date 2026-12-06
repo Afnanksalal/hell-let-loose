@@ -40,10 +40,11 @@ static func save_game(
 	story: HllStoryJournal = null,
 	progression: HllCampaignProgress = null,
 	legacy: HllLegacy = null,
-	chronicle: HllMemoryBook = null
+	chronicle: HllMemoryBook = null,
+	arena: HllBattleSections = null
 ) -> Error:
 	var payload := payload_of(
-		campaign, memory, habits, items, household, story, progression, legacy, chronicle
+		campaign, memory, habits, items, household, story, progression, legacy, chronicle, arena
 	)
 	return write_payload(payload, path)
 
@@ -53,9 +54,10 @@ static func write_payload(payload: Dictionary, path: String = PATH) -> Error:
 	return _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload).error
 
 
-## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle}
-## (items is the ledger's saved form, household the engine's, story an HllStoryJournal,
-## progression an HllCampaignProgress, legacy an HllLegacy, chronicle an HllMemoryBook), or an
+## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle,
+## arena} (items is the ledger's saved form, household the engine's, story an HllStoryJournal,
+## progression an HllCampaignProgress, legacy an HllLegacy, chronicle an HllMemoryBook, arena
+## the HllBattleSections of the battle wiring), or an
 ## empty dictionary when there is no usable save. `load_result` says why.
 static func load_game(path: String = PATH) -> Dictionary:
 	var loaded := load_result(path)
@@ -87,11 +89,12 @@ static func payload_of(
 	story: HllStoryJournal = null,
 	progression: HllCampaignProgress = null,
 	legacy: HllLegacy = null,
-	chronicle: HllMemoryBook = null
+	chronicle: HllMemoryBook = null,
+	arena: HllBattleSections = null
 ) -> Dictionary:
 	if household != null:
 		items = household.ledger
-	return {
+	var payload := {
 		"campaign": campaign.to_dict(),
 		"memory": memory.to_dict(),
 		"habits": habits.to_dict(),
@@ -103,6 +106,9 @@ static func payload_of(
 		"legacy": legacy.to_dict() if legacy != null else HllLegacy.empty_dict(),
 		"chronicle": chronicle.to_dict() if chronicle != null else HllMemoryBook.empty_dict(),
 	}
+	# The sections of the battle wiring: sequences, bosses and effects (HllBattleSections).
+	(arena if arena != null else HllBattleSections.new()).put_in(payload)
+	return payload
 
 
 ## Builds the live objects from a payload that passed the schema.
@@ -114,7 +120,7 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 	campaign.qualities = fixed
 	var memory := HllMemory.from_dict(payload["memory"])
 	var habits := HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config())
-	return {
+	var live := {
 		"campaign": campaign,
 		"memory": memory,
 		"habits": habits,
@@ -128,3 +134,5 @@ static func from_payload(payload: Dictionary) -> Dictionary:
 			payload["chronicle"], HllMemoryRules.load_default(), memory, habits
 		),
 	}
+	live["arena"] = HllBattleSections.from_payload(payload)
+	return live

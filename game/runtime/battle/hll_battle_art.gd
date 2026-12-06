@@ -30,6 +30,27 @@ const ENEMY_FEET: Vector2 = Vector2(220.0, 425.0)
 const ENEMY_HOOK: Vector2 = Vector2(220.0, 24.0)
 
 
+## Stand-ins for the enemies of the boss layer, which have no art of their own yet: each is
+## drawn with the art of the enemy that looks closest (D204). Art stays swappable: a boss that
+## gets files named after its id is drawn with them.
+const LOOK_ART: Dictionary = {
+	&"sock": &"sock_monster",
+	&"dust_queen": &"dust_bunny_king",
+	&"mobile": &"haunted_mobile",
+}
+const DEFAULT_ART: StringName = &"closet_shadow"
+
+
+## The art id `enemy` is drawn with: its own when its files exist, else the stand-in of its look.
+static func enemy_art(enemy: HllEnemy) -> StringName:
+	if enemy == null:
+		return DEFAULT_ART
+	var own := enemy_path(enemy.id, &"idle")
+	if FileAccess.file_exists(own) or ResourceLoader.exists(own):
+		return enemy.id
+	return LOOK_ART.get(enemy.look, DEFAULT_ART)
+
+
 static func stage_path(enemy_id: StringName) -> String:
 	return NIGHT_DIR + "%s.svg" % STAGES.get(enemy_id, &"battle_nursery")
 

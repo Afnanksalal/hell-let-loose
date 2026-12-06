@@ -23,4 +23,4 @@ word = "Slipper Slap"
 unlock_id = &""
 move = SubResource("move_1")
 telegraph = "A slipper is winding up to slap %s!"
-sequence_id = &"tug_of_war"
+sequence_id = &"mash"

@@ -5,6 +5,8 @@ const MAIN := preload("res://game/scenes/main.tscn")
 ## The player's own files a night's stickers go to, so a real player's files are never touched.
 const PROGRESS_FILE := "user://test_loop_progress.json"
 const PLAYER_FILE := "user://test_loop_player.json"
+## The seed of the growth tests' campaign.
+const GROWTH_SEED: int = 3
 
 
 func _game() -> HllGame:
@@ -63,7 +65,8 @@ func _play_day_and_bedtime(game: HllGame, set_up: Callable, last: bool = false) 
 	assert_bool(await _in_phase(game, Phase.Id.NIGHT)).is_true()
 
 
-## Climbs out of the crib (one step a household second) and reaches the front door.
+## Climbs out of the crib (one step a household second) and reaches the front door. Request ids
+## carry the day, because the household answers a repeated id with its first answer.
 func _sneak_out(game: HllGame) -> void:
 	(
 		assert_bool(
@@ -75,7 +78,7 @@ func _sneak_out(game: HllGame) -> void:
 	)
 	for i in HllHouseholdTuning.load_default().climb_steps:
 		game.home.advance(1.0)
-		game.home.host.act(game.home.actor, {"id": "climb_%d" % i, "verb": "climb", "at": "crib"})
+		game.home.host.act(game.home.actor, {"id": "climb_%d_%d" % [game.campaign.day_index, i], "verb": "climb", "at": "crib"})
 	(
 		assert_bool(game.home.host.snapshot(game.home.actor)["stage"] >= HllEscape.Stage.FLOOR)
 		. is_true()
@@ -106,6 +109,52 @@ func _pick(game: HllGame, who: String, index: int) -> void:
 	var entry: Dictionary = menu.entries[index]
 	menu.close()
 	menu.picked.emit(entry)
+	await _play_sequence_if_any(game)
+
+
+## A boss asks for fight sequences other than the rhythm lanes (D200). When the picked move
+## opened one, the test plays it as a very good player: the whole reference log at once, then
+## the sequence ends, instead of waiting out its full length in real time. A move played as a
+## chart is left to run (its notes are a few beats long).
+func _play_sequence_if_any(game: HllGame) -> StringName:
+	var battle := game.battle
+	var deadline := Time.get_ticks_msec() + 8000
+	var runner: HllSequenceRunner = null
+	while Time.get_ticks_msec() < deadline and runner == null and not battle._in_chart:
+		runner = _live_runner(battle)
+		await get_tree().process_frame
+	if runner == null:
+		return &""
+	var log := HllSequenceAutoplayer.perfect_log(runner.sequence)
+	var taken := 0
+	for event in log:
+		if bool(runner.offer(event)["accepted"]):
+			taken += 1
+	assert_int(taken).is_greater(0)
+	runner.stop()
+	return runner.sequence.id
+
+
+## The memory key of the first night's foe of the growth campaign: the warm-up minion the enemy
+## generator builds for a new save from its seed (D202). The same seed always builds the same one.
+func _first_foe() -> StringName:
+	var plan := HllFoeDesk.choose(HllBattleSections.new(), GROWTH_SEED, 0)
+	assert_bool(plan.def.tags.has(HllBossBattle.GENERATED_TAG)).is_true()
+	return StringName("foe_%s" % plan.enemy_id())
+
+
+## The engine seat of a baby in the battle on screen.
+func _seat_of(game: HllGame, baby: StringName) -> HllBattleParticipant:
+	return game.battle._seats[baby]
+
+
+## The battle's sequence runner that takes input now, or null.
+func _live_runner(battle: HllBattle) -> HllSequenceRunner:
+	for child in battle.get_children():
+		var runner := child as HllSequenceRunner
+		if runner != null and not runner.is_queued_for_deletion() and runner.is_playing():
+			return runner
+	return null
 
 
 ## Plays a day and a bedtime and answers the night's opening story, so the night's
@@ -254,7 +303,9 @@ func test_without_a_bottle_a_downed_baby_stays_down_and_no_card_is_offered() -> 
 	bo.downed = true
 	var menu: HllMoveMenu = game.battle.get_node("Menu")
 	assert_bool(await _until(func() -> bool: return menu.is_open and menu.title == "Ana")).is_true()
-	assert_int(menu.entries.size()).is_equal(4)
+	# Only move cards: the baby's own moves and any skill its body states lend (D201), no item.
+	assert_int(menu.entries.size()).is_equal(HllBattleParty.card_ids(game.party[0], _seat_of(game, &"ana")).size())
+	assert_bool(menu.entries.any(func(entry: Dictionary) -> bool: return entry.has("item"))).is_false()
 	assert_bool(bo.downed).is_true()
 
 
@@ -288,10 +339,93 @@ func _win_the_night(game: HllGame) -> void:
 	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
 
 
+## Waits for `who`'s move menu and picks the card of `move_id`. Returns the sequence kind the
+## move was played with (&"" for the move's own rhythm chart).
+func _pick_move(game: HllGame, who: String, move_id: StringName) -> StringName:
+	var menu: HllMoveMenu = game.battle.get_node("Menu")
+	assert_bool(await _until(func() -> bool: return menu.is_open and menu.title == who)).is_true()
+	var wanted: Dictionary = {}
+	for entry: Dictionary in menu.entries:
+		if entry.has("move") and (entry["move"] as HllMove).id == move_id and entry["usable"]:
+			wanted = entry
+	assert_dict(wanted).is_not_empty()
+	menu.close()
+	menu.picked.emit(wanted)
+	return await _play_sequence_if_any(game)
+
+
+## The second night of a campaign: the household's day gives Ana a body state, the enemy
+## generator sends a hand-designed boss, the boss asks for a fight sequence other than the
+## rhythm lanes, Ana fights with the skill her body state lends, and the save keeps the
+## sequences, the boss record and the body states (D200 to D205).
+func test_the_second_night_is_a_boss_fought_with_sequences_and_a_body_state_skill() -> void:
+	HllSave.delete()
+	var game := _game()
+	game.start_solo(false, GROWTH_SEED)
+	await _win_the_night(game)
+	game.results.next_button.pressed.emit()
+	assert_bool(await _in_phase(game, Phase.Id.DAY)).is_true()
+	# The hall's mud and the kitchen's peas are scenes that count as activities (D204).
+	var effects := game.home.host.engine.effects
+	var tally: Dictionary = {}
+	var walk := func(_c: CampaignState) -> void:
+		_put(game, HllHouseLayout.HALLWAY.get_center())
+		_put(game, HllHouseLayout.KITCHEN.get_center())
+		tally.merge(effects.data.actors[&"ana"].tally as Dictionary)
+		_put(game, HllHouseLayout.BABY_START)
+	await _play_day_and_bedtime(game, walk)
+	assert_dict(tally).contains_keys([&"played_in_mud", &"ate_mashed_peas"])
+	var lent := effects.skills(&"ana")
+	assert_array(lent).is_not_empty()
+	await _answer_stories(game)
+	assert_bool(await _until(func() -> bool: return game.battle != null)).is_true()
+	var battle := game.battle
+	assert_bool(battle.foe.is_boss()).is_true()
+	var boss_id := String(battle.foe.boss.def.id)
+	assert_bool(battle.foe.boss.def.tags.has(HllBossBattle.GENERATED_TAG)).is_false()
+	assert_array(battle._seats[&"ana"].move_ids).contains([lent[0]])
+	# Round one: the boss asks for its phase's freshest sequence, Ana uses her lent skill.
+	var asked := battle.foe.sequence_for(1)
+	assert_bool(battle.foe.boss.current_phase().sequence_ids.has(asked)).is_true()
+	var kinds: Array[StringName] = []
+	kinds.append(await _pick_move(game, "Ana", lent[0]))
+	kinds.append(await _play_first(game, "Bo"))
+	assert_bool(await _until(func() -> bool: return battle.engine.round_number >= 2, 60.0)).is_true()
+	var used := battle.engine.event_log.any(
+		func(event: Dictionary) -> bool:
+			return event["type"] == &"move_used" and event["ref"] == lent[0]
+	)
+	assert_bool(used).is_true()
+	assert_bool(kinds.any(func(kind: StringName) -> bool: return kind != &"")).is_true()
+	# Round two ends the fight.
+	battle.engine.fighter(battle.enemy.id).hp = 0
+	await _play_first(game, "Ana")
+	await _play_first(game, "Bo")
+	assert_bool(await _in_phase(game, Phase.Id.MORNING, 90.0)).is_true()
+	await _come_home(game)
+	assert_bool(await _until(func() -> bool: return game.results != null)).is_true()
+	assert_str(game.last_summary["night"]).is_equal("won")
+	var saved: HllBattleSections = HllSave.load_game()["arena"]
+	assert_dict(saved.bosses.fights).contains_keys([boss_id])
+	assert_array(saved.sequences.seen).is_not_empty()
+	assert_dict(saved.effects["actors"]).contains_keys(["ana"])
+	HllSave.delete()
+
+
+## Picks `who`'s first usable move card and plays what it opens.
+func _play_first(game: HllGame, who: String) -> StringName:
+	var menu: HllMoveMenu = game.battle.get_node("Menu")
+	assert_bool(await _until(func() -> bool: return menu.is_open and menu.title == who)).is_true()
+	for entry: Dictionary in menu.entries:
+		if entry.has("move") and entry["usable"]:
+			return await _pick_move(game, who, (entry["move"] as HllMove).id)
+	return &""
+
+
 func test_a_won_night_pays_is_remembered_and_is_saved() -> void:
 	HllSave.delete()
 	var game := _game()
-	game.start_solo(false, 3)
+	game.start_solo(false, GROWTH_SEED)
 	await _win_the_night(game)
 	var progress := game.growth.progress
 	assert_int(progress.balance(&"toy_parts")).is_equal(3)
@@ -307,7 +441,7 @@ func test_a_won_night_pays_is_remembered_and_is_saved() -> void:
 		. is_true()
 	)
 	# Remembered: the won fight, and the day's story choices.
-	assert_dict(game.growth.book.records).contains_keys([&"foe_sock_monster"])
+	assert_dict(game.growth.book.records).contains_keys([_first_foe()])
 	(
 		assert_bool(
 			game.growth.book.records.keys().any(
@@ -320,7 +454,7 @@ func test_a_won_night_pays_is_remembered_and_is_saved() -> void:
 	# All of it is in the save.
 	var saved := HllSave.load_game()
 	assert_int((saved["progression"] as HllCampaignProgress).balance(&"toy_parts")).is_equal(3)
-	assert_dict((saved["chronicle"] as HllMemoryBook).records).contains_keys([&"foe_sock_monster"])
+	assert_dict((saved["chronicle"] as HllMemoryBook).records).contains_keys([_first_foe()])
 	assert_bool((saved["legacy"] as HllLegacy).stages.has(&"ana")).is_true()
 	HllSave.delete()
 

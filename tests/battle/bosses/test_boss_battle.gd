@@ -558,7 +558,7 @@ class FakeNovelty:
 
 func test_the_boss_asks_for_the_sequences_of_its_phase() -> void:
 	var memory := HllBossMemory.new()
-	var known: Array[StringName] = [&"match_pairs", &"tug_of_war", &"mash_to_wail", &"rhythm_lanes"]
+	var known: Array[StringName] = [&"simon", &"mash", &"crawl", &"rhythm"]
 	var setup := HllBossSim.setup_for(1, HllBossFixture.shipped(SOCK), 2, memory)
 	setup.sequences = HllBossSequences.create(memory, setup.novelty, known)
 	var battle := HllBossBattle.start(setup)
@@ -571,11 +571,14 @@ func test_the_boss_asks_for_the_sequences_of_its_phase() -> void:
 	assert_int(asked.size()).is_greater(1)
 
 
-func test_without_the_framework_every_round_asks_for_the_rhythm_lanes() -> void:
-	var battle := _fight(SOCK, 2, 1)
+func test_without_the_framework_every_round_asks_for_the_rhythm() -> void:
+	var memory := HllBossMemory.new()
+	var setup := HllBossSim.setup_for(1, HllBossFixture.shipped(SOCK), 2, memory)
+	setup.sequences = HllBossSequences.create(memory, setup.novelty)
+	var battle := HllBossBattle.start(setup)
 	_play_out(battle, SMART)
 	for entry in battle.report()["sequences"]:
-		assert_str(String(entry)).is_equal("rhythm_lanes")
+		assert_str(String(entry)).is_equal("rhythm")
 
 
 # --- refused requests and recovery ------------------------------------------------

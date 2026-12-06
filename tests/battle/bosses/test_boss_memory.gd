@@ -13,7 +13,7 @@ func _filled() -> HllBossMemory:
 	memory.record_fight(&"vacuum_wraith", true, 7)
 	memory.record_fight(&"vacuum_wraith", false, 12)
 	memory.record_bark("boss.x.bark_open_0")
-	memory.record_sequence(&"tug_of_war")
+	memory.record_sequence(&"mash")
 	memory.record_novelty(&"enemy_part", &"body_sock")
 	memory.unlocks["room_closet"] = "story"
 	return memory

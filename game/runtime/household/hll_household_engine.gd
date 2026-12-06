@@ -15,6 +15,9 @@ extends HllHouseholdState
 ##
 ## Items belong to `ledger` (an HllItemLedger) and to nothing else (D051).
 
+## A baby walked into a room the host measured. The game turns it into a discovery (D204).
+signal room_entered(actor: StringName, room: StringName)
+
 
 ## Prepares a household for `babies` (1 to 6 ids) from a seed. Returns "" or the problem.
 func setup(p_seed: int, p_tuning: HllHouseholdTuning, babies: Array[StringName]) -> String:
@@ -42,6 +45,7 @@ func setup(p_seed: int, p_tuning: HllHouseholdTuning, babies: Array[StringName])
 	powers = HllPowerBook.new(tuning)
 	escape = HllEscape.new(tuning)
 	effects = null
+	_scenes_seen.clear()
 	_babies = babies.duplicate()
 	_needs.clear()
 	_recent.clear()
@@ -189,6 +193,24 @@ func report_seen(actor: StringName) -> HllHouseholdResult:
 func report_room(actor: StringName, room: StringName) -> void:
 	if _needs.has(actor) and HllHouseholdTuning.ROOMS.has(room):
 		escape.report_room(actor, room, phase)
+		note_scene(actor, StringName(HllSceneActivities.ROOM + String(room)))
+		room_entered.emit(actor, room)
+
+
+## Counts a scene for the baby's body states (D204): the activities `HllSceneActivities` lists
+## for `key`, once a day for each baby. A household without body states, an unknown baby and a
+## scene that counts for nothing change nothing. The events are cures the activity brought.
+func note_scene(actor: StringName, key: StringName) -> HllHouseholdResult:
+	var result := HllHouseholdResult.new()
+	if effects == null or not _needs.has(actor):
+		return result
+	var token := "%s|%s" % [actor, key]
+	if _scenes_seen.has(token):
+		return result
+	for activity in HllSceneActivities.activities_for(key):
+		_scenes_seen[token] = true
+		_append_power_events(effects.record(actor, activity, 1).events, result)
+	return result
 
 
 ## Records how the night ended. Only during the night or the dawn, and only a known
@@ -341,6 +363,7 @@ func _tick_dawn(now: int, result: HllHouseholdResult) -> void:
 
 
 func _start_day(result: HllHouseholdResult) -> void:
+	_scenes_seen.clear()
 	var carried := suspicion.carry_to_new_day(day)
 	result.events.append({"type": &"suspicion", "entry": carried})
 	parent.reset()
