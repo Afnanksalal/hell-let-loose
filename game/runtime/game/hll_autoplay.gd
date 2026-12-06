@@ -132,8 +132,13 @@ func _hook_logging() -> void:
 			if kind == HllNetBattle.KIND or kind == HllNetBattle.SEQUENCE_KIND:
 				print(
 					(
-						"COOP act pid=%d seat=%s acc=%.3f"
-						% [payload["pid"], payload["seat"], float(payload["accuracy"])]
+						"COOP act pid=%d seat=%s acc=%.3f kind=%s"
+						% [
+							payload["pid"],
+							payload["seat"],
+							float(payload["accuracy"]),
+							payload.get("kind", HllRhythmSequence.KIND),
+						]
 					)
 				)
 	)
@@ -178,6 +183,9 @@ func _on_results(summary: Dictionary) -> void:
 
 func _on_battle_started() -> void:
 	_battle_since = Time.get_ticks_msec()
+	var foe := game.battle.foe if game.battle != null else null
+	if foe != null:
+		print("COOP foe id=%s boss=%s" % [foe.enemy.id, foe.is_boss()])
 	var delay := quit_after if is_host else drop_after
 	if delay >= 0.0:
 		get_tree().create_timer(delay).timeout.connect(_leave_now)

@@ -85,6 +85,11 @@ func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle() -> void:
 		assert_array(_with(lines, "COOP bedtime escaped=true")).is_not_empty()
 		assert_array(_with(lines, "COOP phase=NIGHT")).is_not_empty()
 		assert_array(_with(lines, "COOP phase=DAWN")).is_not_empty()
+	# The enemy generator chose a boss for the night, and both peers fight the same one (D202).
+	var foe_host := _with(host, "COOP foe id=")
+	assert_array(foe_host).is_not_empty()
+	assert_bool(foe_host[0].ends_with("boss=true")).is_true()
+	assert_array(_with(client, "COOP foe id=")).is_equal(foe_host)
 	# Both players' hit logs reached the host's battle.
 	assert_array(_with(host, "COOP act pid=1 ")).is_not_empty()
 	assert_array(_with(host, "COOP act pid=2 ")).is_not_empty()
