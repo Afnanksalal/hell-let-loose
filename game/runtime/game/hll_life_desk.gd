@@ -30,6 +30,8 @@ var table: HllLifePanel
 var stand: HllLifePanel
 ## The memory box in the nursery: keepsakes and story tokens (D234).
 var box: HllMemoryBox
+## The scenes a "Make it Happen" token may pick on this peer (D242).
+var picker: HllScenePicker
 
 var _serial: int = 0
 var _verb: int = 0
@@ -41,6 +43,8 @@ func _init(p_growth: HllGrowthFront, p_net: HllNet, p_seat: Callable) -> void:
 	net = p_net
 	seat = p_seat
 	box = HllMemoryBox.new(_send_social, func() -> Dictionary: return _view()["social"], _seat)
+	picker = HllScenePicker.new(_campaign)
+	box.scenes = picker.scenes
 
 
 func _seat() -> HllGrowthSeat:

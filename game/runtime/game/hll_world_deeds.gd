@@ -75,16 +75,8 @@ func secrets(found: Array[Dictionary], actors: Array[StringName], day: int) -> i
 ## {"deed": the neighbour's new memory or "", "mark": the house's new mark or ""}.
 func on_verb(verb: StringName, actor: StringName, room: StringName, day: int) -> Dictionary:
 	var out := {"deed": "", "mark": ""}
-	var neighbour := _visiting()
-	if neighbour != &"" and (WAVE_VERBS.has(verb) or PRANK_VERBS.has(verb)):
-		var friendly := WAVE_VERBS.has(verb)
-		var kind := "wave" if friendly else "prank"
-		if _first_today("%s|%s" % [kind, actor], day):
-			reputation.observe(WAVE_TRIGGER if friendly else PRANK_TRIGGER, actor, day)
-			var deed := _pick_deed(friendly, day)
-			if deed != &"" and world.remember_deed(neighbour, deed).is_empty():
-				novelty.mark(NOVELTY_DEED, String(deed))
-				out["deed"] = String(deed)
+	if WAVE_VERBS.has(verb) or PRANK_VERBS.has(verb):
+		out["deed"] = on_visit(WAVE_VERBS.has(verb), actor, day)
 	if MARK_VERBS.has(verb) and _count_today("mark", day) < MARKS_PER_DAY:
 		var mark := _pick(
 			&"house_mark",
@@ -97,6 +89,24 @@ func on_verb(verb: StringName, actor: StringName, room: StringName, day: int) ->
 			_first_today("mark|%d" % _count_today("mark", day), day)
 			out["mark"] = String(mark)
 	return out
+
+
+## A baby waved (friendly) or pranked at the neighbour who visits today, or did a friendly or
+## mischievous verb on a day they visit: the first of each kind a day is a deed for the actor,
+## and the neighbour remembers a fitting one. Returns the deed remembered or "".
+func on_visit(friendly: bool, actor: StringName, day: int) -> String:
+	var neighbour := visiting()
+	if (
+		neighbour == &""
+		or not _first_today("%s|%s" % ["wave" if friendly else "prank", actor], day)
+	):
+		return ""
+	reputation.observe(WAVE_TRIGGER if friendly else PRANK_TRIGGER, actor, day)
+	var deed := _pick_deed(friendly, day)
+	if deed == &"" or not world.remember_deed(neighbour, deed).is_empty():
+		return ""
+	novelty.mark(NOVELTY_DEED, String(deed))
+	return String(deed)
 
 
 ## Events a household phase change reported: every body state a baby gained is a deed.
@@ -169,7 +179,7 @@ func hand_down(generation: int, day: int) -> StringName:
 
 
 ## The neighbour of today's plan, when one visits, or &"".
-func _visiting() -> StringName:
+func visiting() -> StringName:
 	var neighbour: Variant = world.plan.get("neighbour", {})
 	if not neighbour is Dictionary or (neighbour as Dictionary).is_empty():
 		return &""

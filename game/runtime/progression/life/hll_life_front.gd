@@ -92,6 +92,8 @@ var morning: Array[String] = []
 
 var _data: HllSocialData = HllSocialData.load_default()
 var _campaign: CampaignState
+## Which scenes a Make it Happen token may force (D242).
+var _picker: HllScenePicker
 var _progress: HllCampaignProgress
 var _seen_events: Dictionary = {}
 
@@ -131,6 +133,7 @@ func begin(
 	var generator := HllItemGenerator.new(catalog, unlocks, novelty)
 	item_host = HllItemHost.new(gear, progress, generator)
 	social_host = HllSocialHost.new(social)
+	_picker = HllScenePicker.new(func() -> CampaignState: return _campaign)
 
 
 # --- the sections ---------------------------------------------------------------------
@@ -335,6 +338,7 @@ func handle_social(
 	party: Array[StringName],
 	book: HllMemoryBook
 ) -> HllSocialResult:
+	social_host.social.storylet_ok = _picker.allows
 	var result := social_host.handle(
 		player_id, actor, request, phase, now_msec, party, _campaign, book
 	)

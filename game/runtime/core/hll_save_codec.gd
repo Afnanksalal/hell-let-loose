@@ -192,7 +192,7 @@ func _parse_file(raw: PackedByteArray, kind: StringName, out: Loaded) -> Variant
 		problem = _problem(Status.CORRUPT, "file is empty")
 	elif not _looks_like_an_object(raw):
 		problem = _problem(Status.CORRUPT, "file is not a JSON object")
-	elif raw.get_string_from_utf8().is_empty():
+	elif not is_utf8(raw) or raw.get_string_from_utf8().is_empty():
 		problem = _problem(Status.CORRUPT, "file is not text")
 	elif json.parse(raw.get_string_from_utf8()) != OK or not json.data is Dictionary:
 		problem = _problem(Status.CORRUPT, "file is not a JSON object")
@@ -591,6 +591,44 @@ static func revive(value: Variant) -> Variant:
 
 ## A cheap check before the bytes are turned into text: the first and last byte that is
 ## not white space must be the braces of a JSON object.
+## True when the bytes are well-formed UTF-8: no overlong forms, no surrogates, nothing past
+## U+10FFFF.
+## Checked before the engine decodes the text, so a damaged file is refused quietly instead of
+## the decoder logging an error for every bad byte.
+static func is_utf8(raw: PackedByteArray) -> bool:
+	var i := 0
+	var size := raw.size()
+	while i < size:
+		var lead := raw[i]
+		if lead < 0x80:
+			i += 1
+			continue
+		var extra := 0
+		var low := 0x80
+		var high := 0xbf
+		if lead >= 0xc2 and lead <= 0xdf:
+			extra = 1
+		elif lead >= 0xe0 and lead <= 0xef:
+			extra = 2
+			low = 0xa0 if lead == 0xe0 else 0x80
+			high = 0x9f if lead == 0xed else 0xbf
+		elif lead >= 0xf0 and lead <= 0xf4:
+			extra = 3
+			low = 0x90 if lead == 0xf0 else 0x80
+			high = 0x8f if lead == 0xf4 else 0xbf
+		else:
+			return false
+		if i + extra >= size:
+			return false
+		if raw[i + 1] < low or raw[i + 1] > high:
+			return false
+		for k in range(2, extra + 1):
+			if raw[i + k] < 0x80 or raw[i + k] > 0xbf:
+				return false
+		i += extra + 1
+	return true
+
+
 static func _looks_like_an_object(raw: PackedByteArray) -> bool:
 	var first := 0
 	while first < raw.size() and raw[first] in [0x20, 0x09, 0x0a, 0x0d]:

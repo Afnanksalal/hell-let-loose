@@ -47,6 +47,10 @@ var variety: HllVariety
 var ending_novelty: HllEndingNovelty
 ## Secrets, neighbours, marks, body states, spared bosses, cheers and heirlooms (D233).
 var deeds: HllWorldDeeds
+## The neighbour who visits the house today, shown in the household (D243).
+var visitor: HllVisitor = HllVisitor.new()
+## What the neighbour does and says (D243).
+var visits: HllVisitDesk
 ## The plan the live day follows, or empty before the first day.
 var plan: Dictionary = {}
 ## The epilogue lines of the ending that was told, for the card.
@@ -79,11 +83,13 @@ func begin(
 	hooks.world = world
 	hooks.announcements.clear()
 	plan = {}
+	visitor.leave()
 	_applied_day = -1
 	_journal_seen = campaign.journal.size()
 	epilogue_title = ""
 	epilogue_lines = []
 	deeds = HllWorldDeeds.new(world, reputation, variety.novelty, campaign.rng_seed)
+	visits = HllVisitDesk.new(visitor, deeds, variety)
 	share_novelty()
 
 
@@ -127,6 +133,7 @@ func start_day(campaign: CampaignState, engine: HllHouseholdEngine) -> String:
 		return ""
 	_applied_day = day
 	_tell(campaign)
+	visits.invite(campaign, plan)
 	if engine != null:
 		_drive_household(engine, day)
 	return ""
@@ -367,8 +374,9 @@ func facts(campaign: CampaignState, babies: int) -> Dictionary:
 	}
 
 
-## Who the epilogue is about. `party` holds {id, name}.
-func cast(party: Array, generation: int) -> HllEndingCast:
+## Who the epilogue is about. `party` holds {id, name}; `fights` is the battle record
+## (the `bosses` section), whose won fights name the bosses the party beat or spared (D240).
+func cast(party: Array, generation: int, fights: HllBossMemory = null) -> HllEndingCast:
 	var babies: Array[Dictionary] = []
 	for member: Variant in party:
 		if babies.size() >= HllEndingCast.MAX_BABIES:
@@ -385,7 +393,8 @@ func cast(party: Array, generation: int) -> HllEndingCast:
 		var neighbour_name := String(world.memory.neighbour(id).get("name", ""))
 		if HllEndingCast.name_problem(neighbour_name).is_empty():
 			neighbours.append(neighbour_name)
-	return HllEndingCast.make(babies, PARENTS.duplicate(), DOG, neighbours, [], generation)
+	var bosses := HllEndingBosses.of(fights, registry)
+	return HllEndingCast.make(babies, PARENTS.duplicate(), DOG, neighbours, bosses, generation)
 
 
 ## Earns the ending, tells it and starts the generation change through
@@ -402,6 +411,7 @@ func finish_generation(
 ) -> HllEndingHandoff.Result:
 	var failed := HllEndingHandoff.Result.new()
 	var babies := party.size()
+	var fights := HllBossMemory.from_dict_or_default(payload.get(String(HllBattleSections.BOSSES)))
 	var verdict := HllEndingJudge.judge_party(catalogue, reputation, facts(campaign, babies))
 	if not verdict.ok():
 		failed.message = verdict.problem
@@ -411,7 +421,7 @@ func finish_generation(
 		catalogue,
 		verdict,
 		reputation,
-		cast(party, generation),
+		cast(party, generation, fights),
 		facts(campaign, babies),
 		seed_value,
 		ending_novelty

@@ -76,6 +76,8 @@ var time_left: float = 0.0
 
 var baby: HllBaby
 var parent_npc: HllParent
+## The visiting neighbour (D243), shown only while the household's view has one.
+var neighbour: HllNeighbour
 var camera: Camera2D
 var hud: HllHouseholdHud
 
@@ -218,11 +220,19 @@ func _ensure_built() -> void:
 		_actors.add_child(it)
 		_interactables[row[0]] = it
 		it.peek_skin = Palette.SKIN[int(HllBabySprite.look_for_seed(look_seed)["skin"])]
-	for row: Array in HllHouseLayout.DECOR:
+	for row: Array in HllHouseLayout.DECOR + HllRoomArt.decor():
 		var prop := HllDecor.new().setup(row[0], row[2], row[3])
 		prop.position = row[1]
 		_actors.add_child(prop)
 		_decor.append(prop)
+	neighbour = HllNeighbour.new()
+	_actors.add_child(neighbour)
+	var chat := HllInteractable.new().setup(
+		&"neighbour", "E  Wave at the neighbour", HllVisitor.REACH * 0.8
+	)
+	chat.active = false
+	_actors.add_child(chat)
+	_interactables[&"neighbour"] = chat
 	baby = HllBaby.new()
 	baby.look_seed = look_seed
 	baby.position = HllHouseLayout.BABY_START
@@ -401,8 +411,19 @@ func _sync_interactables() -> void:
 		it.active = true
 		if key in [&"window", &"door"]:
 			it.active = mode == Mode.BEDTIME
+		elif key == &"neighbour":
+			it.active = false
 		it.used = false
 	_sync_used()
+
+
+## The neighbour follows the household's view, and can be talked to while they are in the house.
+func _follow_neighbour(shown: Dictionary) -> void:
+	neighbour.follow(shown if mode == Mode.DAY else {})
+	var chat: HllInteractable = _interactables[&"neighbour"]
+	chat.active = neighbour.visible
+	if neighbour.visible:
+		chat.position = neighbour.target()
 
 
 ## What the household says about the things in the house: what is gone or taken.
@@ -429,6 +450,7 @@ func _show_view(view: Dictionary) -> void:
 	hud.tier_label = String(view.get("label", ""))
 	hud.needs = view.get("needs", [])
 	hud.explain = view.get("explain", [])
+	_follow_neighbour(view.get("visitor", {}))
 	_sync_used()
 
 

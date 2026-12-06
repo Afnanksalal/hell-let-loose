@@ -133,9 +133,15 @@ func _life_panel(kind: String) -> Control:
 		var box := HllBoxFixture.make(
 			"user://test_audit_box_progress.json", "user://test_audit_box_player.json"
 		)
+		# Two scenes the party has played, so "Make it Happen" has rows to pick from.
+		var selector := HllStorySelector.from_registry(HllContent.shared())
+		for storylet in selector.eligible(CampaignState.new(), Phase.Id.DAY).slice(0, 2):
+			selector.fire(box.growth.campaign_state, storylet)
+		box.growth.life.social.tokens.balance = 6
 		var shelf := Control.new()
 		shelf.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		shelf.set_meta(&"desk", box.desk)
+		shelf.set_meta(&"rows", box.desk.box.rows_now().size())
 		shelf.tree_entered.connect(func() -> void: box.desk.on_panel.call_deferred("box", shelf))
 		return shelf
 	var growth := HllGrowthFront.new()
@@ -226,8 +232,9 @@ func test_the_screens_have_controls_to_audit() -> void:
 	assert_int(screens["craft_table"]["interactive"]).is_equal(5)
 	# Today's offers and DONE.
 	assert_int(screens["sticker_stand"]["interactive"]).is_equal(HllStickerOffers.PER_DAY + 1)
-	# The memory box: keepsake uses, token spends and the done button.
-	assert_int(screens["memory_box"]["interactive"]).is_greater(2)
+	# The memory box: keepsake uses, token spends (two scenes to pick from, a mentor to call) and
+	# the done button.
+	assert_int(screens["memory_box"]["interactive"]).is_greater_equal(5)
 
 
 func test_every_interactive_control_can_be_reached_and_seen_with_the_keyboard() -> void:

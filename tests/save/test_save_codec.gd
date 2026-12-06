@@ -521,3 +521,35 @@ func _damage(label: String, b: Dictionary) -> void:
 			b["items"]["items"]["a"] = {"kind": "toy", "place": "p".repeat(90)}
 		"extra top level":
 			b["extra"] = 1
+
+
+func test_only_well_formed_utf8_is_text() -> void:
+	var good: Array[PackedByteArray] = [
+		PackedByteArray(),
+		"plain {}".to_utf8_buffer(),
+		"Grüße, 🍼 und ☕".to_utf8_buffer(),
+		PackedByteArray([0xf4, 0x8f, 0xbf, 0xbf]),
+	]
+	for bytes in good:
+		assert_bool(HllSaveCodec.is_utf8(bytes)).override_failure_message(str(bytes)).is_true()
+	var bad: Array[PackedByteArray] = [
+		PackedByteArray([0x80]),
+		PackedByteArray([0xc0, 0xaf]),
+		PackedByteArray([0xc3]),
+		PackedByteArray([0xe0, 0x80, 0xaf]),
+		PackedByteArray([0xed, 0xa0, 0x80]),
+		PackedByteArray([0xf4, 0x90, 0x80, 0x80]),
+		PackedByteArray([0xf5, 0x9f, 0x61]),
+		PackedByteArray([0x7b, 0xe2, 0x82, 0x7d]),
+	]
+	for bytes in bad:
+		assert_bool(HllSaveCodec.is_utf8(bytes)).override_failure_message(str(bytes)).is_false()
+
+
+func test_a_file_that_is_not_utf8_is_corrupt() -> void:
+	var codec := HllSaveCodec.new()
+	var bytes := '{"format": "x"}'.to_utf8_buffer()
+	bytes[3] = 0xff
+	var loaded := codec.decode(bytes, HllSaveCodec.KIND_CAMPAIGN)
+	assert_int(loaded.status).is_equal(HllSaveCodec.Status.CORRUPT)
+	assert_str(loaded.message).is_equal("file is not text")

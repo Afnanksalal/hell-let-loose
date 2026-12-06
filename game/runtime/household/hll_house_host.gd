@@ -37,6 +37,11 @@ const DROP_SPOTS: Dictionary = {
 	&"stash": HllHouseItems.SPOT_STASH,
 }
 const CRIB_SPOT_NAME: StringName = &"crib"
+## What the baby is told after a gesture at the neighbour.
+const GESTURE_LINES: Dictionary = {
+	HllVisitor.GESTURE_WAVE: "The neighbour beams back.",
+	HllVisitor.GESTURE_PRANK: "Gotcha! The neighbour jumps a mile.",
+}
 const EXPLAIN_LINES: int = 6
 const EVENT_LIMIT: int = 12
 const TEXT_LIMIT: int = 160
@@ -54,6 +59,8 @@ const REACH_KEYS: Array[StringName] = [
 ]
 
 var engine: HllHouseholdEngine
+## The neighbour of the day's plan, or null when the game has none (D243).
+var visitor: HllVisitor
 ## `func() -> int` in msec: the game's household clock.
 var clock: Callable = Callable()
 
@@ -208,6 +215,8 @@ func act(actor: StringName, payload: Variant) -> HllHouseholdResult:
 	var data: Dictionary = payload
 	if data.has("x"):
 		report_position(actor, Vector2(float(data["x"]), float(data["y"])))
+	if HllVisitor.GESTURES.has(StringName(data["verb"])):
+		return _gesture(actor, StringName(data["verb"]))
 	var request := _engine_request(actor, data)
 	if request.has("problem"):
 		return HllHouseholdResult.refuse(
@@ -215,6 +224,23 @@ func act(actor: StringName, payload: Variant) -> HllHouseholdResult:
 		)
 	var distance := _distance_to(actor, StringName(data.get("at", "")))
 	return engine.handle(actor, _now(), room_of(actor), distance, request)
+
+
+## A baby waves at the neighbour or pranks them. Only by day, only while the neighbour is in the
+## house and close to where the host believes the baby is.
+func _gesture(actor: StringName, gesture: StringName) -> HllHouseholdResult:
+	var day := engine.day
+	var second := engine.second
+	if visitor == null or engine.phase != Phase.Id.DAY or not visitor.present(day, second):
+		return HllHouseholdResult.refuse(HllHouseholdResult.Code.UNAVAILABLE, "Nobody is visiting.")
+	if not visitor.in_reach(day, second, position_of(actor)):
+		return HllHouseholdResult.refuse(
+			HllHouseholdResult.Code.TOO_FAR, "The neighbour is too far away."
+		)
+	visitor.react(gesture, day, second)
+	var result := HllHouseholdResult.new()
+	result.reason = GESTURE_LINES[gesture]
+	return result
 
 
 ## The baby says a parent saw it. Believed only when the household's parent is in the
@@ -309,7 +335,18 @@ func snapshot(actor: StringName) -> Dictionary:
 		engine.ledger.spot_of(HllHouseItems.FLASHLIGHT) == HllHouseItems.SPOT_SHELF,
 		"caught": caught_of(actor),
 		"dawn": _dawn_of(actor),
+		"visitor": _visitor_view(),
 	}
+
+
+## The neighbour as a screen shows them: text and numbers only, or {} when nobody is here.
+func _visitor_view() -> Dictionary:
+	if visitor == null or engine.phase != Phase.Id.DAY:
+		return {}
+	var shown := visitor.view(engine.day, engine.second)
+	if not shown.is_empty():
+		shown["line"] = _short(String(shown["line"]))
+	return shown
 
 
 ## The faces of the same household for every baby, for one broadcast.
