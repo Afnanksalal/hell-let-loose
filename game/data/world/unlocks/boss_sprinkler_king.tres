@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"boss_sprinkler_king"
+category = &"boss"
+display_name = "The Sprinkler King"
+flavor = "The ruler of every lawn, wet or dry."
+event = &"soaked_neighbour"
+count = 2
+requires = Array[StringName]([&"area_neighbours_houses"])
+reason = "the party soaked a neighbour {count} times and the Sprinkler King was summoned"

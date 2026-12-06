@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"modifier_socks"
+slot = &"modifier"
+display_name = "Lost Socks Everywhere"
+flavor = "There is one sock in the sink, one in the plant, and one on the dog's head."
+effects = {"mess": 0.6}

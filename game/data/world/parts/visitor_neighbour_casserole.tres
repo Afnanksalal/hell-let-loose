@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_neighbour_casserole"
+slot = &"visitor"
+display_name = "A Neighbour With a Casserole of Unknown Origin"
+flavor = "It is still warm. It is still moving. Nobody asks."
+is_neighbour = true
+effects = {"mess": 0.5}

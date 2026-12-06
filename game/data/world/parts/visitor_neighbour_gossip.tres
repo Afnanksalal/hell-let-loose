@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_neighbour_gossip"
+slot = &"visitor"
+display_name = "A Neighbour With Gossip"
+flavor = "It is about a hedge. It is a long story about a hedge."
+is_neighbour = true
+effects = {"noise": 0.4, "parent_alert": -0.3}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_aim"
+category = &"fight"
+display_name = "Aim Fight"
+flavor = "Toss with purpose. Hit with joy."
+event = &"threw_item"
+count = 3
+requires = Array[StringName]([&"verb_throw"])
+reason = "the party threw things {count} times and some of them landed on target"
