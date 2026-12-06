@@ -174,7 +174,13 @@ func finish() -> void:
 				",".join(before),
 				",".join(kinds),
 				heirlooms,
-				(done.payload.get("social", {}).get("mentors", {}).get("mentors", {}) as Dictionary).size(),
+				(
+					(
+						done.payload.get("social", {}).get("mentors", {}).get("mentors", {})
+						as Dictionary
+					)
+					. size()
+				),
 			]
 		)
 	)

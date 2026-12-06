@@ -64,13 +64,7 @@ func _set_up(game: HllGame) -> HllRecipe:
 	var life := game.growth.life
 	(
 		assert_bool(
-			(
-				life
-				. social
-				. mentors
-				. adopt(MENTOR, 1, 80, 0, game.campaign.rng_seed, &"sneaky_aunt")
-				. ok()
-			)
+			life.social.mentors.adopt(MENTOR, 1, 80, 0, game.campaign.rng_seed, &"sneaky_aunt").ok()
 		)
 		. is_true()
 	)
