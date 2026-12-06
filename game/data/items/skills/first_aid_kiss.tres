@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"first_aid_kiss"
+display_name = "First Aid Kiss"
+flavor = "Heals scraped knees, bruised pride and, rarely, a ghost."
+min_stage = 4
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("soft", "cozy")
+weight = 10
+scope = &"battle"
+base_power = 9

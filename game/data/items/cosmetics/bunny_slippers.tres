@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"bunny_slippers"
+display_name = "Giant Bunny Slippers"
+flavor = "Ears flop. Eyes stare. Footsteps go thump."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("fluffy", "cute")
+weight = 10
+slot = &"shoes"
+shop_cost = 4

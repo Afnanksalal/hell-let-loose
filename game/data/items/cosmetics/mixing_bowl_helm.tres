@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"mixing_bowl_helm"
+display_name = "Mixing Bowl Helm"
+flavor = "Contains a sprinkling of flour and a lifetime of cake dreams."
+min_stage = 1
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("round")
+weight = 10
+slot = &"hat"
+shop_cost = 0

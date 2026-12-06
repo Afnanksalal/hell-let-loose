@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"casserole_surprise"
+display_name = "Casserole Surprise"
+flavor = "The surprise is that it exists. The second surprise is the center."
+min_stage = 4
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("tasty", "gross", "hot")
+weight = 10
+scope = &"battle"
+base_power = 10

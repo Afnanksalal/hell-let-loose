@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"tinfoil_jumpsuit"
+display_name = "Tinfoil Jumpsuit"
+flavor = "Reflects sunlight, radio waves and your uncle's opinions."
+min_stage = 3
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("shiny", "crunchy")
+weight = 10
+slot = &"outfit"
+shop_cost = 6

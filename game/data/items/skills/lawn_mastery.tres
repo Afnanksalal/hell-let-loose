@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"lawn_mastery"
+display_name = "Lawn Mastery"
+flavor = "Perfect stripes, perfect edges, lingering resentment of that one dandelion."
+min_stage = 4
+max_stage = 4
+unlock_id = &"area_backyard"
+tags = PackedStringArray("hard", "loud")
+weight = 10
+scope = &"household"
+base_power = 9

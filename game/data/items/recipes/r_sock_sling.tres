@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_sock_sling"
+display_name = "Scribbled Notes: Sock Sling"
+flavor = "How to make Sock Sling."
+min_stage = 1
+max_stage = 3
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"tie"
+inputs = PackedStringArray("sock", "rubber_band")
+result_kind = &"gear"
+result_id = &"sock_sling"

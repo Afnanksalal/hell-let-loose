@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_pot_lid_beret"
+display_name = "Scribbled Notes: Pot Lid Beret"
+flavor = "How to make Pot Lid Beret."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"stack"
+inputs = PackedStringArray("pot_lid", "paper_bag")
+result_kind = &"cosmetic"
+result_id = &"pot_lid_beret"

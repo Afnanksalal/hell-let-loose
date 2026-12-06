@@ -35,7 +35,9 @@ static func load_default() -> HllProgressData:
 		var broken := HllProgressData.new()
 		broken.problems.append("%s cannot be read as a JSON object" % PATH)
 		return broken
-	return from_dict(HllSaveCodec.revive(json.data) as Dictionary)
+	var raw := HllSaveCodec.revive(json.data) as Dictionary
+	HllItemShop.add_shop_cosmetics(raw)
+	return from_dict(raw)
 
 
 static func from_dict(raw: Dictionary) -> HllProgressData:

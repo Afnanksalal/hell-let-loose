@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_casserole_surprise"
+display_name = "Scribbled Notes: Casserole Surprise"
+flavor = "How to make Casserole Surprise."
+min_stage = 4
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray()
+weight = 10
+verb = &"stir"
+inputs = PackedStringArray("jam_blob", "cereal_puffs", "pasta_noodles")
+result_kind = &"skill"
+result_id = &"casserole_surprise"

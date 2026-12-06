@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_ingredient.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"old_spatula"
+display_name = "Old Spatula"
+flavor = "Flips pancakes and also an occasional drumstick."
+min_stage = 1
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("flat", "hard")
+weight = 10
+craft_only = false

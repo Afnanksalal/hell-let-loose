@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_mood_ring_charm"
+display_name = "Scribbled Notes: Mood Ring Charm"
+flavor = "How to make Mood Ring Charm."
+min_stage = 3
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"mash"
+inputs = PackedStringArray("wind_up_key", "couch_coin")
+result_kind = &"gear"
+result_id = &"mood_ring_charm"

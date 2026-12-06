@@ -90,6 +90,7 @@ static func load_all() -> HllRegistry:
 	registry.scan_dir(KIND_OBJECTIVE, OBJECTIVE_DIR)
 	registry.scan_dir(KIND_NARRATION, NARRATION_DIR)
 	HllIdentityCatalog.scan(registry)
+	HllItemContent.scan_into(registry)
 	return registry
 
 
@@ -113,6 +114,7 @@ static func declare() -> HllRegistry:
 	registry.declare(KIND_OBJECTIVE, &"HllObjective", Callable(), _objective_texts)
 	registry.declare(KIND_NARRATION, &"HllNarrationLine", _narration_refs, _narration_texts)
 	HllIdentityCatalog.declare(registry)
+	HllItemContent.declare_into(registry)
 	return registry
 
 
@@ -132,6 +134,7 @@ static func all_ui_texts() -> Dictionary:
 	out.merge(HllStageCatalogue.load_default().texts())
 	out.merge(HllElderConfig.load_default().texts())
 	out.merge(HllSocialData.load_default().catalogue())
+	out.merge(HllItemContent.extra_texts())
 	return out
 
 

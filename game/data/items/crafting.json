@@ -1,0 +1,96 @@
+{
+	"version": 1,
+	"note": "Draft numbers. Limits, drop rates and the crate price are starting points for playtest (D140, D149).",
+	"limits": {
+		"max_items": 256,
+		"max_stack": 99,
+		"max_heirlooms": 24,
+		"max_tried": 512,
+		"max_seen": 1024,
+		"max_names": 4096,
+		"max_claims": 1024
+	},
+	"crate": {
+		"cost": {"toy_parts": 4},
+		"kinds": {"gear": 5, "skill": 3, "cosmetic": 4}
+	},
+	"hint_after": 3,
+	"verbs": {
+		"mash": {"name": "Mash", "summary": "Squish things together until they agree.", "min_stage": 0, "unlock": "", "min_inputs": 2, "max_inputs": 3},
+		"stack": {"name": "Stack", "summary": "Put one thing on another thing. Wobble is part of the recipe.", "min_stage": 0, "unlock": "", "min_inputs": 2, "max_inputs": 4},
+		"wrap": {"name": "Wrap", "summary": "Cover it with something soft and hope.", "min_stage": 0, "unlock": "", "min_inputs": 2, "max_inputs": 3},
+		"tie": {"name": "Tie", "summary": "Knots, bows and the occasional tangle.", "min_stage": 1, "unlock": "", "min_inputs": 2, "max_inputs": 3},
+		"shake": {"name": "Shake", "summary": "Rattle everything in a container, then check on the noise.", "min_stage": 1, "unlock": "", "min_inputs": 2, "max_inputs": 3},
+		"soak": {"name": "Soak", "summary": "Dunk it in the tub and see what floats.", "min_stage": 1, "unlock": "room_bathroom", "min_inputs": 2, "max_inputs": 3},
+		"stir": {"name": "Stir", "summary": "Round and round in a bowl. Sometimes it stirs back.", "min_stage": 2, "unlock": "room_kitchen", "min_inputs": 2, "max_inputs": 3},
+		"tape": {"name": "Tape", "summary": "Stick it, wrap it, lose the end of the roll.", "min_stage": 2, "unlock": "room_garage", "min_inputs": 2, "max_inputs": 3}
+	},
+	"drops": {
+		"won": {"ingredients": 3, "item_pct": 60},
+		"done": {"ingredients": 2, "item_pct": 40},
+		"lost": {"ingredients": 1, "item_pct": 10},
+		"abandoned": {"ingredients": 0, "item_pct": 0}
+	},
+	"dud": {
+		"openers": [
+			"Plop.",
+			"Squelch.",
+			"A sad little poof.",
+			"Fwip-fwip-thud.",
+			"You squint at the result.",
+			"Something moves, then stops.",
+			"A tiny puff of dust rises.",
+			"The table creaks politely.",
+			"The dog wanders in, sniffs, and wanders out.",
+			"Boing, boing, nothing.",
+			"A distant trumpet fades out.",
+			"The lights flicker, then think better of it."
+		],
+		"results": [
+			"You end up with a damp lump that resembles a disappointed potato.",
+			"What you made looks like a sculpture of a sneeze.",
+			"It is a pile. It is a very proud pile.",
+			"The mixture winks at you and does nothing else.",
+			"All you made was a mess, and the mess is already making friends.",
+			"The ingredients refuse to talk to each other.",
+			"A smell appears that has nothing to do with your plans.",
+			"You assemble a tiny monument to confusion.",
+			"The pile politely falls over.",
+			"It resembles a hat, a shoe, or a very small lawn.",
+			"The result twitches. You decide not to ask.",
+			"A lumpy shape forms, and everyone agrees it is not the thing."
+		],
+		"closers": [
+			"Maybe next time with more sparkle.",
+			"Your ingredients are fine, just shy.",
+			"Everything goes back into your pockets, slightly stickier.",
+			"The table suggests a different arrangement.",
+			"Nothing is lost except a bit of dignity.",
+			"Try a different verb, or a different friend.",
+			"Somewhere, a recipe is laughing quietly.",
+			"At least the experiment was fun. Mostly.",
+			"The ingredients shuffle back and hide their faces.",
+			"You decide the idea was too good for the world."
+		],
+		"locked": [
+			"Something stirs inside, but it is not ready to come out yet.",
+			"The pile hums a tune you have not learned. Come back when you are older, or have explored more.",
+			"It almost works. A door somewhere is still locked.",
+			"You feel a recipe nearby, politely waiting behind a closed door."
+		]
+	},
+	"hints": [
+		"A whiff of {a} and {b} floats over the {verb} table.",
+		"Something {a} wants to meet something {b}.",
+		"The {verb} table whispers: try {a}, then think {b}.",
+		"Your nose says {a}, your elbow says {b}.",
+		"Somewhere between {a} and {b} lies the answer."
+	],
+	"crate_names": [
+		"Mystery Crate",
+		"Suspiciously Heavy Crate",
+		"Rattling Crate",
+		"Crate With Air Holes",
+		"Crate Labelled Do Not Open"
+	]
+}

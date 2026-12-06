@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"jump_rope_whip"
+display_name = "Jump Rope Whip"
+flavor = "Skips lunch, skips arguments, skips most of the enemy's health bar."
+min_stage = 2
+max_stage = 4
+unlock_id = &"area_playground"
+tags = PackedStringArray("stretchy", "fast")
+weight = 10
+slot = &"hand"
+base_power = 6
