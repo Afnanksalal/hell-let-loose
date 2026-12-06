@@ -69,6 +69,12 @@ Morning picks by result and suspicion: a win or a loss, each split at suspicion 
 
 `HllNarrator.callbacks(state, phase)` returns one line for each matching rule. A rule lists phases, optional conditions and optional `fired` (a storylet id in the journal). A broken vase at Morning is mocked, cookie crumbs are blamed on wind, and a loyal dog guards the door. Line choice is seeded from the state.
 
+## Teen arcs
+
+Four arcs (`arc_first_crush`, `arc_rival_band`, `arc_big_secret`, `arc_curfew_truce`) are chains of storylets in `game/data/story/teen_*.tres`, listed in `HllStoryContract.ARCS` (D254, D255). A storylet of an arc needs `scene_stage == 3` (the party's youngest stage, written by `HllLifeFront` at each dawn) and a `scene_stage_days` threshold, and plays once at priority 6 in the day phase. The first choice of an arc writes a beat (an enum such as `crush_beat`), the matching middle scene writes the next beat, and the finale sets the arc flag and a `milestone_arc_*` flag. Every choice goes forward.
+
+The validator checks that every beat value that is written is read and the other way round, that arc storylets are teen only and that a finale sets both flags. The explorer explores the arcs on their own and requires that from every reachable state some path sets the arc's flag. See [stage pacing](../progression/stage-pacing.md) for the day steps.
+
 ## Adding a storylet
 
 1. Add a `.tres` in `game/data/story/` named after its id.

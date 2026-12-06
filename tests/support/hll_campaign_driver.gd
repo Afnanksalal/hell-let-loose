@@ -593,6 +593,12 @@ func stage_check() -> Dictionary:
 	}
 
 
+## How many of the teen stage's arcs this campaign has finished (their flags are set).
+func arcs_done_count() -> int:
+	var teen := growth.life.catalogue.at(HllStoryContract.TEEN_STAGE)
+	return HllStagePacing.arcs_done_in(teen, campaign)
+
+
 func legacy_stage_id() -> String:
 	var index := growth.legacy.stage_of(actor)
 	return String(growth.life.catalogue.at(maxi(index, 0)).id)

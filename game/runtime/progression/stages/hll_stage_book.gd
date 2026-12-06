@@ -31,6 +31,8 @@ const REPEAT_FACTOR: float = 0.6
 const REPEAT_FLOOR: float = 0.03
 ## The first time a character uses one of their stage's own verbs is a milestone of that stage.
 const VERB_MILESTONE: float = 1.0
+## Every use of a stage verb is practice of it, worth less each time (REPEAT_FACTOR).
+const VERB_PRACTICE: float = 0.5
 
 var last_season: int = 0
 ## Everything earned since the campaign began, by signal. It never goes down.
@@ -106,6 +108,7 @@ func note_verb(
 	var verb_key := String(verb_id)
 	if int(verbs.get(verb_key, 0)) == 0:
 		credit(&"milestones", "verb:%s:%s" % [profile.id, verb_id], VERB_MILESTONE)
+	credit(&"mastery", "practice:%s:%s" % [profile.id, verb_id], VERB_PRACTICE)
 	verbs[verb_key] = mini(int(verbs.get(verb_key, 0)) + 1, MAX_COUNT)
 	var traits: Dictionary = entry["traits"]
 	traits[trait_id] = mini(int(traits.get(trait_id, 0)) + 1, MAX_COUNT)

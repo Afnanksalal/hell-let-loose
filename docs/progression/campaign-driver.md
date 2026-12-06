@@ -1,6 +1,6 @@
 # Headless campaign driver and measured pacing
 
-Status: test support plus findings, wave 5 follow-up. No tuning number was changed.
+Status: test support, wave 5 follow-up. Its findings are fixed (see below).
 
 Code: `tests/support/hll_campaign_driver.gd`, `hll_campaign_home.gd` and `hll_campaign_night.gd`. Tests: `tests/game/test_campaign_driver.gd`.
 
@@ -24,55 +24,19 @@ Every choice the driver makes is a function of the seed, the day and the journal
 
 ## Measured days per stage
 
-The runs used skill 0.9 unless a different skill is shown. Each number is the day the stage was reached. A dash means the stage was not reached within the days played.
+The numbers moved with the growth fix. They are in [stage pacing](stage-pacing.md) and asserted by `tests/game/test_full_campaign.gd`: three seeds, 91 played days each, baby 3, toddler 14, kid 20, teen 43, adult 10. Before the fix, no seed got past the toddler or kid stage in 330 days.
 
-| Seed | Skill | Days played | Toddler | Kid | Teen | Adult | Ending |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 0.9 | 260 | 3 | - | - | - | - |
-| 2 | 0.9 | 330 | 3 | - | - | - | - |
-| 2 | 1.0 | 90 | 3 | - | - | - | - |
-| 3 | 0.9 | 330 | 3 | 17 | - | - | - |
-| 3 | 0.8 | 90 | 3 | 19 | - | - | - |
-| 4 | 0.95 | 90 | 3 | - | - | - | - |
-| 11 | 0.9 | 30 | 3 | - | - | - | - |
-| 23 | 0.9 | 30 | 3 | 17 | - | - | - |
-| 37 | 0.9 | 30 | 3 | 18 | - | - | - |
+One played day costs about 0.5 s headless.
 
-One played day costs about 0.7 s headless, so 330 days take about 4 minutes.
+## Findings, and how each was fixed
 
-## Finding 1: normal play stalls in the toddler or kid stage
-
-The earned ending is not reachable in normal play with the shipped stage data. Every seed reached the toddler stage at day 3, the baby stage's minimum. Seeds 1, 2 and 4 then stayed toddlers for the rest of the run (up to 330 days). Seeds 3, 23 and 37 became kids at days 17 to 19 and then stayed kids.
-
-The cause is how progress is measured (`HllStagePacing.progress_of` over `HllStageSignals.gained_since`). Progress is what the character gained since the stage began, and three of the four signals are counts of things alive at that moment:
-
-- **Memories:** memories at or above the cite strength.
-- **Story:** story memories with any strength.
-- **Mastery:** the summed strength of skills and habits.
-
-All three are highest early. The baby stage meets almost every storylet and move for the first time, so the toddler stage starts from a high baseline. After that, the pool of storylets and moves barely grows, and memories fade. The live counts drop below the baseline and stay there, so the gain is zero.
-
-Milestones are the only signal that still grows, and they are first-time flags. Most of them are taken as a baby.
-
-For example, seed 2 in the toddler stage at day 318 gained 2 milestones, 0 memories, 0 story and 0 mastery. That is progress 0.30 against the floor 0.60. Seed 3 in the kid stage at day 304 gained nothing at all: progress 0.00 against 0.65. More skill did not help (seed 2 at skill 1.0).
-
-## Finding 2: no storylet completes a teen arc
-
-The teen stage needs 3 of its 4 arcs (`arc_first_crush`, `arc_rival_band`, `arc_big_secret`, `arc_curfew_truce`). The stage rules read these as campaign flags. No shipped storylet or system sets any `arc_*` flag. Even if finding 1 is fixed, no campaign can leave the teen stage, so the adult stage and the ending stay out of reach.
-
-## Finding 3: a reload moves some memory strengths
-
-`HllMemory` keeps a used-today set that is not saved. The morning reinforces story choices and friendships after the day's fade (`HllLoopRules.end_day` runs before `HllGrowthFront.dawn`). In a running game, those memories then skip the next day's fade. In a reloaded game they do not.
-
-For example, `story_bed_crib_breakout` is 0.8396 after the next day without a reload and 0.8295 after a reload. The difference is under 0.05 in the test. It changed no night, stage or day plan in the measured runs, but over a long campaign it could tip a memory across a threshold.
-
-`test_a_save_and_load_mid_campaign_changes_nothing` compares every saved section except memory strengths, and bounds the drift.
-
-## Fixed: a reload made a second warm bottle
-
-A loaded ledger puts down what a baby the household does not seat is holding (`release_absent`). In solo play this is Bo's warm bottle. The next night's `HllBattleItems.restock` then made a new bottle, and the old one stayed on the nursery floor, so every reload added one bottle. Restock now picks up an unused bottle stocked for that baby before it makes a new one. Two new cases are in `tests/battle/test_battle_items.gd`.
+1. **Toddler and kid stages stalled.** Progress was the net gain of things that fade. It is now earned from what the character does and never goes down ([stage pacing](stage-pacing.md), D250 to D252).
+2. **No storylet completed a teen arc.** The four arcs are now storylet chains that set the `arc_*` flags, and the validator and explorer prove each can be finished (D254, D255).
+3. **A reload moved some memory strengths.** `HllMemory` saves its used-today list (`used_today`, D256). `test_a_save_and_load_mid_campaign_changes_nothing` compares every saved section and every memory strength after a reload.
+4. **A reload made a second warm bottle.** `HllBattleItems.restock` picks up an unused bottle stocked for that baby first. Two cases are in `tests/battle/test_battle_items.gd`.
+5. **The stage table said the baby stage had 10 minimum days.** `baby.json` has 3, and [stages](stages.md) now says so.
 
 ## Smaller notes
 
-- The stage table in [stages](stages.md) gives the baby stage 10 minimum days, but `game/data/aging/stages/baby.json` has 3.
-- A test cannot reach the ending and generation 2 by progress until findings 1 and 2 are settled. `test_a_played_ending_starts_the_next_generation_in_solo` still covers the ending and the handoff, starting from an adult.
+- The handoff's save holds a stand-in household (`HllHouseholdEngine.fresh_save`). Starting from it, `HllGame` and the driver both warn that the saved household was not used and start a new one. `test_full_campaign.gd` expects exactly that notice.
+- Upgrades still carry to the next generation (D259).

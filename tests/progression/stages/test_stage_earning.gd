@@ -170,6 +170,21 @@ func test_the_first_use_of_a_stage_verb_is_a_milestone() -> void:
 	assert_float(book.earned.milestones).is_equal(2.0)
 
 
+func test_using_a_stage_verb_again_is_practice_worth_less_each_time() -> void:
+	var catalogue := HllStageSamples.catalogue()
+	var legacy := HllStageSamples.legacy_at(&"ana", 0, 0)
+	var last := 0.0
+	var step := 1.0
+	for i in 5:
+		book.note_verb(catalogue, legacy, &"ana", &"crawl")
+		var gain := book.earned.mastery - last
+		assert_float(gain).is_less(step + 0.0001)
+		assert_float(gain).is_greater(0.0)
+		step = gain
+		last = book.earned.mastery
+	assert_float(book.earned.mastery).is_less(1.5)
+
+
 func test_an_old_save_only_looks_the_first_time() -> void:
 	_choice("day_cookie_heist")
 	_move(&"binky_blast")
