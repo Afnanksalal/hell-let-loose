@@ -79,6 +79,13 @@ static func _day(out: Dictionary, kind: StringName, held: Array, view: Dictionar
 				_use(out, [_step(&"take", &"cookie", &"cookie_jar")])
 		&"bottle":
 			_use(out, [_step(&"feed", &"", &"bottle")])
+		&"neighbour":
+			# A baby with the flashlight pranks the neighbour; any other baby waves.
+			if held.has("flashlight"):
+				_use(out, [_step(HllVisitor.GESTURE_PRANK, &"", &"")])
+				out["prompt"] = "E  Shine the flashlight at the neighbour"
+			else:
+				_use(out, [_step(HllVisitor.GESTURE_WAVE, &"", &"")])
 		&"toy_chest":
 			out["usable"] = true
 			out["local_hide"] = true

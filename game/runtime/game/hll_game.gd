@@ -447,6 +447,7 @@ func _begin_world(saved: Dictionary) -> void:
 	growth.novelty = variety.novelty
 	fights.unlocks = world_front.world.unlocks
 	fights.novelty = variety.novelty
+	home.visitor = world_front.visitor
 
 
 # --- phases ------------------------------------------------------------------
@@ -824,7 +825,9 @@ func _on_battle_finished(_won: bool) -> void:
 
 
 func _on_verb_accepted(verb: StringName, baby: StringName, kind: StringName) -> void:
-	if is_authority():
+	if is_authority() and HllVisitor.GESTURES.has(verb):
+		world_front.visits.note(verb, baby, home.host.engine.second, campaign)
+	elif is_authority():
 		growth.note_verb(verb, baby, campaign)
 		world_front.note_verb(verb, kind, baby, campaign, home.host.room_of(baby))
 

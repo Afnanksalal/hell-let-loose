@@ -55,6 +55,8 @@ var progress: HllCampaignProgress
 var life: HllLifeEffects
 ## The battle sections of the save. The household's body states live in its `effects` section.
 var arena: HllBattleSections
+## The neighbour of the day, set by the game (HllWorldFront.visitor) before `begin` (D243).
+var visitor: HllVisitor
 
 var _net: HllNet
 var _campaign: CampaignState
@@ -115,6 +117,7 @@ func begin(
 ## What every new household engine needs from the game: the equipment, the body states (the
 ## `effects` section of the save, D203) and the room signal.
 func _equip_engine() -> void:
+	host.visitor = visitor
 	var engine := host.engine
 	engine.progress = progress
 	engine.life = life

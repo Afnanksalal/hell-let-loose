@@ -29,7 +29,7 @@ func _day_with_visitor(from: int = 0) -> StringName:
 	for day in range(from, from + 40):
 		campaign.day_index = day
 		assert_str(front.start_day(campaign, null)).is_empty()
-		var visitor := front.deeds._visiting()
+		var visitor := front.deeds.visiting()
 		if visitor != &"":
 			return visitor
 	return &""

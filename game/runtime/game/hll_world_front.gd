@@ -47,6 +47,10 @@ var variety: HllVariety
 var ending_novelty: HllEndingNovelty
 ## Secrets, neighbours, marks, body states, spared bosses, cheers and heirlooms (D233).
 var deeds: HllWorldDeeds
+## The neighbour who visits the house today, shown in the household (D243).
+var visitor: HllVisitor = HllVisitor.new()
+## What the neighbour does and says (D243).
+var visits: HllVisitDesk
 ## The plan the live day follows, or empty before the first day.
 var plan: Dictionary = {}
 ## The epilogue lines of the ending that was told, for the card.
@@ -79,11 +83,13 @@ func begin(
 	hooks.world = world
 	hooks.announcements.clear()
 	plan = {}
+	visitor.leave()
 	_applied_day = -1
 	_journal_seen = campaign.journal.size()
 	epilogue_title = ""
 	epilogue_lines = []
 	deeds = HllWorldDeeds.new(world, reputation, variety.novelty, campaign.rng_seed)
+	visits = HllVisitDesk.new(visitor, deeds, variety)
 	share_novelty()
 
 
@@ -127,6 +133,7 @@ func start_day(campaign: CampaignState, engine: HllHouseholdEngine) -> String:
 		return ""
 	_applied_day = day
 	_tell(campaign)
+	visits.invite(campaign, plan)
 	if engine != null:
 		_drive_household(engine, day)
 	return ""
