@@ -64,12 +64,20 @@ func _with(lines: PackedStringArray, prefix: String) -> Array[String]:
 	return found
 
 
-## "COOP final day=1 night=lost qhash=123 q={...}" -> the qhash and the night.
-func _final(lines: PackedStringArray) -> Dictionary:
+## "COOP final day=1 night=lost qhash=123 q={...}" -> the qhash and the night. A process
+## that never got that far gives {"qhash": "", "night": ""}, so the checks after it fail
+## as plain mismatches instead of stopping on a missing key.
+func _final(lines: PackedStringArray, role: String) -> Dictionary:
+	var out: Dictionary = {"qhash": "", "night": ""}
 	var finals := _with(lines, "COOP final")
-	assert_array(finals).is_not_empty()
+	(
+		assert_array(finals)
+		. override_failure_message("the %s printed no 'COOP final' line" % role)
+		. is_not_empty()
+	)
+	if finals.is_empty():
+		return out
 	var parts := finals[0].split(" ")
-	var out: Dictionary = {}
 	for part in parts:
 		if part.contains("="):
 			out[part.get_slice("=", 0)] = part.get_slice("=", 1)
@@ -96,14 +104,15 @@ func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle(
 	# The enemy generator chose a boss for the night, and both peers fight the same one (D202).
 	var foe_host := _with(host, "COOP foe id=")
 	assert_array(foe_host).is_not_empty()
-	assert_bool(foe_host[0].ends_with("boss=true")).is_true()
+	assert_bool(_first(host, "COOP foe id=").ends_with("boss=true")).is_true()
 	assert_array(_with(client, "COOP foe id=")).is_equal(foe_host)
 	# Both players' hit logs reached the host's battle.
 	assert_array(_with(host, "COOP act pid=1 ")).is_not_empty()
 	assert_array(_with(host, "COOP act pid=2 ")).is_not_empty()
 	# Host and client agree on the whole campaign at the end of the day.
-	var a := _final(host)
-	var b := _final(client)
+	var a := _final(host, "host")
+	var b := _final(client, "client")
+	assert_str(String(a["qhash"])).is_not_empty()
 	assert_str(String(a["qhash"])).is_equal(String(b["qhash"]))
 	assert_array(["won", "lost"]).contains([String(a["night"])])
 	# Both saw the same story.
@@ -113,26 +122,32 @@ func test_a_whole_coop_day_runs_on_the_household_story_and_net_battle(
 	var paid_client := _with(client, "COOP growth hash=")
 	assert_array(paid_host).is_not_empty()
 	assert_array(paid_client).is_equal(paid_host)
-	assert_bool(paid_host[0].contains("toy_parts")).is_true()
+	assert_bool(_first(host, "COOP growth hash=").contains("toy_parts")).is_true()
 	# Life: each player crafted at the table in the house, the client's call brought the
 	# mentor into the host's fight, both bought a cosmetic with their own stickers, the
 	# babies grew past the baby stage, and the next generation kept only cosmetics.
 	for lines: PackedStringArray in [host, client]:
 		assert_array(_with(lines, "COOP craft text=You made")).is_not_empty()
 		assert_array(_with(lines, "COOP sticker id=")).is_not_empty()
-		assert_bool(_with(lines, "COOP sticker id=")[0].contains("is yours")).is_true()
-		assert_bool(_with(lines, "COOP grew ")[0].contains("toddler")).is_true()
+		assert_bool(_first(lines, "COOP sticker id=").contains("is yours")).is_true()
+		assert_bool(_first(lines, "COOP grew ").contains("toddler")).is_true()
 	assert_array(_with(client, "COOP mentor called=gran")).is_not_empty()
-	assert_str(_with(host, "COOP mentor helps=")[0]).is_equal("COOP mentor helps=1")
+	assert_str(_first(host, "COOP mentor helps=")).is_equal("COOP mentor helps=1")
 	var handed := _with(host, "COOP generation ok=true gen=2 ")
 	assert_array(handed).is_not_empty()
-	var fields := _fields(handed[0])
-	assert_array(String(fields["before"]).split(",")).contains(["gear", "cosmetic"])
-	var after := String(fields["after"]).split(",")
+	var fields := _fields(_first(host, "COOP generation ok=true gen=2 "))
+	assert_array(String(fields.get("before", "")).split(",")).contains(["gear", "cosmetic"])
+	var after := String(fields.get("after", "")).split(",")
 	for kind in after:
 		assert_str(kind).is_equal("cosmetic")
-	assert_int(int(fields["heirlooms"])).is_equal(after.size())
-	assert_int(int(fields["mentors"])).is_greater_equal(2)
+	assert_int(int(fields.get("heirlooms", -1))).is_equal(after.size())
+	assert_int(int(fields.get("mentors", 0))).is_greater_equal(2)
+
+
+## The first line that begins with `prefix`, or "" when there is none (its own check has failed).
+func _first(lines: PackedStringArray, prefix: String) -> String:
+	var found := _with(lines, prefix)
+	return found[0] if not found.is_empty() else ""
 
 
 ## "COOP x a=1 b=2" -> {a: "1", b: "2"}.
