@@ -133,7 +133,7 @@ func begin(
 	var generator := HllItemGenerator.new(catalog, unlocks, novelty)
 	item_host = HllItemHost.new(gear, progress, generator)
 	social_host = HllSocialHost.new(social)
-	_picker = HllScenePicker.new(func() -> CampaignState: return _campaign)
+	_picker = HllScenePicker.new(_campaign_now)
 
 
 # --- the sections ---------------------------------------------------------------------
@@ -519,3 +519,8 @@ func _elder_lines() -> void:
 			locale
 		):
 			morning.append(line)
+
+
+## A method, not a lambda: a lambda would hold this front and the picker would keep it alive.
+func _campaign_now() -> CampaignState:
+	return _campaign

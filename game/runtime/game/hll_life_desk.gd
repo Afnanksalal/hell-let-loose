@@ -42,13 +42,18 @@ func _init(p_growth: HllGrowthFront, p_net: HllNet, p_seat: Callable) -> void:
 	growth = p_growth
 	net = p_net
 	seat = p_seat
-	box = HllMemoryBox.new(_send_social, func() -> Dictionary: return _view()["social"], _seat)
+	box = HllMemoryBox.new(_send_social, _social_view, _seat)
 	picker = HllScenePicker.new(_campaign)
 	box.scenes = picker.scenes
 
 
 func _seat() -> HllGrowthSeat:
 	return seat.call() as HllGrowthSeat
+
+
+## A method, not a lambda: a lambda would hold this desk and the box would keep it alive.
+func _social_view() -> Dictionary:
+	return _view()["social"]
 
 
 ## Registers the two requests on this peer and keeps what the game lends: its story front,

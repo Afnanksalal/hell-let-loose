@@ -24,9 +24,7 @@ var _plan: HllFoeDesk.Plan = null
 ## the problem. Only the host's domain is published; a client accepts what fits.
 func attach(net: HllNet, p_home: HllHomeFront) -> String:
 	home = p_home
-	home.room_entered.connect(
-		func(_baby: StringName, room: StringName) -> void: on_room_entered(room)
-	)
+	home.room_entered.connect(_on_baby_entered)
 	return HllBattleSections.declare(net, state)
 
 
@@ -67,6 +65,11 @@ func battle_options() -> Dictionary:
 
 ## A baby walked into a room: the room is discovered (HllUnlockCatalog.room_unlock), which can
 ## open a boss or an item.
+## A method, not a lambda: a lambda would hold this front and home would keep it alive.
+func _on_baby_entered(_baby: StringName, room: StringName) -> void:
+	on_room_entered(room)
+
+
 func on_room_entered(room: StringName) -> void:
 	unlocks.grant(HllUnlockCatalog.room_unlock(room), HllUnlockCatalog.ROOM_CAUSE)
 
