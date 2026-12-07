@@ -118,6 +118,11 @@ jobs:
       # gdcov records lines only with the debugger attached (-d); without it the hook reports
       # "Coverage tracking inactive" and writes no LCOV file. --ignore-error-breaks keeps a
       # script error from stopping the run at a breakpoint.
+      # test_coop_two_process is run in the next step instead. It plays the game in two
+      # child processes in real time, and gdcov tracks neither child, so the suite adds no
+      # coverage. Under the tracked, rendering parent the pair is too slow: on 7d31421 both
+      # children hit their 400 s deadline (6 min 47 s); on the same runner without tracking
+      # it passed in 5 min 45 s, and headless in Repository checks in 2 min 5 s.
       - name: Run suite with coverage
         shell: bash
         run: |
@@ -125,7 +130,15 @@ jobs:
             --rendering-driver opengl3 --audio-driver Dummy \
             -s -d --ignore-error-breaks \
             res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests \
+            -i res://tests/game/test_coop_two_process.gd \
             -- --gdunit4-coverage
+      # The two-process suite, headless and untracked, as Repository checks runs it.
+      - name: Run the two-process co-op suite without tracking
+        shell: bash
+        run: |
+          "$GDCOV_BIN" --headless --path . \
+            -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://tests/game/test_coop_two_process.gd -c --ignoreHeadlessMode
       - name: Coverage summary and floor
         shell: bash
         run: |
