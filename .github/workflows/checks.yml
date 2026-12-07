@@ -75,7 +75,8 @@ jobs:
   coverage:
     name: Runtime coverage
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # The suite alone took 17.5 minutes before tracking was on; recording every line adds more.
+    timeout-minutes: 40
     env:
       # gdcov is a Godot build that records coverage; it must match the project's Godot version.
       COVERAGE_PLUGIN_VERSION: 1.0.1
@@ -114,12 +115,15 @@ jobs:
         run: |
           "$GDCOV_BIN" --path . --headless --import
           test -f .godot/global_script_class_cache.cfg
+      # gdcov records lines only with the debugger attached (-d); without it the hook reports
+      # "Coverage tracking inactive" and writes no LCOV file. --ignore-error-breaks keeps a
+      # script error from stopping the run at a breakpoint.
       - name: Run suite with coverage
         shell: bash
         run: |
           xvfb-run --auto-servernum "$GDCOV_BIN" --path . \
             --rendering-driver opengl3 --audio-driver Dummy \
-            -s --ignore-error-breaks \
+            -s -d --ignore-error-breaks \
             res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests \
             -- --gdunit4-coverage
       - name: Coverage summary and floor
