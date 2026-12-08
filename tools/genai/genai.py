@@ -114,8 +114,18 @@ def spent_usd() -> float:
 def _reserve(kind: str, usd: float, label: str) -> None:
     with _Lock():
         total = spent_usd()
-        if total + usd > CAP_USD:
+        if usd > 0 and total + usd > CAP_USD:
             raise BudgetExceeded(f"cap ${CAP_USD:.2f} reached (spent ${total:.2f})")
+        worker = os.environ.get("HLL_WORKER", "main")
+        wcap = float(os.environ.get("HLL_WORKER_CAP_USD", "0") or 0)
+        if usd > 0 and wcap > 0:
+            mine = sum(
+                float(json.loads(x)["usd"])
+                for x in LEDGER.read_text(encoding="utf-8").splitlines()
+                if x.strip() and json.loads(x).get("worker") == worker
+            ) if LEDGER.exists() else 0.0
+            if mine + usd > wcap:
+                raise BudgetExceeded(f"worker {worker} share ${wcap:.2f} reached (spent ${mine:.2f})")
         entry = {
             "id": uuid.uuid4().hex,
             "t": time.strftime("%Y-%m-%dT%H:%M:%S"),
