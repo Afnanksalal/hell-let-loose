@@ -28,3 +28,4 @@ reports/
 
 # Stamped by the export job (commit id), never committed
 build_info.json
+__pycache__/
