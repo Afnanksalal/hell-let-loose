@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"diarrhea"
+display_name = "Volcano Diaper"
+icon_text = "VLC"
+category = &"gut"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = -6
+skills = Array[StringName]([&"diaper_barrage", &"diaper_barrage_deluxe"])
+skill_min_level = 1
+noise_per_level = 0.15
+suspicion_per_level = 0.20
+cry_per_level = 0.00
+hunger_drain = 0.05
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([&"ate_banana"])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([])
+effect_text = "Lends Diaper Barrage: dirty diapers thrown at the ghosts. At level 2 and up it becomes the Deluxe barrage."
+cost_text = "Costs 6 max hp per level, and the smell makes a parent's worry grow 20 percent faster per level."
+counter_text = "A banana settles it for good. A parent catching you at sunset hands you a fresh diaper and ends it."
+flavor = "Something is brewing in there, and it has opinions."
+gain_lines = Array[String](["{baby} has a diaper that is now classified as a weather event.", "{baby} just made a face that means the warranty on the diaper has expired.", "{baby} is leaking a smell that the ghosts can hear coming.", "The diaper on {baby} is full of ammunition and nobody asked."])

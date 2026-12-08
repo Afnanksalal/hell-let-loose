@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"haunted"
+display_name = "Haunted"
+flavor = "A ghost lives inside. It politely asks you to wipe your feet."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("spooky")
+weight = 10
+position = &"prefix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 2
+power_mod = 3
+group = &"spook"

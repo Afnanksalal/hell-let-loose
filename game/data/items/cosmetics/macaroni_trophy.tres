@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"macaroni_trophy"
+display_name = "Macaroni Trophy"
+flavor = "First place in an event nobody remembers. Glue is still tacky."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("crunchy")
+weight = 10
+slot = &"held"
+shop_cost = 2

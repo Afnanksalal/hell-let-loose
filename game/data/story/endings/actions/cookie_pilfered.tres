@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"cookie_pilfered"
+source = 0
+triggers = Array[StringName]([&"household.take.cookie", &"household.eat.cookie"])
+deltas = {"sneakiness": 12, "mischief": 10}
+tags = Array[StringName]([&"snack"])
+daily_cap = 4
+memory = "the Cookie Jar Job"

@@ -32,11 +32,15 @@ const FX_NATURAL := {
 
 var state: Dictionary = {}
 var enemy: HllEnemy
+## The art the enemy is drawn with: its own, or a stand-in chosen by its look (bosses).
+var art_id: StringName = &""
 var defs: Dictionary = {}
 var active_id: StringName = &""
 ## &"won" or &"lost" once the battle is over, so babies cheer or flop.
 var finale: StringName = &""
 var party_look: Dictionary = {}
+## The enemy's announced action, already localized. Empty hides the plate.
+var intent_text: String = ""
 
 var _time: float = 0.0
 var _squash: Dictionary = {}
@@ -57,14 +61,18 @@ func setup(
 ) -> void:
 	state = new_state
 	enemy = new_enemy
+	art_id = HllBattleArt.enemy_art(new_enemy)
 	defs = new_defs
 	party_look = looks
 	for id: StringName in state["actors"]:
 		_disp[id] = {"front": 1.0, "lag": 1.0, "hold": 0.0}
 
 
+## Where to show something that happens to id. An event with no one in the party as its
+## target (a surge, an enemy's own move) shows at the enemy.
 func actor_pos(id: StringName) -> Vector2:
-	if state.is_empty() or state["actors"][id]["side"] == &"enemy":
+	var actors: Dictionary = state.get("actors", {})
+	if not actors.has(id) or actors[id]["side"] == &"enemy":
 		return ENEMY_FEET + Vector2(0, -110)
 	return _slot(_party_index(id)) + Vector2(0, -95)
 
@@ -201,9 +209,11 @@ func _draw() -> void:
 		_draw_baby(entry["id"], entry["index"])
 	_draw_fog(392.0, 0.8, -16.0, 0.28)
 	_draw_statuses()
+	_draw_downed()
 	for f in _fx:
 		_draw_fx(f)
 	_draw_panels()
+	_draw_intent()
 	for p in _popups:
 		_draw_popup(p)
 	if _caption_left > 0.0:
@@ -316,7 +326,7 @@ func _draw_baby(id: StringName, index: int) -> void:
 func _draw_enemy() -> void:
 	var id: StringName = enemy.id
 	var pose := pose_for(id)
-	var path := HllBattleArt.enemy_path(id, pose)
+	var path := HllBattleArt.enemy_path(art_id if art_id != &"" else id, pose)
 	if not FileAccess.file_exists(path) and not ResourceLoader.exists(path):
 		return
 	var flash: float = _flash.get(id, 0.0)
@@ -360,7 +370,11 @@ func _draw_statuses() -> void:
 			var art := &"heal_heart" if sid == &"cozy" else StringName("status_%s" % sid)
 			var natural := Vector2(192, 192) if sid == &"cozy" else Vector2(96, 96)
 			var c := Vector2(x, base.y + sin(_time * 3.0 + x) * 2.5)
-			HllBattleArt.draw_centered(self, HllBattleArt.fx_path(art), natural, c, 40.0)
+			var art_file := HllBattleArt.fx_path(art)
+			if FileAccess.file_exists(art_file) or ResourceLoader.exists(art_file):
+				HllBattleArt.draw_centered(self, art_file, natural, c, 40.0)
+			else:
+				_draw_status_badge(sid, c)
 			var turns := str(actor["statuses"][sid])
 			var at := c + Vector2(6, 26)
 			draw_string_outline(
@@ -368,6 +382,73 @@ func _draw_statuses() -> void:
 			)
 			draw_string(_font, at, turns, HORIZONTAL_ALIGNMENT_CENTER, 20.0, 15, Palette.PERFECT)
 			x += 44.0
+
+
+## A status with no art of its own (a boss's, or a body state's) is a coloured badge with the
+## short text the status carries.
+func _draw_status_badge(status_id: StringName, center: Vector2) -> void:
+	var status := defs.get(status_id) as HllStatus
+	var label := status.icon_text if status != null else String(status_id).left(3).to_upper()
+	var color: Color = STATUS_COLORS.get(status_id, Palette.UI_HIGHLIGHT)
+	draw_circle(center, 18.0, Palette.INK)
+	draw_circle(center, 15.0, color)
+	draw_string(
+		_font, center + Vector2(-15, 5), label, HORIZONTAL_ALIGNMENT_CENTER, 30.0, 13, Palette.INK
+	)
+
+
+## A pulsing label over every downed baby, with the rounds it has been down.
+func _draw_downed() -> void:
+	for id: StringName in state["order"]:
+		var actor: Dictionary = state["actors"][id]
+		if actor["side"] != &"party" or not actor.get("downed", false):
+			continue
+		var at := _slot(_party_index(id)) + Vector2(0, -120.0 + sin(_time * 4.0) * 4.0)
+		var label := (
+			"DOWN  %d/%d" % [int(actor["downed_rounds"]), HllBattleEngine.CALM_AFTER_ROUNDS]
+		)
+		_text(at, label, 20, Palette.MISS, 5)
+
+
+## The enemy's plate: what it will do this round and whether its guard is up.
+func _draw_intent() -> void:
+	if intent_text == "" or enemy == null or state.get("outcome", &"") != &"":
+		return
+	var box := Rect2(Vector2(666, 82), Vector2(280, 52))
+	draw_rect(box, Color(Palette.INK, 0.78))
+	draw_rect(box, Palette.NIGHT_HAUNT, false, 2.0)
+	draw_string(
+		_font,
+		box.position + Vector2(10, 17),
+		"NEXT",
+		HORIZONTAL_ALIGNMENT_LEFT,
+		80.0,
+		13,
+		Palette.UI_HIGHLIGHT
+	)
+	HllBattleArt.draw_fit_text(
+		self,
+		_font,
+		box.position + Vector2(10, 35),
+		intent_text,
+		15,
+		box.size.x - 20.0,
+		Palette.UI_TEXT_NIGHT,
+		3
+	)
+	if enemy.guard_mult < 1.0:
+		var open := int(state.get("guard_open_rounds", 0))
+		var guard := "GUARD OPEN %d" % open if open > 0 else "GUARDED x%.2f" % enemy.guard_mult
+		var color: Color = Palette.GOOD if open > 0 else Palette.MISS
+		draw_string(
+			_font,
+			box.position + Vector2(box.size.x - 140.0, 17),
+			guard,
+			HORIZONTAL_ALIGNMENT_RIGHT,
+			130.0,
+			13,
+			color
+		)
 
 
 func _draw_fx(f: Dictionary) -> void:

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"world_incident"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"plan_incident", "op": ">=", "value": 1}])
+weight = 1.0
+priority = 0
+once = false
+text = "Breaking news from the nursery: {plan_incident_line} Nobody has been blamed yet, which is a gift you should not waste."
+choices = Array[Dictionary]([{"label": "Wear the guilty look. Wear it wide.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 6}])}, {"label": "Blame the dog. The dog is not in a position to argue.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -4}, {"quality": &"dog_friend", "op": "set", "value": false}])}, {"label": "Help clean it up and call it a team-building day.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -6}])}])

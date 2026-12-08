@@ -61,11 +61,15 @@ static func button(
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = min_size
-	b.focus_mode = Control.FOCUS_NONE
+	b.focus_mode = Control.FOCUS_ALL
 	var tint := Color.WHITE.lerp(color, 0.3)
 	var pad := Vector4(10, -10, 10, -10)
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var art := "button" if state in ["normal", "focus"] else "button_" + state
+		var art := (
+			"button"
+			if state == "normal"
+			else "button_hover" if state == "focus" else "button_" + state
+		)
 		var box := skin(art, Vector4(48, 48, 48, 48), pad)
 		box.tint = tint
 		b.add_theme_stylebox_override(state, box)
@@ -77,6 +81,8 @@ static func button(
 	b.resized.connect(func() -> void: b.pivot_offset = b.size * 0.5)
 	b.mouse_entered.connect(func() -> void: bounce(b, 1.07))
 	b.mouse_exited.connect(func() -> void: bounce(b, 1.0))
+	b.focus_entered.connect(func() -> void: bounce(b, 1.07))
+	b.focus_exited.connect(func() -> void: bounce(b, 1.0))
 	b.button_down.connect(func() -> void: bounce(b, 0.93, 0.08))
 	b.button_up.connect(func() -> void: bounce(b, 1.07))
 	return b
@@ -112,3 +118,15 @@ static func label(text: String, size: int, color: Color, outline: int = 8) -> La
 	l.add_theme_color_override("font_outline_color", Palette.INK)
 	l.add_theme_constant_override("outline_size", outline)
 	return l
+
+
+## The "CHEER!" note the helpers' perfect notes earn, popped over `root` and faded out.
+static func cheer_note(root: Control, bonus: float) -> void:
+	var note := label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
+	note.position = Vector2(380, 70)
+	root.add_child(note)
+	pop_in(note)
+	var tween := note.create_tween()
+	tween.tween_interval(0.9)
+	tween.tween_property(note, "modulate:a", 0.0, 0.4)
+	tween.tween_callback(note.queue_free)

@@ -26,12 +26,14 @@ Scope: take the prototype engine to production quality across the eight epics in
 ## Workstreams
 
 ### F1 Foundation core (issues #23, #22, #21, #20, #43)
+
 - Resource registry: stable IDs, duplicate and missing reference validation, load without file-order dependence, localization keys.
 - Phase state machine: day, sunset, night, dawn, result with explicit guards, idempotent duplicate requests, interruption at boundaries. Authoritative state separate from scenes.
 - Interaction system: inspect, pick up, use, put down with atomic ownership (no duplication or loss).
 - Save system: versioned schema, migration hook, corrupt and unsupported data responses, atomic write, backup, separation of campaign (host) and personal (player) data.
 
 ### F2 Battle engine (issues #31, #28, #29, #30)
+
 - Pure deterministic resolver: participants, legal actions, ordering, reject illegal, duplicate and late actions.
 - Status effects: timing, duration, stacking, removal. Downed and recovery. Team combos. Total defeat outcome.
 - One enemy with readable intent and a cooperative objective. Party scaling from 1 to 6 with idle-player handling.
@@ -39,29 +41,36 @@ Scope: take the prototype engine to production quality across the eight epics in
 - Headless simulation harness that plays thousands of seeded battles to catch invariant breaks.
 
 ### F3 Quality gate
+
 - CI: headless import, GdUnit4 full run, gdformat and gdlint check, coverage report for runtime code.
 - Test helpers: seeded RNG, fake clock, fake transport with delay, drop, duplicate and reorder.
 - Fuzz tests for save loading and network message parsing.
 - Docs: testing guide, definition of done tied to this bar.
 
 ### N Network authority (issues #6, #40, #41, #42)
+
 - Host-validated request protocol with schema, size, rate and phase checks. Session player IDs. Lobby and ready states.
 - Replication of phase, flags, items, battle results. Divergence detection and recovery under delay.
 - Disconnect, reconnect and host-loss checkpoints. No reward duplication on retry. Real two-process test.
 
 ### H Household (issues #4, #24, #25, #26, #27)
+
 - Needs, parent routines, suspicion with explained causes, crib escape and return, behavior-to-power link that matters in battle.
 
 ### S Story engine (issues #37, #36, #38, #39, #5)
+
 - Event prerequisites and persistent outcomes, no contradictory branches, journal and clues, narration and subtitle pipeline, one full branching episode.
 
 ### I Identity engine (issues #35, #32, #34, #3)
+
 - Part composition by stable IDs, layer order, compatibility rules, save and restore, customization UI with keyboard and controller focus. Placeholder art behind the IDs.
 
 ### G Generations and memory (issues #44, #45, #46, #47, #7)
+
 - Rewards with duplication safety, age transitions, mixed-age parties, memory fade and recovery separate from collections, inheritance contract with migration and recovery plan before irreversible transitions.
 
 ### R Release (issues #8, #48, #49, #50, #51)
+
 - Performance targets and profiling, accessibility review, reproducible exports with hashes, notices, recovery docs.
 
 ## Process per workstream

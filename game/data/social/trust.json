@@ -1,0 +1,118 @@
+{
+	"version": 1,
+	"note": "Trust per relationship, 0 to 100. Every change has a cause the player can read. Draft numbers (D162).",
+	"max_relations": 64,
+	"phrases": {
+		"need_min": "needs trust {need} (now {now}, {more} to go)",
+		"need_max": "only while trust is {need} or lower (now {now})",
+		"reason_line": "Day {day}: {a} and {b} {cause} ({delta})",
+		"tier_line": "{a} and {b}: {tier}",
+		"gate_open": "{gate}: open. {text}",
+		"gate_closed": "{gate}: closed. {text} It {need}.",
+		"drift_decay": "drifted apart a little",
+		"drift_heal": "slowly forgave each other"
+	},
+	"reasons_kept": 6,
+	"event_window_days": 7,
+	"pairs": {
+		"baby_baby": ["baby", "baby"],
+		"baby_parent": ["baby", "parent"],
+		"baby_dog": ["baby", "dog"],
+		"baby_neighbour": ["baby", "neighbour"],
+		"parent_neighbour": ["neighbour", "parent"]
+	},
+	"types": {
+		"baby_baby": {
+			"name": "Sibling bond",
+			"start": 25, "rest": 20, "grace_days": 3, "decay_per_day": 2, "heal_per_day": 1, "keep_ratio": 0.5, "gate_margin": 5,
+			"tiers": [
+				{"id": "rivals", "min": 0, "text": "Rivals. Every toy is evidence."},
+				{"id": "playmates", "min": 30, "text": "Playmates. They only fight about everything."},
+				{"id": "partners", "min": 60, "text": "Partners in crime. One distracts, one dismantles."},
+				{"id": "inseparable", "min": 85, "text": "Inseparable. They share snacks and blame."}
+			],
+			"gates": [
+				{"id": "snack_swap", "min": 20, "name": "Snack swap", "open": "They will trade snacks without a treaty.", "closed": "They guard their snacks like dragons."},
+				{"id": "team_combos", "min": 40, "name": "Team combos", "open": "Team combos are open: they know when to duck.", "closed": "They keep colliding instead of combining."},
+				{"id": "secret_handshake", "min": 70, "name": "Secret handshake", "open": "Their secret handshake unlocks the finishing move.", "closed": "Handshake rehearsals still end in a poke."}
+			]
+		},
+		"baby_parent": {
+			"name": "Parent trust",
+			"start": 30, "rest": 30, "grace_days": 2, "decay_per_day": 3, "heal_per_day": 1, "keep_ratio": 0.4, "gate_margin": 5,
+			"tiers": [
+				{"id": "alarmed", "min": 0, "text": "Alarmed. They check the crib twice an hour."},
+				{"id": "watchful", "min": 25, "text": "Watchful. One eye on you, one on the kettle."},
+				{"id": "relaxed", "min": 55, "text": "Relaxed. They answer emails while you hold scissors."},
+				{"id": "oblivious", "min": 85, "text": "Fully trusting. They have no idea, and say so."}
+			],
+			"gates": [
+				{"id": "story_time", "min": 45, "name": "Story time", "open": "Bedtime stories are a go: the parent stays for the voices.", "closed": "The parent skips the voices and leaves early."},
+				{"id": "unsupervised_jam", "min": 60, "name": "Unsupervised jam", "open": "The jam jar is within reach, and nobody is watching.", "closed": "The jam is on the top shelf with a lock and a stern note."},
+				{"id": "sneaky_escape", "max": 40, "name": "Sneaky escape", "open": "Distrust makes the crib bars look sneaky-escape friendly.", "closed": "They trust you too much to be sneaky. Just ask nicely."}
+			]
+		},
+		"baby_dog": {
+			"name": "Dog bond",
+			"start": 30, "rest": 25, "grace_days": 4, "decay_per_day": 1, "heal_per_day": 2, "keep_ratio": 0.6, "gate_margin": 5,
+			"tiers": [
+				{"id": "suspicious", "min": 0, "text": "Suspicious. The dog watches you the way you watch the vacuum."},
+				{"id": "friendly", "min": 30, "text": "Friendly. Tail wags happen when you hold food."},
+				{"id": "pals", "min": 60, "text": "Pals. The dog sits on your socks to keep them safe."},
+				{"id": "guardian", "min": 85, "text": "Guardian. The dog sleeps on the stairs, facing the monsters."}
+			],
+			"gates": [
+				{"id": "fetch_sock", "min": 30, "name": "Fetch the sock", "open": "The dog will fetch a sock, with minimal drool.", "closed": "The dog watches the sock land and does not move."},
+				{"id": "dog_ride", "min": 50, "name": "Dog ride", "open": "The dog allows riding, strictly at walking speed.", "closed": "The dog lies down every time you climb on."},
+				{"id": "dog_guard", "min": 75, "name": "Guard dog", "open": "The dog guards the stairs and bites no one, loudly.", "closed": "The dog guards the biscuit bowl and nothing else."}
+			]
+		},
+		"baby_neighbour": {
+			"name": "Neighbour goodwill",
+			"start": 20, "rest": 15, "grace_days": 3, "decay_per_day": 2, "heal_per_day": 1, "keep_ratio": 0.5, "gate_margin": 5,
+			"tiers": [
+				{"id": "grumbling", "min": 0, "text": "Grumbling. The curtains twitch."},
+				{"id": "nodding", "min": 25, "text": "Nodding. A wave is possible."},
+				{"id": "chatty", "min": 55, "text": "Chatty. Cake appears over the fence."},
+				{"id": "adoring", "min": 85, "text": "Adoring. Your sticky handprint is framed."}
+			],
+			"gates": [
+				{"id": "garden_access", "min": 30, "name": "Garden access", "open": "The garden gate swings open. The gnomes look nervous.", "closed": "The gate is locked, the gnomes are watching."},
+				{"id": "borrow_ladder", "min": 45, "name": "Borrow the ladder", "open": "The ladder is yours, with a long speech about ladders.", "closed": "The ladder is not for lending. Or looking at."},
+				{"id": "neighbour_feud", "max": 20, "name": "Neighbour feud", "open": "A proper feud is on: new fence quests are open.", "closed": "Too friendly for a feud. They bring pie instead."}
+			]
+		},
+		"parent_neighbour": {
+			"name": "Fence friendship",
+			"start": 30, "rest": 25, "grace_days": 5, "decay_per_day": 1, "heal_per_day": 1, "keep_ratio": 0.5, "gate_margin": 5,
+			"tiers": [
+				{"id": "cold", "min": 0, "text": "Cold. They discuss the weather like a threat."},
+				{"id": "polite", "min": 30, "text": "Polite. They trade recipes with edits."},
+				{"id": "close", "min": 60, "text": "Close. They borrow each other's problems."},
+				{"id": "family", "min": 85, "text": "Practically family. They fight about the thermostat."}
+			],
+			"gates": [
+				{"id": "fence_gossip", "min": 25, "name": "Fence gossip", "open": "The fence is a news desk. Clues drift over it.", "closed": "Nobody says anything useful over the fence."},
+				{"id": "backyard_party", "min": 50, "name": "Backyard party", "open": "A backyard party is possible. Bring a hose.", "closed": "No party. The last one involved a hose."}
+			]
+		}
+	},
+	"causes": {
+		"shared_snack": {"text": "shared a snack", "delta": 6, "types": ["baby_baby", "baby_dog"], "daily_cap": 12},
+		"covered_for": {"text": "covered for each other", "delta": 8, "types": ["baby_baby", "baby_parent"], "daily_cap": 10},
+		"played_together": {"text": "played together", "delta": 4, "types": ["baby_baby", "baby_dog", "baby_neighbour"], "daily_cap": 8},
+		"fought_together": {"text": "won a fight side by side", "delta": 7, "types": ["baby_baby", "baby_dog"], "daily_cap": 14},
+		"bedtime_cooperation": {"text": "went to bed without a speech", "delta": 6, "types": ["baby_parent"], "daily_cap": 6},
+		"gave_gift": {"text": "gave a gift (mostly mud)", "delta": 5, "types": ["baby_parent", "baby_neighbour", "baby_dog", "baby_baby"], "daily_cap": 10},
+		"keepsake_bond": {"text": "remembered something together", "delta": 8, "types": ["baby_baby", "baby_parent", "baby_dog", "baby_neighbour", "parent_neighbour"], "daily_cap": 16},
+		"helped_out": {"text": "helped out without being asked", "delta": 7, "types": ["baby_parent", "baby_neighbour", "parent_neighbour"], "daily_cap": 10},
+		"pulled_tail": {"text": "pulled a tail", "delta": -7, "types": ["baby_dog"], "daily_cap": 14},
+		"blamed_the_dog": {"text": "blamed the dog for the mess", "delta": -9, "types": ["baby_dog", "baby_parent"], "daily_cap": 18},
+		"caught_sneaking": {"text": "was caught sneaking", "delta": -10, "types": ["baby_parent"], "daily_cap": 20},
+		"stole_a_toy": {"text": "took a toy without asking", "delta": -6, "types": ["baby_baby"], "daily_cap": 12},
+		"stinky_surprise": {"text": "left a stinky surprise", "delta": -12, "types": ["baby_neighbour", "parent_neighbour"], "daily_cap": 24},
+		"wrecked_the_garden": {"text": "flattened the flower bed", "delta": -9, "types": ["baby_neighbour", "parent_neighbour"], "daily_cap": 18},
+		"told_on": {"text": "told on the other one", "delta": -8, "types": ["baby_baby"], "daily_cap": 16},
+		"apologised": {"text": "said sorry with a sticky hug", "delta": 5, "types": ["baby_baby", "baby_parent", "baby_dog", "baby_neighbour", "parent_neighbour"], "daily_cap": 5}
+	}
+}

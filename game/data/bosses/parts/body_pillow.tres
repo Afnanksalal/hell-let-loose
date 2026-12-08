@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"body_pillow"
+kind = 0
+word = "Pillow"
+unlock_id = &""
+hp = 60
+look = &"pillow"
+bark = "Fff... pff... pffffff..."

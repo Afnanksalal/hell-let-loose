@@ -1,0 +1,53 @@
+[gd_resource type="Resource" script_class="HllLinePack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/variety/hll_line_pack.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"parents"
+label = "A Grown-Up"
+fragments = Array[Dictionary]([{"id": "par_open_01", "role": "open", "tone": "dry", "text": "Hm."},
+{"id": "par_open_02", "role": "open", "tone": "dramatic", "text": "Okay, listen."},
+{"id": "par_open_03", "role": "open", "tone": "worried", "text": "Hold on."},
+{"id": "par_open_04", "role": "open", "tone": "smug", "text": "Interesting."},
+{"id": "par_open_05", "role": "open", "tone": "sleepy", "text": "Mmph. Morning."},
+{"id": "par_open_06", "role": "open", "tone": "giddy", "text": "Oh, sweetie!"},
+{"id": "par_open_07", "role": "open", "tone": "gross", "text": "Ugh, what is that smell?"},
+{"id": "par_close_01", "role": "close", "tone": "dry", "text": "Just saying."},
+{"id": "par_close_02", "role": "close", "tone": "dramatic", "text": "I am not angry. I am concerned."},
+{"id": "par_close_03", "role": "close", "tone": "worried", "text": "I have a feeling."},
+{"id": "par_close_04", "role": "close", "tone": "smug", "text": "I know things."},
+{"id": "par_close_05", "role": "close", "tone": "sleepy", "text": "Is it nap time yet? For me?"},
+{"id": "par_close_06", "role": "close", "tone": "giddy", "text": "You are so cute it is unfair."},
+{"id": "par_close_07", "role": "close", "tone": "gross", "text": "Somebody needs a bath. Possibly everybody."},
+{"id": "par_core_01", "role": "core", "tone": "dry", "text": "Who moved {item}? Nobody? Great, it moved itself."},
+{"id": "par_core_02", "role": "core", "tone": "dry", "text": "The jar says {cookies_eaten} cookies are missing. The jar does not lie."},
+{"id": "par_core_03", "role": "core", "tone": "dry", "text": "It is very quiet in here. I do not like quiet."},
+{"id": "par_core_04", "role": "core", "tone": "dry", "text": "{name}, why is {item} {place}?"},
+{"id": "par_core_05", "role": "core", "tone": "dry", "text": "I put {item} away yesterday. I remember because I am an adult."},
+{"id": "par_core_06", "role": "core", "tone": "dramatic", "text": "I turn my back for one second and the whole room becomes a {action}."},
+{"id": "par_core_07", "role": "core", "tone": "dramatic", "text": "This house has rules. Rule one: no {action}."},
+{"id": "par_core_08", "role": "core", "tone": "worried", "text": "The baby monitor made a noise. It was a laugh. That is worse."},
+{"id": "par_core_09", "role": "core", "tone": "worried", "text": "On a scale of one to one hundred, my suspicion is {suspicion}."},
+{"id": "par_core_10", "role": "core", "tone": "worried", "text": "Why is it so quiet {place}? It is too quiet {place}."},
+{"id": "par_core_11", "role": "core", "tone": "smug", "text": "I have eyes in the back of my head. They saw the {action}."},
+{"id": "par_core_12", "role": "core", "tone": "smug", "text": "I know you were {place}. I can smell {item} on you."},
+{"id": "par_core_13", "role": "core", "tone": "smug", "text": "Nice try, little ones. I was a baby once. Allegedly."},
+{"id": "par_core_14", "role": "core", "tone": "sleepy", "text": "I only closed my eyes for a second. Why is {item} on the ceiling fan?"},
+{"id": "par_core_15", "role": "core", "tone": "sleepy", "text": "Is that coffee? Please let that be coffee."},
+{"id": "par_core_16", "role": "core", "tone": "sleepy", "text": "I have been awake since a very rude hour. Be gentle with me."},
+{"id": "par_core_17", "role": "core", "tone": "giddy", "text": "You are the cutest saboteur in the house, and I say that {callback}."},
+{"id": "par_core_18", "role": "core", "tone": "giddy", "text": "Look at you with {item}! You have the face of a tiny judge."},
+{"id": "par_core_19", "role": "core", "tone": "gross", "text": "Please tell me that is not {body}."},
+{"id": "par_core_20", "role": "core", "tone": "gross", "text": "Why do my socks smell like {item}?"},
+{"id": "par_core_21", "role": "core", "tone": "gross", "text": "Someone has {body}, and I am looking at you, {name}."},
+{"id": "par_core_22", "role": "core", "tone": "worried", "text": "That vase was a wedding gift. It is also now a puzzle.", "event": "day_vase_wobble"},
+{"id": "par_core_23", "role": "core", "tone": "smug", "text": "A cookie heist, was it? I found crumbs in my pillowcase.", "event": "day_cookie_heist"},
+{"id": "par_core_24", "role": "core", "tone": "dry", "text": "Where did you get a flashlight? It is bedtime, not spelunking.", "event": "day_flashlight_find"},
+{"id": "par_core_25", "role": "core", "tone": "dramatic", "text": "The crib has walls for a reason. The reason is you.", "event": "bed_crib_breakout"},
+{"id": "par_core_26", "role": "core", "tone": "sleepy", "text": "Do not talk to me until I finish this coffee. Shh. It is sacred.", "gag": "dad_coffee", "stage": 0},
+{"id": "par_core_27", "role": "core", "tone": "dry", "text": "This is my third coffee. I did not ask the clock what time it is. I am afraid.", "gag": "dad_coffee", "stage": 1},
+{"id": "par_core_28", "role": "core", "tone": "giddy", "text": "I invented a coffee that I drink while the other coffee cools. It is called Tuesday.", "gag": "dad_coffee", "stage": 2},
+{"id": "par_core_29", "role": "core", "tone": "dry", "text": "Why is there always one more laundry basket?", "gag": "mom_laundry", "stage": 0},
+{"id": "par_core_30", "role": "core", "tone": "dramatic", "text": "I folded the whole mountain. A baby climbed it. We start again.", "gag": "mom_laundry", "stage": 1},
+{"id": "par_core_31", "role": "core", "tone": "smug", "text": "I have decided that laundry is a living creature. Its name is Larry.", "gag": "mom_laundry", "stage": 2}])

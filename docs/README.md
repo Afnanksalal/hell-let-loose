@@ -9,10 +9,12 @@ The [vision](vision.md) describes the game; [continuity](continuity.md) connects
 | Presentation | [Art](art/direction.md), [audio and interface](art/audio-and-interface.md) |
 | Progression | [Aging and generations](progression/aging-and-generations.md), [economy and unlocks](progression/economy-and-unlocks.md) |
 | Production | [Technical evaluation](production/technical-candidates.md), [roadmap](production/roadmap.md), [open questions](production/open-questions.md) |
-| Process | [Version control](process/version-control.md), [project board](process/project-board.md), [release gates](process/release-gates.md), [release procedure](process/releasing.md) |
+| Process | [Version control](process/version-control.md), [project board](process/project-board.md), [release gates](process/release-gates.md), [release procedure](process/releasing.md), [release engineering](release/README.md) |
 
 Design documents describe intended behavior. Runtime documentation will identify the implemented version and include build and test instructions when the engine is integrated.
 
-[Godot architecture](architecture/godot.md) describes project organization. [Acceptance and evidence](process/definition-of-done.md) defines completion for design, runtime and content tasks.
+The [identity engine](architecture/identity.md) describes characters, parts and looks, and [animation and import conventions](art/animation-and-import.md) describes how character art is produced.
+
+[Godot architecture](architecture/godot.md) describes project organization, and the [foundation core](architecture/foundation-core.md) describes phases, items, the resource registry and saves. [Acceptance and evidence](process/definition-of-done.md) defines completion for design, runtime and content tasks.
 
 The [design brief](design-brief.md) records the core requirements.

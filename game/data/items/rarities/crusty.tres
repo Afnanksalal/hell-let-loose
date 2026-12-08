@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllRarity" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_rarity.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"crusty"
+display_name = "Crusty"
+flavor = "Found under a couch. Still mostly works."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 60
+rank = 0
+affix_min = 0
+affix_max = 1
+power_pct = 100
+color = "9a8f7c"

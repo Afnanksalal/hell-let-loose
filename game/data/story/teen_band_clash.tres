@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_band_clash"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 18}, {"quality": &"arc_first_crush", "op": "flag"}, {"quality": &"arc_rival_band", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "Two bands claim the garage on Thursdays. Yours is Mild Thunder. The rival, Spoon Apocalypse, owns a drum kit with a mind of its own and a bass player who is probably a goat in a trench coat. Both bands arrive at once."
+choices = Array[Dictionary]([{"label": "Declare a battle of the bands.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"loud"}])}, {"label": "Propose a polite schedule on a laminated chart.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"soft"}])}, {"label": "Take the batteries out of their drum kit. It has batteries?", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"loud"}])}])

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_giant_box"
+slot = &"visitor"
+display_name = "Delivery Person and One Enormous Box"
+flavor = "Nobody ordered a box this size. Everybody wants to be inside it."
+effects = {"baby_energy": 0.5, "mess": 0.5}

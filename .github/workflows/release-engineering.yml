@@ -1,0 +1,158 @@
+name: Release engineering
+# Performance regression check and reproducible exports. These jobs publish nothing: the
+# Release workflow is the only one that creates a tag or a release, and only by hand.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-engineering-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+  # Published in SHA512-SUMS.txt of the godot-builds 4.7.2-stable release.
+  TEMPLATES_SHA512: ca4d71c4d7b81dfc15d1a98baa07534aa95b03fdda78a0075b06672e1648d2e5f40980c9adc28d23e1b92e732ee7bf3461997aa804af74ec2fcd7a93ccb84079
+jobs:
+  benchmark:
+    name: Performance benchmark
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Godot
+        shell: bash
+        run: |
+          godot_name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl --fail --silent --show-error --location --retry 2 \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${godot_name}.zip" \
+            -o "$RUNNER_TEMP/godot.zip"
+          echo "${GODOT_SHA256}  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT_BIN=$RUNNER_TEMP/$godot_name" >> "$GITHUB_ENV"
+      - name: Import project
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . --editor --import
+      # The run fails on a regression against releases/performance/baseline.json and on a
+      # miss of the targets in game/runtime/diagnostics/hll_perf_targets.gd.
+      - name: Run the headless benchmark
+        shell: bash
+        env:
+          HLL_BUILD_COMMIT: ${{ github.sha }}
+        run: |
+          mkdir -p reports
+          set -o pipefail
+          "$GODOT_BIN" --headless --fixed-fps 60 --path . res://tests/release/benchmark.tscn -- \
+            --out=reports/benchmark.json \
+            --baseline=releases/performance/baseline.json \
+            --targets 2>&1 | tee reports/benchmark.log
+      - name: Summary
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo '### Headless benchmark'
+            echo
+            echo '```text'
+            grep '^BENCH' reports/benchmark.log || echo 'no benchmark output'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the report
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmark-report
+          path: |
+            reports/benchmark.json
+            reports/benchmark.log
+          if-no-files-found: ignore
+          retention-days: 30
+  exports:
+    name: Reproducible exports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Godot and the export templates
+        shell: bash
+        run: |
+          base="https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable"
+          godot_name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
+          curl --fail --silent --show-error --location --retry 2 "$base/${godot_name}.zip" -o "$RUNNER_TEMP/godot.zip"
+          echo "${GODOT_SHA256}  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
+          echo "GODOT_BIN=$RUNNER_TEMP/$godot_name" >> "$GITHUB_ENV"
+          curl --fail --silent --show-error --location --retry 2 \
+            "$base/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" -o "$RUNNER_TEMP/templates.tpz"
+          echo "${TEMPLATES_SHA512}  $RUNNER_TEMP/templates.tpz" | sha512sum --check
+          dest="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$dest"
+          unzip -q -j "$RUNNER_TEMP/templates.tpz" \
+            templates/version.txt templates/windows_release_x86_64.exe templates/windows_debug_x86_64.exe \
+            templates/linux_release.x86_64 templates/linux_debug.x86_64 -d "$dest"
+          test "$(cat "$dest/version.txt")" = "${GODOT_VERSION}.stable"
+      # The commit cannot be part of its own commit, so the export job stamps it. The stamp is
+      # not committed (.gitignore) and is what HllBuildInfo reads in the exported game.
+      - name: Stamp the build
+        shell: bash
+        run: |
+          printf '{"commit": "%s"}' "$GITHUB_SHA" > build_info.json
+      - name: Import project
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . --editor --import
+      # Two exports of each platform into different folders must be byte-identical.
+      - name: Export twice
+        shell: bash
+        run: |
+          mkdir -p build/one/windows build/one/linux build/two/windows build/two/linux
+          for run in one two; do
+            "$GODOT_BIN" --headless --path . --export-release Windows "build/$run/windows/hell-let-loose.exe"
+            "$GODOT_BIN" --headless --path . --export-release Linux "build/$run/linux/hell-let-loose.x86_64"
+          done
+      - name: Check that the exports are reproducible and write the hashes
+        shell: bash
+        run: |
+          cmp build/one/windows/hell-let-loose.exe build/two/windows/hell-let-loose.exe
+          cmp build/one/linux/hell-let-loose.x86_64 build/two/linux/hell-let-loose.x86_64
+          mkdir -p release
+          cp build/one/windows/hell-let-loose.exe "release/hell-let-loose-windows-x86_64.exe"
+          cp build/one/linux/hell-let-loose.x86_64 "release/hell-let-loose-linux-x86_64"
+          cp build_info.json release/build_info.json
+          # The engine's license notice comes from the engine inside the build.
+          chmod +x release/hell-let-loose-linux-x86_64
+          release/hell-let-loose-linux-x86_64 --headless -- --print-notices | sed -n '/^Godot Engine 4\./,$p' > release/ENGINE_NOTICES.txt
+          test "$(wc -c < release/ENGINE_NOTICES.txt)" -gt 50000
+          (cd release && sha256sum hell-let-loose-windows-x86_64.exe hell-let-loose-linux-x86_64 build_info.json ENGINE_NOTICES.txt > SHA256SUMS)
+          {
+            echo '### Export hashes (SHA-256)'
+            echo
+            echo "Commit \`$GITHUB_SHA\`, Godot ${GODOT_VERSION}, built twice with identical bytes."
+            echo
+            echo '```text'
+            cat release/SHA256SUMS
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Start the Linux export
+        shell: bash
+        run: |
+          release/hell-let-loose-linux-x86_64 --headless --quit-after 120 -- --smoke-test 2>&1 | tee "$RUNNER_TEMP/export-run.log"
+          if grep -E '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/export-run.log"; then
+            exit 1
+          fi
+          grep -Fx 'Game ready' "$RUNNER_TEMP/export-run.log"
+      - name: Upload the exports
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: exports-${{ github.sha }}
+          path: release/
+          if-no-files-found: error
+          retention-days: 14

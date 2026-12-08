@@ -1,12 +1,13 @@
 class_name HllGame
-extends Node
+extends HllGameShell
 ## The whole session loop: title, Day, Bedtime, Night battle, Morning results and
 ## back to Day, solo or with friends over the lobby.
 ##
 ## Solo runs the same code as the host with Net offline. The authority (solo or
-## host) owns the CampaignState, picks every storylet, owns both memories and
-## writes the morning. In co-op, clients mirror: they show the storylet the host
-## announces, send their choice and their house actions as requests, and move to
+## host) owns the CampaignState, the household (HllHomeFront around an
+## HllHouseholdEngine), the story (HllStoryFront around an HllStoryEngine), both
+## memories, and writes the morning. In co-op, clients mirror: they show the storylet
+## the host announces, send their vote and their house actions as requests, and move to
 ## the next phase when HllSession says so.
 
 signal phase_entered(phase: Phase.Id)
@@ -16,83 +17,136 @@ signal battle_started
 signal results_shown(summary: Dictionary)
 signal story_event
 signal lobby_opened(message: String)
-signal pause_changed(paused: bool)
 
-const STORY_DIR := "res://game/data/story"
 const HOUSE_SCENE: PackedScene = preload("res://game/scenes/house/house.tscn")
 const BATTLE_SCENE: PackedScene = preload("res://game/scenes/battle/battle.tscn")
 const LOBBY_SCENE: PackedScene = preload("res://game/scenes/lobby/lobby.tscn")
 const THEME: Theme = preload("res://game/ui/theme/hll_theme.tres")
 const DEFAULT_ENEMY: StringName = &"sock_monster"
-const PHASE_CARDS: Array[String] = ["day", "bedtime", "night", "morning"]
-const PHASE_TITLES: Array[String] = ["TROUBLE TIME", "BEDTIME", "NIGHT SHIFT", "MORNING"]
+## One entry per Phase.Id. The result phase reuses the morning card.
+const PHASE_CARDS: Array[String] = ["day", "bedtime", "night", "morning", "morning"]
+const PHASE_TITLES: Array[String] = ["TROUBLE TIME", "BEDTIME", "NIGHT SHIFT", "MORNING", "RESULTS"]
 const END_BANNER_SEC := 1.6
-## Quality changes a client may ask the host to make for it, from its own house.
-const RELAYED_KEYS: Array[StringName] = [
-	&"suspicion", &"has_flashlight", &"vase_broken", &"dog_friend", &"cookies_eaten"
-]
-const MAX_SUSPICION_STEP := 40.0
-## A client sends its accumulated suspicion decay this often.
-const DECAY_FLUSH_SEC := 0.5
+const STORY_CHOICE_KIND: StringName = &"story_choice"
+const STORY_SHOW_KIND: StringName = &"story_show"
+const STORY_OUTCOME_KIND: StringName = &"story_outcome"
+## The baby a solo player plays in the house.
+const SOLO_ACTOR: StringName = &"ana"
 
 var campaign: CampaignState = CampaignState.new()
 var memory: HllMemory = HllMemory.new()
 var habits: HllMemory = HllMemory.new(HllLoopRules.habit_config())
+## Who holds what: the household's things and the battle's warm bottles, in the
+## household's ledger. Saved with the campaign.
+var items: HllItemLedger = HllBattleItems.new_ledger()
+## Every storylet, for showing the one the authority announced (every peer has it).
 var selector: HllStorySelector
+## The authority's story: the engine, the narration and the party's votes.
+var story: HllStoryFront = HllStoryFront.new()
+## What the nights paid, what the babies remember and how they grow (HllGrowthFront). The
+## authority runs it; a client holds only this machine's own files and the replicated copy.
+var growth: HllGrowthFront = HllGrowthFront.new()
+## What the narrator, the household and the neighbours have already said, so a line is
+## not repeated until the pool is used up. Saved in the campaign section `variety`.
+var variety: HllVariety = HllVariety.new()
+## The progressive world, the shared novelty history, the reputation and the ending (D210).
+var world_front: HllWorldFront = HllWorldFront.new()
+var fights: HllBattleFront = HllBattleFront.new()  # sequences, bosses, body states (D200)
+## The household, on every peer: the authority's household or a client's link to it.
+var home: HllHomeFront
 var phase: Phase.Id = Phase.Id.DAY
-var coop: bool = false
-var in_game: bool = false
 ## Skips wipes, typewriters and waits. Tests only.
 var instant: bool = false
 var household: HllHousehold
 var battle: HllBattle
 var bubble: HllStoryBubble
 var results: HllResultsCard
+## The ending, while it is on screen.
+var epilogue: HllEpilogueCard
+## The growth chores: paying a night, the notices, the workshop.
+var desk: HllGrowthDesk = HllGrowthDesk.new(growth, Net, _growth_seat, _save_now)
+## The life chores: the crafting table, the sticker stand, a mentor's help in a fight.
+var life_desk: HllLifeDesk = HllLifeDesk.new(growth, Net, _growth_seat)
 var title: HllTitle
 var current_story: HllStorylet
 var last_summary: Dictionary = {}
 var party: Array = []
 var owners: Dictionary = {}
-var pause_menu: HllPauseMenu
 ## Where the host of a co-op game saves each morning.
 var coop_save_path: String = HllSave.COOP_PATH
+## This machine's own files of stickers and cosmetics (see HllGrowthFront). A test or a demo
+## points them elsewhere so a real player's files are never touched.
+var personal_progress_path: String = HllPersonalProgress.PATH
+var player_file_path: String = HllPlayerData.PATH
+## Why the last "continue" did not load the save as it was ("" when it did), for example
+## a damaged file, a recovered backup or a save from a newer version.
+var load_notice: String = ""
 
 var _world: Node2D
-var _ui_root: Control
 var _transition: HllPhaseTransition
 var _lobby: Control
 var _backdrop: Node2D
 var _before: Dictionary = {}
 var _story_queue: Array[Dictionary] = []
 var _story_serial: int = 0
+## The offer on screen: {id, serial, choices, cues}.
+var _offer: Dictionary = {}
+## Host: the memories of a checkpoint the lobby is hosting, until the game begins.
+var _resumed_memories: Dictionary = {}
+## Host: the growth sections of that checkpoint (plain data), likewise.
+var _resumed_growth: Dictionary = {}
+var _resumed_world: Dictionary = {}
 var _last_echo: String = ""
 var _night_result: String = "none"
-var _scratch: CampaignState
-var _bedtime_reports: int = 0
-var _bedtime_escaped: bool = false
 ## Bumped on every reset, so a phase left running from an abandoned game can stop itself.
 var _epoch: int = 0
-var _decay_pending: float = 0.0
-var _decay_clock: float = 0.0
-## peer id -> msec of its last accepted decay report (host).
-var _decay_at: Dictionary = {}
 var _autoplay: HllAutoplay
+## Solo only: the authoritative phase. A co-op game uses Session.machine instead.
+## The solo campaign keeps its own day counter, so the machine does not count days.
+var _solo: HllPhaseMachine = HllPhaseMachine.new(false)
+## The serial of the phase now running; `_phase_done` is only valid against it.
+var _phase_serial: int = 0
 
 
 func _ready() -> void:
-	selector = HllStorySelector.load_dir(STORY_DIR)
+	selector = HllStorySelector.from_registry(HllContent.shared())
+	growth.personal_path = personal_progress_path
+	growth.player_path = player_file_path
+	home = HllHomeFront.new(Net)
+	world_front.begin(campaign, variety)
 	_build_layers()
 	if Session.net == null:
 		Session.setup(Net)
 	Net.state_event.connect(_on_net_event)
-	Net.register_handler(&"story_choice", _on_story_choice_request)
-	Net.register_handler(&"house_q", _on_house_request)
-	Net.register_handler(&"house_habit", _on_habit_request)
-	Net.register_handler(&"bedtime_result", _on_bedtime_request)
-	Net.register_handler(&"house_decay", _on_decay_request)
+	Net.peers_changed.connect(_on_peers_changed)
+	var problem := Net.register_action(
+		STORY_CHOICE_KIND, HllStoryFront.choice_spec(), _on_story_choice_request
+	)
+	assert(problem.is_empty(), problem)
+	home.register(Net)
+	problem = HllCheckpoint.declare_memory(Net, _memory_tables)
+	assert(problem.is_empty(), problem)
+	problem = HllGrowthFront.declare(Net, growth.state)
+	assert(problem.is_empty(), problem)
+	problem = HllWorldFront.declare(Net, world_front.state)
+	assert(problem.is_empty(), problem)
+	problem = fights.attach(Net, home)
+	assert(problem.is_empty(), problem)
+	problem = Net.register_action(
+		HllGrowthFront.BUY_KIND, HllGrowthFront.buy_spec(), desk.on_buy_request
+	)
+	assert(problem.is_empty(), problem)
+	problem = life_desk.register(story, _on_story_show, func() -> HllBattle: return battle)
+	life_desk.box.offered = func() -> String:
+		return String(current_story.id) if current_story else ""
+	assert(problem.is_empty(), problem)
+	home.verb_accepted.connect(_on_verb_accepted)
+	Net.replica_changed.connect(desk.on_replica_changed)
+	Net.action_rejected.connect(desk.on_action_rejected)
 	HllSettings.load_settings()
 	HllSettings.apply()
 	Session.phase_changed.connect(_on_phase_changed)
+	title_requested.connect(_on_title_requested)
 	Session.returned_to_lobby.connect(_on_returned_to_lobby)
 	var args := OS.get_cmdline_user_args()
 	if "--smoke-test" in args:
@@ -118,54 +172,23 @@ func is_authority() -> bool:
 
 
 func _process(delta: float) -> void:
-	_flush_decay(delta)
-	_auto_pick_for_gone_owner()
+	if in_game and not get_tree().paused:
+		home.advance(delta)
+		_wait_for_votes(delta)
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(&"cancel") and not event.is_echo() and in_game:
-		get_viewport().set_input_as_handled()
-		toggle_pause()
+## Host of a co-op game: a choice the party has not settled in time settles with the votes
+## it has (see HllStoryFront.VOTE_SECONDS).
+func _wait_for_votes(delta: float) -> void:
+	if coop and Net.is_host() and story.engine != null and story.wait(delta):
+		_settle_story()
 
 
-# --- pause ---------------------------------------------------------------------
-
-
-func toggle_pause() -> void:
-	if pause_menu != null:
-		close_pause()
-	elif in_game:
-		open_pause()
-
-
-## Solo stops the game. Co-op cannot stop the other players, so it only shows the menu.
-func open_pause() -> void:
-	if pause_menu != null:
-		return
-	pause_menu = HllPauseMenu.new()
-	pause_menu.coop = coop
-	pause_menu.resumed.connect(close_pause)
-	pause_menu.title_requested.connect(_on_pause_title)
-	_ui_root.add_child(pause_menu)
-	get_tree().paused = not coop
-	Audio.play_sfx(&"ui_click")
-	pause_changed.emit(true)
-
-
-func close_pause() -> void:
-	if pause_menu == null:
-		return
-	pause_menu.queue_free()
-	pause_menu = null
-	get_tree().paused = false
-	pause_changed.emit(false)
-
-
-## Solo saves first. Co-op just leaves the game, which the others see as a drop.
-func _on_pause_title() -> void:
+## The player chose the title in the pause menu. Solo saves first. Co-op just leaves the
+## game, which the others see as a drop.
+func _on_title_requested() -> void:
 	if in_game and not coop:
-		HllSave.save_game(campaign, memory, habits)
-	close_pause()
+		HllGameSaves.solo(self)
 	if coop:
 		Net.leave()
 	show_title()
@@ -191,13 +214,9 @@ func _build_layers() -> void:
 
 
 func _smoke_test() -> void:
-	for action in [&"move_left", &"move_right", &"move_up", &"move_down", &"interact", &"confirm"]:
-		if InputMap.action_get_events(action).is_empty():
-			push_error("Missing input binding: %s" % action)
-			get_tree().quit(1)
-			return
-	if selector.storylets.size() < 10:
-		push_error("Story content did not load")
+	var problem := HllGameChecks.smoke_problem(selector)
+	if not problem.is_empty():
+		push_error(problem)
 		get_tree().quit(1)
 		return
 	print("Game ready")
@@ -232,9 +251,26 @@ func open_lobby(message: String = "") -> void:
 	_ui_root.add_child(_lobby)
 	_ui_root.move_child(_lobby, 0)
 	_lobby.back_pressed.connect(show_title)
+	_lobby.resumed.connect(_on_resumed)
 	if message != "":
 		_lobby.show_message(message)
 	lobby_opened.emit(message)
+
+
+## Host: the lobby is hosting a saved checkpoint. Its memories carry on in the new game.
+func _on_resumed(checkpoint: Dictionary) -> void:
+	_resumed_memories = HllCheckpoint.memories_of(checkpoint)
+	_resumed_growth = HllCheckpoint.growth_of(checkpoint)
+	_resumed_world = HllCheckpoint.world_of(checkpoint)
+	fights.resume_from(checkpoint)
+
+
+## Host: the memory and habit tables, as the replicated memory domain carries them.
+func _memory_tables() -> Dictionary:
+	return {
+		"memory": HllSaveCodec.plain_data(memory.to_dict()),
+		"habits": HllSaveCodec.plain_data(habits.to_dict()),
+	}
 
 
 func _on_returned_to_lobby(message: String) -> void:
@@ -258,14 +294,94 @@ func _begin_coop() -> void:
 		_lobby.queue_free()
 		_lobby = null
 	campaign = Net.state
-	party = HllLoopRules.party_coop(Net.peers)["party"]
+	var squad := HllLoopRules.party_coop(Net.peers)
+	party = squad["party"]
+	owners = squad["owners"]
+	var mine: StringName = _baby_of(Net.local_id())
+	home.coop = true
 	if Net.is_host():
-		campaign.rng_seed = randi()
-		memory = HllMemory.new()
-		habits = HllMemory.new(HllLoopRules.habit_config())
+		if _resumed_memories.is_empty():
+			campaign.rng_seed = randi()
+			memory = HllMemory.new()
+			habits = HllMemory.new(HllLoopRules.habit_config())
+		else:
+			memory = _resumed_memories["memory"]
+			habits = _resumed_memories["habits"]
+			_resumed_memories = {}
 		HllLoopRules.learn_party(memory, campaign, party)
-		habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
-		Session.score_modifier = _cheer_scores
+		if not habits.has_memory(HllLoopRules.HABIT_SNEAK):
+			habits.learn(HllLoopRules.HABIT_SNEAK, campaign, HllLoopRules.HABIT_START)
+		_begin_world(_resumed_world)
+		_resumed_world = {}
+		growth.begin(
+			campaign,
+			memory,
+			habits,
+			_party_ids(),
+			HllGrowthFront.from_state(_resumed_growth, memory, habits)
+		)
+		_resumed_growth = {}
+		home.progress = growth.progress
+		home.life = growth.life.effects
+		home.arena = fights.begin()
+		home.begin(campaign, habits, _party_ids(), mine)
+		home.seat(Net.peers, owners)
+		items = home.host.engine.ledger
+		story.begin(campaign)
+		story.engine.tokens = growth.life.social.tokens
+		story.narration.variety = variety
+		world_front.bind(Session.machine)
+		_refresh_voters()
+	else:
+		growth.begin_client()
+		home.begin_client(campaign, mine)
+
+
+## The playable characters of the authority's game: the party's babies, or the solo baby.
+func _actor_ids() -> Array[StringName]:
+	if coop:
+		return _party_ids()
+	var solo: Array[StringName] = [SOLO_ACTOR]
+	return solo
+
+
+## The baby a peer plays, or &"" for a helper.
+func _baby_of(peer_id: int) -> StringName:
+	for baby: Variant in owners:
+		if int(owners[baby]) == peer_id:
+			return StringName(baby)
+	return &""
+
+
+func _party_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for member: Dictionary in party:
+		ids.append(StringName(member["id"]))
+	return ids
+
+
+## Host: the babies whose players are here vote on story choices. A player who left stops
+## holding the choice up, and the story is told they are away.
+func _refresh_voters() -> void:
+	if not coop or not Net.is_host() or story.engine == null:
+		return
+	var voters: Array[StringName] = []
+	for baby: Variant in owners:
+		var here: bool = Net.peers.has(int(owners[baby]))
+		if here:
+			voters.append(StringName(baby))
+		var changed := story.set_away(StringName(baby), not here)
+		if not changed.is_empty():
+			Net.broadcast_event(STORY_SHOW_KIND, changed)
+	story.set_voters(voters)
+	if story.ready():
+		_settle_story()
+
+
+func _on_peers_changed() -> void:
+	if in_game and coop and Net.is_host():
+		home.seat(Net.peers, owners)
+		_refresh_voters()
 
 
 # --- starting a solo game ------------------------------------------------------
@@ -276,11 +392,22 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 	_reset_world()
 	coop = false
 	in_game = true
-	var saved: Dictionary = HllSave.load_game() if load_save else {}
+	var saved: Dictionary = {}
+	load_notice = ""
+	if load_save:
+		var result := HllSave.load_result()
+		if result.ok():
+			saved = HllSave.from_payload(result.payload)
+			load_notice = result.message
+		elif result.status != HllSaveCodec.Status.MISSING:
+			load_notice = result.message
+		if not load_notice.is_empty():
+			push_warning("HllGame: %s" % load_notice)
+	party = HllLoopRules.party_solo()
+	var journal: HllStoryJournal = null
 	if saved.is_empty():
 		campaign = CampaignState.new()
 		campaign.rng_seed = randi() if seed_value < 0 else seed_value
-		party = HllLoopRules.party_solo()
 		memory = HllMemory.new()
 		habits = HllMemory.new(HllLoopRules.habit_config())
 		HllLoopRules.learn_party(memory, campaign, party)
@@ -289,8 +416,38 @@ func start_solo(load_save: bool = false, seed_value: int = -1) -> void:
 		campaign = saved["campaign"]
 		memory = saved["memory"]
 		habits = saved["habits"]
-		party = HllLoopRules.party_solo()
+		journal = saved["story"]
+	_begin_world(saved.get("sections", {}))
+	growth.begin(campaign, memory, habits, [SOLO_ACTOR], saved)
+	home.progress = growth.progress
+	home.life = growth.life.effects
+	home.arena = fights.begin(saved)
+	home.coop = false
+	var refused := home.begin(campaign, habits, [SOLO_ACTOR], SOLO_ACTOR, saved)
+	if not refused.is_empty():
+		push_warning("HllGame: the saved household was not used: %s" % refused)
+	items = home.host.engine.ledger
+	story.begin(campaign, journal)
+	story.engine.tokens = growth.life.social.tokens
+	story.narration.variety = variety
+	world_front.bind(_solo)
+	story.set_voters([SOLO_ACTOR])
+	_solo.day = campaign.day_index
+	_phase_serial = _solo.start(campaign.day_index).serial
 	_enter_phase(Phase.Id.DAY)
+
+
+## The authority starts the world layer on a fresh variety history (D210); `saved` holds the
+## saved sections of a resumed game. The growth and the fights then share the world's unlock
+## list and the variety's novelty history (D231).
+func _begin_world(saved: Dictionary) -> void:
+	variety = HllVariety.new()
+	world_front.begin(campaign, variety, saved)
+	growth.unlocks = world_front.world.unlocks
+	growth.novelty = variety.novelty
+	fights.unlocks = world_front.world.unlocks
+	fights.novelty = variety.novelty
+	home.visitor = world_front.visitor
 
 
 # --- phases ------------------------------------------------------------------
@@ -304,15 +461,36 @@ func _enter_phase(next: Phase.Id) -> void:
 	if next == Phase.Id.NIGHT and campaign.has_flag(&"bedtime_caught"):
 		_phase_done()  # nobody got out of bed, so nobody fights
 		return
+	if is_authority():
+		_household_enters(next)
 	if next == Phase.Id.DAY and is_authority():
 		HllLoopRules.start_new_day(campaign)
+		var refused := world_front.start_day(campaign, home.host.engine)
+		if not refused.is_empty():
+			push_warning("HllGame: no day plan: %s" % refused)
 		_before = HllLoopRules.snapshot(campaign, memory, habits)
 	var text := "DAY %d - %s" % [campaign.day_index + 1, PHASE_TITLES[next]]
+	if next == Phase.Id.DAY and not world_front.title().is_empty():
+		text += " (%s)" % world_front.title()
 	await _transition.play(text, _swap_phase.bind(next, epoch), instant, PHASE_CARDS[next])
 	if epoch != _epoch:
 		return
 	phase_entered.emit(next)
 	await _run_phase(next, epoch)
+
+
+## The household follows the phase. At night the babies leave what they carry at home, so
+## the battle bottle is the only thing in their hands.
+func _household_enters(next: Phase.Id) -> void:
+	var moved := home.enter_phase(next, campaign.day_index)
+	world_front.deeds.on_household(moved.events, campaign.day_index)
+	if not moved.ok():
+		# A game resumed from a checkpoint starts mid-day with a new household.
+		home.catch_up(next, campaign.day_index)
+		items = home.host.engine.ledger
+	if next == Phase.Id.NIGHT:
+		for problem in home.host.put_down_for_night():
+			push_warning("HllGame: household items: %s" % problem)
 
 
 ## Runs while the wipe covers the screen: replaces the old scene with the new one.
@@ -323,18 +501,20 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 	match next:
 		Phase.Id.DAY:
 			_build_house()
-			household.start_day(_house_state())
+			household.start_day()
 			Audio.switch_day_night(false)
 		Phase.Id.BEDTIME:
-			_bedtime_reports = 0
-			_bedtime_escaped = false
 			_build_house()
-			household.start_bedtime(_house_state())
+			household.start_bedtime()
 			Audio.switch_day_night(true)
 		Phase.Id.NIGHT:
 			_build_backdrop(true)
 			Audio.switch_day_night(true)
 		Phase.Id.MORNING:
+			_build_house()
+			household.start_dawn()
+			Audio.switch_day_night(false)
+		Phase.Id.RESULT:
 			_build_backdrop(false)
 			Audio.switch_day_night(false)
 	if household != null:
@@ -344,23 +524,28 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 func _run_phase(current: Phase.Id, epoch: int) -> void:
 	if current == Phase.Id.MORNING:
 		_night_result = _night_label()
-	await _run_story(current, epoch)
+	if current != Phase.Id.RESULT:
+		await _run_story(current, epoch)
 	if phase != current or epoch != _epoch:
 		return
 	match current:
 		Phase.Id.DAY:
 			_resume_house()
-			household.start_day(_house_state())
+			household.start_day()
 		Phase.Id.BEDTIME:
 			_resume_house()
-			household.start_bedtime(_house_state())
+			household.start_bedtime()
 		Phase.Id.NIGHT:
 			if is_authority():
 				_announce_battle()
 		Phase.Id.MORNING:
+			_resume_house()
+			household.start_dawn()
+		Phase.Id.RESULT:
 			_finish_morning()
 
 
+## The running phase is over. A repeated call for the same phase changes nothing.
 func _phase_done() -> void:
 	if coop:
 		bubble.show_waiting(true)
@@ -369,6 +554,12 @@ func _phase_done() -> void:
 	var next := Phase.next(phase)
 	if phase == Phase.Id.BEDTIME and campaign.has_flag(&"bedtime_caught"):
 		next = Phase.Id.MORNING
+	if next == Phase.Id.DAY:
+		_solo.day = campaign.day_index  # the owner keeps the day (counts_days is off)
+	var moved := _solo.request(next, _phase_serial)
+	if not moved.applied():
+		return
+	_phase_serial = moved.serial
 	_enter_phase(next)
 
 
@@ -384,7 +575,7 @@ func _night_label() -> String:
 func _reset_world() -> void:
 	close_pause()
 	_epoch += 1
-	Session.score_modifier = Callable()
+	_solo.interrupt(&"abandoned")
 	_free_scene()
 	for node: Node in [title, _lobby]:
 		if is_instance_valid(node):
@@ -407,6 +598,8 @@ func _free_scene() -> void:
 	battle = null
 	_backdrop = null
 	results = null
+	desk.drop_workshop()
+	life_desk.drop_panels()
 
 
 func _build_house() -> void:
@@ -414,9 +607,11 @@ func _build_house() -> void:
 	household.auto_start = false
 	household.demo_keys = false
 	household.sneak_skill = float(campaign.get_q(&"mem_sneak", 1.0))
+	household.link = home.link
 	household.day_finished.connect(_on_day_finished)
 	household.escaped.connect(_on_escaped)
-	household.habit_used.connect(_on_habit_used)
+	household.dawn_finished.connect(_on_dawn_finished)
+	household.panel_requested.connect(life_desk.on_panel.bind(_ui_root))
 	_world.add_child(household)
 
 
@@ -426,31 +621,8 @@ func _resume_house() -> void:
 
 
 func _build_backdrop(night: bool) -> void:
-	_backdrop = Node2D.new()
-	var room := Sprite2D.new()
-	room.centered = false
-	room.texture = load("res://assets/environments/room_%s.svg" % ("night" if night else "day"))
-	_backdrop.add_child(room)
-	for i in mini(party.size(), 3):
-		var baby := HllBabySprite.new()
-		var look: Dictionary = party[i]
-		baby.dress(int(look.get("onesie", i)), int(look.get("skin", i)))
-		baby.position = Vector2(170.0 + 120.0 * i, 380.0 + 26.0 * (i % 2))
-		baby.scale = Vector2(0.6, 0.6)
-		baby.set_face("sneaky" if night else "happy")
-		_backdrop.add_child(baby)
+	_backdrop = HllBackdrop.build(night, party)
 	_world.add_child(_backdrop)
-
-
-## Solo and host write to the campaign; a client keeps a scratch copy and asks the host.
-func _house_state() -> CampaignState:
-	if is_authority():
-		return campaign
-	if _scratch != null and _scratch.quality_changed.is_connected(_on_scratch_changed):
-		_scratch.quality_changed.disconnect(_on_scratch_changed)
-	_scratch = CampaignState.from_dict(campaign.to_dict())
-	_scratch.quality_changed.connect(_on_scratch_changed)
-	return _scratch
 
 
 func _on_day_finished() -> void:
@@ -464,20 +636,19 @@ func _on_day_finished() -> void:
 func _on_escaped(success: bool) -> void:
 	if phase != Phase.Id.BEDTIME:
 		return
-	if coop:
-		Net.request_action(&"bedtime_result", {"escaped": success})
-	elif not success:
-		campaign.set_q(&"bedtime_caught", true)
+	home.report_bedtime(success, household.baby.position)
 	await _pause(END_BANNER_SEC)
 	if phase == Phase.Id.BEDTIME:
 		_phase_done()
 
 
-func _on_habit_used(habit: StringName) -> void:
-	if is_authority():
-		HllLoopRules.practise(habits, campaign, habit)
-	else:
-		Net.request_action(&"house_habit", {"habit": habit})
+## The household decided how this baby's walk home went.
+func _on_dawn_finished(_result: String) -> void:
+	if phase != Phase.Id.MORNING:
+		return
+	await _pause(END_BANNER_SEC)
+	if phase == Phase.Id.MORNING:
+		_phase_done()
 
 
 func _pause(seconds: float) -> void:
@@ -490,27 +661,21 @@ func _pause(seconds: float) -> void:
 # --- story ---------------------------------------------------------------------
 
 
-## Authority picks and announces a storylet; everyone waits until its chain ends.
+## Authority offers the phase's storylet; everyone waits until its chain ends.
 func _run_story(for_phase: Phase.Id, epoch: int) -> void:
 	if is_authority():
-		var picked := selector.begin(campaign, for_phase)
-		var payload := {"id": String(picked.id) if picked != null else ""}
+		var offer := story.offer(for_phase)
 		if coop:
-			Net.broadcast_event(&"story_show", payload)
+			Net.broadcast_event(STORY_SHOW_KIND, offer)
 		else:
-			_queue_story(payload)
+			_queue_story(offer)
 	while _story_queue.is_empty():
 		await story_event
 		if epoch != _epoch:
 			return
 	var next: Dictionary = _story_queue.pop_front()
-	if String(next["id"]) == "":
+	if not _show_offer(next):
 		return
-	var storylet := selector.find(StringName(next["id"]))
-	if storylet == null:
-		push_warning("HllGame: unknown storylet %s" % next["id"])
-		return
-	_show_story(storylet)
 	await story_closed
 
 
@@ -519,81 +684,90 @@ func _queue_story(payload: Dictionary) -> void:
 	story_event.emit()
 
 
-func _show_story(storylet: HllStorylet) -> void:
+## Shows an offer. Returns false when it names no storylet this game knows.
+func _show_offer(offer: Dictionary) -> bool:
+	var storylet := selector.find(StringName(offer.get("id", "")))
+	if storylet == null:
+		if String(offer.get("id", "")) != "":
+			push_warning("HllGame: unknown storylet %s" % offer["id"])
+		return false
 	current_story = storylet
-	_story_serial += 1
-	var text := storylet.render_text(campaign)
-	_last_echo = HllNarrator.narrate(campaign, storylet.phase)
-	if _last_echo != "":
-		text += "\n\n[i]%s[/i]" % _last_echo
-	var labels: Array[String] = []
-	for choice: Dictionary in storylet.choices:
-		labels.append(String(choice.get("label", "...")))
+	_offer = offer
+	_story_serial = int(offer.get("serial", 0))
+	var said := HllStoryText.compose(storylet, offer, campaign, variety)
+	_last_echo = said["echo"]
 	bubble.instant = instant
 	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
-	bubble.show_story(text, labels, night, _speaker_for(storylet))
+	bubble.show_story(said["text"], said["labels"], night, said["portrait"])
 	Audio.play_sfx(&"ui_confirm")
 	story_shown.emit(storylet)
-
-
-## Who the portrait in the bubble shows: the narrator bear, unless the story names someone.
-func _speaker_for(storylet: HllStorylet) -> StringName:
-	var id := String(storylet.id)
-	for pair: Array in [
-		["parent", &"parent"],
-		["dog", &"dog"],
-		["lost", &"baby_scared"],
-		["won", &"baby_happy"],
-		["breakout", &"baby_sneaky"],
-		["heist", &"baby_sneaky"],
-		["night_open", &"baby_determined"],
-	]:
-		if id.contains(pair[0]):
-			return pair[1]
-	return &"narrator"
-
-
-## A click on the bubble. Solo applies it, co-op asks the host.
-func _on_bubble_choice(index: int) -> void:
-	Audio.play_sfx(&"ui_click")
-	var payload := {"index": index, "serial": _story_serial}
-	if coop:
-		Net.request_action(&"story_choice", payload)
-	elif _on_story_choice_request(HllNet.HOST_ID, payload):
-		_apply_choice_event(payload)
-
-
-## Public so tests and the shot tour can click like a player.
-func choose(index: int) -> void:
-	_on_bubble_choice(index)
-
-
-## Host (and solo) side of a choice: check it, apply it, name the follow-up.
-func _on_story_choice_request(_sender: int, payload: Dictionary) -> bool:
-	var index: Variant = payload.get("index")
-	if current_story == null or not index is int or payload.get("serial") != _story_serial:
-		return false
-	var choices := current_story.choices
-	var follow_up: StringName = &""
-	if not choices.is_empty():
-		if index < 0 or index >= choices.size():
-			return false
-		follow_up = selector.apply_choice(campaign, current_story, index)
-	var next := selector.find(follow_up) if follow_up != &"" else null
-	if next != null:
-		selector.fire(campaign, next)
-	payload["follow_up"] = String(follow_up) if next != null else ""
 	return true
 
 
-## Every peer, host included, reacts to an accepted choice.
-func _apply_choice_event(payload: Dictionary) -> void:
-	var follow_up := StringName(payload.get("follow_up", ""))
-	var next := selector.find(follow_up) if follow_up != &"" else null
-	if next != null:
-		_show_story(next)
+## A click on the bubble's `button`. It is a vote for the choice that button shows: solo
+## settles it at once, co-op sends it to the host.
+func _on_bubble_choice(button: int) -> void:
+	Audio.play_sfx(&"ui_click")
+	var shown: Array = _offer.get("choices", [])
+	if button < 0 or button >= shown.size():
+		return
+	var payload := {"index": int(shown[button]), "serial": _story_serial}
+	if coop:
+		Net.request_action(STORY_CHOICE_KIND, payload)
+		bubble.show_waiting(true)
+		return
+	var refused: Variant = _on_story_choice_request(HllNet.HOST_ID, payload)
+	if refused is String:
+		push_warning("HllGame: choice refused: %s" % refused)
+
+
+## Public so tests and the shot tour can click like a player. `button` counts the choices
+## on screen.
+func choose(button: int) -> void:
+	_on_bubble_choice(button)
+
+
+## Authority side of a vote. The voter is the sender's baby (a helper has none). Returns true
+## when the vote counts, or why it does not; the choice settles once everyone has voted.
+func _on_story_choice_request(sender: int, payload: Dictionary) -> Variant:
+	var voter: StringName = SOLO_ACTOR if not coop else _baby_of(sender)
+	if voter == &"":
+		return "Helpers cheer, the babies choose."
+	var problem := story.vote(voter, int(payload["index"]), int(payload["serial"]))
+	if not problem.is_empty():
+		return problem
+	if story.ready():
+		# Co-op settles after the vote's own broadcast, so every peer sees them in order.
+		if coop:
+			_settle_story.call_deferred()
+		else:
+			_settle_story()
+	return true
+
+
+## Authority: the party's choice is settled. The household takes in what it changed.
+func _settle_story() -> void:
+	if story.current == null:
+		return
+	fights.note_story(_party_ids(), story.current.storylet.id)
+	var outcome := story.settle()
+	home.adopt_story()
+	if coop:
+		Net.broadcast_event(STORY_OUTCOME_KIND, outcome)
+	else:
+		_apply_outcome(outcome)
+
+
+## Every peer, host included, shows what the settled choice led to.
+func _apply_outcome(outcome: Dictionary) -> void:
+	if int(outcome.get("serial", -1)) != _story_serial:
+		return
+	bubble.show_waiting(false)
+	var next: Dictionary = outcome.get("next", {})
+	if not next.is_empty() and _show_offer(next):
 		return
 	current_story = null
+	_offer = {}
 	bubble.hide_bubble()
 	story_closed.emit()
 
@@ -602,7 +776,7 @@ func _apply_choice_event(payload: Dictionary) -> void:
 
 
 func _announce_battle() -> void:
-	var enemy: StringName = StringName(campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
+	var enemy := fights.choose_foe(campaign, campaign.get_q(&"night_enemy", DEFAULT_ENEMY))
 	if coop:
 		Net.broadcast_event(&"battle_begin", {"enemy": enemy})
 	else:
@@ -616,7 +790,23 @@ func _start_battle(enemy: StringName) -> void:
 		var squad := HllLoopRules.party_coop(Net.peers)
 		party = squad["party"]
 		owners = squad["owners"]
-		options.merge({"net": Net, "session": Session, "owners": owners})
+		var cheer := HllCheerNote.scorer(Net, world_front.deeds.cheer_hook(campaign, _party_ids()))
+		options.merge({"net": Net, "owners": owners, "cheer": cheer})
+	if is_authority():
+		var ids: Array[StringName] = []
+		for member: Dictionary in party:
+			ids.append(StringName(member["id"]))
+		for problem in HllBattleItems.restock(items, ids, campaign.day_index):
+			push_warning("HllGame: battle items: %s" % problem)
+		items.release_absent(HllBattleItems.SPOT)
+		options["items"] = items
+		options["home"] = home.host.engine
+		options["progress"] = growth.progress
+		options["life"] = growth.life.effects
+		options["on_move"] = _on_battle_move
+		options.merge(fights.battle_options())
+	options["mentor_cards"] = life_desk.mentor_cards
+	options["call_mentor"] = life_desk.call_mentor
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)
@@ -626,7 +816,26 @@ func _start_battle(enemy: StringName) -> void:
 
 func _on_battle_finished(_won: bool) -> void:
 	if phase == Phase.Id.NIGHT:
+		if is_authority():
+			var fought := battle.engine if battle != null else null
+			var enemy: StringName = battle.enemy.id if battle != null else DEFAULT_ENEMY
+			desk.pay_night(campaign, fought, enemy, _night_label())
+			world_front.note_battle_end(_night_label(), fought, _actor_ids(), campaign)
 		_phase_done()
+
+
+func _on_verb_accepted(verb: StringName, baby: StringName, kind: StringName) -> void:
+	if is_authority() and HllVisitor.GESTURES.has(verb):
+		world_front.visits.note(verb, baby, home.host.engine.second, campaign)
+	elif is_authority():
+		growth.note_verb(verb, baby, campaign)
+		world_front.note_verb(verb, kind, baby, campaign, home.host.room_of(baby))
+
+
+func _on_battle_move(move_id: StringName, actor_id: StringName) -> void:
+	growth.note_move(move_id, actor_id, campaign)
+	world_front.note_move(move_id, actor_id, campaign)
+	fights.note_move(actor_id, move_id)
 
 
 # --- morning ---------------------------------------------------------------------
@@ -636,26 +845,60 @@ func _finish_morning() -> void:
 	if not is_authority():
 		return  # the host announces the results
 	var notes := HllLoopRules.end_day(campaign, memory, habits)
+	growth.dawn(campaign)
+	notes.append_array(desk.notes())
+	var actors := _actor_ids()
+	notes.append_array(world_front.morning(campaign, home.host.engine, actors))
+	if (
+		world_front.finale_ready(
+			campaign, growth.legacy, growth.life.catalogue.final_index(), actors
+		)
+		and finish_generation().ok()
+	):
+		return
+	home.adopt_campaign()
 	var summary := HllLoopRules.build_summary(
 		_before, campaign, memory, habits, _night_result, notes
 	)
 	if coop:
-		_save_coop()
+		HllGameSaves.coop(self)
+		# The clients get the day's last changes before the card that sums them up.
+		Net.replication.flush()
 		Net.broadcast_event(&"morning_results", {"summary": summary})
 		return
 	campaign.day_index += 1
-	HllSave.save_game(campaign, memory, habits)
+	HllGameSaves.solo(self)
 	_show_results(summary)
 
 
-## The host keeps the co-op campaign. The day counter only rises when the next DAY
-## starts, so the file is written from a copy that already points at that day.
-func _save_coop() -> void:
-	var copy := CampaignState.from_dict(campaign.to_dict())
-	copy.day_index = campaign.day_index + 1
-	var err := HllSave.save_game(copy, memory, habits, coop_save_path)
-	if err != OK:
-		push_warning("HllGame: co-op save failed: %s" % error_string(err))
+## Who this peer is, for the growth desk.
+func _growth_seat() -> HllGrowthSeat:
+	var here := HllGrowthSeat.new()
+	here.authority = is_authority()
+	here.coop = coop
+	here.phase = phase
+	here.me = _baby_of(Net.local_id()) if coop else SOLO_ACTOR
+	here.actors = _actor_ids()
+	here.owners = owners
+	return here
+
+
+## The authority's save, written now.
+func _save_now() -> void:
+	if coop:
+		HllGameSaves.coop(self)
+	else:
+		HllGameSaves.solo(self)
+
+
+## Authority: ends this generation with the ending the party earned (see HllGameEnding).
+func finish_generation() -> HllEndingHandoff.Result:
+	return HllGameEnding.finish(self)
+
+
+## The campaign as it would be saved now, with every section (see HllSave.payload_of).
+func payload_now() -> Dictionary:
+	return HllGameSaves.payload(self, campaign)
 
 
 func _show_results(summary: Dictionary) -> void:
@@ -665,11 +908,15 @@ func _show_results(summary: Dictionary) -> void:
 	_ui_root.add_child(results)
 	results.show_summary(summary, "\n".join(lines.slice(0, 2)))
 	results.next_day_pressed.connect(_on_next_day)
+	results.workshop_pressed.connect(desk.open_workshop.bind(results))
+	results.stand_pressed.connect(life_desk.open_stand.bind(results))
 	Audio.play_sfx(&"victory_sting" if summary["night"] == "won" else &"ui_confirm")
 	results_shown.emit(summary)
 
 
 func _on_next_day() -> void:
+	desk.drop_workshop()
+	life_desk.drop_panels()
 	if results != null:
 		results.queue_free()
 		results = null
@@ -681,128 +928,32 @@ func _on_next_day() -> void:
 
 func _on_net_event(kind: StringName, payload: Dictionary) -> void:
 	match kind:
-		&"story_show":
-			_queue_story(payload)
-		&"story_choice":
-			_apply_choice_event(payload)
+		STORY_SHOW_KIND:
+			_on_story_show(payload)
+		STORY_OUTCOME_KIND:
+			_apply_outcome(payload)
 		&"battle_begin":
 			_start_battle(StringName(payload.get("enemy", DEFAULT_ENEMY)))
 		&"morning_results":
 			_show_results(payload["summary"])
+		HllGameEnding.EPILOGUE_KIND:
+			if not Net.is_host():
+				HllGameEnding.show(self, payload)
+		HllGrowthFront.NOTICE_KIND:
+			desk.on_reward_notices(payload)
+		HllLifeDesk.RESULT_KIND:
+			life_desk.on_result(payload)
 		&"cheer":
-			_show_cheer(float(payload.get("bonus", 0.0)))
+			HllUi.cheer_note(_ui_root, float(payload.get("bonus", 0.0)))
+		_:
+			home.on_net_event(kind, payload)
 
 
-func _on_scratch_changed(key: StringName, old_value: Variant, new_value: Variant) -> void:
-	if not RELAYED_KEYS.has(key):
+## A storylet the host announced. One that replaces the storylet on screen (a player left
+## and a stand-in plays) is shown at once; otherwise it waits for its phase.
+func _on_story_show(payload: Dictionary) -> void:
+	if current_story != null and int(payload.get("serial", 0)) > _story_serial:
+		if not _show_offer(payload):
+			_apply_outcome({"serial": _story_serial, "next": {}})
 		return
-	var old_number := float(old_value) if old_value != null else 0.0
-	if key == &"suspicion" and float(new_value) <= old_number:
-		_decay_pending += old_number - float(new_value)  # sent in batches by _flush_decay
-		return
-	Net.request_action(&"house_q", {"key": key, "old": old_number, "value": new_value})
-
-
-## Host: a client's house changed one quality.
-func _on_house_request(_sender: int, payload: Dictionary) -> bool:
-	var key := StringName(payload.get("key", ""))
-	var value: Variant = payload.get("value")
-	if not Net.is_host() or not RELAYED_KEYS.has(key):
-		return false
-	if key == &"suspicion" or key == &"cookies_eaten":
-		if not (value is float or value is int) or not payload.get("old") is float:
-			return false
-		var step := clampf(float(value) - float(payload["old"]), 0.0, MAX_SUSPICION_STEP)
-		if key == &"suspicion":
-			HllHouseholdRules.add_suspicion(campaign, step)
-		else:
-			campaign.add_q(key, minf(step, 3.0))
-		return true
-	if value != true:
-		return false
-	campaign.set_q(key, true)
-	return true
-
-
-func _on_habit_request(_sender: int, payload: Dictionary) -> bool:
-	var habit := StringName(payload.get("habit", ""))
-	if not Net.is_host() or not [HllLoopRules.HABIT_DOG, HllLoopRules.HABIT_SNEAK].has(habit):
-		return false
-	HllLoopRules.practise(habits, campaign, habit)
-	return true
-
-
-## Host: every baby reports whether it got out of its room.
-func _on_bedtime_request(_sender: int, payload: Dictionary) -> bool:
-	if not Net.is_host() or not payload.get("escaped") is bool:
-		return false
-	_bedtime_reports += 1
-	_bedtime_escaped = _bedtime_escaped or payload["escaped"]
-	if _bedtime_reports >= Net.peers.size():
-		campaign.set_q(&"bedtime_caught", not _bedtime_escaped)
-	return true
-
-
-## Client: send the suspicion the local house decayed, a few times a second.
-func _flush_decay(delta: float) -> void:
-	if _decay_pending <= 0.0 or not coop or Net.is_host():
-		_decay_pending = 0.0
-		return
-	_decay_clock += delta
-	if _decay_clock < DECAY_FLUSH_SEC:
-		return
-	_decay_clock = 0.0
-	Net.request_action(&"house_decay", {"amount": _decay_pending})
-	_decay_pending = 0.0
-
-
-## Host: a client's house let suspicion fade. Accepted only at the household's own rate.
-func _on_decay_request(sender: int, payload: Dictionary) -> bool:
-	if not Net.is_host():
-		return false
-	var now := Time.get_ticks_msec()
-	var elapsed := float(now - int(_decay_at.get(sender, now - 1000))) / 1000.0
-	var amount := HllLoopRules.clean_decay(payload.get("amount"), elapsed)
-	if amount <= 0.0:
-		return false
-	_decay_at[sender] = now
-	var current := float(campaign.get_q(&"suspicion", 0.0))
-	campaign.set_q(&"suspicion", maxf(current - amount, 0.0))
-	payload["amount"] = amount
-	return true
-
-
-# --- co-op helpers and dropped players ------------------------------------------
-
-
-## Host: helpers (peers without a baby) lift every front-line score a little.
-func _cheer_scores(scores: Dictionary, perfect: Dictionary) -> void:
-	var helpers: Array = []
-	for id: Variant in scores:
-		if not owners.values().has(id):
-			helpers.append(id)
-	var bonus := HllLoopRules.apply_cheer(scores, perfect, helpers)
-	if bonus > 0.0:
-		Net.broadcast_event(&"cheer", {"bonus": bonus})
-
-
-func _show_cheer(bonus: float) -> void:
-	var note := HllUi.label("CHEER! +%d%%" % roundi(bonus * 100.0), 36, Palette.PERFECT, 10)
-	note.position = Vector2(380, 70)
-	_ui_root.add_child(note)
-	HllUi.pop_in(note)
-	var tween := note.create_tween()
-	tween.tween_interval(0.9)
-	tween.tween_property(note, "modulate:a", 0.0, 0.4)
-	tween.tween_callback(note.queue_free)
-
-
-## Host: the battle waits 40 seconds for a baby's owner. When that player has left,
-## pick for them at once (the battle's own auto-pick, called early).
-func _auto_pick_for_gone_owner() -> void:
-	if battle == null or not coop or not Net.is_host() or not battle.coop:
-		return
-	var id: StringName = battle._awaiting
-	if id == &"" or Net.peers.has(int(owners.get(id, -1))):
-		return
-	battle._auto_pick(id, battle._entries_for(id))
+	_queue_story(payload)

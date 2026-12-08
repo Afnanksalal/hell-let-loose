@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_band_soft"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 23}, {"quality": &"band_beat", "op": "==", "value": &"soft"}])
+weight = 1.0
+priority = 6
+once = true
+text = "The laminated chart works for six whole minutes. Then Spoon Apocalypse rewrites it in glitter glue, which is somehow louder than their amps."
+choices = Array[Dictionary]([{"label": "Add a footnote. Footnotes are powerful.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}, {"label": "Hum quietly in protest.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}, {"label": "Sign the chart with a very serious squiggle.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}])

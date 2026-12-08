@@ -1,5 +1,7 @@
 # Story engine
 
+This page describes how storylets are authored and selected. The host-side engine that offers them, the journal, the validator, narration and the save format are in the [story engine architecture](../architecture/story-engine.md).
+
 The plot has no fixed order (D004). Authored pieces called storylets sit in a pool. What the players do during the day changes campaign state, and state decides which storylets can fire at bedtime, at night and the next morning.
 
 ## Parts
@@ -19,15 +21,17 @@ The selector takes a `CampaignState`. It has no autoload and holds no state of i
 | Field | Meaning |
 | --- | --- |
 | `id` | Stable `StringName`. Matches the file name. |
-| `phase` | `Phase.Id`: Day, Bedtime, Night or Morning. |
+| `phase` | `Phase.Id`: Day, Sunset (Bedtime), Night or Dawn (Morning). The result phase carries no storylets. |
 | `conditions` | List of `{quality, op, value}`. All must hold. |
 | `weight` | Chance share inside its priority tier. Zero never fires while others exist. |
 | `priority` | Higher tiers win. Only the top eligible tier is drawn from. |
 | `once` | Fires at most once per campaign, read from the journal. |
 | `text` | Narrator text. `{quality}` is replaced with the current value. |
-| `choices` | List of `{label, effects, follow_up}`. `follow_up` is an optional storylet id shown next. |
+| `choices` | List of `{label, effects, follow_up, conditions, journal}`. `follow_up` is an optional storylet id shown next. `conditions` hides the choice until they hold. `journal` opens or closes an objective or discovers a clue. |
+| `participants` | Optional ids (`dog`, `mom`, `dad`) the storylet needs. |
+| `fallback_id` | The storylet that plays when a participant is away. Required with `participants`. |
 
-Condition ops: `>=`, `<=`, `==`, `flag` (quality is truthy) and `not_flag`. A missing quality reads as 0 or false.
+Condition ops: `>=`, `<=`, `==`, `flag` (quality is truthy) and `not_flag`. A missing quality reads as 0 or false. The reserved quality `@day` reads the campaign day.
 
 Effect ops: `set` and `add`. `suspicion` stays within 0 to 100.
 
@@ -65,14 +69,21 @@ Morning picks by result and suspicion: a win or a loss, each split at suspicion 
 
 `HllNarrator.callbacks(state, phase)` returns one line for each matching rule. A rule lists phases, optional conditions and optional `fired` (a storylet id in the journal). A broken vase at Morning is mocked, cookie crumbs are blamed on wind, and a loyal dog guards the door. Line choice is seeded from the state.
 
+## Teen arcs
+
+Four arcs (`arc_first_crush`, `arc_rival_band`, `arc_big_secret`, `arc_curfew_truce`) are chains of storylets in `game/data/story/teen_*.tres`, listed in `HllStoryContract.ARCS` (D254, D255). A storylet of an arc needs `scene_stage == 3` (the party's youngest stage, written by `HllLifeFront` at each dawn) and a `scene_stage_days` threshold, and plays once at priority 6 in the day phase. The first choice of an arc writes a beat (an enum such as `crush_beat`), the matching middle scene writes the next beat, and the finale sets the arc flag and a `milestone_arc_*` flag. Every choice goes forward.
+
+The validator checks that every beat value that is written is read and the other way round, that arc storylets are teen only and that a finale sets both flags. The explorer explores the arcs on their own and requires that from every reachable state some path sets the arc's flag. See [stage pacing](../progression/stage-pacing.md) for the day steps.
+
 ## Adding a storylet
 
 1. Add a `.tres` in `game/data/story/` named after its id.
-2. Give it conditions that read qualities and choices that write them.
-3. Cover it with a test in `tests/story/`: eligible for state X, and choice Y changes quality Z.
+2. Give it conditions that read qualities and choices that write them. Declare any new quality in `HllStoryContract` first.
+3. Run the content check (`HllContent.check()` or the smoke test). It must report nothing.
+4. Regenerate `game/data/locale/en.json` from `HllContent.base_catalogue_json`.
+5. Cover it with a test in `tests/story/`: eligible for state X, and choice Y changes quality Z.
 
 ## Limits
 
-- Choices have no conditions of their own yet.
 - `once` is per campaign. There is no per-day variant; use a quality flag.
 - Narrator rules live in code as data. Move them to resources if the list grows.

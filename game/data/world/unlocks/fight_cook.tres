@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"fight_cook"
+category = &"fight"
+display_name = "Cooking Fight"
+flavor = "Mix, stir, serve before the timer screams."
+event = &"ate_snack"
+count = 12
+requires = Array[StringName]([&"recipe_super_snack"])
+reason = "the party ate and mixed {count} snacks and started to feel like chefs"

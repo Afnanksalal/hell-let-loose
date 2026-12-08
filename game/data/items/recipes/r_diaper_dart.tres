@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_diaper_dart"
+display_name = "Scribbled Notes: Diaper Dart"
+flavor = "How to make Diaper Dart."
+min_stage = 0
+max_stage = 2
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"mash"
+inputs = PackedStringArray("dog_biscuit", "clean_diaper")
+result_kind = &"skill"
+result_id = &"diaper_dart"

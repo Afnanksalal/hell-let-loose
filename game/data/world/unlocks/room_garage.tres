@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"room_garage"
+category = &"room"
+display_name = "The Garage"
+flavor = "Tools, tires and a car that is warm, the one place the parents never look."
+event = &"met_neighbour"
+count = 2
+requires = Array[StringName]([&"area_yard"])
+reason = "the neighbour mentioned the garage on {count} visits, and the party listened"

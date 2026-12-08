@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllCombo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_combo.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"jet_and_barrage"
+display_name = "Jet and Barrage"
+move_a = &"fart_jetpack"
+move_b = &"diaper_barrage"
+bonus_damage = 20
+bonus_heal = 0
+status_id = &"diaper_goo"
+breaks_guard = true
+flavor = "A baby in flight drops a diaper on a ghost. Physics approves."

@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_dad_joke_barrage"
+display_name = "Scribbled Notes: Dad Joke Barrage"
+flavor = "How to make Dad Joke Barrage."
+min_stage = 4
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"mash"
+inputs = PackedStringArray("lint_ball", "cheese_dust")
+result_kind = &"skill"
+result_id = &"dad_joke_barrage"

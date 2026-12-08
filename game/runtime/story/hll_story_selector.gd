@@ -10,17 +10,21 @@ const JOURNAL_CHOICE := &"choice"
 var storylets: Array[HllStorylet] = []
 
 
-static func load_dir(path: String) -> HllStorySelector:
+## Builds the selector from every storylet of a registry, in id order, so the
+## result does not depend on file order.
+static func from_registry(registry: HllRegistry) -> HllStorySelector:
 	var selector := HllStorySelector.new()
-	for file: String in DirAccess.get_files_at(path):
-		# Exported projects list resources as `name.tres.remap`.
-		var clean := file.trim_suffix(".remap")
-		if not clean.ends_with(".tres"):
-			continue
-		var res := load(path.path_join(clean))
-		if res is HllStorylet:
-			selector.add(res)
+	for id in registry.ids(HllContent.KIND_STORYLET):
+		selector.add(registry.get_resource(HllContent.KIND_STORYLET, id) as HllStorylet)
 	return selector
+
+
+## Reads the storylets of one folder through a registry. Content problems are
+## not hidden: `HllContent.check` reports them (the smoke test fails on them).
+static func load_dir(path: String) -> HllStorySelector:
+	var registry := HllContent.declare()
+	registry.scan_dir(HllContent.KIND_STORYLET, path)
+	return from_registry(registry)
 
 
 func add(storylet: HllStorylet) -> void:
@@ -62,8 +66,15 @@ func eligible(state: CampaignState, phase: Phase.Id) -> Array[HllStorylet]:
 ## Picks one storylet from the top priority tier. Does not change state.
 ## Seed: rng_seed + day_index, mixed with the phase and journal length so two
 ## draws in one day do not repeat the same roll.
-func pick(state: CampaignState, phase: Phase.Id) -> HllStorylet:
-	var pool := eligible(state, phase)
+## void lists storylets that must not be picked (a rerolled scene), and salt changes the
+## roll so a reroll draws again.
+func pick(
+	state: CampaignState, phase: Phase.Id, avoid: Array[StringName] = [], salt: int = 0
+) -> HllStorylet:
+	var pool: Array[HllStorylet] = []
+	for s in eligible(state, phase):
+		if not avoid.has(s.id):
+			pool.append(s)
 	if pool.is_empty():
 		return null
 	var top := pool[0].priority
@@ -77,7 +88,13 @@ func pick(state: CampaignState, phase: Phase.Id) -> HllStorylet:
 	if total <= 0.0:
 		return tier[0]
 	var rng := RandomNumberGenerator.new()
-	rng.seed = state.rng_seed + state.day_index + int(phase) * 7919 + state.journal.size() * 104729
+	rng.seed = (
+		state.rng_seed
+		+ state.day_index
+		+ int(phase) * 7919
+		+ state.journal.size() * 104729
+		+ salt * 15485863
+	)
 	var roll := rng.randf() * total
 	for s in tier:
 		roll -= maxf(s.weight, 0.0)
@@ -99,10 +116,28 @@ func begin(state: CampaignState, phase: Phase.Id) -> HllStorylet:
 	return s
 
 
-## Applies a choice, logs it, returns the follow-up id (or &"").
+## The indexes of the choices the state allows, in authored order.
+func visible_choices(state: CampaignState, storylet: HllStorylet) -> Array[int]:
+	var out: Array[int] = []
+	for i in storylet.choices.size():
+		if HllStorylet.choice_visible(storylet.choices[i], state):
+			out.append(i)
+	return out
+
+
+## True when `index` names a choice the state currently offers.
+func choice_available(state: CampaignState, storylet: HllStorylet, index: int) -> bool:
+	return (
+		index >= 0
+		and index < storylet.choices.size()
+		and HllStorylet.choice_visible(storylet.choices[index], state)
+	)
+
+
+## Applies a choice, logs it, returns the follow-up id (or &""). A choice that does
+## not exist or is hidden by its conditions changes nothing.
 func apply_choice(state: CampaignState, storylet: HllStorylet, index: int) -> StringName:
-	if index < 0 or index >= storylet.choices.size():
-		push_warning("HllStorySelector: choice %d out of range for %s" % [index, storylet.id])
+	if not choice_available(state, storylet, index):
 		return &""
 	var choice: Dictionary = storylet.choices[index]
 	HllStorylet.apply_effects(choice.get("effects", []), state)

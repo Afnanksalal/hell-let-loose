@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cape_cozy"
+display_name = "Cape Cozy"
+icon_text = "CCZ"
+turns = 3
+per_turn_damage = 0
+per_turn_heal = 3
+damage_out_mult = 1.00
+damage_in_mult = 0.50
+stacking = 1
+max_turns = 4
+beneficial = true
+cancels = Array[StringName]([])
+flavor = "Tucked under a cape. Takes half damage and mends a little."

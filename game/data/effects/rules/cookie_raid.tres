@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cookie_raid"
+display_name = "Cookie Raid"
+activity = &"raided_cookie_jar"
+min_amount = 2.0
+max_amount = -1.0
+chance = 0.85
+level_step = 1.0
+surprise = 0.10
+prevented_by = Array[StringName]([&"fed_dog"])
+outcome_states = Array[StringName]([&"sugar_high", &"cookie_crumbs", &"butterfingers"])
+outcome_weights = Array[int]([4, 4, 1])
+priority = 50
+cause_text = "You took {amount} cookies out of the jar."
+hint = "Raiding the cookie jar leaves a trail. Or a buzz."

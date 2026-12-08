@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"spatula_of_authority"
+display_name = "Spatula of Authority"
+flavor = "Flips pancakes and issues orders. Deals because-I-said-so damage."
+min_stage = 4
+max_stage = 4
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("flat", "hard")
+weight = 10
+slot = &"hand"
+base_power = 10

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("1_move")
+id = &"gm_drool_drip"
+display_name = "Drool Drip"
+kind = 0
+power = 8
+status_id = &"sleepy"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Slow, thick and personal."
+
+[resource]
+script = ExtResource("2_part")
+id = &"ability_drool_drip"
+kind = 2
+word = "Drool Drip"
+unlock_id = &""
+move = SubResource("move_1")
+telegraph = "A long drool drip falls toward %s!"
+sequence_id = &"needle"

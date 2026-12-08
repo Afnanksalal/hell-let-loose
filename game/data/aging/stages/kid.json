@@ -1,0 +1,53 @@
+{
+	"version": 1,
+	"id": "kid",
+	"index": 2,
+	"name": "Kid",
+	"tagline": "School bag, secret club, and a plan for everything.",
+	"tone": {
+		"id": "scheme_and_snack",
+		"summary": "Clever schemes, club rules and snacks. Every plan is brilliant until it is not.",
+		"parts": {
+			"openers": ["According to the plan,", "After a secret meeting,", "By unanimous vote of two,", "During the great homework escape,", "Under the cover of snack time,"],
+			"actions": ["the club built a trap from a laundry basket", "a note was passed in code", "the lemonade stand opened early", "the bike made a daring jump", "a science project began to bubble", "the treehouse sign was repainted"],
+			"twists": ["and the trap caught the dog.", "and nobody could read the code, even the author.", "and the neighbor bought three cups.", "and the ghost asked to join the club.", "and the volcano was bigger than planned."]
+		}
+	},
+	"verbs": [
+		{"id": "scheme", "label": "Make a plan", "trait": "wit", "cause": "A good plan gives the whole party a bonus."},
+		{"id": "ride_bike", "label": "Ride a bike", "trait": "courage", "cause": "Wheels reach the neighborhood."},
+		{"id": "trade", "label": "Trade stickers", "trait": "warmth", "cause": "Trades make friends and rare gear."},
+		{"id": "do_chores", "label": "Do chores", "trait": "order", "cause": "Finished chores soften the parents."},
+		{"id": "prank", "label": "Pull a prank", "trait": "mischief", "cause": "A prank distracts, but raises suspicion."},
+		{"id": "read_clues", "label": "Read clues", "trait": "wit", "cause": "Notes and maps show where secrets are."},
+		{"id": "dare", "label": "Take a dare", "trait": "courage", "cause": "A brave dare unlocks risky shortcuts."}
+	],
+	"threats": [
+		{"id": "homework_hydra", "name": "The Homework Hydra", "text": "Cut off one worksheet and two more grow back."},
+		{"id": "bully_bot", "name": "The Mean Robot Toy", "text": "A sulking toy who thinks sharing is a trick."},
+		{"id": "nightmare_nanny", "name": "The Nightmare Nanny", "text": "Reads bedtime stories with the wrong endings."},
+		{"id": "sock_monster_king", "name": "The Sock Monster King", "text": "He earned a crown and a very long cape."}
+	],
+	"fight_styles": [
+		{"id": "rhythm", "sequence": "rhythm_lanes", "text": "A faster beat with chords."},
+		{"id": "puzzle", "sequence": "pattern_match", "text": "Match a pattern to crack the foe's plan."},
+		{"id": "chain", "sequence": "swipe_chain", "text": "Chain swipes into a combo."},
+		{"id": "toss", "sequence": "aim_throw", "text": "Throw a snowball, a pillow or a pie."}
+	],
+	"household_rules": [
+		{"id": "homework_hour", "text": "After school the parents expect homework before play.", "cause": "A school day.", "duration_days": 1, "counterplay": "Finish early, or trade it to a clever friend.", "effect": {"quality": "play_locked", "delta": 1}},
+		{"id": "allowance", "text": "Chores earn a little allowance used in the sticker shop.", "cause": "Chores done during the day.", "duration_days": 0, "counterplay": "Skipping chores earns nothing, and a fib costs trust.", "effect": {"quality": "allowance", "delta": 1}},
+		{"id": "screen_time", "text": "Too much screen time makes the evening groggy.", "cause": "A long time in front of a screen.", "duration_days": 1, "counterplay": "A bike ride clears the head.", "effect": {"quality": "grumpy", "delta": 1}},
+		{"id": "bedtime_negotiation", "text": "Bedtime moves later if the kid argues well enough.", "cause": "A well-argued case with real evidence.", "duration_days": 1, "counterplay": "Bring a clue and a reason, not just a whine.", "effect": {"quality": "bedtime_shift", "delta": 1}}
+	],
+	"pacing": {
+		"min_days": 20,
+		"soft_max_days": 48,
+		"floor": 0.65,
+		"curve": [[20, 1.0], [34, 0.8], [48, 0.65]],
+		"weights": {"milestones": 3, "memories": 3, "story": 3, "mastery": 3, "arcs": 0},
+		"targets": {"milestones": 2, "memories": 5, "story": 4, "mastery": 4},
+		"arcs_required": 0,
+		"arcs": []
+	}
+}

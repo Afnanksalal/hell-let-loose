@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"snuggle_cape"
+display_name = "Snuggle Cape"
+icon_text = "CAP"
+category = &"helper"
+max_level = 3
+duration_nights = 2
+max_nights = 2
+stacking = 1
+hp_per_level = 3
+skills = Array[StringName]([&"cape_flap"])
+skill_min_level = 1
+noise_per_level = -0.10
+suspicion_per_level = 0.00
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = -0.08
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"detected_return"])
+fuses = Array[StringName]([])
+effect_text = "Adds 3 max hp per level and lends Cape Flap: a cozy swoosh that shelters a friend."
+cost_text = "It costs nothing but a blanket that smells like a very small hero."
+counter_text = "Getting caught at dawn costs you the cape."
+flavor = "Heroes have blankets. This is a fact."
+gain_lines = Array[String](["{baby} has tied the blanket around the shoulders. It billows.", "{baby} is wrapped up like a burrito of courage.", "{baby} swishes the blanket and the ghosts take a step back.", "The blanket on {baby} has been promoted to a cape."])

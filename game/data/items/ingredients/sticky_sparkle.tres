@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_ingredient.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"sticky_sparkle"
+display_name = "Sticky Sparkle"
+flavor = "A glittery goo that sticks to everything but its own jar."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("shiny", "sticky")
+weight = 10
+craft_only = true

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_curfew_clock"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 48}, {"quality": &"arc_big_secret", "op": "flag"}, {"quality": &"arc_curfew_truce", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "The curfew clock chimes at ten. You are, as ever, home at 10:07. Mom has a clipboard. Dad has a stopwatch. The dog has a tiny whistle, and nobody knows where he got it."
+choices = Array[Dictionary]([{"label": "Propose 10:30 with a legal-looking handshake.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"deal"}])}, {"label": "Argue with passion and a slideshow.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"argue"}])}, {"label": "Offer to do the dishes for a later curfew.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"deal"}])}])

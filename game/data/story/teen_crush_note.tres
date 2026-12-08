@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_crush_note"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 3}, {"quality": &"arc_first_crush", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "A folded note lands on your desk. It says: You have nice sneezes. It is unsigned, which narrows the suspects to everyone who has ever heard you sneeze."
+choices = Array[Dictionary]([{"label": "Answer in bold marker: Thanks. I practice.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"bold"}])}, {"label": "Answer in pencil, so you can deny it later.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"shy"}])}, {"label": "Show it to the dog and await advice.", "effects": Array[Dictionary]([{"quality": &"crush_beat", "op": "set", "value": &"shy"}])}])

@@ -1,15 +1,27 @@
 class_name HllHouseLayout
 extends RefCounted
-## Fixed floor plan: nursery, hallway and kitchen side by side, about three
-## screens wide. Coordinates are world pixels.
+## Fixed floor plan: nursery, hallway and kitchen side by side, about three screens wide,
+## and three small rooms behind doors in the hallway's front wall: the closet, the bathroom and
+## the parents' bedroom (D232). Coordinates are world pixels.
 
-const WORLD: Rect2 = Rect2(0, 0, 2880, 540)
+const WORLD: Rect2 = Rect2(0, 0, 2880, 780)
 const NURSERY: Rect2 = Rect2(0, 0, 960, 540)
 const HALLWAY: Rect2 = Rect2(960, 126, 960, 274)
 const KITCHEN: Rect2 = Rect2(1920, 0, 960, 540)
+## The rooms off the hallway. A baby is in one of them once it is past the hallway's front
+## wall (`SIDE_ROOM_Y`).
+const CLOSET: Rect2 = Rect2(1000, 424, 280, 336)
+const BATHROOM: Rect2 = Rect2(1320, 424, 280, 336)
+const BEDROOM: Rect2 = Rect2(1640, 424, 264, 336)
+const SIDE_ROOM_Y: float = 424.0
 ## Height of the painted back wall in the nursery and kitchen.
 const BACK_WALL: float = 90.0
 const HALL_BACK_WALL: float = 104.0
+
+## The household's rooms this floor plan has: every room of HllHouseholdTuning.ROOMS.
+const FLOOR_ROOMS: Array[StringName] = [
+	&"nursery", &"hall", &"kitchen", &"closet", &"bathroom", &"bedroom"
+]
 
 const BABY_START: Vector2 = Vector2(280, 340)
 const CRIB_POS: Vector2 = Vector2(160, 190)
@@ -23,7 +35,17 @@ const WALLS: Array[Rect2] = [
 	Rect2(936, 90, 24, 160),
 	Rect2(936, 390, 24, 150),
 	Rect2(960, 126, 960, 104),
-	Rect2(960, 400, 960, 24),
+	# The hallway's front wall, with a door to the closet, the bathroom and the bedroom.
+	Rect2(960, 400, 120, 24),
+	Rect2(1200, 400, 200, 24),
+	Rect2(1520, 400, 200, 24),
+	Rect2(1840, 400, 80, 24),
+	# The rooms off the hallway: outer walls and the walls between them.
+	Rect2(976, 424, 24, 360),
+	Rect2(1280, 424, 40, 336),
+	Rect2(1600, 424, 40, 336),
+	Rect2(1904, 424, 24, 360),
+	Rect2(976, 760, 952, 24),
 	Rect2(1920, -24, 960, 114),
 	Rect2(1920, 540, 960, 24),
 	Rect2(1920, 90, 24, 160),
@@ -33,17 +55,23 @@ const WALLS: Array[Rect2] = [
 
 ## [kind, prompt, position, radius]
 const INTERACTABLES: Array[Array] = [
-	[&"crib", "E  Climb in the crib", Vector2(160, 200), 100.0],
+	[&"crib", "E  Climb in the crib", Vector2(160, 200), 80.0],
 	[&"flashlight", "E  Grab the flashlight", Vector2(470, 175), 60.0],
+	[&"blanket", "E  Grab your blanket", Vector2(320, 430), 60.0],
+	[&"toy_pile", "E  Throw a toy", Vector2(470, 470), 60.0],
 	[&"toy_chest", "E  Hide in the toy chest", Vector2(780, 450), 70.0],
+	[&"craft_table", "E  Tinker at the craft table", Vector2(660, 230), 64.0],
+	[&"memory_box", "E  Open the memory box", Vector2(110, 470), 60.0],
 	[&"vase", "E  Nudge the vase", Vector2(1400, 262), 60.0],
 	[&"dog", "E  Feed the dog a cookie", Vector2(1760, 345), 64.0],
 	[&"cookie_jar", "E  Raid the cookie jar", Vector2(2150, 120), 60.0],
+	[&"bottle", "E  Drink the bottle", Vector2(2300, 340), 60.0],
 	[&"window", "Reach the window", Vector2(2587, 112), 56.0],
 	[&"door", "Reach the front door", Vector2(2850, 330), 60.0],
 ]
 
-## Floor props: [art, floor point, scale, flipped]. Walkable, y-sorted with the babies.
+## Floor props of the nursery, hallway and kitchen: [art, floor point, scale, flipped]. Walkable,
+## y-sorted with the babies. The side rooms' props are in HllRoomArt.
 const DECOR: Array[Array] = [
 	[&"bookshelf", Vector2(520, 132), 0.85, false],
 	[&"plant", Vector2(905, 178), 0.85, false],
@@ -98,6 +126,46 @@ const ROUTE: Array[Array] = [
 	[Vector2(1100, 320), 0.0],
 ]
 const PARENT_START: Vector2 = Vector2(820, 250)
+
+
+## The room (an HllHouseholdTuning room id) a floor position is in.
+static func room_at(pos: Vector2) -> StringName:
+	if pos.x < HALLWAY.position.x:
+		return &"nursery"
+	if pos.x >= KITCHEN.position.x:
+		return &"kitchen"
+	if pos.y < SIDE_ROOM_Y:
+		return &"hall"
+	if pos.x < BATHROOM.position.x:
+		return &"closet"
+	if pos.x < BEDROOM.position.x:
+		return &"bathroom"
+	return &"bedroom"
+
+
+## Where an interactable stands, or INF when there is none of that kind. The host measures
+## a player's reach from this, never from a distance the client claims.
+static func interactable_position(kind: StringName) -> Vector2:
+	for row: Array in INTERACTABLES:
+		if row[0] == kind:
+			return row[2]
+	return Vector2.INF
+
+
+## A point in a room, where the parent stands when the household puts them there.
+static func room_anchor(room: StringName) -> Vector2:
+	match room:
+		&"nursery":
+			return Vector2(620, 330)
+		&"kitchen":
+			return Vector2(2200, 300)
+		&"closet":
+			return CLOSET.get_center()
+		&"bathroom":
+			return BATHROOM.get_center()
+		&"bedroom":
+			return BEDROOM.get_center()
+	return Vector2(1440, 320)
 
 
 static func route() -> Array[Dictionary]:

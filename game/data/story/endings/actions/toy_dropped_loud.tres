@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"toy_dropped_loud"
+source = 0
+triggers = Array[StringName]([&"household.drop"])
+deltas = {"chaos": 10, "sneakiness": -8}
+tags = Array[StringName]([&"breakage"])
+daily_cap = 3
+memory = "the Very Loud Rattle Drop"

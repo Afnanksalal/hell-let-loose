@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"rattletrap_skateboard"
+display_name = "Rattletrap Skateboard"
+flavor = "Four wheels, three bruises, one very confident wave at the neighbors."
+min_stage = 3
+max_stage = 4
+unlock_id = &"area_street"
+tags = PackedStringArray("fast", "loud", "hard")
+weight = 10
+slot = &"feet"
+base_power = 8

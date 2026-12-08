@@ -8,6 +8,9 @@ extends Control
 
 signal game_started
 signal back_pressed
+## The host resumed a game from a checkpoint. The payload holds the saved items, which the
+## game restores into its own item ledger.
+signal resumed(checkpoint: Dictionary)
 
 const TILE_SIZE := Vector2(160, 150)
 const ROOM := "res://assets/environments/room_nursery_day.svg"
@@ -16,6 +19,14 @@ const ROOM := "res://assets/environments/room_nursery_day.svg"
 var use_autoloads: bool = true
 var net: HllNet
 var session: HllSession
+## This player's own file (name, looks, unlocks). It is never sent to the host: only the
+## name and looks the player presents in the lobby are.
+var player_path: String = HllPlayerData.PATH
+var player: HllPlayerData = HllPlayerData.new()
+## Where a client writes the agreed progress when the host is lost, and where RESUME reads.
+var checkpoint_path: String = HllCheckpoint.PATH
+## What the last attempt to write the player file returned.
+var profile_save_error: Error = OK
 
 var _name_edit: LineEdit
 var _address_edit: LineEdit
@@ -23,9 +34,13 @@ var _port_edit: LineEdit
 var _host_button: Button
 var _join_button: Button
 var _leave_button: Button
+var _resume_button: Button
+var _resumed: bool = false
 var _ready_button: Button
 var _start_button: Button
 var _back_button: Button
+var _look_button: Button
+var _customize: HllCustomize = null
 var _status: Label
 var _connect_row: Control
 var _tiles: Dictionary = {}
@@ -35,15 +50,18 @@ var _grid: HFlowContainer
 func _ready() -> void:
 	if theme == null:
 		theme = HllUi.THEME
+	player = HllPlayerData.load_or_default(player_path)
 	_resolve_net()
 	_build_ui()
 	net.peers_changed.connect(_refresh_peers)
 	net.connection_failed.connect(_on_connection_failed)
-	net.host_lost.connect(
-		func() -> void: show_message("The host left the game. Back to the lobby.")
-	)
+	net.host_lost.connect(_on_host_lost)
+	net.join_refused.connect(show_message)
+	net.action_rejected.connect(_on_action_rejected)
+	net.lobby_state_changed.connect(func(_state: int) -> void: _refresh_peers())
 	net.state_event.connect(_on_state_event)
 	_refresh_peers()
+	_host_button.grab_focus.call_deferred()
 
 
 ## Shown in the status banner, e.g. after the host disappears.
@@ -69,6 +87,7 @@ func _resolve_net() -> void:
 		add_child(session)
 	if session.net == null:
 		session.setup(net)
+	net.checkpoint_path = checkpoint_path
 
 
 # ---------------------------------------------------------------- UI building
@@ -118,7 +137,7 @@ func _connect_panel() -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	panel.add_child(row)
-	_name_edit = _line_edit("Baby %d" % (randi() % 90 + 10), 240)
+	_name_edit = _line_edit(_starting_name(), 240)
 	_name_edit.max_length = HllNet.MAX_NAME_LENGTH
 	row.add_child(_name_edit)
 	_connect_row = HBoxContainer.new()
@@ -134,6 +153,9 @@ func _connect_panel() -> Control:
 	_join_button = _button("JOIN", Palette.ONESIE[0], "players")
 	_join_button.pressed.connect(_on_join_pressed)
 	_connect_row.add_child(_join_button)
+	_resume_button = _button("RESUME", Palette.UI_HIGHLIGHT, "heart")
+	_resume_button.pressed.connect(_on_resume_pressed)
+	_connect_row.add_child(_resume_button)
 	_leave_button = _button("LEAVE", Palette.MISS, "back")
 	_leave_button.pressed.connect(_on_leave_pressed)
 	row.add_child(_leave_button)
@@ -151,6 +173,10 @@ func _action_row() -> Control:
 	_start_button = _button("START", Palette.UI_HIGHLIGHT, "play")
 	_start_button.pressed.connect(_on_start_pressed)
 	row.add_child(_start_button)
+	_look_button = _button(HllContent.ui_text("lobby.dress_up"), Palette.DAY_ACCENT, "heart")
+	_look_button.focus_mode = Control.FOCUS_ALL
+	_look_button.pressed.connect(_on_dress_up_pressed)
+	row.add_child(_look_button)
 	_back_button = _button("BACK", Palette.DAY_SHADOW, "back")
 	_back_button.pressed.connect(_on_back_pressed)
 	row.add_child(_back_button)
@@ -202,7 +228,7 @@ func _port() -> int:
 
 
 func _on_host_pressed() -> void:
-	net.local_name = _name_edit.text
+	_present_player()
 	var err: Error = net.host(_port())
 	if err == OK:
 		show_message("Hosting on port %d. Tell friends to join!" % _port())
@@ -211,7 +237,7 @@ func _on_host_pressed() -> void:
 
 
 func _on_join_pressed() -> void:
-	net.local_name = _name_edit.text
+	_present_player()
 	var err: Error = net.join(_address_edit.text, _port())
 	if err == OK:
 		show_message("Connecting...")
@@ -225,8 +251,92 @@ func _on_leave_pressed() -> void:
 	show_message("You left the game.")
 
 
+## The name and looks this player presents. The player's own file is saved with them.
+func _present_player() -> void:
+	var shown := _name_edit.text.strip_edges()
+	player.display_name = (shown if not shown.is_empty() else HllPlayerData.DEFAULT_NAME).substr(
+		0, HllPlayerData.MAX_NAME_LENGTH
+	)
+	net.local_name = player.display_name
+	net.local_look = player.look.to_wire()
+	profile_save_error = player.save(player_path)
+
+
+func _starting_name() -> String:
+	if player.display_name != HllPlayerData.DEFAULT_NAME:
+		return player.display_name
+	return "Baby %d" % (randi() % 90 + 10)
+
+
+func _on_resume_pressed() -> void:
+	var loaded := HllCheckpoint.load_result(checkpoint_path)
+	if not loaded.ok():
+		show_message("The saved game cannot be used: %s" % loaded.message)
+		return
+	_present_player()
+	var err: Error = net.host(_port())
+	if err != OK:
+		show_message("Could not host: %s" % error_string(err))
+		return
+	var problem := HllCheckpoint.apply_to_host(loaded.payload, net, session)
+	if not problem.is_empty():
+		net.leave()
+		show_message("The saved game cannot be used: %s" % problem)
+		return
+	net.allow_late_join = true
+	_resumed = true
+	show_message("Hosting the saved game on port %d. Friends can join again." % _port())
+	resumed.emit(loaded.payload)
+
+
+func _on_host_lost() -> void:
+	_resumed = false
+	var saved := not checkpoint_path.is_empty() and HllCheckpoint.exists(checkpoint_path)
+	show_message(
+		(
+			HllSession.HOST_LOST_MESSAGE
+			+ (" Your progress was saved. Press RESUME to host it." if saved else "")
+		)
+	)
+
+
+func _on_action_rejected(kind: StringName, reason: String) -> void:
+	if kind == &"ready" or kind == &"look":
+		show_message(reason)
+
+
 func _on_connection_failed() -> void:
 	show_message("Could not reach the host. Check the address and port.")
+
+
+## Opens the customization screen over the lobby. A look chosen there is saved to the player's
+## own file and presented to the host, which checks it like any other.
+func _on_dress_up_pressed() -> void:
+	if _customize != null:
+		return
+	_customize = (load("res://game/scenes/customize/customize.tscn") as PackedScene).instantiate()
+	_customize.player = player
+	_customize.player_path = player_path
+	_customize.finished.connect(_on_look_finished)
+	_customize.cancelled.connect(_close_customize)
+	add_child(_customize)
+
+
+func _on_look_finished(look: HllLook) -> void:
+	net.local_look = look.to_wire()
+	if net.mode != HllNet.Mode.OFFLINE:
+		net.request_action(HllNet.LOOK_KIND, net.local_look)
+	profile_save_error = _customize.save_error if _customize != null else OK
+	_close_customize()
+	show_message("Your baby looks great.")
+
+
+func _close_customize() -> void:
+	if _customize != null:
+		_customize.queue_free()
+		_customize = null
+	if _look_button != null:
+		_look_button.grab_focus()
 
 
 func _on_back_pressed() -> void:
@@ -237,7 +347,15 @@ func _on_back_pressed() -> void:
 func _on_start_pressed() -> void:
 	if not net.is_host():
 		return
-	if session != null:
+	if _resumed:
+		if not _others_ready():
+			show_message("Everyone must be ready.")
+			return
+	else:
+		var reason := net.can_begin()
+		if not reason.is_empty():
+			show_message(reason)
+			return
 		session.start()
 	net.broadcast_event(&"start_game")
 
@@ -254,7 +372,10 @@ func _refresh_peers() -> void:
 	_leave_button.visible = online
 	_ready_button.visible = online
 	_start_button.visible = net.is_host()
-	_start_button.disabled = not _others_ready()
+	_resume_button.visible = (not online and HllCheckpoint.exists(checkpoint_path) and not _resumed)
+	_start_button.disabled = (
+		not _others_ready() or (net.is_host() and not _resumed and not net.can_begin().is_empty())
+	)
 	for id: int in _tiles.keys():
 		if not net.peers.has(id):
 			_remove_tile(id)
@@ -277,10 +398,9 @@ func _update_tile(id: int, info: Dictionary) -> void:
 		_grid.add_child(_tiles[id]["root"])
 		_bounce_in(_tiles[id]["root"])
 	var tile: Dictionary = _tiles[id]
-	var color_index: int = int(info["color"])
 	var badge: HllBabyBadge = tile["badge"]
-	badge.onesie = Palette.ONESIE[color_index % Palette.ONESIE.size()]
-	badge.skin = Palette.SKIN[color_index % Palette.SKIN.size()]
+	var parsed := HllLook.parse(info.get("look"))
+	badge.look = parsed.look if parsed.ok() else HllLook.default_look()
 	badge.is_ready = bool(info["ready"])
 	var suffix := " (host)" if id == HllNet.HOST_ID else ""
 	suffix += " (you)" if id == net.local_id() else ""

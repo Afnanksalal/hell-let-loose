@@ -1,80 +1,107 @@
 class_name HllBattle
 extends Node2D
-## One rhythm battle. Pick a move, play its chart, see the result. Enemy turns
-## are defended with a chart too, so every turn is played.
+## One rhythm battle on the round-based HllBattleEngine. Each round the enemy's
+## intent is shown, every standing baby picks a move and plays its chart, the
+## party plays one defense chart, and the engine resolves the round from the
+## bounded accuracies. The scene only presents: rules, order and randomness are
+## the engine's.
 ##
 ## Usage: add battle.tscn to the tree, then
 ##   battle.start(campaign_state, party, &"sock_monster", options)
-## party: [{id, name, max_hp, moves: [move ids or HllMove], onesie, skin}]
+## party: [{id, name, max_hp, moves: [move ids], onesie, skin}]
 ## options (all optional):
-##   memory: HllMemory, used moves are reinforced with memory.use()
-##   net, session, owners: co-op. owners maps a party id to the peer that plays it.
-## Emits finished(won) and writes night_won / night_lost on the CampaignState.
-## Run battle.tscn on its own for a demo against the sock monster.
+##   memory: HllMemory. Forgotten moves are filtered out; used moves are reinforced.
+##   items: HllItemLedger. A baby holding a warm bottle can wake a downed friend.
+##   foe_plan: HllFoeDesk.Plan, the night's boss (authority); else the enemy `enemy_id` names.
+##   arena: HllBattleSections. What the save has seen of sequences and bosses.
+##   home: HllHouseholdEngine (or null). Its powers and needs shape each baby's seat
+##     (`battle_participant`), and the host tells it how the night ended.
+##   net, owners, cheer: co-op. owners maps a party id to the peer that plays it. cheer is
+##     the host's `HllNetBattle.cheer_modifier`.
+## Emits finished(won). The engine's outcome is written on the CampaignState as
+## night_won / night_lost. Run battle.tscn on its own for a demo against the sock monster.
 ##
-## Co-op: the host runs the battle and resolves every move. Clients mirror it.
-## Every peer plays every chart at the same time and submits a hit log through
-## HllSession; a baby's own player decides its move and its accuracy.
+## Solo time is virtual: the engine clock moves by the length of the charts played,
+## never by the wall clock, so a night replays from its seed and its accuracies.
+##
+## Co-op: the host runs one engine through an HllNetBattle on the network clock. Every
+## player picks a move for its own baby, plays that move's chart and the enemy's defense
+## chart, and sends the hit log; the host computes accuracy and crit from the log and
+## resolves the round when every standing baby has acted (or its window ends). Every peer,
+## the host included, draws the replicated `battle` view and its newest events. A player
+## without a baby cheers: it plays the defense chart and the host adds a small bonus.
 
 signal finished(won: bool)
-signal inbox_changed
-signal move_ready
-signal scores_ready
+signal view_changed
 
 const LEAD_IN_BEATS := 4.0
 const TAIL_SEC := 0.35
 const EVENT_PAUSE := 0.45
 const BATTLE_MUSIC := &"battle_01"
-## Co-op: seconds the host waits for a player to pick a move.
-const MOVE_TIMEOUT_SEC := 40.0
-## Co-op: seconds after a chart before slow peers are auto-scored.
-const SCORE_TIMEOUT_SEC := 6.0
-## Co-op: a baby's own accuracy at or above this counts as a crit.
-const COOP_CRIT_ACCURACY := 0.92
-const DEMO_PARTY: Array[Dictionary] = [
-	{
-		"id": &"ana",
-		"name": "Ana",
-		"max_hp": 70,
-		"onesie": 0,
-		"skin": 1,
-		"moves": [&"tantrum_wail", &"diaper_bomb", &"binky_blast", &"nap_shield"],
-	},
-	{
-		"id": &"bo",
-		"name": "Bo",
-		"max_hp": 64,
-		"onesie": 1,
-		"skin": 2,
-		"moves": [&"teething_chomp", &"rattle_rush", &"spit_up_splash", &"cuddle_heal"],
-	},
-]
-
+const SEQUENCE_RUNNER := "res://game/scenes/battle/sequences/sequence_runner.tscn"
+## Co-op: how long the host waits for a round's actions: a move chart and a defense chart
+## after the pick, with room for the previous round's animations.
+const COOP_ROUND_MSEC := 60000
+## Co-op: the host checks for a round that ran out of time this often.
+const TICK_SEC := 0.1
 var campaign: CampaignState
+## What the stage draws: an HllBattleView of the engine (or of the host's engine).
 var state: Dictionary = {}
 var enemy: HllEnemy
-var rng := RandomNumberGenerator.new()
+## The night's enemy: a classic enemy or a boss. A boss fight is driven through it (D201).
+var foe: HllFoe
+var engine: HllBattleEngine
+## Why the battle could not start (an HllBattleEngine ERR_ code), or empty.
+var setup_error: StringName = &""
 var memory: HllMemory
+var items: HllItemLedger
+var home: HllHouseholdEngine
+## The campaign's equipment: the engine asks it for the functions it adds (shockwave).
+var progress: HllCampaignProgress
+var life: HllLifeEffects
+## Authority: func(move_id: StringName, actor_id: StringName) for each move the
+## engine accepted, so the game can turn it into a memory.
+var on_move: Callable = Callable()
+## The grown-ups a fighter may call (D226).
+var mentors: HllBattleMentors = HllBattleMentors.new()
 var net: HllNet
-var session: HllSession
+## Co-op: the networked battle on every peer (the host also runs the engine through it).
+var net_battle: HllNetBattle
 var owners: Dictionary = {}
 var coop: bool = false
+## What the save has seen of the fight sequences. The caller may pass its own (the campaign
+## section sequences) in options["sequence_history"]; a battle without one keeps its own.
+var sequence_history: HllSequenceHistory = HllSequenceHistory.new()
 
 var _defs: Dictionary = {}
-var _party_moves: Dictionary = {}
+var _party: Dictionary = {}
+var _names: Dictionary = {}
+var _seats: Dictionary = {}
+var _locale: HllLocale
 var _run: HllChartRun
 var _in_chart: bool = false
 var _started: bool = false
+var _ended: bool = false
 var _shake: float = 0.0
-var _last_enemy_move: StringName = &""
 var _sfx: Dictionary = {}
 var _players: Array[AudioStreamPlayer] = []
 var _turn_counter: int = 0
-var _awaiting: StringName = &""
-var _pick: Dictionary = {}
-var _inbox: Array[Dictionary] = []
-var _scores: Dictionary = {}
-var _ask_serial: int = 0
+var _request_counter: int = 0
+var _battle_id: StringName = &""
+var _latest: Dictionary = {}
+var _view_serial: int = 0
+var _events_seen: int = 0
+var _tick_clock: float = 0.0
+## The round this peer last prepared its turn for, and a counter that changes with it.
+var _turn_round: int = 0
+var _turn_token: int = 0
+var _acted_round: int = 0
+var _menu_seat: StringName = &""
+var _playing: bool = false
+## Host: the helpers' cheer, from `options["cheer"]`.
+var _cheer: Callable = Callable()
+## The seed fight sequences are planned from, chosen so the save has not seen their patterns.
+var _seq_seed: int = 0
 
 @onready var _world: Node2D = $World
 @onready var _stage: HllBattleStage = $World/Stage
@@ -90,11 +117,22 @@ func _ready() -> void:
 	# Standalone demo: if nobody calls start() right away, run the sock monster.
 	await get_tree().process_frame
 	if not _started:
-		_start_demo()
+		HllBattleDemo.start(self)
 
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	if _started and not _ended and _is_authority():
+		_record_home_outcome(&"abandoned")
+
+
+func _is_authority() -> bool:
+	return not coop or net.is_host()
+
+
+## A line under the stage for a while (the demo's prompt).
+func caption(text: String, seconds: float = 99.0) -> void:
+	_stage.caption(text, seconds)
 
 
 ## Begins the battle. Call after the node is in the tree.
@@ -106,54 +144,80 @@ func start(
 	_started = true
 	campaign = campaign_state
 	memory = options.get("memory")
+	items = options.get("items")
+	home = options.get("home")
+	progress = options.get("progress")
+	life = options.get("life")
+	on_move = options.get("on_move", Callable())
+	mentors = HllBattleMentors.from_options(options)
+	_cheer = options.get("cheer", Callable())
 	owners = options.get("owners", {})
+	var arena: HllBattleSections = options.get("arena")
+	if arena != null:
+		sequence_history = arena.sequences
+	if options.has("sequence_history"):
+		sequence_history = options["sequence_history"]
 	net = options.get("net")
-	session = options.get("session")
-	coop = (
-		net != null
-		and session != null
-		and net.mode != HllNet.Mode.OFFLINE
-		and not owners.is_empty()
-	)
-	enemy = HllBattleData.enemy(enemy_id)
-	_defs = HllBattleData.statuses()
-	rng.randomize()
+	coop = net != null and net.mode != HllNet.Mode.OFFLINE and not owners.is_empty()
+	_locale = HllContent.locale()
 	var looks := {}
+	var seats: Array[HllBattleParticipant] = []
 	for member: Dictionary in party:
-		var id: StringName = member["id"]
-		var moves: Array[HllMove] = []
-		for entry: Variant in member.get("moves", []):
-			moves.append(entry if entry is HllMove else HllBattleData.move(entry))
-		_party_moves[id] = moves
+		var id := StringName(member["id"])
+		_party[id] = member
+		_names[id] = String(member.get("name", id))
 		looks[id] = {"onesie": member.get("onesie", 0), "skin": member.get("skin", 0)}
-	state = HllBattleResolver.make_state(party, enemy)
-	_stage.setup(state, enemy, _defs, looks)
+		if _is_authority():
+			var seat := _seat_for(member)
+			_seats[id] = seat
+			seats.append(seat)
+	_seq_seed = _choose_sequence_seed(party)
 	_start_music()
+	foe = _build_foe(seats, enemy_id, options.get("foe_plan"))
+	enemy = foe.enemy
+	engine = foe.engine
+	if engine != null:
+		engine.life = life
+	_defs = foe.status_defs()
+	if enemy == null:
+		setup_error = HllBattleEngine.ERR_BAD_ENEMY
+	elif foe.error != &"":
+		setup_error = foe.error
+	if setup_error != &"":
+		finished.emit.call_deferred(false)
+		return
 	if coop:
-		net.state_event.connect(_on_net_event)
-		session.turn_resolved.connect(_on_turn_resolved)
-		net.register_handler(&"battle_move", _on_move_request)
-	if coop and not net.is_host():
-		_run_client()
-	else:
-		_run_battle()
+		_start_coop(looks)
+		return
+	state = HllBattleView.build(engine)
+	_stage.setup(state, enemy, _defs, looks)
+	_apply_state(state)
+	_run_battle()
 
 
-func _start_demo() -> void:
-	var demo := CampaignState.new()
-	demo.set_q(&"mem_nap_shield", 0.1)  # shows a forgotten card
-	finished.connect(_demo_replay)
-	start(demo, DEMO_PARTY, &"sock_monster")
+## The engine seat for a party entry: its known moves, and the household's powers and
+## needs when a household engine is given.
+func _seat_for(member: Dictionary) -> HllBattleParticipant:
+	var seat := HllBattleParty.participant(member, campaign, memory)
+	if home != null:
+		seat = home.battle_participant(seat, HllEffectsBattle.shared().moves())
+	return seat
 
 
-func _demo_replay(_won: bool) -> void:
-	_stage.caption("Press Space to fight again", 99.0)
-	while not Input.is_action_just_pressed(&"confirm"):
-		await get_tree().process_frame
-	get_tree().reload_current_scene()
+## The night's foe: the authority builds the engine (D201), co-op on the network clock.
+func _build_foe(
+	seats: Array[HllBattleParticipant], enemy_id: StringName, plan: HllFoeDesk.Plan
+) -> HllFoe:
+	if not _is_authority():
+		return HllFoe.for_client(enemy_id)
+	var seed_value: int = campaign.rng_seed * 31 + campaign.day_index
+	var start_msec := int(net.now_msec.call()) if coop else 0
+	var round_msec := COOP_ROUND_MSEC if coop else 0
+	return HllFoe.for_night(enemy_id, plan, seed_value, seats, progress, round_msec, start_msec)
 
 
 func _process(delta: float) -> void:
+	_tick_coop(delta)
 	_shake = maxf(0.0, _shake - delta * 2.5)
 	var amount := _shake * _shake * 22.0
 	_world.position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * amount
@@ -183,6 +247,23 @@ func _start_music() -> void:
 		audio.play_music(BATTLE_MUSIC, 0.5)
 
 
+## Shows a view: the stage draws it and the enemy plate reads its intent.
+func _apply_state(view: Dictionary) -> void:
+	state = view
+	_stage.state = view
+	_stage.intent_text = HllBattleView.intent_text(view, enemy, _locale, foe)
+
+
+func _name_of(id: StringName) -> String:
+	return String(state["actors"][id]["name"]) if state["actors"].has(id) else String(id)
+
+
+func _move_name(move: HllMove) -> String:
+	return _locale.text(
+		HllRegistry.loc_key(HllContent.KIND_MOVE, move.id, "name"), move.display_name
+	)
+
+
 # --- host and solo flow -----------------------------------------------------
 
 
@@ -190,131 +271,199 @@ func _run_battle() -> void:
 	_stage.show_banner("")
 	_stage.caption("%s appears!" % enemy.display_name, 2.0)
 	await _wait(1.4)
-	while state["outcome"] == &"":
-		var step := HllBattleResolver.advance(state)
-		state = step["state"]
-		_stage.state = state
-		var id: StringName = step["actor_id"]
-		if id == &"":
-			break
-		await _take_turn(id)
+	await _show_boss_lines()
+	while engine.phase == HllBattleEngine.Phase.PLANNING:
+		await _play_round()
 	await _finish()
 
 
-func _take_turn(id: StringName) -> void:
-	_stage.active_id = id
-	var upkeep := HllBattleResolver.begin_turn(state, id, _defs)
-	state = upkeep["state"]
-	_stage.state = state
-	_broadcast(&"battle_upkeep", {"actor": id, "state": state, "events": upkeep["events"]})
-	await _show_events(upkeep["events"])
-	if state["actors"][id]["hp"] <= 0 or state["outcome"] != &"":
-		return
-	if state["actors"][id]["side"] == &"party":
-		await _player_turn(id)
-	else:
-		await _enemy_turn(id)
+func _play_round() -> void:
+	_apply_state(HllBattleView.build(engine))
+	var picks: Array[Dictionary] = []
+	var acted: Array[StringName] = []
+	var next := _next_actor(acted)
+	while next != &"":
+		_stage.active_id = next
+		acted.append(next)
+		picks.append(await _take_actions(next))
+		next = _next_actor(acted)
+	_stage.active_id = &""
+	var defense := await _defend()
+	await _resolve(picks, defense)
 
 
-func _player_turn(id: StringName) -> void:
-	var entries := _entries_for(id)
-	var who: String = state["actors"][id]["name"]
-	if not _any_usable(entries):
-		_stage.popup("Forgot every move!", _stage.actor_pos(id), Palette.MISS)
-		await _wait(1.0)
-		return
-	var pick: Dictionary = await _choose_move(id, entries, who)
+## The next standing baby that has not acted this round, in party order. A baby
+## woken by a bottle during the round gets its turn too. Empty when all have acted.
+func _next_actor(acted: Array[StringName]) -> StringName:
+	for id in engine.expected_ids():
+		if not acted.has(id):
+			return id
+	return &""
+
+
+## One baby's turn: free item actions, then a move and its chart. Returns
+## {actor, move, target, accuracy, crit} with the accuracy bounded for the engine.
+func _take_actions(id: StringName) -> Dictionary:
+	var who := _name_of(id)
+	var pick := await _choose_move(id, who)
+	while pick.has("item"):
+		if pick.has("mentor"):
+			await _ask_mentor(id, String(pick["mentor"]))
+		else:
+			await _use_item(id, pick)
+		pick = await _choose_move(id, who)
 	var move: HllMove = pick["move"]
-	_stage.caption("%s uses %s!" % [who, move.display_name], 2.0)
-	var result := await _play_chart(move, "PLAY IT!", false, pick["turn_id"])
-	var accuracy: float = result["accuracy"]
-	var crit: bool = result["crit"]
-	if coop:
-		var scores := await _await_scores(pick["turn_id"])
-		accuracy = float(scores.get(owners[id], HllSession.AUTO_SCORE))
-		crit = accuracy >= COOP_CRIT_ACCURACY
-	_stage.set_pose(id, &"attack", 0.9)
-	var out := HllBattleResolver.resolve_move(
-		state, id, pick["target"], move, accuracy, _defs, {"crit": crit, "rng": rng}
-	)
-	state = out["state"]
-	_stage.state = state
-	_broadcast(&"battle_result", {"state": state, "events": out["events"]})
-	await _show_events(out["events"])
+	_stage.caption("%s uses %s!" % [who, _move_name(move)], 2.0)
+	var plan := _sequence_plan(id, move, engine.round_number)
+	var result: Dictionary
+	if _is_chart(plan):
+		result = await _play_chart(move, "PLAY IT!", false, pick["turn_id"])
+	else:
+		result = await _sequence_result(plan, id)
+	var accuracy := HllBattleRules.bounded_accuracy(result["accuracy"])
+	return {
+		"actor": id,
+		"move": move,
+		"target": pick["target"],
+		"accuracy": accuracy,
+		"crit": HllBattleRules.bounded_crit(result["crit"], accuracy),
+	}
 
 
-## Returns {move, turn_id, target}. Solo asks the local menu; co-op asks the
-## baby's owner through the host.
-func _choose_move(id: StringName, entries: Array[Dictionary], who: String) -> Dictionary:
-	if not coop:
-		_menu.open(entries, who)
-		var chosen: HllMove = await _menu.chosen
-		if memory != null:
-			memory.use(chosen.id, campaign)
-		return {
-			"move": chosen,
-			"turn_id": _next_turn_id(),
-			"target": HllBattleResolver.pick_target(state, id, chosen, rng),
-		}
-	_awaiting = id
-	_pick = {}
-	_ask_owner(id, entries, who)
-	get_tree().create_timer(MOVE_TIMEOUT_SEC).timeout.connect(_auto_pick.bind(id, entries))
-	await move_ready
-	return _pick
-
-
-func _enemy_turn(id: StringName) -> void:
-	var move := _pick_enemy_move()
-	var target := HllBattleResolver.pick_target(state, id, move, rng)
+## The party's defense chart for the enemy's announced action. Returns the
+## bounded defense accuracy the engine applies to the enemy's hits this round.
+func _defend() -> float:
+	var move := foe.defense_move(state["intent"])
+	if move == null:
+		return 0.0
 	var turn_id := _next_turn_id()
-	var who: String = state["actors"][target]["name"]
-	if coop:
-		session.begin_turn(turn_id, HllBattleData.chart_for(move, turn_id).size())
-		_broadcast(
-			&"battle_enemy", {"actor": id, "move": move.id, "target": target, "turn_id": turn_id}
-		)
-	_stage.caption("%s uses %s on %s!" % [enemy.display_name, move.display_name, who], 2.0)
+	_stage.caption(HllBattleView.intent_text(state, enemy, _locale, foe), 2.0)
 	await _wait(0.9)
 	var result := await _play_chart(move, "DEFEND!", true, turn_id)
-	var accuracy: float = result["accuracy"]
-	if coop:
-		var scores := await _await_scores(turn_id)
-		accuracy = _mean(scores.values())
-	_stage.set_pose(id, &"attack", 0.9)
-	var out := HllBattleResolver.resolve_move(
-		state, id, target, move, accuracy, _defs, {"defended": true, "rng": rng}
-	)
-	state = out["state"]
-	_stage.state = state
-	_broadcast(&"battle_result", {"state": state, "events": out["events"]})
-	await _show_events(out["events"])
+	return HllBattleRules.bounded_accuracy(result["accuracy"])
 
 
-func _pick_enemy_move() -> HllMove:
-	var pool: Array[HllMove] = []
-	for move in enemy.moves:
-		if move.id != _last_enemy_move:
-			pool.append(move)
-	var move: HllMove = pool[rng.randi_range(0, pool.size() - 1)]
-	_last_enemy_move = move.id
-	return move
-
-
-func _entries_for(id: StringName) -> Array[Dictionary]:
-	var entries: Array[Dictionary] = []
-	for move: HllMove in _party_moves[id]:
-		entries.append(
-			{"move": move, "usable": not HllBattleResolver.is_forgotten(campaign, move.id)}
+func _resolve(picks: Array[Dictionary], defense: float) -> void:
+	var round_number := engine.round_number
+	var mark := engine.event_log.size()
+	var latest := engine.round_started_msec
+	for pick in picks:
+		var move: HllMove = pick["move"]
+		var accuracy: float = pick["accuracy"]
+		var at := engine.round_started_msec
+		if accuracy > 0.0:
+			at += int(move.length_beats * HllBattleEngine.BEAT_MSEC)
+		latest = maxi(latest, at)
+		var receipt := engine.submit(
+			pick["actor"],
+			round_number,
+			move.id,
+			pick["target"],
+			accuracy,
+			defense,
+			pick["crit"],
+			at
 		)
+		if receipt.accepted:
+			_note_move(move.id, pick["actor"])
+		else:
+			_stage.popup("Too slow!", _stage.actor_pos(pick["actor"]), Palette.MISS, 24)
+	if not foe.tick(latest):
+		foe.tick(engine.round_deadline_msec)
+	var events := engine.event_log.slice(mark)
+	_apply_state(HllBattleView.build(engine))
+	await _show_events(events)
+	await _show_boss_lines()
+
+
+## Tells the game a move was accepted (see on_move).
+func _note_move(move_id: StringName, actor_id: StringName) -> void:
+	if on_move.is_valid():
+		on_move.call(move_id, actor_id)
+
+
+## The item free action: a warm bottle wakes a downed friend.
+func _use_item(id: StringName, pick: Dictionary) -> void:
+	var mark := engine.event_log.size()
+	_request_counter += 1
+	var request := StringName("revive_%d_%d" % [engine.round_number, _request_counter])
+	var failure := HllBattleItems.revive(items, engine, id, pick["target"], request)
+	if not failure.is_empty():
+		_stage.popup("Nothing happened", _stage.actor_pos(id), Palette.MISS, 24)
+		await _wait(EVENT_PAUSE)
+		return
+	var events := engine.event_log.slice(mark)
+	_apply_state(HllBattleView.build(engine))
+	await _show_events(events)
+
+
+## Returns {move, turn_id, target} or {item, target}, from the local menu.
+func _choose_move(id: StringName, who: String) -> Dictionary:
+	var usable := engine.legal_moves(id)
+	var bottle := HllBattleItems.bottle_of(items, id) if items != null else &""
+	_menu.open(_entries(id, usable, bottle), who)
+	var entry: Dictionary = await _menu.picked
+	if entry.has("mentor"):
+		return {"item": entry["item"], "mentor": entry["mentor"]}
+	if entry.has("item"):
+		return {"item": entry["item"], "target": entry["target"]}
+	var chosen: HllMove = entry["move"]
+	if memory != null:
+		memory.use(chosen.id, campaign)
+	return {"move": chosen, "turn_id": _next_turn_id(), "target": _pick_target(id, chosen)}
+
+
+## Who a move aims at, from the view the stage draws. Heals prefer a downed friend,
+## then the hurt one; other ally moves only aim at a standing friend.
+func _pick_target(id: StringName, move: HllMove) -> StringName:
+	match move.target:
+		HllMove.Target.SELF:
+			return id
+		HllMove.Target.ENEMY:
+			return enemy.id
+	var best := id
+	var best_ratio := 2.0
+	for other: StringName in state["order"]:
+		var member: Dictionary = state["actors"][other]
+		if member["side"] != &"party":
+			continue
+		if member["hp"] <= 0 and move.kind != HllMove.Kind.HEAL:
+			continue
+		var ratio := -1.0 if member["downed"] else float(member["hp"]) / float(member["max_hp"])
+		if ratio < best_ratio:
+			best = other
+			best_ratio = ratio
+	return best
+
+
+## The cards a baby's menu shows: its moves and lent skills, its bottle on each downed friend,
+## then the mentors it may call (D226).
+func _entries(id: StringName, usable: Array, bottle: StringName) -> Array[Dictionary]:
+	var cards := HllBattleCards.bottle_cards(state, id, bottle)
+	var entries := HllBattleCards.entries(_party[id], _seats.get(id), usable, cards, _names)
+	entries.append_array(mentors.entries(enemy.id))
 	return entries
 
 
-func _any_usable(entries: Array[Dictionary]) -> bool:
-	for entry in entries:
-		if entry["usable"]:
-			return true
-	return false
+## The battle's id for a mentor's help: one per night.
+func battle_key() -> String:
+	return "night_%d" % int(campaign.day_index)
+
+
+## Solo: a mentor's help, applied by the game to the engine at once; the events are shown.
+func _ask_mentor(id: StringName, mentor: String) -> void:
+	var mark := engine.event_log.size()
+	var answer := mentors.ask(mentor, battle_key())
+	var events := engine.event_log.slice(mark)
+	if events.is_empty():
+		_stage.popup(
+			answer if answer != "" else "Nobody came", _stage.actor_pos(id), Palette.MISS, 22
+		)
+		await _wait(EVENT_PAUSE)
+		return
+	_stage.caption(answer, 2.0)
+	_apply_state(HllBattleView.build(engine))
+	await _show_events(events)
 
 
 func _next_turn_id() -> int:
@@ -322,26 +471,34 @@ func _next_turn_id() -> int:
 	return int(campaign.day_index) * 1000 + _turn_counter
 
 
-func _mean(values: Array) -> float:
-	if values.is_empty():
-		return HllSession.AUTO_SCORE
-	var total := 0.0
-	for v: Variant in values:
-		total += float(v)
-	return total / values.size()
-
-
+## Solo: writes the engine's outcome on the campaign. Co-op writes it through HllNetBattle.
 func _finish() -> void:
-	var won: bool = state["outcome"] == &"won"
-	campaign.set_q(&"night_won", won)
-	campaign.set_q(&"night_lost", not won)
-	campaign.log_event(&"battle", enemy.id, {"won": won})
-	_broadcast(&"battle_end", {"won": won, "state": state})
+	var won := engine.outcome == &"won"
+	var outcome := engine.take_outcome_state()
+	for key: StringName in outcome:
+		campaign.set_q(key, outcome[key])
+	_log_result(won)
 	await _end_scene(won)
+
+
+## Authority: the journal entry and the household's record of how the night ended.
+func _log_result(won: bool) -> void:
+	campaign.log_event(&"battle", enemy.id, {"won": won})
+	_record_home_outcome(&"won" if won else &"lost")
+
+
+func _record_home_outcome(outcome: StringName) -> void:
+	_ended = true
+	if home == null:
+		return
+	var problem := home.record_night_outcome(outcome)
+	if not problem.is_empty():
+		push_warning("HllBattle: night outcome not recorded: %s" % problem)
 
 
 func _end_scene(won: bool) -> void:
 	_stage.active_id = &""
+	_stage.intent_text = ""
 	_stage.finale = &"won" if won else &"lost"
 	_stage.show_banner("VICTORY!" if won else "NAP TIME...")
 	_shake = 0.6 if won else 0.2
@@ -357,7 +514,7 @@ func _play_chart(move: HllMove, label: String, defend: bool, turn_id: int) -> Di
 	_run = HllChartRun.new(
 		HllBattleData.chart_for(move, turn_id), HllBattleClock.seconds_per_beat(), LEAD_IN_BEATS
 	)
-	_highway.begin(_run, _clock, "%s  %s" % [label, move.display_name], defend)
+	_highway.begin(_run, _clock, "%s  %s" % [label, _move_name(move)], defend)
 	_clock.start()
 	_in_chart = true
 	while not _run.is_finished() or _clock.now() < _run.last_note_time() + TAIL_SEC:
@@ -372,8 +529,6 @@ func _play_chart(move: HllMove, label: String, defend: bool, turn_id: int) -> Di
 	)
 	if grade_word != "" and not defend:
 		_stage.popup(grade_word, Vector2(480, 150), Palette.PERFECT, 40)
-	if coop:
-		session.submit_score(turn_id, result["accuracy"], result["hit_log"])
 	await _wait(0.35)
 	return result
 
@@ -385,158 +540,352 @@ func _judged(grade: int, lane: int) -> void:
 		_shake = maxf(_shake, 0.25)
 
 
-# --- co-op: host side --------------------------------------------------------
+# --- fight sequences ---------------------------------------------------------
 
 
-func _broadcast(kind: StringName, payload: Dictionary) -> void:
-	if coop and net.is_host():
-		net.broadcast_event(kind, payload)
+## A battle seed for the fight sequences whose first rounds the save has not played.
+func _choose_sequence_seed(party: Array) -> int:
+	var ids: Array[StringName] = []
+	for member: Dictionary in party:
+		ids.append(StringName(member["id"]))
+	var base := (campaign.rng_seed * 31 + campaign.day_index) & 0x7FFFFFFF
+	var picked := HllSequenceDirector.fresh_battle_seed(base, sequence_history, ids)
+	return int(picked["seed"]) & 0x7FFFFFFF
 
 
-func _owner_of(id: StringName) -> int:
-	return int(owners.get(id, -1))
+## The seed in force on this peer: a client takes the host's from the view.
+func _sequence_seed() -> int:
+	if coop and not net.is_host():
+		return int(_latest.get("seq_seed", _seq_seed))
+	return _seq_seed
 
 
-## Opens the move menu for the local owner, or tells everyone else who is choosing.
-func _ask_owner(id: StringName, entries: Array[Dictionary], who: String) -> void:
-	if _owner_of(id) != net.local_id():
-		_stage.caption("%s is choosing a move..." % who, MOVE_TIMEOUT_SEC)
+## The plan of a seat's move: the director's, with the kind a boss asked for this round (D200).
+func _sequence_plan(seat: StringName, move: HllMove, round_no: int) -> Dictionary:
+	var plan := HllSequenceDirector.plan_for_seat(_sequence_seed(), round_no, seat, int(move.kind))
+	return foe.shape_plan(plan, round_no)
+
+
+## True for the plan that plays the move's own rhythm chart (the legacy path).
+func _is_chart(plan: Dictionary) -> bool:
+	return StringName(plan["kind"]) == HllRhythmSequence.KIND
+
+
+func _is_battle_request(kind: StringName) -> bool:
+	return (
+		kind == HllNetBattle.KIND
+		or kind == HllNetBattle.SEQUENCE_KIND
+		or kind == HllNetBattle.BOTTLE_KIND
+	)
+
+
+## Plays the sequence of `plan` for `seat` and returns `HllFightSequence.finish`'s result.
+## A plan that cannot be built is a zero score.
+func _play_sequence(plan: Dictionary, seat: StringName) -> Dictionary:
+	var sequence := HllSequenceDirector.build(plan, HllSequenceDirector.party_for(seat))
+	if sequence == null:
+		return {"score": 0.0, "events": []}
+	var runner := (load(SEQUENCE_RUNNER) as PackedScene).instantiate() as HllSequenceRunner
+	runner.name = "SequenceRunner"
+	add_child(runner)
+	var result: Dictionary = await runner.play(sequence, 0)
+	runner.queue_free()
+	return result
+
+
+## A sequence in a solo battle, as the numbers `_take_actions` hands the local engine.
+func _sequence_result(plan: Dictionary, seat: StringName) -> Dictionary:
+	var result := await _play_sequence(plan, seat)
+	var score := float(result["score"])
+	var key := HllSequenceDirector.key_of(plan, 1)
+	if key >= 0:
+		HllSequenceDirector.record(sequence_history, StringName(plan["kind"]), key)
+	return {"accuracy": score, "crit": HllSequenceReplay.is_crit(score), "events": result["events"]}
+
+
+# --- co-op ------------------------------------------------------------------
+
+
+func _start_coop(looks: Dictionary) -> void:
+	_battle_id = StringName("night_%d" % campaign.day_index)
+	net_battle = HllNetBattle.new(net, net.now_msec)
+	var problem := net_battle.attach()
+	if problem.is_empty() and net.is_host():
+		problem = _begin_net_battle()
+	if not problem.is_empty():
+		push_warning("HllBattle: co-op battle not started: %s" % problem)
+		setup_error = &"net_battle"
+		finished.emit.call_deferred(false)
 		return
-	_ask_serial += 1
-	var serial := _ask_serial
-	_menu.open(entries, who)
-	var chosen: HllMove = await _menu.chosen
-	if serial != _ask_serial:
-		return
-	net.request_action(&"battle_move", {"actor": id, "move": chosen.id})
+	_menu.picked.connect(_on_coop_pick)
+	net.replica_changed.connect(_on_replica_changed)
+	net.state_event.connect(_on_net_event)
+	net.action_rejected.connect(_on_action_rejected)
+	if not net.is_host():
+		_receive_view(net.replication.data(HllNetBattle.DOMAIN))
+	_run_coop(looks)
 
 
-## Host handler for a player's move request.
-func _on_move_request(sender: int, payload: Dictionary) -> bool:
-	var id := StringName(payload.get("actor", ""))
-	if _awaiting == &"" or id != _awaiting or _owner_of(id) != sender:
-		return false
-	var move: HllMove = null
-	for candidate: HllMove in _party_moves.get(id, []):
-		if candidate.id == StringName(payload.get("move", "")):
-			move = candidate
-	if move == null or HllBattleResolver.is_forgotten(campaign, move.id):
-		return false
-	var fresh := _make_pick(id, move)
-	payload.clear()
-	payload.merge(fresh)
-	return true
+## Host: seats every owner's player on its baby and starts the networked battle.
+func _begin_net_battle() -> String:
+	net_battle.items = items
+	net_battle.cheer_modifier = _cheer
+	net_battle.sequence_seed = _seq_seed
+	net_battle.sequence_history = sequence_history
+	net_battle.foe = foe
+	net_battle.act_accepted.connect(_on_act_accepted)
+	net_battle.round_resolved.connect(_publish_view.unbind(1))
+	net_battle.finished.connect(_on_net_finished)
+	var seats: Dictionary = {}
+	for baby: StringName in owners:
+		seats[net.pid_of(int(owners[baby]))] = baby
+	var problem := net_battle.begin(engine, seats, _battle_id)
+	if problem.is_empty():
+		_publish_view()
+	return problem
 
 
-## Opens the scoring turn and builds the event payload for a chosen move.
-func _make_pick(id: StringName, move: HllMove) -> Dictionary:
-	_awaiting = &""
+func _publish_view() -> void:
+	_receive_view(net_battle.view())
+
+
+## Host of a co-op battle: the engine changed outside a round (a mentor helped); every peer
+## gets the new view.
+func publish() -> void:
+	if coop and net_battle != null and net.is_host():
+		net.replication.flush()
+		_publish_view()
+
+
+func _on_act_accepted(_pid: int, seat: StringName, move_id: StringName) -> void:
 	if memory != null:
-		memory.use(move.id, campaign)
-	var turn_id := _next_turn_id()
-	session.begin_turn(turn_id, HllBattleData.chart_for(move, turn_id).size())
-	return {
-		"actor": id,
-		"move": move.id,
-		"turn_id": turn_id,
-		"target": HllBattleResolver.pick_target(state, id, move, rng),
-	}
+		memory.use(move_id, campaign)
+	_note_move(move_id, seat)
 
 
-## A player who never answers gets the first move they can still use.
-func _auto_pick(id: StringName, entries: Array[Dictionary]) -> void:
-	if _awaiting != id:
+func _on_net_finished(outcome: StringName) -> void:
+	_publish_view()
+	_log_result(outcome == &"won")
+
+
+## A view of this battle, from the host's engine or from the replica. Foreign views
+## (another night's) are ignored.
+func _receive_view(view: Dictionary) -> void:
+	if not bool(view.get("active", false)) or StringName(view["id"]) != _battle_id:
 		return
-	for entry in entries:
-		if entry["usable"]:
-			net.broadcast_event(&"battle_move", _make_pick(id, entry["move"]))
-			return
+	_latest = view
+	if not net.is_host() and foe.is_boss() and view.has("foe") and foe.apply_view(view["foe"]):
+		_defs.merge(foe.statuses, true)
+	_view_serial += 1
+	view_changed.emit()
 
 
-func _await_scores(turn_id: int) -> Dictionary:
-	get_tree().create_timer(SCORE_TIMEOUT_SEC).timeout.connect(session.end_turn.bind(turn_id))
-	while not _scores.has(turn_id):
-		await scores_ready
-	return _scores[turn_id]
+func _on_replica_changed(domain: StringName) -> void:
+	if domain == HllNetBattle.DOMAIN and not net.is_host():
+		_receive_view(net.replication.data(HllNetBattle.DOMAIN))
 
 
-func _on_turn_resolved(turn_id: int, scores: Dictionary) -> void:
-	_scores[turn_id] = scores
-	scores_ready.emit()
+func _on_net_event(kind: StringName, _payload: Dictionary) -> void:
+	if net.is_host() and _is_battle_request(kind):
+		_publish_view()
 
 
-# --- co-op: events on every peer ----------------------------------------------
+## A request of mine was refused: let the player try again this round.
+func _on_action_rejected(kind: StringName, _reason: String) -> void:
+	if kind == HllNetBattle.KIND or kind == HllNetBattle.SEQUENCE_KIND:
+		_acted_round = 0
+		_stage.popup("Too slow!", Vector2(480, 150), Palette.MISS, 24)
+		_retake_turn()
 
 
-func _on_net_event(kind: StringName, payload: Dictionary) -> void:
-	if not String(kind).begins_with("battle_"):
+## Host: resolves rounds whose window ran out and marks the seats of absent players.
+func _tick_coop(delta: float) -> void:
+	if not coop or net_battle == null or not net.is_host() or net_battle.is_done():
 		return
-	if net.is_host():
-		# The host drives; it only needs to hear the move it asked its players for.
-		if kind == &"battle_move":
-			var move := HllBattleData.move(StringName(payload["move"]))
-			_pick = {"move": move, "turn_id": payload["turn_id"], "target": payload["target"]}
-			_ask_serial += 1
-			_menu.close()
-			move_ready.emit()
-		return
-	_inbox.append({"kind": kind, "payload": payload})
-	inbox_changed.emit()
+	_tick_clock += delta
+	if _tick_clock >= TICK_SEC:
+		_tick_clock = 0.0
+		net_battle.tick()
 
 
-func _next_event() -> Dictionary:
-	while _inbox.is_empty():
-		await inbox_changed
-	return _inbox.pop_front()
-
-
-## Client loop: show what the host resolved, play along with every chart.
-func _run_client() -> void:
+## Every peer's loop: draw each new view, then take this player's turn for the round.
+func _run_coop(looks: Dictionary) -> void:
 	_stage.show_banner("")
 	_stage.caption("%s appears!" % enemy.display_name, 2.0)
+	var handled := 0
+	var first := true
 	while true:
-		var ev := await _next_event()
-		var payload: Dictionary = ev["payload"]
-		match ev["kind"]:
-			&"battle_upkeep":
-				await _client_upkeep(payload)
-			&"battle_move":
-				var move := HllBattleData.move(StringName(payload["move"]))
-				_ask_serial += 1
-				_menu.close()
-				var who: String = state["actors"][payload["actor"]]["name"]
-				_stage.caption("%s uses %s!" % [who, move.display_name], 2.0)
-				await _play_chart(move, "PLAY IT!", false, int(payload["turn_id"]))
-			&"battle_enemy":
-				var move := HllBattleData.move(StringName(payload["move"]))
-				var who: String = state["actors"][payload["target"]]["name"]
-				_stage.caption(
-					"%s uses %s on %s!" % [enemy.display_name, move.display_name, who], 2.0
-				)
-				await _wait(0.9)
-				await _play_chart(move, "DEFEND!", true, int(payload["turn_id"]))
-			&"battle_result":
-				state = payload["state"]
-				_stage.state = state
-				await _show_events(payload["events"])
-			&"battle_end":
-				state = payload["state"]
-				_stage.state = state
-				await _end_scene(bool(payload["won"]))
-				return
+		while handled == _view_serial:
+			await view_changed
+		var view := _latest
+		handled = _view_serial
+		if first:
+			first = false
+			state = _state_of(view)
+			_stage.setup(state, enemy, _defs, looks)
+			_events_seen = int(view["log_len"])
+			_show_boss_lines()
+		else:
+			await _show_new_events(view)
+			if handled != _view_serial:
+				continue
+		_apply_state(_state_of(view))
+		if int(view["phase"]) == HllBattleEngine.Phase.FINISHED:
+			_menu.close()
+			await _end_scene(StringName(view["outcome"]) == &"won")
+			return
+		_coop_turn(view)
 
 
-func _client_upkeep(payload: Dictionary) -> void:
-	var id: StringName = payload["actor"]
-	state = payload["state"]
-	_stage.state = state
-	_stage.active_id = id
-	await _show_events(payload["events"])
-	if state["actors"][id]["side"] != &"party" or state["actors"][id]["hp"] <= 0:
+func _state_of(view: Dictionary) -> Dictionary:
+	return HllBattleView.from_replica(view, _names, enemy)
+
+
+## Shows the events a view holds that this peer has not shown yet.
+func _show_new_events(view: Dictionary) -> void:
+	var fresh := int(view["log_len"]) - _events_seen
+	_events_seen = int(view["log_len"])
+	if fresh <= 0:
 		return
-	var entries := _entries_for(id)
-	if _any_usable(entries):
-		_ask_owner(id, entries, state["actors"][id]["name"])
+	var tail: Array = view["events"]
+	var events: Array[Dictionary] = []
+	for raw: Dictionary in tail.slice(maxi(0, tail.size() - fresh)):
+		(
+			events
+			. append(
+				{
+					"type": StringName(raw["type"]),
+					"actor": StringName(raw["actor"]),
+					"target": StringName(raw["target"]),
+					"amount": int(raw["amount"]),
+					"ref": StringName(raw["ref"]),
+				}
+			)
+		)
+	_apply_state(_state_of(view))
+	await _show_events(events)
+	await _show_boss_lines()
+
+
+## This player's seat in the battle, or empty (a helper, or a baby that fell).
+func _my_seat(view: Dictionary) -> StringName:
+	return StringName((view["seats"] as Dictionary).get(str(net.local_pid), ""))
+
+
+func _has_id(ids: Array, id: StringName) -> bool:
+	for other: Variant in ids:
+		if StringName(other) == id:
+			return true
+	return false
+
+
+func _retake_turn() -> void:
+	if not _latest.is_empty():
+		_coop_turn(_latest)
+
+
+## Prepares this player's part of the round the view shows: a fighter gets its move menu,
+## a helper starts the cheer chart, anyone else watches.
+func _coop_turn(view: Dictionary) -> void:
+	var round_no := int(view["round"])
+	if round_no != _turn_round:
+		_turn_round = round_no
+		_turn_token += 1
+		_menu.close()
+		_menu_seat = &""
+		_stage.caption(HllBattleView.intent_text(state, enemy, _locale, foe), 2.0)
+		if _my_seat(view) == &"" and not (view["seats"] as Dictionary).is_empty():
+			_coop_cheer(round_no)
+	var seat := _my_seat(view)
+	if seat == &"" or _playing or _acted_round == round_no:
+		return
+	if _has_id(view["submitted"], seat) or state["actors"][seat]["downed"]:
+		_menu.close()
+		return
+	var legal: Array = (view["legal"] as Dictionary).get(String(seat), [])
+	var bottle := StringName((view["bottles"] as Dictionary).get(String(seat), ""))
+	var entries := _entries(seat, legal, bottle)
+	if _menu.is_open and _menu_seat == seat and entries == _menu.entries:
+		return
+	_menu_seat = seat
+	_stage.active_id = seat
+	_menu.open(entries, _name_of(seat))
+
+
+## The menu picked a card: a bottle is asked for at once (the menu reopens with what the
+## host answers), a move starts its charts.
+func _on_coop_pick(entry: Dictionary) -> void:
+	if _menu_seat == &"":
+		return
+	var seat := _menu_seat
+	var round_no := _turn_round
+	_menu_seat = &""
+	if entry.has("mentor"):
+		var answer := mentors.ask(String(entry["mentor"]), battle_key())
+		if answer != "":
+			_stage.caption(answer, 2.0)
+		_retake_turn()
+		return
+	if entry.has("item"):
+		net_battle.request_bottle(round_no, StringName(entry["target"]))
+		_retake_turn()
+		return
+	_coop_play(seat, entry["move"], round_no)
+
+
+## One fighter's turn: the move's chart, then the enemy's defense chart, then the hit logs.
+func _coop_play(seat: StringName, move: HllMove, round_no: int) -> void:
+	_playing = true
+	var token := _turn_token
+	var target := _pick_target(seat, move)
+	_stage.caption("%s uses %s!" % [_name_of(seat), _move_name(move)], 2.0)
+	var plan := _sequence_plan(seat, move, round_no)
+	var chart_play := _is_chart(plan)
+	var result: Dictionary
+	if chart_play:
+		result = await _play_chart(move, "PLAY IT!", false, round_no)
+	else:
+		result = await _play_sequence(plan, seat)
+	var defense_log: Array = []
+	var defend := foe.defense_move(state["intent"])
+	if defend != null and token == _turn_token:
+		_stage.caption(HllBattleView.intent_text(state, enemy, _locale, foe), 2.0)
+		await _wait(0.9)
+		var defended := await _play_chart(defend, "DEFEND!", true, round_no)
+		defense_log = defended["hit_log"]
+	_playing = false
+	if token != _turn_token:
+		_retake_turn()  # the round moved on without this player
+		return
+	_acted_round = round_no
+	if chart_play:
+		net_battle.request_act(round_no, move.id, target, result["hit_log"], defense_log)
+	else:
+		net_battle.request_sequence(
+			round_no, move.id, target, StringName(plan["kind"]), result["events"], defense_log
+		)
+
+
+## A helper plays the defense chart for the fighters and sends it as a cheer.
+func _coop_cheer(round_no: int) -> void:
+	var defend := foe.defense_move(state["intent"])
+	if defend == null or _playing:
+		return
+	_playing = true
+	var token := _turn_token
+	var result := await _play_chart(defend, "CHEER!", true, round_no)
+	_playing = false
+	if token == _turn_token:
+		net_battle.request_cheer(round_no, result["hit_log"])
+	else:
+		_retake_turn()
+
+
+## Shows what the boss said since the last call: barks, the phase it entered, its quirk.
+func _show_boss_lines() -> void:
+	for text in foe.new_lines(2):
+		_stage.caption(text, 2.4)
+		await _wait(1.1)
 
 
 # --- juice and sound -------------------------------------------------------
@@ -546,7 +895,18 @@ func _show_events(events: Array) -> void:
 	for ev: Dictionary in events:
 		var target: StringName = ev["target"]
 		var pos := _stage.actor_pos(target)
+		var row: Dictionary = HllBattlePopups.SIMPLE.get(ev["type"], {})
+		if not row.is_empty():
+			_simple_popup(row, ev, target, pos)
+			await _wait(EVENT_PAUSE)
+			continue
 		match ev["type"]:
+			&"move_used":
+				var actor: StringName = ev["actor"]
+				var used := foe.move(ev["ref"])
+				_stage.set_pose(actor, &"attack", 0.9)
+				var used_name := _move_name(used) if used != null else String(ev["ref"])
+				_stage.caption("%s uses %s!" % [_name_of(actor), used_name], 1.6)
 			&"damage", &"tick_damage":
 				var big: float = clampf(float(ev["amount"]) / 30.0, 0.15, 1.0)
 				_stage.hit_actor(target)
@@ -558,8 +918,8 @@ func _show_events(events: Array) -> void:
 				_stage.popup("CRIT!", pos + Vector2(0, -50), Palette.PERFECT, 44)
 				_play(&"crit")
 				await _hit_stop(0.14)
-			&"weakness":
-				_stage.popup("Weak spot!", pos + Vector2(0, -30), Palette.GOOD, 26)
+			&"combo":
+				await _combo_fx(ev)
 			&"heal", &"tick_heal":
 				if ev["amount"] > 0:
 					_stage.heal_fx(target)
@@ -569,17 +929,47 @@ func _show_events(events: Array) -> void:
 				_stage.popup(
 					_defs[ev["ref"]].display_name + "!",
 					pos + Vector2(0, -20),
-					HllBattleStage.STATUS_COLORS[ev["ref"]],
+					HllBattleStage.STATUS_COLORS.get(ev["ref"], Palette.UI_HIGHLIGHT),
 					28
 				)
 			&"status_expired":
 				_stage.popup(_defs[ev["ref"]].display_name + " wore off", pos, Palette.OK, 20)
-			&"downed":
-				_stage.popup("Down!", pos, Palette.MISS, 36)
 			_:
 				continue
 		await _wait(EVENT_PAUSE)
 	await _wait(0.3)
+
+
+## One row of HllBattlePopups.SIMPLE for the event `ev` on `target` at `pos`.
+func _simple_popup(row: Dictionary, ev: Dictionary, target: StringName, pos: Vector2) -> void:
+	match row.get("fx", &""):
+		&"hit":
+			_stage.hit_actor(target)
+		&"heal":
+			_stage.heal_fx(target)
+	var offset := Vector2(0, float(row["dy"]))
+	_stage.popup(HllBattlePopups.text_of(row, ev), pos + offset, row["color"], row["size"])
+	_shake = maxf(_shake, float(row.get("shake", 0.0)))
+	if row.has("sound"):
+		_play(row["sound"])
+
+
+## Two babies landed a pair: burst on both, name the combo.
+func _combo_fx(ev: Dictionary) -> void:
+	var combo := HllContent.shared().get_resource(HllContent.KIND_COMBO, ev["ref"]) as HllCombo
+	var label := (
+		_locale.text(
+			HllRegistry.loc_key(HllContent.KIND_COMBO, combo.id, "name"), combo.display_name
+		)
+		if combo != null
+		else String(ev["ref"])
+	)
+	for id: StringName in [ev["actor"], ev["target"]]:
+		_stage.crit_fx(id)
+	_stage.popup("TEAM COMBO!", Vector2(480, 120), Palette.PERFECT, 44)
+	_stage.popup(label, Vector2(480, 170), Palette.UI_HIGHLIGHT, 30)
+	_play(&"crit")
+	await _hit_stop(0.14)
 
 
 func _wait(seconds: float) -> void:
@@ -594,15 +984,7 @@ func _hit_stop(seconds: float) -> void:
 
 
 func _build_sfx() -> void:
-	_sfx = {
-		&"hit3": HllSynth.tone(1046.0, 0.14, 0.5, 5.0, 0.0, 0.5),
-		&"hit2": HllSynth.tone(784.0, 0.12, 0.45, 6.0),
-		&"hit1": HllSynth.tone(523.0, 0.1, 0.4, 7.0),
-		&"miss": HllSynth.tone(140.0, 0.16, 0.5, 7.0, 0.35, -0.4),
-		&"damage": HllSynth.tone(110.0, 0.22, 0.7, 6.0, 0.3, -0.5),
-		&"heal": HllSynth.tone(660.0, 0.35, 0.4, 3.0, 0.0, 0.8),
-		&"crit": HllSynth.tone(220.0, 0.4, 0.7, 3.5, 0.2, 1.5),
-	}
+	_sfx = HllBattlePopups.sounds()
 	for i in 6:
 		var player := AudioStreamPlayer.new()
 		add_child(player)

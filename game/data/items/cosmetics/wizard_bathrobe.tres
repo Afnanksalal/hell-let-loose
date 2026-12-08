@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"wizard_bathrobe"
+display_name = "Wizard Bathrobe"
+flavor = "Stars on the sleeves. Soup on the lapels. Fully enchanted."
+min_stage = 2
+max_stage = 4
+unlock_id = &"room_bathroom"
+tags = PackedStringArray("soft")
+weight = 10
+slot = &"outfit"
+shop_cost = 0

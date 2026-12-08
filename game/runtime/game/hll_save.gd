@@ -1,89 +1,163 @@
 class_name HllSave
 extends RefCounted
-## Save and load of a campaign (solo, or the host of a co-op game): the CampaignState
-## plus both memories, written as JSON at every morning.
+## Save and load of a campaign (solo, or the host of a co-op game): the CampaignState,
+## both memories and the item ledger, written at every morning.
+##
+## This is the campaign half of the save system. It is the host's and never holds a
+## player's personal data (see HllPlayerData). The file format, versioning and
+## migration are in HllSaveCodec; atomic writes, the backup and recovery are in
+## HllSaveStore.
 
 const PATH := "user://save_v1.json"
 ## The host of a co-op game writes here, so a solo save is never overwritten.
 const COOP_PATH := "user://save_coop_v1.json"
-const VERSION := 1
+## The version of the file format, see HllSaveCodec.
+const VERSION := HllSaveCodec.CURRENT_VERSION
+
+static var _store: HllSaveStore = HllSaveStore.new()
 
 
 static func exists(path: String = PATH) -> bool:
-	return FileAccess.file_exists(path)
+	return HllSaveStore.exists(path)
 
 
+## Removes the save and its backup.
 static func delete(path: String = PATH) -> void:
-	if exists(path):
-		DirAccess.remove_absolute(path)
+	HllSaveStore.delete(path)
 
 
+## Writes the campaign. `items` is saved when given (the ledger of the game's items) and
+## `household` when given (needs, suspicion, powers and escape state; see HllHouseholdEngine)
+## and `story` when given (the journal of HllStoryEngine).
+## Returns OK, or why nothing was written; the previous save is untouched on failure.
 static func save_game(
-	campaign: CampaignState, memory: HllMemory, habits: HllMemory, path: String = PATH
+	campaign: CampaignState,
+	memory: HllMemory,
+	habits: HllMemory,
+	path: String = PATH,
+	items: HllItemLedger = null,
+	household: HllHouseholdEngine = null,
+	story: HllStoryJournal = null,
+	progression: HllCampaignProgress = null,
+	legacy: HllLegacy = null,
+	chronicle: HllMemoryBook = null,
+	sections: Dictionary = {},
+	arena: HllBattleSections = null
 ) -> Error:
-	var data := {
-		"version": VERSION,
+	var payload := payload_of(
+		campaign,
+		memory,
+		habits,
+		items,
+		household,
+		story,
+		progression,
+		legacy,
+		chronicle,
+		sections,
+		arena
+	)
+	return write_payload(payload, path)
+
+
+## Writes a payload built by `payload_of`. Returns OK, or why nothing was written.
+static func write_payload(payload: Dictionary, path: String = PATH) -> Error:
+	return _store.write(path, HllSaveCodec.KIND_CAMPAIGN, payload).error
+
+
+## Returns {campaign, memory, habits, items, household, story, progression, legacy, chronicle,
+## stages, social, gear, sections, arena} (stages, social and gear are the life sections as plain
+## data; sections the world layer's, see HllWorldSections; arena the HllBattleSections of the
+## battle wiring; items is the ledger's saved form, household the engine's, story an
+## HllStoryJournal, progression an HllCampaignProgress, legacy an HllLegacy, chronicle an
+## HllMemoryBook), or an
+## empty dictionary when there is no usable save. `load_result` says why.
+static func load_game(path: String = PATH) -> Dictionary:
+	var loaded := load_result(path)
+	if not loaded.ok():
+		return {}
+	return from_payload(loaded.payload)
+
+
+## The full outcome of reading a save: its status, a message for the player, whether
+## it was recovered from the backup and whether it was upgraded.
+static func load_result(path: String = PATH) -> HllSaveCodec.Loaded:
+	var loaded := _store.read(path, HllSaveCodec.KIND_CAMPAIGN)
+	if loaded.ok():
+		var problem := HllCampaignProgress.problem_with(loaded.payload["progression"])
+		if not problem.is_empty():
+			loaded.status = HllSaveCodec.Status.INVALID
+			loaded.message = problem
+			loaded.payload = {}
+	return loaded
+
+
+## When `household` is given its own ledger is saved as the items, so the two never disagree.
+## The life sections are those of a new game; the game's own come from
+## `HllGrowthFront.save_sections`.
+static func payload_of(
+	campaign: CampaignState,
+	memory: HllMemory,
+	habits: HllMemory,
+	items: HllItemLedger = null,
+	household: HllHouseholdEngine = null,
+	story: HllStoryJournal = null,
+	progression: HllCampaignProgress = null,
+	legacy: HllLegacy = null,
+	chronicle: HllMemoryBook = null,
+	sections: Dictionary = {},
+	arena: HllBattleSections = null
+) -> Dictionary:
+	if household != null:
+		items = household.ledger
+	var payload := {
 		"campaign": campaign.to_dict(),
 		"memory": memory.to_dict(),
 		"habits": habits.to_dict(),
+		"items": items.to_dict() if items != null else {"items": {}},
+		"household": household.to_dict() if household != null else HllHouseholdEngine.fresh_save(),
+		"story": story.to_dict() if story != null else HllStoryJournal.new().to_dict(),
+		"progression":
+		progression.to_dict() if progression != null else HllCampaignProgress.empty_dict(),
+		"legacy": legacy.to_dict() if legacy != null else HllLegacy.empty_dict(),
+		"chronicle": chronicle.to_dict() if chronicle != null else HllMemoryBook.empty_dict(),
 	}
-	var file := FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		return FileAccess.get_open_error()
-	file.store_string(JSON.stringify(_plain(data)))
-	return OK
+	# The sections of the life and world layers given by name, the battle wiring's from `arena`,
+	# and the defaults of every section not given.
+	payload.merge(HllLifeFront.empty_state())
+	payload.merge(sections, true)
+	if arena != null:
+		arena.put_in(payload)
+	HllBattleSections.add_defaults(payload)
+	return HllWorldSections.fill(payload)
 
 
-## Returns {campaign, memory, habits}, or an empty dictionary when there is no
-## usable save.
-static func load_game(path: String = PATH) -> Dictionary:
-	if not exists(path):
-		return {}
-	var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if not parsed is Dictionary or int(parsed.get("version", 0)) != VERSION:
-		return {}
-	var clean: Dictionary = _revive(parsed)
-	var campaign := CampaignState.from_dict(clean.get("campaign", {}))
+## Builds the live objects from a payload that passed the schema.
+static func from_payload(payload: Dictionary) -> Dictionary:
+	var campaign := CampaignState.from_dict(payload["campaign"])
 	var fixed: Dictionary = {}
 	for key: Variant in campaign.qualities:
 		fixed[StringName(key)] = campaign.qualities[key]
 	campaign.qualities = fixed
-	return {
+	var memory := HllMemory.from_dict(payload["memory"])
+	var habits := HllMemory.from_dict(payload["habits"], HllLoopRules.habit_config())
+	var live := {
 		"campaign": campaign,
-		"memory": HllMemory.from_dict(clean.get("memory", {})),
-		"habits": HllMemory.from_dict(clean.get("habits", {}), HllLoopRules.habit_config()),
+		"memory": memory,
+		"habits": habits,
+		"items": payload["items"],
+		"household": payload["household"],
+		"story": HllStoryJournal.from_dict(payload["story"]),
+		"progression": HllCampaignProgress.from_dict(payload["progression"]),
+		"legacy": HllLegacy.from_dict(payload["legacy"]),
+		"chronicle":
+		HllMemoryBook.from_dict(
+			payload["chronicle"], HllMemoryRules.load_default(), memory, habits
+		),
+		"stages": payload["stages"],
+		"social": payload["social"],
+		"gear": payload["gear"],
+		"sections": HllWorldSections.of_payload(payload),
 	}
-
-
-## JSON cannot hold StringNames. Everything becomes plain strings and numbers.
-static func _plain(value: Variant) -> Variant:
-	if value is Dictionary:
-		var out := {}
-		for key: Variant in value:
-			out[str(key)] = _plain(value[key])
-		return out
-	if value is Array:
-		var list: Array = []
-		for item: Variant in value:
-			list.append(_plain(item))
-		return list
-	if value is StringName:
-		return String(value)
-	return value
-
-
-## JSON returns every number as a float. Whole numbers go back to int.
-static func _revive(value: Variant) -> Variant:
-	if value is Dictionary:
-		var out := {}
-		for key: Variant in value:
-			out[key] = _revive(value[key])
-		return out
-	if value is Array:
-		var list: Array = []
-		for item: Variant in value:
-			list.append(_revive(item))
-		return list
-	if value is float and is_equal_approx(value, roundf(value)) and absf(value) < 1.0e9:
-		return int(value)
-	return value
+	live["arena"] = HllBattleSections.from_payload(payload)
+	return live

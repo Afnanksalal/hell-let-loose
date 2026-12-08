@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_ice_cream"
+slot = &"visitor"
+display_name = "Ice Cream Truck Playing One Song Forever"
+flavor = "The song is eleven seconds long and it has been going for an hour."
+tags = Array[StringName]([&"outdoor"])
+requires_unlock = &"area_street"
+effects = {"noise": 1, "yard_fun": 0.8}

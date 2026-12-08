@@ -45,8 +45,6 @@ const MAX_PARTY: int = 3
 ## every front-line score, scaled by its share of perfect notes, capped at CHEER_CAP.
 const CHEER_PER_HELPER: float = 0.04
 const CHEER_CAP: float = 0.08
-## A client reports its suspicion decay in batches; one batch may remove at most this much.
-const MAX_DECAY_STEP: float = 12.0
 
 
 ## Habits fade faster than battle moves, so a neglected dog notices within days.
@@ -59,7 +57,7 @@ static func habit_config() -> HllAgingConfig:
 
 
 static func party_solo() -> Array:
-	return HllBattle.DEMO_PARTY.duplicate(true)
+	return HllBattleDemo.PARTY.duplicate(true)
 
 
 ## Builds the party from the connected peers (the first MAX_PARTY by id).
@@ -73,6 +71,8 @@ static func party_coop(peers: Dictionary) -> Dictionary:
 		var peer_id: int = ids[seat]
 		var info: Dictionary = peers[peer_id]
 		var baby_id := StringName("peer_%d" % peer_id)
+		var parsed := HllLook.parse(info.get("look"))
+		var look: HllLook = parsed.look if parsed.ok() else HllLook.default_look()
 		(
 			party
 			. append(
@@ -80,8 +80,12 @@ static func party_coop(peers: Dictionary) -> Dictionary:
 					"id": baby_id,
 					"name": String(info.get("name", BABY_NAMES[seat])),
 					"max_hp": BABY_HP[seat],
-					"onesie": int(info.get("color", seat)),
-					"skin": int(info.get("color", seat)),
+					# `color` is the onesie the host gave the player: the one it asked for when
+					# no one else wears it. `skin` is the skin tone of the player's look, and
+					# `look` is the look itself, for art that draws from part ids.
+					"onesie": int(info.get("color", look.legacy_indices()["onesie"])),
+					"skin": int(look.legacy_indices()["skin"]),
+					"look": look.to_wire(),
 					"moves": MOVE_SETS[seat].duplicate(),
 				}
 			)
@@ -117,15 +121,6 @@ static func apply_cheer(scores: Dictionary, perfect: Dictionary, helpers: Array)
 		if not helpers.has(id):
 			scores[id] = minf(float(scores[id]) + bonus, 1.0)
 	return bonus
-
-
-## A client's reported suspicion decay, limited to what the household can decay in
-## `elapsed_sec` (plus a little slack). Anything that is not a number is 0.
-static func clean_decay(amount: Variant, elapsed_sec: float) -> float:
-	if not (amount is float or amount is int) or not is_finite(float(amount)):
-		return 0.0
-	var allowed := HllHouseholdRules.DECAY_PER_SECOND * (maxf(elapsed_sec, 0.0) + 0.1) * 1.25
-	return clampf(float(amount), 0.0, minf(allowed, MAX_DECAY_STEP))
 
 
 ## Teaches every baby its moves (new memories start at the default strength).

@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"snot_web"
+display_name = "Snot Web"
+icon_text = "WEB"
+category = &"mess"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 1
+hp_per_level = -2
+skills = Array[StringName]([&"snot_web_slam"])
+skill_min_level = 1
+noise_per_level = 0.00
+suspicion_per_level = 0.00
+cry_per_level = 0.20
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([&"snot_rocket", &"sticky_fingers"])
+effect_text = "Snot Rockets and Sticky Fingers together: lends Snot Web Slam, a web that traps the ghost and hurts it each turn."
+cost_text = "Costs 2 more max hp per level, and you cry more readily."
+counter_text = "A bath for the hands, a nap or water for the nose. Fix either and the web falls apart."
+flavor = "Spiders are jealous. Spiders are also disgusted."
+gain_lines = Array[String](["{baby} has spun a web between the crib rails, mostly out of nose.", "{baby} has sticky hands and a runny nose, so everything is joined.", "A strand of something glistening stretches from {baby} to the wall.", "{baby} is now officially a spider. A damp one."])

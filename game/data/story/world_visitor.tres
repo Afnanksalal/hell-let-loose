@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"world_visitor"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"plan_has_visitor", "op": ">=", "value": 1}])
+weight = 1.0
+priority = 0
+once = false
+text = "The doorbell does its little song. {plan_visitor_line} Everyone is looking at you, which is the one thing a baby cannot hide from."
+choices = Array[Dictionary]([{"label": "Wave with the wrong hand on purpose.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -3}])}, {"label": "Hand over the nearest cookie as a welcome gift.", "effects": Array[Dictionary]([{"quality": &"cookies_eaten", "op": "add", "value": 1}, {"quality": &"suspicion", "op": "add", "value": 3}])}, {"label": "Hide behind the curtain. It is a very thin curtain.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 2}])}])

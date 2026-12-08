@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cookie_crumbs"
+display_name = "Crumb Trail"
+icon_text = "CRM"
+category = &"mess"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 1
+hp_per_level = 2
+skills = Array[StringName]([&"crumb_cloud"])
+skill_min_level = 1
+noise_per_level = 0.00
+suspicion_per_level = 0.40
+cry_per_level = 0.00
+hunger_drain = -0.06
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([&"hugged_dog", &"fed_dog"])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([])
+effect_text = "Adds 2 max hp per level and lends Crumb Cloud, a shower of crumbs that distracts the ghost."
+cost_text = "The trail leads straight to the nursery, so a parent's worry grows 40 percent faster per level."
+counter_text = "The dog will happily clean you up: hug or feed the dog. A parent catching you at sunset brushes you off."
+flavor = "Every step leaves evidence. Delicious evidence."
+gain_lines = Array[String](["{baby} is shedding crumbs like a very small bakery.", "{baby} has cookie in an ear. Nobody knows how.", "A line of crumbs leads from the jar to {baby}. A detective could cry.", "{baby} smiles. The teeth are chocolate colored."])

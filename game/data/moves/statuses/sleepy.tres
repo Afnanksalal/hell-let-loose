@@ -12,4 +12,6 @@ per_turn_damage = 0
 per_turn_heal = 0
 damage_out_mult = 0.6
 damage_in_mult = 1.0
+stacking = 2
+cancels = Array[StringName]([&"hyped"])
 flavor = "Eyes half shut. Hits like a wet noodle."

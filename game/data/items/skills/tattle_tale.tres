@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"tattle_tale"
+display_name = "Tattle Tale"
+flavor = "Tells the grown-ups. The grown-ups sigh in surround sound."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud")
+weight = 10
+scope = &"household"
+base_power = 5

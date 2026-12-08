@@ -14,9 +14,11 @@ func _draw() -> void:
 	_room("room_nursery_%s" % tag, Rect2(0, 0, 960, 540))
 	_room("room_hallway_%s" % tag, HllHouseLayout.HALLWAY)
 	_room("room_kitchen_%s" % tag, Rect2(1920, 0, 960, 540))
+	for room in HllRoomArt.ROOMS:
+		HllRoomArt.draw_floor(self, room, night)
 	# Side walls and low edges.
 	for wall: Rect2 in HllHouseLayout.WALLS:
-		if wall.position.y >= 540.0 or wall.position.x < 0.0 or wall.position.x >= 2880.0:
+		if wall.position.y >= 400.0 or wall.position.x < 0.0 or wall.position.x >= 2880.0:
 			draw_rect(wall, Palette.INK)
 	_rugs()
 	_wall_props()

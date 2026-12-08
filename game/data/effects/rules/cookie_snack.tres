@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="HllEffectRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_rule.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cookie_snack"
+display_name = "Cookie Snack"
+activity = &"ate_cookie"
+min_amount = 1.0
+max_amount = 2.0
+chance = 0.80
+level_step = 1.0
+surprise = 0.10
+prevented_by = Array[StringName]([])
+outcome_states = Array[StringName]([&"cookie_crumbs", &"sugar_high"])
+outcome_weights = Array[int]([3, 2])
+priority = 30
+cause_text = "You ate {amount} cookie."
+hint = "A cookie or two leaves crumbs behind."

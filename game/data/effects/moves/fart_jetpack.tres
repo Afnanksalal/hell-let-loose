@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"fart_jetpack"
+display_name = "Fart Jetpack"
+kind = 2
+power = 0
+status_id = &"jetpack"
+status_chance = 1.00
+target = 2
+chart = [{"beat": 0.0, "lane": 2}, {"beat": 0.5, "lane": 0}, {"beat": 4.0, "lane": 2}, {"beat": 5.5, "lane": 1}, {"beat": 6.0, "lane": 3}, {"beat": 7.5, "lane": 0}]
+length_beats = 8.0
+flavor = "Lift off. Gently. The bedsheets are scorched."

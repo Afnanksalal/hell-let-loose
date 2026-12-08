@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_dawn_slept"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}])
+weight = 1.0
+priority = 19
+once = false
+text = "Nothing happened overnight, which is its own kind of suspicious. Somewhere, a sock sleeps in."
+choices = Array[Dictionary]([{"label": "Wake up and yawn.", "effects": Array[Dictionary]([{"quality": &"ep1_done", "op": "set", "value": true}, {"quality": &"ep1_outcome", "op": "set", "value": &"slept"}, {"quality": &"ep1_aftermath", "op": "set", "value": &"sleepy"}, {"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}]), "journal": Array[Dictionary]([{"op": "fail", "id": &"ep1_find_source"}])}])

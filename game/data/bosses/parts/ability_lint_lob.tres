@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("1_move")
+id = &"gm_lint_lob"
+display_name = "Lint Lob"
+kind = 0
+power = 10
+status_id = &"sticky"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "A wad of dryer lint, lovingly thrown."
+
+[resource]
+script = ExtResource("2_part")
+id = &"ability_lint_lob"
+kind = 2
+word = "Lint Lob"
+unlock_id = &""
+move = SubResource("move_1")
+telegraph = "A lint lob is launched at %s!"
+sequence_id = &"rhythm"

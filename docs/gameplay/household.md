@@ -1,6 +1,6 @@
 # Household day and bedtime
 
-Status: prototype. Implements D012 (readable routines, distractions, physical comedy). Numbers below are first-pass tunables, not accepted design.
+Status: prototype. Implements D012 (readable routines, distractions, physical comedy). Numbers below are first-pass tunables, not accepted design. The rules (items, needs, suspicion, powers, the escape and the dawn) are the [household engine](household-engine.md)'s; this page describes the scene that shows them.
 
 Code: `game/runtime/household/`. Scene: `game/scenes/house/house.tscn`.
 
@@ -10,12 +10,13 @@ A top-down floor plan about three screens wide: the nursery on the left, a hallw
 
 ## Phases
 
-`HllHousehold` runs two phases against a `CampaignState`.
+`HllHousehold` shows three phases. It is given an `HllHouseLink` first; the scene opened on its own makes a one-baby household of its own.
 
 | Call | What happens | Ends with |
 | --- | --- | --- |
-| `start_day(state)` | Warm daylight. 90 second day shown on a sun-dial clock. | `day_finished` when the timer runs out or the baby climbs into the crib |
-| `start_bedtime(state)` | Dark palette. Reach the window or the front door without being caught. | `escaped(true)` at the window or door, `escaped(false)` on the third catch |
+| `start_day()` | Warm daylight. 90 second day shown on a sun-dial clock. | `day_finished` when the timer runs out or the baby naps in the crib |
+| `start_bedtime()` | Dark palette. The baby climbs out of the crib (one step a second), then sneaks to the window or the front door. | `escaped(true)` at the window or door, `escaped(false)` on the third catch |
+| `start_dawn()` | Early light. The baby starts at the front door and walks back to the crib before the parent wakes. | `dawn_finished(result)` when the household decides: `clean`, `detected`, `late` or `stayed_in` |
 
 The demo scene starts a day on its own. Press `B` for bedtime and `N` for a new day.
 
@@ -29,41 +30,37 @@ The demo scene starts a day on its own. Press `B` for bedtime and `N` for a new 
 
 ## Interactables
 
-| Object | Effect | Qualities written |
-| --- | --- | --- |
-| Flashlight | Taken from the nursery shelf. Lights a cone at bedtime. | `has_flashlight` |
-| Vase | Slow-motion wobble, then a crash. Parent rushes to the spot. | `vase_broken`, `suspicion` +25 |
-| Dog | Needs a cookie in your pocket. Makes the dog a friend. | `dog_friend` |
-| Cookie jar | Eat one, pocket one, get a short sugar-rush speed burst. | `cookies_eaten` +1 |
-| Toy chest | Hide inside. A hidden baby is never seen. Interact again to climb out. | none |
-| Crib | Ends the day. | none |
+What pressing interact asks of the household depends on the phase and on what the baby holds (`HllHouseActions`). The household answers with a sentence; a refusal changes nothing.
 
-`cookie_pocket` and `caught_today` are household-internal qualities.
+| Object | Day | Sunset | Dawn |
+| --- | --- | --- | --- |
+| Flashlight | Take it from the shelf. Lights a cone at night. | | |
+| Blanket | Take it, then hug it (comfort). | Take it, hug it. | |
+| Toy pile | | Take a toy and throw it (a noise that draws the parent). | |
+| Vase | Slow-motion wobble, then a crash. | | |
+| Dog | Feed it a cookie in hand, or pet it once it is a friend. | | |
+| Cookie jar | Take a cookie, then eat it (sugar rush). | | |
+| Bottle | Drink (hunger). | | |
+| Toy chest | Hide in the scene only. | Hide or come out (the household's escape counts it). | |
+| Crib | Nap (rest); ends the day. | Tuck the blanket in as a decoy. | Climb back in. |
 
 ## Parent and suspicion
 
-The parent walks a looping route between rooms and pauses in several spots. A soft wedge shows what they can see. A small circle around the parent notices anything very close.
+The parent walks the room the household says it is in, at the household's speed, and sees as far as the household's watch level allows. A soft wedge shows what they can see; a small circle notices anything very close; walls block the view. A parent in the bedroom is off the floor plan and sees nobody.
 
-- By day the parent only cares about mischief: anything the baby did in the last 4 seconds (flashlight, vase, cookie jar).
-- At bedtime any sighting of a baby who is not hiding counts.
-- A sighting adds 15 suspicion, shows a big "!" and a funny line, and counts as a catch. Vision is blocked by walls.
-- Day: the third catch plops the baby back in the crib and resets the count.
-- Bedtime: each catch sends the baby back to the start. The third catch fails the escape.
-- Suspicion drifts down 0.6 per second after 4 calm seconds.
-- At bedtime the parent walks faster as suspicion rises, up to 1.8 times normal at 100.
+- By day the parent only cares about mischief: something the baby did in the last 4 seconds (flashlight, vase, cookie).
+- At bedtime any sighting of a baby that is out of the crib and not hiding counts.
+- The scene reports a sighting; the household raises suspicion with its reason, and counts a catch. Day: the third catch plops the baby in the crib. Bedtime: each catch sends the baby back to the crib, the third fails the escape.
+- The HUD shows suspicion, the watch level, the baby's needs and the household's latest reasons.
 
-Vision, suspicion and catch rules are pure functions in `HllHouseholdRules` and are covered by `tests/household/`.
+The vision cone and the three-strikes count are `HllHouseholdRules` and are covered by `tests/household/`. Everything else is the [household engine](household-engine.md).
 
 ## Qualities
 
-| Quality | Meaning |
-| --- | --- |
-| `suspicion` | 0 to 100 |
-| `has_flashlight`, `vase_broken`, `dog_friend` | Booleans |
-| `cookies_eaten` | Integer count |
+The household mirrors its facts into the campaign after every change, for the story: `suspicion` (0 to 100), `has_flashlight`, `vase_broken`, `dog_friend` and `cookies_eaten`. A story choice that changes them is taken back into the household.
 
 ## Known gaps
 
 - No art beyond shapes drawn in code. Workstream A supplies final characters and environments.
 - No audio.
-- Nothing yet reads `mem_<id>` qualities during the day.
+- Day mischief does not yet read `mem_<id>` qualities; sneaking reads `mem_sneak`.

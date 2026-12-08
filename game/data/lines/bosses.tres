@@ -1,0 +1,52 @@
+[gd_resource type="Resource" script_class="HllLinePack" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/variety/hll_line_pack.gd" id="1_pack"]
+
+[resource]
+script = ExtResource("1_pack")
+id = &"bosses"
+label = "The Night Boss"
+fragments = Array[Dictionary]([{"id": "bos_open_01", "role": "open", "tone": "dry", "text": "Ahem."},
+{"id": "bos_open_02", "role": "open", "tone": "dramatic", "text": "Mwahaha!"},
+{"id": "bos_open_03", "role": "open", "tone": "worried", "text": "Wait, what?"},
+{"id": "bos_open_04", "role": "open", "tone": "smug", "text": "Foolish babies."},
+{"id": "bos_open_05", "role": "open", "tone": "sleepy", "text": "Yaaawn. You again."},
+{"id": "bos_open_06", "role": "open", "tone": "giddy", "text": "Ooh, visitors!"},
+{"id": "bos_open_07", "role": "open", "tone": "gross", "text": "*burp*"},
+{"id": "bos_close_01", "role": "close", "tone": "dry", "text": "That is all."},
+{"id": "bos_close_02", "role": "close", "tone": "dramatic", "text": "Tremble!"},
+{"id": "bos_close_03", "role": "close", "tone": "worried", "text": "Er, I mean, boo."},
+{"id": "bos_close_04", "role": "close", "tone": "smug", "text": "You cannot win."},
+{"id": "bos_close_05", "role": "close", "tone": "sleepy", "text": "Come back after nap time."},
+{"id": "bos_close_06", "role": "close", "tone": "giddy", "text": "Let us be friends! Then fight me!"},
+{"id": "bos_close_07", "role": "close", "tone": "gross", "text": "Excuse me."},
+{"id": "bos_core_01", "role": "core", "tone": "dry", "text": "I am {boss}. I have a very important schedule, and you are not on it."},
+{"id": "bos_core_02", "role": "core", "tone": "dry", "text": "I have been lurking {place} for years. I have notes."},
+{"id": "bos_core_03", "role": "core", "tone": "dry", "text": "My evil plan has four steps. I forgot step two."},
+{"id": "bos_core_04", "role": "core", "tone": "dry", "text": "Do you have an appointment? No? Then you must be an adventurer."},
+{"id": "bos_core_05", "role": "core", "tone": "dramatic", "text": "Behold! I rise from {place} to claim {item}!"},
+{"id": "bos_core_06", "role": "core", "tone": "dramatic", "text": "The night belongs to me, {boss}, lord of lost things!"},
+{"id": "bos_core_07", "role": "core", "tone": "dramatic", "text": "You dare enter my domain holding {item}? Bold."},
+{"id": "bos_core_08", "role": "core", "tone": "worried", "text": "Is that a flashlight? Why is it so bright? Please turn it down."},
+{"id": "bos_core_09", "role": "core", "tone": "worried", "text": "You are quite small for heroes. That is the scary part."},
+{"id": "bos_core_10", "role": "core", "tone": "worried", "text": "I did not expect a team of babies. I had not planned for the drool."},
+{"id": "bos_core_11", "role": "core", "tone": "smug", "text": "I have beaten many a baby. They always cry first."},
+{"id": "bos_core_12", "role": "core", "tone": "smug", "text": "Your {item} is no match for my terrible power."},
+{"id": "bos_core_13", "role": "core", "tone": "smug", "text": "I am the boss of this hallway. The hallway is very proud."},
+{"id": "bos_core_14", "role": "core", "tone": "sleepy", "text": "You woke me. I was dreaming of {item}. It was a good dream."},
+{"id": "bos_core_15", "role": "core", "tone": "sleepy", "text": "I will fight you after my nap. And a snack. And a second nap."},
+{"id": "bos_core_16", "role": "core", "tone": "giddy", "text": "Oooh, a challenger! I love games! My favourite is pretend-evil!"},
+{"id": "bos_core_17", "role": "core", "tone": "giddy", "text": "I have been practising my menacing laugh. Want to hear it? Mwa. Mwa. Mwaa."},
+{"id": "bos_core_18", "role": "core", "tone": "gross", "text": "My breath has defeated three bears. Prepare for {body}."},
+{"id": "bos_core_19", "role": "core", "tone": "gross", "text": "I live in the dirty laundry. It is cosy and extremely rude."},
+{"id": "bos_core_20", "role": "core", "tone": "dry", "text": "Tell {parent} I said hello. Then tell {parent} to run."},
+{"id": "bos_core_21", "role": "core", "tone": "smug", "text": "Remember me? The sock monster? I am back, and one sock short.", "event": "ep1_night_sock_monster"},
+{"id": "bos_core_22", "role": "core", "tone": "giddy", "text": "The mobile is mine now. It plays one note, and I love it.", "event": "night_open_haunted_mobile"},
+{"id": "bos_core_23", "role": "core", "tone": "dry", "text": "Who drew on my wall? It looks like a dog. It looks like a very rude dog.", "event": "night_clue_scrawl"},
+{"id": "bos_core_24", "role": "core", "tone": "worried", "text": "I lost last time. It was an accident. Do not tell the other bosses.", "event": "ep1_dawn_triumph"},
+{"id": "bos_core_25", "role": "core", "tone": "dry", "text": "I would like to file a complaint with the Monster Union. The babies bite.", "gag": "boss_union", "stage": 0},
+{"id": "bos_core_26", "role": "core", "tone": "worried", "text": "The Monster Union says fighting babies is not covered. I am on my own.", "gag": "boss_union", "stage": 1},
+{"id": "bos_core_27", "role": "core", "tone": "smug", "text": "I have quit the Union. I am now a freelance menace.", "gag": "boss_union", "stage": 2},
+{"id": "bos_core_28", "role": "core", "tone": "dramatic", "text": "I demand tribute. Snacks. Small ones. Cheese-shaped ones.", "gag": "boss_snack", "stage": 0},
+{"id": "bos_core_29", "role": "core", "tone": "smug", "text": "The tribute was too small. I now demand medium snacks.", "gag": "boss_snack", "stage": 1},
+{"id": "bos_core_30", "role": "core", "tone": "giddy", "text": "I have developed a taste for tiny crackers. This changes nothing. Still evil.", "gag": "boss_snack", "stage": 2}])

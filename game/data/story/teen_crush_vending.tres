@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_crush_vending"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 13}, {"quality": &"crush_beat", "op": "==", "value": &"plan"}, {"quality": &"arc_first_crush", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "At the vending machine stands the writer: the quiet kid from science who owns exactly one pet snail. I wrote the note, they say. Also the poem. Also, by accident, the laminated thing. The machine eats your coin. You both stare at it with great respect."
+choices = Array[Dictionary]([{"label": "Say: Nice sneezes. Mean it.", "effects": Array[Dictionary]([{"quality": &"arc_first_crush", "op": "set", "value": true}, {"quality": &"milestone_arc_first_crush", "op": "set", "value": true}])}, {"label": "Offer half a pretzel. Pretzel diplomacy.", "effects": Array[Dictionary]([{"quality": &"arc_first_crush", "op": "set", "value": true}, {"quality": &"milestone_arc_first_crush", "op": "set", "value": true}])}, {"label": "Share the last snack, a mystery granola bar from 2019.", "effects": Array[Dictionary]([{"quality": &"arc_first_crush", "op": "set", "value": true}, {"quality": &"milestone_arc_first_crush", "op": "set", "value": true}])}])

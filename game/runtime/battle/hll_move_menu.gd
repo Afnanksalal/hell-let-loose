@@ -1,9 +1,11 @@
 class_name HllMoveMenu
 extends Node2D
 ## The move cards. Left/right (lane keys or arrows) to browse, confirm to pick.
-## Forgotten moves are greyed out and cannot be chosen.
+## Forgotten moves are greyed out and cannot be chosen. An item card (an entry with
+## an "item" key) wakes a downed friend and is a free action.
 
-signal chosen(move: HllMove)
+## The entry that was picked, as it was passed to `open`.
+signal picked(entry: Dictionary)
 
 ## The card art is 400 x 560 svg units; this many pixels per unit on screen.
 const CARD_SCALE := 0.34
@@ -25,7 +27,8 @@ var _shake: float = 0.0
 var _font: Font = ThemeDB.fallback_font
 
 
-## entries: [{move: HllMove, usable: bool}]
+## entries: [{move: HllMove, usable: bool}] and item cards
+## {item: id, target: id, label, flavor, info, usable: true}
 func open(new_entries: Array[Dictionary], new_title: String) -> void:
 	entries = new_entries
 	title = new_title
@@ -61,7 +64,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if entries[_index]["usable"]:
 			is_open = false
 			visible = false
-			chosen.emit(entries[_index]["move"])
+			picked.emit(entries[_index])
 		else:
 			_shake = 1.0
 	get_viewport().set_input_as_handled()
@@ -70,9 +73,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _draw() -> void:
 	if not is_open:
 		return
-	var move: HllMove = entries[_index]["move"]
+	var flavor := (
+		String(entries[_index]["flavor"])
+		if entries[_index].has("item")
+		else (entries[_index]["move"] as HllMove).flavor
+	)
 	_text(Vector2(480, 296), "%s: pick a move" % title, 22, Palette.UI_HIGHLIGHT)
-	_text(Vector2(480, 320), move.flavor, 14, Palette.UI_PANEL)
+	_text(Vector2(480, 320), flavor, 14, Palette.UI_PANEL)
 	var total := entries.size() * (CARD_SIZE.x + CARD_GAP) - CARD_GAP
 	var x0 := 480.0 - total * 0.5
 	for i in entries.size():
@@ -84,7 +91,8 @@ func _draw() -> void:
 
 
 func _draw_card(i: int, pos: Vector2) -> void:
-	var move: HllMove = entries[i]["move"]
+	var is_item: bool = entries[i].has("item")
+	var move: HllMove = null if is_item else entries[i]["move"]
 	var usable: bool = entries[i]["usable"]
 	var selected := i == _index
 	var scale_up := 1.0
@@ -106,7 +114,7 @@ func _draw_card(i: int, pos: Vector2) -> void:
 		self,
 		_font,
 		origin + NAME_CENTER * k + Vector2(0, 5),
-		move.display_name,
+		String(entries[i]["label"]) if is_item else move.display_name,
 		14,
 		NAME_WIDTH * k,
 		name_col,
@@ -115,11 +123,11 @@ func _draw_card(i: int, pos: Vector2) -> void:
 	# A cream patch hides the card's placeholder text bars.
 	var patch := Rect2(origin + Vector2(48.0, 362.0) * k, Vector2(284.0, 72.0) * k)
 	draw_rect(patch, Palette.UI_PANEL if usable else Color("#e6e0ee"))
-	var info := move.kind_label()
-	if move.power > 0:
+	var info := String(entries[i]["info"]) if is_item else move.kind_label()
+	if not is_item and move.power > 0:
 		info += "  PWR %d" % move.power
-	var more := "%d notes" % move.chart.size()
-	if move.status_id != &"":
+	var more := "FREE ACTION" if is_item else "%d notes" % move.chart.size()
+	if not is_item and move.status_id != &"":
 		more += "  +%s" % String(move.status_id).capitalize()
 	_card_line(patch.position + Vector2(6, 11), patch.size.x - 12.0, info, ink)
 	_card_line(patch.position + Vector2(6, 23), patch.size.x - 12.0, more, ink)

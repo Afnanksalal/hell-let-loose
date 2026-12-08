@@ -27,6 +27,8 @@ Keep asset authorship and permissions in [provenance](../../assets/provenance.md
 | Saves | Campaign/player ownership, versioning, migration and checkpoint recovery |
 | Interface | Views and input focus driven by runtime state |
 
+The [foundation core](foundation-core.md) implements the phase state, item ownership, resource registry and saves.
+
 These are responsibilities, not a mandated singleton or class hierarchy. Begin with the smallest coherent scenes and data interfaces needed for the prototype.
 
 ## First runnable project

@@ -62,14 +62,73 @@ func _draw() -> void:
 				_sparkle(Vector2(0, -90))
 		&"toy_chest":
 			_draw_chest()
+		&"craft_table":
+			_draw_craft_table()
+		&"memory_box":
+			_draw_memory_box()
 		&"flashlight":
 			_draw_flashlight()
 		&"crib":
 			HllHouseArt.draw_prop(self, HllHouseArt.variant(&"crib", night), Vector2(0, 56))
+		&"blanket":
+			if not used:
+				_draw_blanket()
 		&"window":
 			_draw_exit_marker(Vector2(0, -6), -PI * 0.5)
 		&"door":
 			_draw_exit_marker(Vector2(-20, 0), 0.0)
+
+
+## A folded blanket on the floor: a soft rounded patch with a stitched edge.
+func _draw_blanket() -> void:
+	var tint: Color = Palette.ONESIE[2].lerp(Color.WHITE, 0.35)
+	var corners := PackedVector2Array(
+		[
+			Vector2(-26, -6),
+			Vector2(-14, -16),
+			Vector2(18, -14),
+			Vector2(28, -2),
+			Vector2(22, 12),
+			Vector2(-20, 14)
+		]
+	)
+	draw_colored_polygon(corners, tint)
+	draw_polyline(corners + PackedVector2Array([corners[0]]), Palette.INK_SOFT, 2.0)
+	if highlighted:
+		_sparkle(Vector2(0, -34))
+
+
+## A low play table with a glue pot and a crooked tower of bits on it.
+func _draw_craft_table() -> void:
+	var top := Rect2(-38, -30, 76, 14)
+	draw_rect(Rect2(-32, -16, 8, 26), Palette.INK_SOFT)
+	draw_rect(Rect2(24, -16, 8, 26), Palette.INK_SOFT)
+	draw_rect(top, Palette.DAY_ACCENT)
+	draw_rect(top, Palette.INK_SOFT, false, 2.0)
+	draw_rect(Rect2(-24, -44, 14, 14), Palette.ONESIE[1])
+	draw_rect(Rect2(-20, -56, 10, 12), Palette.ONESIE[3])
+	draw_circle(Vector2(18, -38), 8.0, Palette.UI_PANEL)
+	draw_arc(Vector2(18, -38), 8.0, 0.0, TAU, 16, Palette.INK_SOFT, 2.0)
+	if highlighted:
+		_sparkle(Vector2(0, -70))
+
+
+## A shoebox with a heart on the lid and a sock hanging out of it.
+func _draw_memory_box() -> void:
+	var body := Rect2(-30, -30, 60, 34)
+	draw_rect(body, Palette.ONESIE[2])
+	draw_rect(body, Palette.INK_SOFT, false, 2.0)
+	var lid := Rect2(-34, -40, 68, 12)
+	draw_rect(lid, Palette.DAY_ACCENT)
+	draw_rect(lid, Palette.INK_SOFT, false, 2.0)
+	draw_circle(Vector2(-4, -34), 4.0, Palette.MISS)
+	draw_circle(Vector2(4, -34), 4.0, Palette.MISS)
+	draw_colored_polygon(
+		PackedVector2Array([Vector2(-8, -33), Vector2(8, -33), Vector2(0, -25)]), Palette.MISS
+	)
+	draw_rect(Rect2(18, -28, 8, 18), Palette.ONESIE[0])
+	if highlighted:
+		_sparkle(Vector2(0, -64))
 
 
 func _sparkle(at: Vector2, size: float = 22.0) -> void:

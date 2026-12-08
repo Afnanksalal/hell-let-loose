@@ -54,12 +54,11 @@ func _bedtime_scene() -> void:
 	await _shot("04_bedtime_story_bubble")
 	_game.choose(0)
 	await _until(func() -> bool: return _game.current_story == null)
-	await _sleep(0.8)
-	_game.household.baby.position = Vector2(700, 300)
-	_game.household.camera.reset_smoothing()
+	await _until(func() -> bool: return _game.household.baby.input_enabled)
+	_place(Vector2(700, 300))
 	await _sleep(0.6)
 	await _shot("05_bedtime")
-	_game.household.baby.position = Vector2(2850, 330)
+	_place(Vector2(2850, 330))
 
 
 func _night_scene() -> void:
@@ -76,11 +75,11 @@ func _night_scene() -> void:
 	await _sleep(0.7)
 	await _shot("07_battle_move_menu")
 	menu.close()
-	menu.chosen.emit(menu.entries[0]["move"])
+	menu.picked.emit(menu.entries[0])
 	await _sleep(3.6)
 	await _shot("08_battle_lanes")
 	var enemy_id: StringName = _game.battle.enemy.id
-	_game.battle.state["actors"][enemy_id]["hp"] = 0
+	_game.battle.engine.fighter(enemy_id).hp = 0
 
 
 func _morning_scene() -> void:
@@ -95,9 +94,20 @@ func _morning_scene() -> void:
 		await _sleep(0.6)
 		if _game.current_story != null:
 			_game.bubble.finish_typing()
+	await _sleep(0.6)
+	_place(_game.household.position_of(&"crib"))
+	_game.household.interact_with(&"crib")
 	await _until(func() -> bool: return _game.results != null)
 	await _sleep(1.2)
 	await _shot("10_morning_results")
+
+
+## Moves the baby on screen and in the household at once. The household refuses a baby that
+## moves faster than it can walk, so the tour puts it there the way the host would.
+func _place(pos: Vector2) -> void:
+	_game.household.baby.position = pos
+	_game.household.camera.reset_smoothing()
+	_game.home.host.place(_game.home.actor, pos)
 
 
 func _sleep(seconds: float) -> void:

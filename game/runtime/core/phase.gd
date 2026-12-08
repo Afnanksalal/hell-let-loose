@@ -1,16 +1,29 @@
 class_name Phase
 extends RefCounted
-## The four phases of one session, in order.
+## The phases of one day, in order: day, sunset, night, dawn, result.
+##
+## BEDTIME and MORNING are the original names of SUNSET and DAWN. They share the
+## same values, so authored storylets and existing code keep working.
 
-enum Id { DAY, BEDTIME, NIGHT, MORNING }
+enum Id { DAY, SUNSET, NIGHT, DAWN, RESULT, BEDTIME = 1, MORNING = 3 }
 
-const ORDER: Array[Id] = [Id.DAY, Id.BEDTIME, Id.NIGHT, Id.MORNING]
+## Every phase of one day, in play order.
+const CYCLE: Array[Id] = [Id.DAY, Id.SUNSET, Id.NIGHT, Id.DAWN, Id.RESULT]
+## The phases that can carry storylets. RESULT only shows the day's summary.
+const ORDER: Array[Id] = [Id.DAY, Id.SUNSET, Id.NIGHT, Id.DAWN]
+
+const LABELS: Array[String] = ["Day", "Sunset", "Night", "Dawn", "Result"]
 
 
 static func next(current: Id) -> Id:
-	var i := ORDER.find(current)
-	return ORDER[(i + 1) % ORDER.size()]
+	var i := CYCLE.find(current)
+	return CYCLE[(i + 1) % CYCLE.size()]
 
 
 static func label(id: Id) -> String:
-	return ["Day", "Bedtime", "Night", "Morning"][id]
+	return LABELS[id]
+
+
+## True when `raw` is a whole number naming a phase. Used on untrusted input.
+static func is_valid(raw: Variant) -> bool:
+	return raw is int and raw >= 0 and raw < CYCLE.size()

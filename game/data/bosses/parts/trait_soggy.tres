@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"gen_soggy"
+display_name = "Soggy"
+icon_text = "SOG"
+turns = 3
+per_turn_damage = 1
+damage_out_mult = 0.85
+damage_in_mult = 1.0
+stacking = 0
+max_turns = 5
+flavor = "Dripping wet. Moves slowly."
+
+[resource]
+script = ExtResource("2_part")
+id = &"trait_soggy"
+kind = 1
+word = "Soggy"
+unlock_id = &""
+hp_mult = 1.2
+power_mult = 0.9
+bark = "Ow! My soggy soft spot!"
+status = SubResource("status_1")

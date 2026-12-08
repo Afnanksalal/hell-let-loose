@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"sugar_high"
+display_name = "Sugar High"
+icon_text = "SUG"
+category = &"energy"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = -4
+skills = Array[StringName]([&"sprinkle_sprint", &"sprinkle_sprint_max"])
+skill_min_level = 1
+noise_per_level = 0.20
+suspicion_per_level = 0.10
+cry_per_level = 0.10
+hunger_drain = 0.00
+rest_drain = 0.08
+comfort_drain = 0.00
+cures = Array[StringName]([&"napped", &"drank_water"])
+cure_nights = 0
+reset_on = Array[StringName]([&"caught_sunset"])
+fuses = Array[StringName]([])
+effect_text = "Lends Sprinkle Sprint: a zoom that hits much harder for two turns, with a taste for danger."
+cost_text = "Costs 4 max hp per level, you get tired 8 percent per minute faster per level, and the zoom makes you take more damage too."
+counter_text = "A nap or a cup of water brings you down. A parent catching you at sunset takes the sugar away."
+flavor = "Eyes wide. Legs vibrating. Plans: none."
+gain_lines = Array[String](["{baby} is vibrating at a frequency usually reserved for hummingbirds.", "{baby} has sprinkles in places sprinkles should not be.", "{baby} is bouncing on a mattress that has filed a complaint.", "{baby} just did a lap of the crib and called it a warm up."])

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"monster_faced"
+source = 2
+triggers = Array[StringName]([&"story.ep1_night_sock_monster.0", &"story.night_open_sock_monster.0", &"story.night_open_sock_fallback.0", &"story.night_open_haunted_mobile.0"])
+deltas = {"bravery": 18}
+tags = Array[StringName]([&"courage"])
+daily_cap = 2
+memory = "the Staredown With the Sock Monster"

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("1_move")
+id = &"gm_crumb_barrage"
+display_name = "Crumb Barrage"
+kind = 0
+power = 9
+status_id = &"sticky"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "Old crumbs, new purpose."
+
+[resource]
+script = ExtResource("2_part")
+id = &"ability_crumb_barrage"
+kind = 2
+word = "Crumb Barrage"
+unlock_id = &""
+move = SubResource("move_1")
+telegraph = "Crumbs rain toward %s!"
+sequence_id = &"chord"

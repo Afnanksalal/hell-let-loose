@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"giggle_fit"
+display_name = "Giggle Fit"
+icon_text = "GIG"
+category = &"mood"
+max_level = 3
+duration_nights = 1
+max_nights = 2
+stacking = 0
+hp_per_level = 0
+skills = Array[StringName]([&"contagious_giggle"])
+skill_min_level = 1
+noise_per_level = 0.50
+suspicion_per_level = 0.20
+cry_per_level = -0.20
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([&"cried_loudly"])
+cure_nights = 0
+reset_on = Array[StringName]([])
+fuses = Array[StringName]([])
+effect_text = "Lends Contagious Giggle: the laughter spreads and the ghost cannot hit properly."
+cost_text = "Giggles are 50 percent louder per level and make a parent's worry grow 20 percent faster per level."
+counter_text = "A good cry stops it."
+flavor = "Funny the first time. Funnier the second. Unstoppable by the sixth."
+gain_lines = Array[String](["{baby} looks at a sock and loses it for ten minutes.", "{baby} is laughing so hard that the crib shakes.", "{baby} has caught the giggles, and the giggles have caught {baby}.", "{baby} points at a ghost and snorts. The ghost is offended."])

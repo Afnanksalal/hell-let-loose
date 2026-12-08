@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllNarrationLine" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_narration_line.gd" id="1_line"]
+
+[resource]
+script = ExtResource("1_line")
+id = &"ep1_n_after_proud"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"ep1_aftermath", "op": "==", "value": &"proud"}])
+after_choice = {"index": 0, "storylet": &"ep1_sunset_laundry_chat"}
+priority = 0
+text = "Yesterday's choice at the laundry was: \"{choice}\" The household remembers it fondly."

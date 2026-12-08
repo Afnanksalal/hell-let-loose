@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_bubble_wrap_tux"
+display_name = "Scribbled Notes: Bubble Wrap Tuxedo"
+flavor = "How to make Bubble Wrap Tuxedo."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"mash"
+inputs = PackedStringArray("egg_carton", "paper_bag")
+result_kind = &"cosmetic"
+result_id = &"bubble_wrap_tux"

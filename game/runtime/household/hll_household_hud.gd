@@ -18,6 +18,9 @@ const CHIP_H: float = 76.0
 const CHIP_TAIL_X: float = 16.0
 ## Banner is kept between the suspicion bar and the sun-dial.
 const BANNER_LEFT: float = 330.0
+const NEED_BAR_W: float = 90.0
+const NEED_ROW_PX: float = 22.0
+const EXPLAIN_LINES_SHOWN: int = 3
 
 var suspicion: float = 0.0
 var caught: int = 0
@@ -32,6 +35,12 @@ var prompt_icon: String = ""
 var prompt_anchor: Vector2 = Vector2(-1.0, -1.0)
 var banner: String = ""
 var hint: String = ""
+## How closely the household watches ("Relaxed", "Alert"...), shown by the suspicion bar.
+var tier_label: String = ""
+## The baby's needs (HllBabyNeeds.report rows with need, level, state, label).
+var needs: Array = []
+## Why the household watches as it does: the household's own sentences.
+var explain: Array = []
 
 var _banner_left: float = 0.0
 var _banner_t: float = 0.0
@@ -135,6 +144,7 @@ func _draw() -> void:
 	_draw_vignette()
 	_draw_suspicion(font)
 	_draw_strikes()
+	_draw_needs(font, text)
 	if day_fraction >= 0.0:
 		_draw_sundial(font, panel, text)
 	if prompt != "" and not is_saying():
@@ -236,6 +246,45 @@ func _draw_strikes() -> void:
 		var rect := Rect2(Vector2(-STRIKE_PX, -STRIKE_PX) * 0.5, Vector2(STRIKE_PX, STRIKE_PX))
 		_icon("crib_strike" if struck else "crib_strike_empty", rect)
 		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## The household's watch level and the baby's needs: a bar for each need that turns red
+## when it runs low, the label of a need that needs attention, and the reason for the watch.
+func _draw_needs(font: Font, text_color: Color) -> void:
+	if tier_label != "":
+		_draw_outlined_text(font, tier_label, BAR_POS + Vector2(150, -2), 13, Palette.UI_PANEL)
+	var origin := Vector2(16.0, 118.0)
+	for index in needs.size():
+		var row: Dictionary = needs[index]
+		var level: float = clampf(float(row.get("level", 0.0)), 0.0, 1.0)
+		var low: bool = String(row.get("state", "")) == "low"
+		var at := origin + Vector2(0.0, index * NEED_ROW_PX)
+		_fill_box.bg_color = Color(Palette.UI_PANEL_NIGHT if night else Palette.UI_PANEL, 0.7)
+		draw_style_box(_fill_box, Rect2(at, Vector2(NEED_BAR_W + 4.0, NEED_ROW_PX - 4.0)))
+		var bar := Rect2(at + Vector2(2.0, 2.0), Vector2(NEED_BAR_W * level, NEED_ROW_PX - 8.0))
+		draw_rect(bar, Palette.MISS if low else Palette.GOOD)
+		var name_text: String = String(row.get("need", "")).capitalize()
+		var label: String = String(row.get("label", ""))
+		if label != "":
+			name_text += " - " + label
+		draw_string(
+			font,
+			at + Vector2(NEED_BAR_W + 10.0, NEED_ROW_PX - 8.0),
+			name_text,
+			HORIZONTAL_ALIGNMENT_LEFT,
+			-1,
+			13,
+			text_color
+		)
+	var line_y: float = origin.y + needs.size() * NEED_ROW_PX + 14.0
+	for index in mini(explain.size(), EXPLAIN_LINES_SHOWN):
+		_draw_outlined_text(
+			font,
+			String(explain[index]),
+			Vector2(origin.x, line_y + index * 16.0),
+			12,
+			Palette.UI_PANEL
+		)
 
 
 func _draw_sundial(font: Font, panel: Color, text: Color) -> void:

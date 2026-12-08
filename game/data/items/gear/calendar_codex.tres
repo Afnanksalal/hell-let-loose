@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"calendar_codex"
+display_name = "Calendar Codex"
+flavor = "Every day is full. Every square says dentist. Nobody knows why."
+min_stage = 4
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("flat", "colorful")
+weight = 10
+slot = &"charm"
+base_power = 8

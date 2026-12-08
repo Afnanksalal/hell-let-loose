@@ -12,4 +12,6 @@ per_turn_damage = 0
 per_turn_heal = 3
 damage_out_mult = 1.0
 damage_in_mult = 0.5
+beneficial = true
+cancels = Array[StringName]([&"spooked", &"sticky"])
 flavor = "Warm and wrapped up. Takes half damage."

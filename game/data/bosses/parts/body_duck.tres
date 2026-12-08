@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"body_duck"
+kind = 0
+word = "Duck"
+unlock_id = &"room_bathroom"
+hp = 35
+look = &"duck"
+bark = "Quack... of doom... no, just quack."

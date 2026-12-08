@@ -125,6 +125,37 @@ func test_save_round_trip() -> void:
 	assert_int(memory.to_dict()["version"]).is_equal(HllMemory.SAVE_VERSION)
 
 
+func test_used_today_survives_a_save_so_a_reload_fades_the_same() -> void:
+	var state := CampaignState.new()
+	var memory := HllMemory.new(cfg)
+	memory.learn(&"a", state, 0.7)
+	memory.learn(&"b", state, 0.7)
+	memory.use(&"a", state)
+	assert_array(memory.to_dict()["used_today"]).is_equal(["a"])
+	var restored := HllMemory.from_dict(memory.to_dict(), cfg)
+	memory.end_day(state)
+	restored.end_day(CampaignState.new())
+	assert_float(restored.strength_of(&"a")).is_equal(memory.strength_of(&"a"))
+	assert_float(restored.strength_of(&"b")).is_equal(memory.strength_of(&"b"))
+	assert_float(restored.strength_of(&"b")).is_less(restored.strength_of(&"a"))
+
+
+func test_a_save_without_the_used_list_loads_with_none_used() -> void:
+	var state := CampaignState.new()
+	var memory := HllMemory.new(cfg)
+	memory.learn(&"a", state, 0.7)
+	var old := memory.to_dict()
+	old.erase("used_today")
+	var restored := HllMemory.from_dict(old, cfg)
+	assert_array(restored.to_dict()["used_today"]).is_empty()
+	assert_float(restored.strength_of(&"a")).is_equal(0.7)
+
+
+func test_a_used_id_with_no_memory_is_dropped_on_load() -> void:
+	var raw := {"entries": {}, "used_today": ["ghost"]}
+	assert_array(HllMemory.from_dict(raw, cfg).to_dict()["used_today"]).is_empty()
+
+
 func test_simulation_ranks_habits() -> void:
 	var curves: Dictionary = HllMemory.simulate(cfg, 30, {&"daily": 1, &"never": 0})
 	var daily: Array = curves[&"daily"]

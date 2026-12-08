@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Co-op rules on the host (cheer helpers, suspicion decay, saves) and the pause menu.
+## Co-op rules on the host (cheer helpers, saves) and the pause menu.
 
 const MAIN := preload("res://game/scenes/main.tscn")
 const TEST_SAVE := "user://test_coop_save.json"
@@ -8,6 +8,8 @@ const TEST_SAVE := "user://test_coop_save.json"
 func _game() -> HllGame:
 	var game: HllGame = auto_free(MAIN.instantiate())
 	game.instant = true
+	game.personal_progress_path = "user://test_coop_progress.json"
+	game.player_file_path = "user://test_coop_player.json"
 	add_child(game)
 	return game
 
@@ -26,6 +28,8 @@ func after_test() -> void:
 	get_tree().paused = false
 	HllAudio.music_duck_db = 0.0
 	HllSave.delete(TEST_SAVE)
+	for path in ["user://test_coop_progress.json", "user://test_coop_player.json"]:
+		DirAccess.remove_absolute(path)
 
 
 # --- cheer helper ---------------------------------------------------------------
@@ -63,41 +67,6 @@ func test_fourth_peer_is_a_helper_and_party_stays_at_three() -> void:
 	assert_array(HllLoopRules.helper_ids(peers)).is_equal([7, 8])
 
 
-# --- host-side suspicion decay --------------------------------------------------
-
-
-func test_host_applies_a_client_suspicion_decay() -> void:
-	var game := _game()
-	assert_int(Net.host(24500 + randi() % 90)).is_equal(OK)
-	game.campaign.set_q(&"suspicion", 30.0)
-	var payload := {"amount": 1.0}
-	assert_bool(game._on_decay_request(2, payload)).is_true()
-	var left: float = game.campaign.get_q(&"suspicion", 0.0)
-	assert_float(left).is_less(30.0)
-	assert_float(left).is_greater(28.0)
-
-
-func test_host_limits_an_inflated_decay_and_never_goes_below_zero() -> void:
-	var game := _game()
-	assert_int(Net.host(24600 + randi() % 90)).is_equal(OK)
-	game.campaign.set_q(&"suspicion", 5.0)
-	game._on_decay_request(2, {"amount": 1000.0})
-	assert_float(game.campaign.get_q(&"suspicion", 0.0)).is_greater_equal(0.0)
-	var cap := HllHouseholdRules.DECAY_PER_SECOND * 1.1 * 1.25
-	assert_float(HllLoopRules.clean_decay(1000.0, 1.0)).is_equal_approx(cap, 0.0001)
-	assert_float(HllLoopRules.clean_decay(1000.0, 600.0)).is_equal(HllLoopRules.MAX_DECAY_STEP)
-	assert_float(HllLoopRules.clean_decay("lots", 1.0)).is_equal(0.0)
-	assert_float(HllLoopRules.clean_decay(-4.0, 1.0)).is_equal(0.0)
-	assert_float(HllLoopRules.clean_decay(NAN, 1.0)).is_equal(0.0)
-
-
-func test_a_client_cannot_decay_suspicion_on_another_client() -> void:
-	var game := _game()
-	game.campaign.set_q(&"suspicion", 30.0)
-	assert_bool(game._on_decay_request(2, {"amount": 1.0})).is_false()  # not the host
-	assert_float(game.campaign.get_q(&"suspicion", 0.0)).is_equal(30.0)
-
-
 # --- co-op save -----------------------------------------------------------------
 
 
@@ -109,6 +78,11 @@ func test_host_saves_the_coop_game_each_morning_for_the_next_day() -> void:
 	game.coop_save_path = TEST_SAVE
 	game.campaign.day_index = 2
 	game.campaign.set_q(&"clue_count", 3)
+	var babies: Array[StringName] = [&"peer_1", &"peer_2"]
+	game.growth.begin(game.campaign, game.memory, game.habits, babies)
+	game.home.progress = game.growth.progress
+	game.home.begin(game.campaign, game.habits, babies, &"peer_1")
+	game.story.begin(game.campaign)
 	HllSave.delete(TEST_SAVE)
 	game._finish_morning()
 	assert_bool(HllSave.exists(TEST_SAVE)).is_true()
@@ -116,6 +90,9 @@ func test_host_saves_the_coop_game_each_morning_for_the_next_day() -> void:
 	assert_int((saved["campaign"] as CampaignState).day_index).is_equal(3)
 	assert_int(int((saved["campaign"] as CampaignState).get_q(&"clue_count", 0))).is_equal(3)
 	assert_int(game.campaign.day_index).is_equal(2)  # the live day waits for the next DAY
+	assert_array(saved["household"]["babies"]).is_equal(["peer_1", "peer_2"])
+	assert_object(saved["story"]).is_not_null()
+	assert_array((saved["legacy"] as HllLegacy).stages.keys()).contains_exactly_in_any_order(babies)
 
 
 func test_a_coop_client_does_not_write_the_save() -> void:

@@ -1,0 +1,17 @@
+{
+	"version": 2,
+	"note": "The five life stages in order. When a character moves up is decided by play progress (HllStageTransition, D151), not by day counts here.",
+	"trigger": {"boundary": "dawn"},
+	"stages": [
+		{"id": "baby"},
+		{"id": "toddler"},
+		{"id": "kid"},
+		{"id": "teen"},
+		{"id": "adult"}
+	],
+	"party": {
+		"max_peer_gap": 1,
+		"mentor_power_scale": 0.75,
+		"minor_assist_bonus": 0.1
+	}
+}

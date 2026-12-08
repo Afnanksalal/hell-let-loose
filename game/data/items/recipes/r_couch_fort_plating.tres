@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_couch_fort_plating"
+display_name = "Scribbled Notes: Couch Fort Plating"
+flavor = "How to make Couch Fort Plating."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"stack"
+inputs = PackedStringArray("pillow_pile", "fort_panel")
+result_kind = &"gear"
+result_id = &"couch_fort_plating"
