@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="HllEffectState" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/household/effects/hll_effect_state.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"pea_jet"
+display_name = "Pea Propulsion"
+icon_text = "PJT"
+category = &"helper"
+max_level = 3
+duration_nights = 2
+max_nights = 3
+stacking = 2
+hp_per_level = 4
+skills = Array[StringName]([&"pea_jetpack_blast"])
+skill_min_level = 1
+noise_per_level = 0.20
+suspicion_per_level = 0.00
+cry_per_level = 0.00
+hunger_drain = 0.00
+rest_drain = 0.00
+comfort_drain = 0.00
+cures = Array[StringName]([])
+cure_nights = 0
+reset_on = Array[StringName]([&"detected_return"])
+fuses = Array[StringName]([&"pea_power", &"gassy"])
+effect_text = "Pea Power and Gassy together: lends Pea Jetpack Blast, a flying peas attack, in place of the two skills."
+cost_text = "Adds 4 max hp per level, and you are a bit louder."
+counter_text = "A burp clears the gas part, getting caught at dawn clears the peas. Either ends the combo."
+flavor = "Green fuel, green fire."
+gain_lines = Array[String](["{baby} has peas for fuel and gas for thrust, which is a recipe.", "{baby} is now powered by the same stuff that powers the garden.", "{baby} drifts up and fires peas out the other end of a laugh.", "{baby} has become the first vegetable-powered baby in orbit."])

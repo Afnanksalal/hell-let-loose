@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_change_mobile"
+slot = &"house_change"
+display_name = "Mobile Hung a Little Lower"
+flavor = "The felt moon is now at nose height. Hello, moon."
+room = &"nursery"
+effects = {"baby_energy": 0.3}

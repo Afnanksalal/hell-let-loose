@@ -1,0 +1,14 @@
+{
+  "enabled": true,
+  "name": "GDScript format and lint",
+  "description": "On saving a .gd file, format and lint it with gdtoolkit.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": ["game/**/*.gd", "tests/**/*.gd"]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A GDScript file was saved. Run `python -m gdtoolkit.formatter <file>` then `python -m gdtoolkit.linter <file>` on it from D:\\Hell Let Loose. Fix any lint problem. Say nothing if both pass."
+  }
+}

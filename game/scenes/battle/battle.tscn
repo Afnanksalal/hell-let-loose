@@ -1,0 +1,24 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_battle.gd" id="1_battle"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_battle_stage.gd" id="2_stage"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_note_highway.gd" id="3_highway"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move_menu.gd" id="4_menu"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_battle_clock.gd" id="5_clock"]
+
+[node name="Battle" type="Node2D"]
+script = ExtResource("1_battle")
+
+[node name="World" type="Node2D" parent="."]
+
+[node name="Stage" type="Node2D" parent="World"]
+script = ExtResource("2_stage")
+
+[node name="Highway" type="Node2D" parent="World"]
+script = ExtResource("3_highway")
+
+[node name="Menu" type="Node2D" parent="."]
+script = ExtResource("4_menu")
+
+[node name="Clock" type="Node" parent="."]
+script = ExtResource("5_clock")

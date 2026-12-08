@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"tiny_tyrants"
+title = "The Tiny Tyrants"
+requirements = Array[Dictionary]([{"axis": "kindness", "max": -150}])
+affinity = {"kindness": -3, "chaos": 1}
+priority = 0
+fallback = false
+core_a = "{party} ruled the house with sticky fists and an iron pacifier. Every toy paid taxes. The ghosts filed a formal complaint, which was eaten. Then they filed another one, which was also eaten."
+core_b = "By day {days} the house ran on a strict schedule: snacks on demand, nap when the tyrants decide, and absolutely no singing. {parents} have been allowed one cup of coffee a day, by decree."
+core_c = "The reign began with {memory} and ended only when {party} grew too big for the throne, which was a high chair. The toys threw a small, nervous party."

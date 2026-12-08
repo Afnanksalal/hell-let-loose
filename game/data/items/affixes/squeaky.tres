@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"squeaky"
+display_name = "Squeaky"
+flavor = "Squeaks on every move. Stealth is only a theory."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("squeaky")
+weight = 10
+position = &"prefix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 0
+power_mod = 0
+group = &"noise"

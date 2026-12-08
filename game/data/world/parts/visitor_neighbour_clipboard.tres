@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_neighbour_clipboard"
+slot = &"visitor"
+display_name = "A Neighbour With a Clipboard"
+flavor = "There is a petition about leaf piles and they brought a pen on a string."
+tags = Array[StringName]([&"official"])
+is_neighbour = true
+effects = {"parent_alert": 0.4}

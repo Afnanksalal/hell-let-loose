@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"sleepy"
+display_name = "Sleepy"
+icon_text = "ZZZ"
+turns = 3
+per_turn_damage = 0
+per_turn_heal = 0
+damage_out_mult = 0.6
+damage_in_mult = 1.0
+stacking = 2
+cancels = Array[StringName]([&"hyped"])
+flavor = "Eyes half shut. Hits like a wet noodle."

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"diaper_barrage"
+display_name = "Diaper Barrage"
+kind = 0
+power = 36
+status_id = &"diaper_goo"
+status_chance = 0.50
+target = 0
+chart = [{"beat": 0.0, "lane": 1}, {"beat": 0.5, "lane": 3}, {"beat": 1.0, "lane": 2}, {"beat": 1.5, "lane": 1}, {"beat": 3.0, "lane": 2}, {"beat": 3.5, "lane": 1}, {"beat": 5.0, "lane": 2}, {"beat": 6.0, "lane": 0}, {"beat": 7.5, "lane": 3}]
+length_beats = 8.0
+flavor = "A volley of dirty diapers aimed at ghosts who totally had it coming."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_sunset_lights_out"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}, {"quality": &"suspicion", "op": ">=", "value": 60}])
+weight = 1.0
+priority = 11
+once = true
+text = "Mom sits on the edge of the crib and counts the socks again, slower. She is not looking at the socks. She is looking at you."
+choices = Array[Dictionary]([{"label": "Fake a snore.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -10}])}, {"label": "Confess in baby.", "effects": Array[Dictionary]([{"quality": &"ep1_gifted", "op": "set", "value": true}, {"quality": &"suspicion", "op": "add", "value": 5}])}])

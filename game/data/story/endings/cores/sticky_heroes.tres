@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"sticky_heroes"
+title = "The Sticky Heroes"
+requirements = Array[Dictionary]([{"axis": "bravery", "min": 200}, {"tag": "gross", "min": 4}])
+affinity = {"bravery": 2, "chaos": 1}
+priority = 1
+fallback = false
+core_a = "{party} saved the house every night with courage, teamwork and an arsenal nobody wants to describe in detail. After {memory}, the ghosts started wearing raincoats."
+core_b = "They were heroes, everyone agrees. Brave, loyal, unstoppable. Also sticky. Mostly sticky. The medals had to be laminated."
+core_c = "The town wanted to build a statue of {party}. The sculptor asked for reference material. {parents} handed over a sealed bag and a clothespin. The statue is still being discussed."

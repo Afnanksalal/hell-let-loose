@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HllEnemy" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Resource" path="res://game/data/moves/spin_cycle.tres" id="3_m"]
+[ext_resource type="Resource" path="res://game/data/moves/lullaby_drone.tres" id="4_m"]
+[ext_resource type="Resource" path="res://game/data/moves/creepy_shadow.tres" id="5_m"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"haunted_mobile"
+display_name = "Haunted Mobile"
+hp = 170
+moves = Array[ExtResource("2_move")]([ExtResource("3_m"), ExtResource("4_m"), ExtResource("5_m")])
+weakness = &"rattle_rush"
+look = &"mobile"
+flavor = "It plays one note, forever, and it is the wrong note. Rattles drive it wild."

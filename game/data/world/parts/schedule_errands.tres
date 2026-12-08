@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"schedule_errands"
+slot = &"schedule"
+display_name = "Errand Run With Surprise Detour"
+flavor = "The list says three stops. The car makes seven."
+effects = {"parent_alert": -1}

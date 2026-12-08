@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"room_bathroom"
+category = &"room"
+display_name = "The Bathroom"
+flavor = "A room full of towels, bubbles and one very serious plunger."
+event = &"climbed"
+count = 5
+reason = "the party climbed so much that the bathroom handle finally gave in ({count} climbs)"

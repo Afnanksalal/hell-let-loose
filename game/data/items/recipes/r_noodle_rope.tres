@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_noodle_rope"
+display_name = "Scribbled Notes: Noodle Rope"
+flavor = "How to make Noodle Rope."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray()
+weight = 10
+verb = &"mash"
+inputs = PackedStringArray("pasta_noodles", "yarn_ball")
+result_kind = &"ingredient"
+result_id = &"noodle_rope"

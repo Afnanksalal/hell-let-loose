@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"night_open_sock_monster"
+phase = 2
+conditions = Array[Dictionary]([{"quality": &"night_opened", "op": "not_flag"}, {"quality": &"cookies_eaten", "op": ">=", "value": 1}, {"quality": &"suspicion", "op": "<=", "value": 39}])
+weight = 1.0
+priority = 5
+once = false
+text = "A trail of {cookies_eaten} cookies' worth of crumbs leads under the bed. A Sock Monster rises, made of every sock the washer ever swallowed. It is hungry and mismatched."
+choices = Array[Dictionary]([{"label": "Stand tall. Wobble slightly.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"sock_monster"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Throw a cookie at it.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"sock_monster"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"cookies_eaten", "op": "add", "value": -1}])}])

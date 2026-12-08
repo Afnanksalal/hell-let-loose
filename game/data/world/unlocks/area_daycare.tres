@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"area_daycare"
+category = &"area"
+display_name = "The Daycare"
+flavor = "A room of tiny people with big feelings, and a very strict snack time."
+event = &"made_friend"
+count = 5
+requires = Array[StringName]([&"area_park"])
+reason = "the party made {count} friends at the park and was invited to daycare"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllCombo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_combo.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+id = &"wail_and_bomb"
+display_name = "Wail and Bomb"
+move_a = &"tantrum_wail"
+move_b = &"diaper_bomb"
+bonus_damage = 18
+bonus_heal = 0
+status_id = &"spooked"
+breaks_guard = true
+flavor = "One baby screams, another drops the payload. The monster forgets which way is up."

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_curfew_argue"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 53}, {"quality": &"truce_beat", "op": "==", "value": &"argue"}])
+weight = 1.0
+priority = 6
+once = true
+text = "Your slideshow has 41 slides and a pie chart of your dignity. Mom pauses on slide twelve and says, Interesting. No. Dad quietly asks for a copy of the pie chart."
+choices = Array[Dictionary]([{"label": "Skip to the conclusion slide. It is a picture of the dog.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}, {"label": "Offer a sequel.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}, {"label": "Close the laptop with great drama.", "effects": Array[Dictionary]([{"quality": &"truce_beat", "op": "set", "value": &"talk"}])}])

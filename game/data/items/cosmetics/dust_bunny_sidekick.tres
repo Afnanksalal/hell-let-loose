@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"dust_bunny_sidekick"
+display_name = "Dust Bunny Sidekick"
+flavor = "Rolls along behind you. Sneezes at everything."
+min_stage = 1
+max_stage = 4
+unlock_id = &"room_attic"
+tags = PackedStringArray("fluffy")
+weight = 10
+slot = &"buddy"
+shop_cost = 0

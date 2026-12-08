@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"eye_roll_visor"
+display_name = "Eye-Roll Visor"
+flavor = "Rolls its eyes automatically. Deals psychic embarrassment."
+min_stage = 3
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("flat", "spooky")
+weight = 10
+slot = &"head"
+base_power = 8

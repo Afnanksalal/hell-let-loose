@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="HllBossPart" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_part.gd" id="2_part"]
+
+[sub_resource type="Resource" id="move_1"]
+script = ExtResource("1_move")
+id = &"gm_bubble_burp"
+display_name = "Bubble Burp"
+kind = 0
+power = 11
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "BRAAAP. It was a big one."
+
+[resource]
+script = ExtResource("2_part")
+id = &"ability_bubble_burp"
+kind = 2
+word = "Bubble Burp"
+unlock_id = &"room_bathroom"
+move = SubResource("move_1")
+telegraph = "A giant burp is rising toward %s!"
+sequence_id = &"throw"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"puddle_prints"
+display_name = "Puddle Prints"
+flavor = "Wet little footprints that vanish when someone brings a towel."
+min_stage = 2
+max_stage = 4
+unlock_id = &"area_street"
+tags = PackedStringArray("wet")
+weight = 10
+slot = &"trail"
+shop_cost = 0

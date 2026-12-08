@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllCombo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_combo.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"cape_and_bark"
+display_name = "Cape and Bark"
+move_a = &"cape_flap"
+move_b = &"biscuit_bark"
+bonus_damage = 0
+bonus_heal = 10
+status_id = &""
+breaks_guard = false
+flavor = "A cape and a good dog. Both friends are healed and slightly furry."

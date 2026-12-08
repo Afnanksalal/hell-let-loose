@@ -1,0 +1,7 @@
+{
+  "format": "hll.save",
+  "kind": "campaign",
+  "payload": "{\"campaign\":{\"day_index\":6,\"journal\":[{\"data\":{\"phase\":0},\"day\":6,\"id\":\"day_vase_wobble\",\"kind\":\"storylet\"},{\"data\":{\"index\":1,\"label\":\"Blame the dog\"},\"day\":6,\"id\":\"day_vase_wobble\",\"kind\":\"choice\"}],\"qualities\":{\"clue_count\":3,\"mem_binky_blast\":0.7,\"mem_dog\":0.6,\"mem_nap_shield\":0.35,\"nickname\":\"Binky\",\"night_enemy\":\"haunted_mobile\",\"suspicion\":42.5,\"vase_broken\":true},\"rng_seed\":4000000123,\"version\":1},\"habits\":{\"entries\":{\"dog\":{\"id\":\"dog\",\"last_used_day\":6,\"strength\":0.6}},\"version\":1},\"items\":{\"items\":{}},\"memory\":{\"entries\":{\"binky_blast\":{\"id\":\"binky_blast\",\"last_used_day\":6,\"strength\":0.7},\"nap_shield\":{\"id\":\"nap_shield\",\"last_used_day\":6,\"strength\":0.35}},\"version\":1}}",
+  "sha256": "aaff6b2687aea9852b7b2c2689aca829b7469b750d14a800cfb984419b35264e",
+  "version": 2
+}

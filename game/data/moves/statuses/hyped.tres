@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="HllStatus" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+
+[resource]
+script = ExtResource("1_status")
+id = &"hyped"
+display_name = "Hyped"
+icon_text = "HYP"
+turns = 3
+per_turn_damage = 2
+per_turn_heal = 0
+damage_out_mult = 1.4
+damage_in_mult = 1.15
+beneficial = true
+cancels = Array[StringName]([&"sleepy"])
+flavor = "Vibrating. Hits hard, tires fast."

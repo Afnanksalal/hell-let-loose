@@ -22,3 +22,9 @@ lychee/
 *.translation
 export.cfg
 export_credentials.cfg
+
+# Test reports
+reports/
+
+# Stamped by the export job (commit id), never committed
+build_info.json

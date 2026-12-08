@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_day_after_wary"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"ep1_done", "op": "flag"}, {"quality": &"ep1_aftermath", "op": "==", "value": &"wary"}])
+weight = 1.0
+priority = 10
+once = true
+text = "Mom has locked the laundry basket. The household knows more than it says, and what it knows is you."
+choices = Array[Dictionary]([{"label": "Act like a baby with nothing to hide.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 8}])}])

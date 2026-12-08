@@ -9,11 +9,15 @@ permissions:
 concurrency:
   group: checks-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
+env:
+  GODOT_VERSION: 4.7.2
+  GODOT_SHA256: cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4
+  GDTOOLKIT_VERSION: 4.5.0
 jobs:
   repository:
     name: Repository checks
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,19 +31,143 @@ jobs:
         with:
           args: --offline --no-progress './**/*.md'
           output: /tmp/lychee-report.md
-      - name: Import and run Godot project
+      - name: GDScript format and lint
         shell: bash
         run: |
-          godot_name=Godot_v4.7.2-stable_linux.x86_64
+          python3 -m venv "$RUNNER_TEMP/gdtoolkit"
+          "$RUNNER_TEMP/gdtoolkit/bin/pip" install --quiet "gdtoolkit==${GDTOOLKIT_VERSION}"
+          "$RUNNER_TEMP/gdtoolkit/bin/gdformat" --check game tests
+          "$RUNNER_TEMP/gdtoolkit/bin/gdlint" game tests
+      - name: Install Godot
+        shell: bash
+        run: |
+          godot_name="Godot_v${GODOT_VERSION}-stable_linux.x86_64"
           curl --fail --silent --show-error --location --retry 2 \
-            "https://github.com/godotengine/godot-builds/releases/download/4.7.2-stable/${godot_name}.zip" \
+            "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}-stable/${godot_name}.zip" \
             -o "$RUNNER_TEMP/godot.zip"
-          echo "cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4  $RUNNER_TEMP/godot.zip" | sha256sum --check
+          echo "${GODOT_SHA256}  $RUNNER_TEMP/godot.zip" | sha256sum --check
           unzip -q "$RUNNER_TEMP/godot.zip" -d "$RUNNER_TEMP"
-          godot="$RUNNER_TEMP/$godot_name"
-          "$godot" --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
-          "$godot" --headless --path . --quit-after 120 -- --smoke-test 2>&1 | tee "$RUNNER_TEMP/godot-run.log"
+          echo "GODOT_BIN=$RUNNER_TEMP/$godot_name" >> "$GITHUB_ENV"
+      - name: Import and start the project
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . --editor --import 2>&1 | tee "$RUNNER_TEMP/godot-import.log"
+          "$GODOT_BIN" --headless --path . --quit-after 120 -- --smoke-test 2>&1 | tee "$RUNNER_TEMP/godot-run.log"
           if grep -E '(^|[[:space:]])(SCRIPT ERROR|ERROR):' "$RUNNER_TEMP/godot-import.log" "$RUNNER_TEMP/godot-run.log"; then
             exit 1
           fi
-          grep -Fx 'First room ready' "$RUNNER_TEMP/godot-run.log"
+          grep -Fx 'Game ready' "$RUNNER_TEMP/godot-run.log"
+      # No -d here: with the debugger attached, a script error stops a headless run at a
+      # breakpoint and the job hangs until the timeout. Without it GdUnit4 reports script
+      # errors as failures of the test that raised them.
+      - name: GdUnit4 full suite
+        shell: bash
+        run: |
+          "$GODOT_BIN" --headless --path . -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd --add tests -c --ignoreHeadlessMode
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gdunit-reports
+          path: reports/
+          if-no-files-found: ignore
+          retention-days: 14
+  coverage:
+    name: Runtime coverage
+    runs-on: ubuntu-24.04
+    # The suite alone took 17.5 minutes before tracking was on; recording every line adds more.
+    timeout-minutes: 40
+    env:
+      # gdcov is a Godot build that records coverage; it must match the project's Godot version.
+      COVERAGE_PLUGIN_VERSION: 1.0.1
+      COVERAGE_PLUGIN_SHA256: a8600402a682e6247fe172af67eea6735c51f6dfac4f05af16db06bf28deb7cc
+      GDCOV_SHA256: 2cf60565b5641242cc18093c9be69a86e165bb4c9b71527e23379b9691d962f1
+      # Line coverage of game/runtime, in percent. Raise it as tests are added; never lower it.
+      COVERAGE_FLOOR: 70
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The plugin and the gdcov runner are downloaded for this job only and are not committed.
+      # The two project.godot edits below also stay in this checkout.
+      - name: Install coverage tooling
+        shell: bash
+        run: |
+          base="https://github.com/godot-gdunit-labs/gdUnit4-coverage/releases/download"
+          curl --fail --silent --show-error --location --retry 2 \
+            "$base/v${COVERAGE_PLUGIN_VERSION}/gdUnit4-coverage-${COVERAGE_PLUGIN_VERSION}.zip" \
+            -o "$RUNNER_TEMP/coverage-plugin.zip"
+          echo "${COVERAGE_PLUGIN_SHA256}  $RUNNER_TEMP/coverage-plugin.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/coverage-plugin.zip" -d .
+          asset="gdcov-${GODOT_VERSION}-stable-linux-x86_64.zip"
+          curl --fail --silent --show-error --location --retry 2 \
+            "$base/gdcov-${GODOT_VERSION}-stable/$asset" -o "$RUNNER_TEMP/gdcov.zip"
+          echo "${GDCOV_SHA256}  $RUNNER_TEMP/gdcov.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/gdcov.zip" -d "$RUNNER_TEMP/gdcov"
+          chmod +x "$RUNNER_TEMP/gdcov/gdcov-${GODOT_VERSION}-stable"
+          echo "GDCOV_BIN=$RUNNER_TEMP/gdcov/gdcov-${GODOT_VERSION}-stable" >> "$GITHUB_ENV"
+          sed -i 's|^enabled=PackedStringArray(\(.*\))$|enabled=PackedStringArray(\1, "res://addons/gdunit4_coverage/plugin.cfg")|' project.godot
+          grep -q 'gdunit4_coverage/plugin.cfg' project.godot
+          printf '\n[gdunit4_coverage]\n\nfilter/include_paths=PackedStringArray("res://game/runtime/")\n' >> project.godot
+      # gdUnit4 refuses --headless for this run, so xvfb provides a display.
+      - name: Import project
+        shell: bash
+        run: |
+          "$GDCOV_BIN" --path . --headless --import
+          test -f .godot/global_script_class_cache.cfg
+      # gdcov records lines only with the debugger attached (-d); without it the hook reports
+      # "Coverage tracking inactive" and writes no LCOV file. --ignore-error-breaks keeps a
+      # script error from stopping the run at a breakpoint.
+      # test_coop_two_process is run in the next step instead. It plays the game in two
+      # child processes in real time, and gdcov tracks neither child, so the suite adds no
+      # coverage. Under the tracked, rendering parent the pair is too slow: on 7d31421 both
+      # children hit their 400 s deadline (6 min 47 s); on the same runner without tracking
+      # it passed in 5 min 45 s, and headless in Repository checks in 2 min 5 s.
+      - name: Run suite with coverage
+        shell: bash
+        run: |
+          xvfb-run --auto-servernum "$GDCOV_BIN" --path . \
+            --rendering-driver opengl3 --audio-driver Dummy \
+            -s -d --ignore-error-breaks \
+            res://addons/gdUnit4/bin/GdUnitCmdTool.gd -a res://tests \
+            -i res://tests/game/test_coop_two_process.gd \
+            -- --gdunit4-coverage
+      # The two-process suite, headless and untracked, as Repository checks runs it.
+      - name: Run the two-process co-op suite without tracking
+        shell: bash
+        run: |
+          "$GDCOV_BIN" --headless --path . \
+            -s res://addons/gdUnit4/bin/GdUnitCmdTool.gd \
+            -a res://tests/game/test_coop_two_process.gd -c --ignoreHeadlessMode
+      - name: Coverage summary and floor
+        shell: bash
+        run: |
+          lcov="$(find "$HOME/.local/share/godot/app_userdata" -name coverage.lcov | head -n 1)"
+          test -n "$lcov" || { echo "::error::no coverage report was written"; exit 1; }
+          cp "$lcov" coverage.lcov
+          {
+            echo '### game/runtime line coverage'
+            echo
+            echo '| File | Lines hit | Lines found | % |'
+            echo '| --- | ---: | ---: | ---: |'
+            awk -F: '
+              /^SF:/ { file = substr($0, 4); sub(/^.*game\/runtime\//, "", file) }
+              /^LF:/ { found = $2; total_found += $2 }
+              /^LH:/ { printf "| %s | %d | %d | %.1f |\n", file, $2, found, (found ? 100 * $2 / found : 100); total_hit += $2 }
+              END { printf "| **Total** | **%d** | **%d** | **%.1f** |\n", total_hit, total_found, (total_found ? 100 * total_hit / total_found : 0) }
+            ' coverage.lcov
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          percent="$(awk -F: '/^LF:/{f+=$2} /^LH:/{h+=$2} END{printf "%.1f", (f ? 100*h/f : 0)}' coverage.lcov)"
+          echo "game/runtime line coverage: ${percent}% (floor ${COVERAGE_FLOOR}%)"
+          awk -v p="$percent" -v floor="$COVERAGE_FLOOR" 'BEGIN { exit (p + 0 >= floor + 0) ? 0 : 1 }' \
+            || { echo "::error::coverage ${percent}% is below the ${COVERAGE_FLOOR}% floor"; exit 1; }
+      - name: Upload coverage and test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: |
+            coverage.lcov
+            reports/
+          if-no-files-found: ignore
+          retention-days: 14

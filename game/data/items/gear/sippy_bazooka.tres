@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"sippy_bazooka"
+display_name = "Sippy Bazooka"
+flavor = "Fires more milk than anyone put in. Nobody asks where it comes from."
+min_stage = 1
+max_stage = 3
+unlock_id = &"room_kitchen"
+tags = PackedStringArray("wet", "loud")
+weight = 10
+slot = &"hand"
+base_power = 5

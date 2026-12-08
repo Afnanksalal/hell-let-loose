@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllCosmeticDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_cosmetic_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"snack_trophy"
+display_name = "Trophy of Snacks"
+flavor = "Awarded for eating the most crackers. Crumbs are included, free."
+min_stage = 2
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("tasty")
+weight = 10
+slot = &"held"
+shop_cost = 5

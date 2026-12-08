@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"holiday_fort"
+slot = &"holiday"
+display_name = "Blanket Fort Festival"
+flavor = "Every blanket in the house has been drafted into the architecture."
+calendar_day = 14
+effects = {"baby_energy": 0.5, "mess": 0.8}

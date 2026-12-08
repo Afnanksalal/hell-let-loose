@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"baby_shadow"
+subject = 1
+conditions = Array[Dictionary]([{"axis": "sneakiness", "min": 100}])
+endings = Array[StringName]([])
+weight = 3
+text = "{baby} was so quiet that the family once counted the babies three times and still were not sure. {baby} was behind them the whole time."

@@ -1,0 +1,260 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="status_2"]
+script = ExtResource("1_status")
+id = &"bubbled"
+display_name = "Bubbled"
+icon_text = "BUB"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 0.45
+damage_in_mult = 1.0
+stacking = 0
+max_turns = 3
+flavor = "Stuck in a bubble. Hits barely wobble."
+
+[sub_resource type="Resource" id="move_3"]
+script = ExtResource("2_move")
+id = &"bk_tentacle_tickle"
+display_name = "Tentacle Tickle"
+kind = 0
+power = 12
+status_id = &"sleepy"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Hee hee hee. Ow. Hee."
+
+[sub_resource type="Resource" id="bmove_4"]
+script = ExtResource("3_bmove")
+id = &"tentacle_tickle"
+kind = 0
+move = SubResource("move_3")
+telegraph = "A tentacle is tickling toward %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_5"]
+script = ExtResource("2_move")
+id = &"bk_splash_slap"
+display_name = "Splash Slap"
+kind = 0
+power = 16
+status_id = &"sticky"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Cold. Soapy. Personal."
+
+[sub_resource type="Resource" id="bmove_6"]
+script = ExtResource("3_bmove")
+id = &"splash_slap"
+kind = 0
+move = SubResource("move_5")
+telegraph = "A wave of bathwater is cresting over %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="move_7"]
+script = ExtResource("2_move")
+id = &"bk_shampoo_squirt"
+display_name = "Shampoo Squirt"
+kind = 0
+power = 13
+status_id = &"spooked"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "It says tear-free. It is lying."
+
+[sub_resource type="Resource" id="bmove_8"]
+script = ExtResource("3_bmove")
+id = &"shampoo_squirt"
+kind = 0
+move = SubResource("move_7")
+telegraph = "Tear-free shampoo is squirted at %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="phase_9"]
+script = ExtResource("4_phase")
+id = &"lukewarm"
+display_name = "Lukewarm"
+enter_below = 1.0
+enter_line = "The bath fills itself. A single tentacle rises. It is holding a rubber duck like a trophy."
+guard_mult = 0.6
+guard_break_rounds = 2
+weakness = &"spit_up_splash"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_4"), SubResource("bmove_6"), SubResource("bmove_8")])
+sequence_ids = Array[StringName]([&"throw", &"rhythm"])
+
+[sub_resource type="Resource" id="move_10"]
+script = ExtResource("2_move")
+id = &"bk_duck_volley"
+display_name = "Duck Volley"
+kind = 0
+power = 17
+status_id = &"spooked"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "Squeak. Squeak. SQUEAK."
+
+[sub_resource type="Resource" id="bmove_11"]
+script = ExtResource("3_bmove")
+id = &"duck_volley"
+kind = 0
+move = SubResource("move_10")
+telegraph = "A volley of rubber ducks is aimed at %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"diaper_bomb"])
+
+[sub_resource type="Resource" id="move_12"]
+script = ExtResource("2_move")
+id = &"bk_bubble_wrap"
+display_name = "Bubble Wrap Hug"
+kind = 0
+power = 14
+status_id = &"sleepy"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "A hug with extra bubbles."
+
+[sub_resource type="Resource" id="bmove_13"]
+script = ExtResource("3_bmove")
+id = &"bubble_wrap"
+kind = 0
+move = SubResource("move_12")
+telegraph = "A tentacle is rolling out a hug for %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_14"]
+script = ExtResource("3_bmove")
+id = &"tidal_wave"
+kind = 1
+surge_power = 20
+surge_name = "Tidal Wave"
+telegraph = "A wave rises across the tub! Everyone gets soaked. A duet can stagger it."
+weight = 2
+
+[sub_resource type="Resource" id="phase_15"]
+script = ExtResource("4_phase")
+id = &"duck_armada"
+display_name = "Rubber Duck Armada"
+enter_below = 0.6
+enter_line = "A fleet of rubber ducks bobs to the surface. They all squeak at once. It is a war cry."
+guard_mult = 0.55
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_11"), SubResource("bmove_13"), SubResource("bmove_14")])
+sequence_ids = Array[StringName]([&"throw", &"mash"])
+params = {"extra_bubbles": 0}
+
+[sub_resource type="Resource" id="move_16"]
+script = ExtResource("2_move")
+id = &"bk_whirlpool"
+display_name = "Whirlpool Spin"
+kind = 0
+power = 21
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "Round and round and round."
+
+[sub_resource type="Resource" id="bmove_17"]
+script = ExtResource("3_bmove")
+id = &"whirlpool"
+kind = 0
+move = SubResource("move_16")
+telegraph = "A whirlpool swirls around %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"teething_chomp"])
+
+[sub_resource type="Resource" id="move_18"]
+script = ExtResource("2_move")
+id = &"bk_ink_squirt"
+display_name = "Ink Squirt"
+kind = 0
+power = 18
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "Nobody told the kraken it was bathtime ink."
+
+[sub_resource type="Resource" id="bmove_19"]
+script = ExtResource("3_bmove")
+id = &"ink_squirt"
+kind = 0
+move = SubResource("move_18")
+telegraph = "Ink is being squirted at %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_20"]
+script = ExtResource("3_bmove")
+id = &"drain_surge"
+kind = 1
+surge_power = 25
+surge_name = "Drain Surge"
+telegraph = "The drain is roaring! A Drain Surge will hit everyone."
+weight = 2
+
+[sub_resource type="Resource" id="phase_21"]
+script = ExtResource("4_phase")
+id = &"pull_the_plug"
+display_name = "Pull The Plug"
+enter_below = 0.3
+enter_line = "A gurgling drain. The kraken is panicking. It knows what comes next, and it wants company."
+guard_mult = 0.55
+guard_break_rounds = 2
+weakness = &"teething_chomp"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_17"), SubResource("bmove_19"), SubResource("bmove_20")])
+sequence_ids = Array[StringName]([&"needle", &"throw", &"rhythm"])
+params = {"extra_bubbles": 1}
+
+[resource]
+script = ExtResource("5_def")
+id = &"bathtime_kraken"
+display_name = "The Bathtime Kraken"
+look = &"kraken"
+tier = 2
+base_hp = 500
+unlock_id = &"room_bathroom"
+mechanic = &"bubble_bath"
+mechanic_name = "Bubble Bath"
+mechanic_text = "Each round it wraps a baby in a bubble that cuts its damage. A baby in a bubble needs a friend's cuddle or a nap shield to pop it."
+weak_point_text = "A Wail and Bomb or Wet Chomp duet pops every bubble and opens the Kraken. A lone baby only needs to hit what the Kraken fears."
+flavor = "Nobody knows how a kraken got into a tub that small. The kraken is also unsure."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_9"), SubResource("phase_15"), SubResource("phase_21")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1"), SubResource("status_2")])
+barks = {"open": ["BATH TIME! YOU ARE ALL VERY DIRTY!", "Blub blub blub. That means 'hello' in kraken.", "Hold still. The shampoo is for your own good."], "phase": ["Ducks! To arms! Squeak-squeak!", "The plug! Somebody stop the plug!"], "exposed": ["My soft spot! It's only a little bit soft!", "Ow! Not behind the ears!", "That was the sensitive tentacle!"], "hurt": ["Blub... blub... getting wrinkly...", "I'm pruning!"], "downed": ["Oh no, did somebody get a bubble in the eye?", "Down you go! Bubble bath for the sleepy!"], "adapt": ["You do that every time. Even the rubber ducks know.", "Hmm. I've dried that move out."], "defeat": ["Glug... the plug... finally...", "Rinse... and... repeat...", "I... was... only... a kiddie-pool... kraken..."], "victory": ["Soap and rinse for all!", "Glub. Clean at last."]}
+lines = {"bubble_hint": "In a bubble: {names}."}

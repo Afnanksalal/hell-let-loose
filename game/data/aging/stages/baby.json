@@ -1,0 +1,52 @@
+{
+	"version": 1,
+	"id": "baby",
+	"index": 0,
+	"name": "Baby",
+	"tagline": "Tiny, loud and sure the whole house is a ride.",
+	"tone": {
+		"id": "slapstick_gross",
+		"summary": "Gross-out and slapstick. Everything is a bit wet and nobody is to blame.",
+		"parts": {
+			"openers": ["Without warning,", "At exactly the wrong moment,", "To everyone's surprise,", "Somewhere near the crib,", "With a proud little gurgle,"],
+			"actions": ["the baby launched a sock", "a diaper took flight", "the rattle went off like a siren", "a bottle rolled under the couch", "the mobile began to spin on its own", "a wobbling crawl began"],
+			"twists": ["and the dog filed a complaint.", "and gravity won, as usual.", "and it was somehow Dad's fault.", "and the ghost left a one-star review.", "and nobody will speak of the smell."]
+		}
+	},
+	"verbs": [
+		{"id": "babble", "label": "Babble", "trait": "wit", "cause": "Sounds out loud make the grown-ups answer back."},
+		{"id": "crawl", "label": "Crawl", "trait": "courage", "cause": "Moving on all fours gets past the crib bars and the hallway."},
+		{"id": "grab", "label": "Grab", "trait": "mischief", "cause": "Small hands take whatever is in reach."},
+		{"id": "wail", "label": "Wail", "trait": "warmth", "cause": "A loud cry brings the grown-ups running."},
+		{"id": "snuggle", "label": "Snuggle", "trait": "warmth", "cause": "Close hugs calm a scared housemate."},
+		{"id": "splash", "label": "Splash", "trait": "mischief", "cause": "Wet things make a mess and a distraction."},
+		{"id": "stack", "label": "Stack blocks", "trait": "order", "cause": "Stacked blocks make a wobbly tower."}
+	],
+	"threats": [
+		{"id": "sock_monster", "name": "The Sock Monster", "text": "A lumpy laundry thing that only comes out when the lights are off."},
+		{"id": "haunted_mobile", "name": "The Haunted Mobile", "text": "Hangs above the crib and judges every nap."},
+		{"id": "the_dark", "name": "The Dark Under the Crib", "text": "Not scary, just very dark. Mostly."},
+		{"id": "the_bath_drain", "name": "The Bath Drain", "text": "Gurgles at bedtime and knows your name."}
+	],
+	"fight_styles": [
+		{"id": "rhythm", "sequence": "rhythm_lanes", "text": "Tap the beat of a lullaby to land the hit."},
+		{"id": "toss", "sequence": "tap_timing", "text": "Tap at the right moment to throw a thing."},
+		{"id": "steady_cuddle", "sequence": "hold_steady", "text": "Hold still and keep the cuddle going."}
+	],
+	"household_rules": [
+		{"id": "milk_rush", "text": "A lot of milk by day means a gassy night and diaper bombs.", "cause": "Drinking many bottles during the day.", "duration_days": 1, "counterplay": "Burp the baby before bedtime or wear the cozy blanket.", "effect": {"quality": "night_diaper_bombs", "delta": 2}},
+		{"id": "crib_bars", "text": "The crib holds the baby in until a climb is planned.", "cause": "Being small.", "duration_days": 0, "counterplay": "Stack soft things inside the crib to reach the top.", "effect": {"quality": "crib_height", "delta": 0}},
+		{"id": "nap_clock", "text": "Missing a nap makes the evening grumpy.", "cause": "A skipped daytime nap.", "duration_days": 1, "counterplay": "A lullaby from a parent resets the mood.", "effect": {"quality": "grumpy", "delta": 1}},
+		{"id": "parents_hover", "text": "Parents check the crib often.", "cause": "A very young baby needs watching.", "duration_days": 0, "counterplay": "Sleep when they look, play when they leave.", "effect": {"quality": "parent_checks", "delta": 1}}
+	],
+	"pacing": {
+		"min_days": 3,
+		"soft_max_days": 8,
+		"floor": 0.55,
+		"curve": [[3, 1.0], [8, 0.55]],
+		"weights": {"milestones": 6, "memories": 1, "story": 1, "mastery": 1, "arcs": 0},
+		"targets": {"milestones": 3, "memories": 2, "story": 1, "mastery": 1},
+		"arcs_required": 0,
+		"arcs": []
+	}
+}

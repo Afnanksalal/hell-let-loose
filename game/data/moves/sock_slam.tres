@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"sock_slam"
+display_name = "Sock Slam"
+kind = 0
+power = 16
+status_id = &""
+status_chance = 0.0
+target = 0
+chart = [{"beat": 0.0, "lane": 0}, {"beat": 1.0, "lane": 1}, {"beat": 2.0, "lane": 2}, {"beat": 3.0, "lane": 3}, {"beat": 4.0, "lane": 0}, {"beat": 5.0, "lane": 1}]
+length_beats = 6.0
+flavor = "A damp wallop from the lost half of a pair."

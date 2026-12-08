@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"cuddle_pulse"
+display_name = "Cuddle Pulse"
+flavor = "An aura of warm hugs that heals friends and confuses enemies."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("soft", "cozy")
+weight = 10
+scope = &"battle"
+base_power = 3

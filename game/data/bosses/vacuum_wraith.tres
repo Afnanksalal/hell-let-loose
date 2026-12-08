@@ -1,0 +1,239 @@
+[gd_resource type="Resource" script_class="HllBossDef" load_steps=25 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_status.gd" id="1_status"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_move.gd" id="3_bmove"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_phase.gd" id="4_phase"]
+[ext_resource type="Script" path="res://game/runtime/battle/bosses/hll_boss_def.gd" id="5_def"]
+
+[sub_resource type="Resource" id="status_1"]
+script = ExtResource("1_status")
+id = &"exposed"
+display_name = "Exposed"
+icon_text = "EXP"
+turns = 2
+per_turn_damage = 0
+damage_out_mult = 1.0
+damage_in_mult = 1.5
+stacking = 0
+max_turns = 3
+flavor = "The weak point is open. Everything hits harder for a round."
+
+[sub_resource type="Resource" id="move_2"]
+script = ExtResource("2_move")
+id = &"vw_nozzle_nibble"
+display_name = "Nozzle Nibble"
+kind = 0
+power = 14
+status_id = &""
+status_chance = 0.0
+target = 0
+length_beats = 1.0
+flavor = "It tickles and it hurts."
+
+[sub_resource type="Resource" id="bmove_3"]
+script = ExtResource("3_bmove")
+id = &"nozzle_nibble"
+kind = 0
+move = SubResource("move_2")
+telegraph = "The nozzle snuffles hungrily at %s!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_4"]
+script = ExtResource("2_move")
+id = &"vw_hose_whip"
+display_name = "Hose Whip"
+kind = 0
+power = 17
+status_id = &"spooked"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "Surprisingly stretchy and surprisingly mean."
+
+[sub_resource type="Resource" id="bmove_5"]
+script = ExtResource("3_bmove")
+id = &"hose_whip"
+kind = 0
+move = SubResource("move_4")
+telegraph = "The hose is cocked back at %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"tantrum_wail"])
+
+[sub_resource type="Resource" id="bmove_6"]
+script = ExtResource("3_bmove")
+id = &"bag_burst"
+kind = 1
+surge_power = 25
+surge_name = "Bag Burst"
+telegraph = "The bag is full! A BAG BURST is coming for everyone!"
+weight = 1
+tag = &"bag_burst"
+
+[sub_resource type="Resource" id="phase_7"]
+script = ExtResource("4_phase")
+id = &"idle_hum"
+display_name = "Idle Hum"
+enter_below = 1.0
+enter_line = "A low hum from the closet. A hose slithers out. Then a bag. Then a very hungry face."
+guard_mult = 0.55
+guard_break_rounds = 2
+weakness = &"diaper_bomb"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_3"), SubResource("bmove_5"), SubResource("bmove_6")])
+sequence_ids = Array[StringName]([&"rhythm", &"mash"])
+
+[sub_resource type="Resource" id="move_8"]
+script = ExtResource("2_move")
+id = &"vw_turbo_suck"
+display_name = "Turbo Suck"
+kind = 0
+power = 18
+status_id = &"sleepy"
+status_chance = 0.3
+target = 0
+length_beats = 1.0
+flavor = "The carpet bristles flatten in terror."
+
+[sub_resource type="Resource" id="bmove_9"]
+script = ExtResource("3_bmove")
+id = &"turbo_suck"
+kind = 0
+move = SubResource("move_8")
+telegraph = "A roaring suck is pulling %s off their feet!"
+weight = 3
+min_party = 1
+
+[sub_resource type="Resource" id="move_10"]
+script = ExtResource("2_move")
+id = &"vw_crumb_cannon"
+display_name = "Crumb Cannon"
+kind = 0
+power = 16
+status_id = &"sticky"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "It saved them all week for this."
+
+[sub_resource type="Resource" id="bmove_11"]
+script = ExtResource("3_bmove")
+id = &"crumb_cannon"
+kind = 0
+move = SubResource("move_10")
+telegraph = "Old crumbs are being cannoned at %s!"
+weight = 2
+min_party = 1
+counters = Array[StringName]([&"spit_up_splash"])
+
+[sub_resource type="Resource" id="bmove_12"]
+script = ExtResource("3_bmove")
+id = &"bag_burst_turbo"
+kind = 1
+surge_power = 28
+surge_name = "Turbo Burst"
+telegraph = "The bag is full! A TURBO BURST is coming for everyone!"
+weight = 1
+tag = &"bag_burst"
+
+[sub_resource type="Resource" id="phase_13"]
+script = ExtResource("4_phase")
+id = &"turbo_mode"
+display_name = "Turbo Mode"
+enter_below = 0.6
+enter_line = "VROOOOM! A tiny sticker on the side reads TURBO and it is not lying."
+guard_mult = 0.5
+guard_break_rounds = 2
+weakness = &"binky_blast"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_9"), SubResource("bmove_11"), SubResource("bmove_12")])
+sequence_ids = Array[StringName]([&"mash", &"needle"])
+params = {"bag_cap": 32}
+
+[sub_resource type="Resource" id="move_14"]
+script = ExtResource("2_move")
+id = &"vw_cord_lash"
+display_name = "Cord Lash"
+kind = 0
+power = 22
+status_id = &"spooked"
+status_chance = 0.4
+target = 0
+length_beats = 1.0
+flavor = "A frayed end. Nobody should touch it."
+
+[sub_resource type="Resource" id="bmove_15"]
+script = ExtResource("3_bmove")
+id = &"cord_lash"
+kind = 0
+move = SubResource("move_14")
+telegraph = "The cord is lashing out at %s!"
+weight = 3
+min_party = 1
+counters = Array[StringName]([&"teething_chomp"])
+
+[sub_resource type="Resource" id="move_16"]
+script = ExtResource("2_move")
+id = &"vw_dust_spit"
+display_name = "Dust Spit"
+kind = 0
+power = 17
+status_id = &"sleepy"
+status_chance = 0.5
+target = 0
+length_beats = 1.0
+flavor = "A ten-year-old cloud. Ripe."
+
+[sub_resource type="Resource" id="bmove_17"]
+script = ExtResource("3_bmove")
+id = &"dust_spit"
+kind = 0
+move = SubResource("move_16")
+telegraph = "A cloud of old dust is aimed at %s!"
+weight = 2
+min_party = 1
+
+[sub_resource type="Resource" id="bmove_18"]
+script = ExtResource("3_bmove")
+id = &"bag_burst_final"
+kind = 1
+surge_power = 30
+surge_name = "Final Burst"
+telegraph = "The bag is bursting! A FINAL BURST is coming for everyone!"
+weight = 1
+tag = &"bag_burst"
+
+[sub_resource type="Resource" id="phase_19"]
+script = ExtResource("4_phase")
+id = &"cord_tangle"
+display_name = "Cord Tangle"
+enter_below = 0.3
+enter_line = "The cord whips loose and wraps around the wraith. It tangles itself. It is furious about it."
+guard_mult = 0.5
+guard_break_rounds = 2
+weakness = &"teething_chomp"
+weak_combos = Array[StringName]([&"wail_and_bomb", &"wet_chomp"])
+moves = Array[ExtResource("3_bmove")]([SubResource("bmove_15"), SubResource("bmove_17"), SubResource("bmove_18")])
+sequence_ids = Array[StringName]([&"needle", &"crawl", &"rhythm"])
+params = {"bag_cap": 26}
+
+[resource]
+script = ExtResource("5_def")
+id = &"vacuum_wraith"
+display_name = "The Vacuum Wraith"
+look = &"vacuum"
+tier = 2
+base_hp = 470
+unlock_id = &"room_closet"
+mechanic = &"suction"
+mechanic_name = "Hungry Bag"
+mechanic_text = "Its bag fills with the damage it deals, and it heals half of it back. A full bag bursts as a surge on everyone."
+weak_point_text = "A Wail and Bomb or Wet Chomp duet pops the bag and empties it. A lone baby opens it by hitting what the wraith fears."
+flavor = "It lives in the closet and it hates dust. It also eats dust. It is very conflicted."
+phases = Array[ExtResource("4_phase")]([SubResource("phase_7"), SubResource("phase_13"), SubResource("phase_19")])
+statuses = Array[ExtResource("1_status")]([SubResource("status_1")])
+barks = {"open": ["SUUUUCK.", "Hello, crumbs. I mean, babies. Hello, crumbs.", "I have not been emptied in nine years."], "phase": ["TURBO!", "My cord! My beautiful cord!"], "exposed": ["My bag! It's all coming out!", "Not the filter! Anything but the filter!", "Pop! Whoosh! Ow!"], "hurt": ["Bzzzzt... low battery... I mean, low suction...", "I am leaking..."], "downed": ["Slurp! Tasty baby noises!", "Another one down the hose."], "adapt": ["I have sucked that move up before.", "I know all your tricks. They are in the bag."], "defeat": ["Unplug me... gently...", "The bag... finally... empty...", "Bzzzt. Free. At last."], "victory": ["Back in the closet with you all!", "SLURP. Nothing but crumbs left."]}
+lines = {"bag_hint": "Bag: {bag}."}
+params = {"bag_cap": 36, "bag_cap_per_extra": 18.0}

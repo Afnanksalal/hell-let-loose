@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"sensible_slippers"
+display_name = "Sensible Slippers"
+flavor = "Arch support for the final boss: the hallway at three in the morning."
+min_stage = 4
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("soft", "quiet")
+weight = 10
+slot = &"feet"
+base_power = 9

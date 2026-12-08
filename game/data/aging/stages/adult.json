@@ -1,0 +1,53 @@
+{
+	"version": 1,
+	"id": "adult",
+	"index": 4,
+	"name": "Adult",
+	"tagline": "Keys, bills, and a surprising number of snacks.",
+	"tone": {
+		"id": "tired_wisdom",
+		"summary": "Tired, warm and wry. Wisdom arrives right after the coffee runs out.",
+		"parts": {
+			"openers": ["Once again,", "After a very long day,", "With a weary smile,", "Remembering, just in time,", "In the middle of the laundry,"],
+			"actions": ["the adult folded one sock and found no match", "a lullaby came out of old habit", "the kitchen timer saved the dinner", "a heirloom rattle was found in a drawer", "the neighbor's gossip was politely ignored", "a tiny shoe was held for a long moment"],
+			"twists": ["and the dog still got the best seat.", "and the ghost said some things never change.", "and the little one called it all a good plan.", "and it was exactly enough.", "and there was cake, because there is always cake."]
+		}
+	},
+	"verbs": [
+		{"id": "cook_dinner", "label": "Cook dinner", "trait": "warmth", "cause": "A warm meal restores the whole household."},
+		{"id": "pay_bills", "label": "Pay the bills", "trait": "order", "cause": "Paid bills keep the lights on at night."},
+		{"id": "tell_story", "label": "Tell a story", "trait": "wit", "cause": "A story soothes a scared little one and passes on a memory."},
+		{"id": "fix_things", "label": "Fix things", "trait": "order", "cause": "A repaired thing removes a household threat."},
+		{"id": "stand_guard", "label": "Stand guard", "trait": "courage", "cause": "A grown-up on watch shields the kids at night."},
+		{"id": "swap_gossip", "label": "Swap gossip", "trait": "wit", "cause": "Neighbors share rumors and clues."},
+		{"id": "prank_back", "label": "Prank back", "trait": "mischief", "cause": "An old trick, played softly, reminds everyone who started it."}
+	],
+	"threats": [
+		{"id": "tax_tangle", "name": "The Paperwork Tangle", "text": "Forms that multiply when you look away."},
+		{"id": "alarm_banshee", "name": "The Alarm Clock Banshee", "text": "Wails every morning at the worst moment."},
+		{"id": "dust_bunny_horde", "name": "The Dust Bunny Horde", "text": "Soft, grey and unstoppable."},
+		{"id": "old_sock_monster", "name": "The Old Sock Monster", "text": "He remembers when you were small, and he has kept a grudge."}
+	],
+	"fight_styles": [
+		{"id": "rhythm", "sequence": "rhythm_lanes", "text": "A slow, steady beat with a long hold."},
+		{"id": "steady", "sequence": "hold_steady", "text": "Hold the line and keep the household calm."},
+		{"id": "puzzle", "sequence": "pattern_match", "text": "Sort the tangle before it sorts you."},
+		{"id": "comeback", "sequence": "dialogue_duel", "text": "A calm reply that ends an argument."}
+	],
+	"household_rules": [
+		{"id": "bills_due", "text": "Unpaid bills dim the lights during the night.", "cause": "A bill left unpaid for days.", "duration_days": 2, "counterplay": "Pay it, or make a deal with the neighbor.", "effect": {"quality": "lights_dim", "delta": 1}},
+		{"id": "little_ones_watch", "text": "Little ones copy whatever the adult does.", "cause": "A younger family member in the house.", "duration_days": 0, "counterplay": "Do the good thing out loud.", "effect": {"quality": "example_set", "delta": 1}},
+		{"id": "tired_adult", "text": "Too many chores in a day make the adult sleepy and slow.", "cause": "A packed day.", "duration_days": 1, "counterplay": "A nap or a hot drink.", "effect": {"quality": "grumpy", "delta": 1}},
+		{"id": "neighbor_visit", "text": "Neighbors drop in with news and a casserole.", "cause": "A friendly street.", "duration_days": 0, "counterplay": "Say yes to the casserole.", "effect": {"quality": "neighbor_help", "delta": 1}}
+	],
+	"pacing": {
+		"min_days": 0,
+		"soft_max_days": 0,
+		"floor": 1.0,
+		"curve": [[0, 1.0]],
+		"weights": {"milestones": 0, "memories": 0, "story": 0, "mastery": 0, "arcs": 0},
+		"targets": {"milestones": 0, "memories": 0, "story": 0, "mastery": 0},
+		"arcs_required": 0,
+		"arcs": []
+	}
+}

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"area_yard"
+category = &"area"
+display_name = "The Yard"
+flavor = "Grass, a hose and the biggest sky you have ever seen."
+event = &"reached_door"
+count = 2
+requires = Array[StringName]([&"room_kitchen"])
+reason = "the party reached the front door {count} times and it finally opened"

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"biscuit_bark"
+display_name = "Biscuit Bark"
+kind = 1
+power = 22
+status_id = &""
+status_chance = 0.00
+target = 1
+chart = [{"beat": 0.5, "lane": 1}, {"beat": 3.0, "lane": 2}, {"beat": 3.5, "lane": 0}, {"beat": 4.0, "lane": 3}, {"beat": 5.0, "lane": 1}, {"beat": 6.0, "lane": 3}, {"beat": 6.5, "lane": 1}]
+length_beats = 8.0
+flavor = "The dog's spirit barks a warm, wet, fluffy bark. Everyone feels better."

@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"big_sneeze"
+display_name = "the Big Sneeze"
+flavor = "Builds up for hours. Then goes off like a sudden storm."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud", "gross")
+weight = 10
+position = &"suffix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 1
+power_mod = 2
+group = &"noise"

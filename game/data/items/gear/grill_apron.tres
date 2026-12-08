@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllGearBase" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_gear_base.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"grill_apron"
+display_name = "Grill Apron of Smoke"
+flavor = "Splattered with the memory of a hundred burgers and one small fire."
+min_stage = 4
+max_stage = 4
+unlock_id = &"area_yard"
+tags = PackedStringArray("hot", "messy")
+weight = 10
+slot = &"body"
+base_power = 10

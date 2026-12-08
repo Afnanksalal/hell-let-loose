@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"recipe_super_snack"
+category = &"recipe"
+display_name = "Super Snack"
+flavor = "Three crackers, one banana, and no regrets."
+event = &"ate_snack"
+count = 8
+reason = "the party ate {count} snacks and started combining them"

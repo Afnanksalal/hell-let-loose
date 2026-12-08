@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"special_event_sprinkler"
+slot = &"special_event"
+display_name = "Sprinkler Goes Rogue"
+flavor = "It starts at the lawn and ends at the mail carrier."
+tags = Array[StringName]([&"outdoor"])
+requires_unlock = &"area_yard"
+effects = {"mess": 1.5, "yard_fun": 1.2}

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_ingredient.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"kazoo"
+display_name = "Kazoo"
+flavor = "Hums every tune badly and with great joy."
+min_stage = 1
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud")
+weight = 10
+craft_only = false

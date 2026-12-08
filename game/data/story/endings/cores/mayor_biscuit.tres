@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"mayor_biscuit"
+title = "Mayor {dog}"
+requirements = Array[Dictionary]([{"tag": "dog", "min": 12}, {"axis": "kindness", "min": 120}])
+affinity = {"kindness": 2, "family_bond": 1}
+priority = 1
+fallback = false
+core_a = "After {memory} and countless secret snacks, {dog} became the most popular resident of the street and was elected mayor. Campaign promise: more belly rubs. Every promise kept."
+core_b = "{dog} now wears a tiny sash and attends every ribbon-cutting, mostly to eat the ribbon. {party} serve as chief advisers, which mostly means pointing at squirrels."
+core_c = "The town council tried to argue that a dog cannot be mayor. Then {dog} sat down, tilted that head, and the vote was unanimous. {parents} have never been prouder of anyone with fleas."

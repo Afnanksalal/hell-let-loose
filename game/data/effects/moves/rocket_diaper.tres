@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_s"]
+
+[resource]
+script = ExtResource("1_s")
+id = &"rocket_diaper"
+display_name = "Rocket Diaper"
+kind = 0
+power = 56
+status_id = &"diaper_goo"
+status_chance = 0.80
+target = 0
+chart = [{"beat": 0.0, "lane": 0}, {"beat": 0.5, "lane": 3}, {"beat": 1.0, "lane": 0}, {"beat": 1.5, "lane": 1}, {"beat": 2.0, "lane": 2}, {"beat": 2.5, "lane": 3}, {"beat": 3.0, "lane": 1}, {"beat": 3.5, "lane": 0}, {"beat": 5.0, "lane": 2}, {"beat": 5.5, "lane": 0}, {"beat": 6.0, "lane": 2}, {"beat": 6.5, "lane": 3}, {"beat": 7.0, "lane": 1}, {"beat": 7.5, "lane": 2}]
+length_beats = 8.0
+flavor = "A diaper with a rocket attached. Nobody agreed to this flight."

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllCombo" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_combo.gd" id="1_combo"]
+
+[resource]
+script = ExtResource("1_combo")
+id = &"wet_chomp"
+display_name = "Wet Chomp"
+move_a = &"spit_up_splash"
+move_b = &"teething_chomp"
+bonus_damage = 14
+bonus_heal = 0
+status_id = &"sticky"
+breaks_guard = true
+flavor = "Soak it, then bite down while it drips."

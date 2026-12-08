@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="56" viewBox="0 0 400 56" stroke-linejoin="round" stroke-linecap="round">
+<defs><linearGradient id="l1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#f2d3a6"/></linearGradient></defs><path d="M30 14H374Q394 14 394 34V34Q394 54 374 54H30Q10 54 10 34V34Q10 14 30 14Z" fill="#1d1330" opacity="0.28"/>
+<path d="M28 8H372Q392 8 392 28V28Q392 48 372 48H28Q8 48 8 28V28Q8 8 28 8Z" fill="#e9cfa6" stroke="#1d1330" stroke-width="6"/>
+<path d="M27 11H373Q389 11 389 27V27Q389 43 373 43H27Q11 43 11 27V27Q11 11 27 11Z" fill="url(#l1)"/>
+<path d="M28 16H372Q384 16 384 28V28Q384 40 372 40H28Q16 40 16 28V28Q16 16 28 16Z" fill="#2a1d4d" stroke="#1d1330" stroke-width="3"/>
+<path d="M22 17H378Q382 17 382 21V21Q382 25 378 25H22Q18 25 18 21V21Q18 17 22 17Z" fill="#150c2c" opacity="0.8"/>
+<path d="M22 44H380" stroke="#fff" stroke-width="2" opacity="0.0"/>
+<path d="M24 13H300" stroke="#fff" stroke-width="3" opacity="0.9"/>
+<path d="M20 40Q200 46 380 40" fill="none" stroke="#7a62d8" stroke-width="2" opacity="0.5"/>
+</svg>

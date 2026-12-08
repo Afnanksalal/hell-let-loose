@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ghost_ninjas"
+title = "Ghost Ninjas"
+requirements = Array[Dictionary]([{"axis": "sneakiness", "min": 300}])
+affinity = {"sneakiness": 3}
+priority = 0
+fallback = false
+core_a = "{parents} never found out about anything. Not the night raids, not the cookie tunnels, not {memory}. A documentary crew later asked how. {party} just stared into the camera until it felt uncomfortable."
+core_b = "Every night for {days} days, {party} left the crib and returned before sunrise without a single creak. The floorboards were sworn to secrecy. One of them still twitches when you mention it."
+core_c = "The family photo album holds four hundred pictures of {party} sleeping peacefully. In every one, if you look closely, a different blanket is a decoy."

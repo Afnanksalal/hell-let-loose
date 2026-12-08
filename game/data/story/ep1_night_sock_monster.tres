@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_night_sock_monster"
+phase = 2
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}, {"quality": &"night_opened", "op": "not_flag"}])
+weight = 1.0
+priority = 20
+once = false
+text = "Under the crib, the missing sock stirs. Every sock the house ever lost has gathered behind it, and none of them match. It is hungry and mismatched."
+choices = Array[Dictionary]([{"label": "Square up to it.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"sock_monster"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"haunt_level", "op": "add", "value": 1}])}, {"label": "Toss the hidden sock as a distraction.", "effects": Array[Dictionary]([{"quality": &"night_enemy", "op": "set", "value": &"sock_monster"}, {"quality": &"night_opened", "op": "set", "value": true}, {"quality": &"ep1_hidden", "op": "set", "value": false}]), "conditions": Array[Dictionary]([{"quality": &"ep1_hidden", "op": "flag"}])}, {"label": "Peek into the laundry basket first.", "effects": Array[Dictionary]([]), "conditions": Array[Dictionary]([{"quality": &"clue_ep1_clue_laundry", "op": "flag"}]), "follow_up": &"ep1_night_basket"}])

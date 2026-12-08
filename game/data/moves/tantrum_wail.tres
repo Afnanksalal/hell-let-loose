@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"tantrum_wail"
+display_name = "Tantrum Wail"
+kind = 3
+power = 0
+status_id = &"spooked"
+status_chance = 1.0
+target = 0
+chart = [{"beat": 0.0, "lane": 0}, {"beat": 1.0, "lane": 0}, {"beat": 2.0, "lane": 1}, {"beat": 3.0, "lane": 1}, {"beat": 4.0, "lane": 2}, {"beat": 5.0, "lane": 2}, {"beat": 6.0, "lane": 3}, {"beat": 7.0, "lane": 3}]
+length_beats = 8.0
+flavor = "A scream so rude the monster checks if it left the oven on."

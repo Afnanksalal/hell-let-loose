@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="HllAffix" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_affix.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"bedtime_doom"
+display_name = "Bedtime Doom"
+flavor = "Arrives at 7:59 p.m. sharp, with a bath and a story."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("spooky")
+weight = 10
+position = &"suffix"
+applies_to = PackedStringArray("gear", "skill", "cosmetic")
+min_rarity = 2
+power_mod = 3
+group = &"spook"

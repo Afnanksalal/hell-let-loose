@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"house_mark_duck_stain"
+slot = &"house_mark"
+display_name = "Stain Shaped Like a Duck"
+flavor = "The duck has a hat. Nobody can explain the hat."
+room = &"nursery"

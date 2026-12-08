@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllSkillDef" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_skill_def.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"mixtape_mojo"
+display_name = "Mixtape Mojo"
+flavor = "Hand-labeled tape, one track too long. Allies gain courage. Enemies gain opinions."
+min_stage = 3
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("loud", "colorful")
+weight = 10
+scope = &"battle"
+base_power = 8

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"room_attic"
+category = &"room"
+display_name = "The Attic"
+flavor = "Dust, trunks, and a rocking horse with opinions."
+event = &"reached_window"
+count = 3
+requires = Array[StringName]([&"room_basement"])
+reason = "the party reached the window {count} times and found a ladder in the end"

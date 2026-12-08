@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"world_weather"
+phase = 1
+conditions = Array[Dictionary]([{"quality": &"plan_weather", "op": ">=", "value": 1}])
+weight = 1.0
+priority = 0
+once = false
+text = "Sunset leans on the window. {plan_weather_line} The house hums, and the dog sighs like a retired actor."
+choices = Array[Dictionary]([{"label": "Watch the sky until your eyes agree to close.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -4}])}, {"label": "Plan tonight with the dog. Mostly by staring.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": 0}])}, {"label": "Count to ten twice, then forget what comes after.", "effects": Array[Dictionary]([{"quality": &"suspicion", "op": "add", "value": -2}])}])

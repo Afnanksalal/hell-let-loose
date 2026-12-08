@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="HllEnemy" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_enemy.gd" id="1_enemy"]
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="2_move"]
+[ext_resource type="Resource" path="res://game/data/moves/sock_slam.tres" id="3_m"]
+[ext_resource type="Resource" path="res://game/data/moves/static_cling.tres" id="4_m"]
+[ext_resource type="Resource" path="res://game/data/moves/stink_wave.tres" id="5_m"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"sock_monster"
+display_name = "Sock Monster"
+hp = 140
+moves = Array[ExtResource("2_move")]([ExtResource("3_m"), ExtResource("4_m"), ExtResource("5_m")])
+weakness = &"spit_up_splash"
+guard_mult = 0.35
+guard_break_rounds = 2
+surge_every = 3
+surge_power = 22
+surge_name = "Static Surge"
+look = &"sock"
+flavor = "The lost half of a pair, furious about it. Afraid of anything that smells like laundry day."

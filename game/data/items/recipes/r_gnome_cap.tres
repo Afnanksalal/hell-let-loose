@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="HllRecipe" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_recipe.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"r_gnome_cap"
+display_name = "Scribbled Notes: Garden Gnome Cap"
+flavor = "How to make Garden Gnome Cap."
+min_stage = 1
+max_stage = 4
+unlock_id = &"area_yard"
+tags = PackedStringArray()
+weight = 10
+verb = &"tie"
+inputs = PackedStringArray("sock", "gnome_hat")
+result_kind = &"cosmetic"
+result_id = &"gnome_cap"

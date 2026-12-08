@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"ep1_dawn_defeat"
+phase = 3
+conditions = Array[Dictionary]([{"quality": &"ep1_started", "op": "flag"}, {"quality": &"ep1_done", "op": "not_flag"}, {"quality": &"night_lost", "op": "flag"}])
+weight = 1.0
+priority = 20
+once = false
+text = "The Sock Monster rolled up and left with your blanket. The night went badly, and the sock is still missing."
+choices = Array[Dictionary]([{"label": "Admit the sock won this round.", "effects": Array[Dictionary]([{"quality": &"ep1_done", "op": "set", "value": true}, {"quality": &"ep1_outcome", "op": "set", "value": &"defeat"}, {"quality": &"ep1_aftermath", "op": "set", "value": &"wary"}, {"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": 8}]), "journal": Array[Dictionary]([{"op": "fail", "id": &"ep1_find_source"}])}, {"label": "Blame the dog.", "effects": Array[Dictionary]([{"quality": &"ep1_done", "op": "set", "value": true}, {"quality": &"ep1_outcome", "op": "set", "value": &"defeat"}, {"quality": &"ep1_aftermath", "op": "set", "value": &"wary"}, {"quality": &"night_opened", "op": "set", "value": false}, {"quality": &"night_dog_helped", "op": "set", "value": false}, {"quality": &"night_clue_read", "op": "set", "value": false}, {"quality": &"night_won", "op": "set", "value": false}, {"quality": &"night_lost", "op": "set", "value": false}, {"quality": &"dog_friend", "op": "set", "value": false}, {"quality": &"suspicion", "op": "add", "value": -4}]), "journal": Array[Dictionary]([{"op": "fail", "id": &"ep1_find_source"}]), "conditions": Array[Dictionary]([{"quality": &"dog_friend", "op": "flag"}])}])

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_band_merge"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 28}, {"quality": &"band_beat", "op": "==", "value": &"deal"}, {"quality": &"arc_rival_band", "op": "not_flag"}])
+weight = 1.0
+priority = 6
+once = true
+text = "Both bands play one song together. The neighbors clap, the drum kit finally plays itself, and nobody is asked about the goat. The new name is Mild Apocalypse. It is a terrible name and it fits."
+choices = Array[Dictionary]([{"label": "Take the drum solo. The drums allow it.", "effects": Array[Dictionary]([{"quality": &"arc_rival_band", "op": "set", "value": true}, {"quality": &"milestone_arc_rival_band", "op": "set", "value": true}])}, {"label": "Sing the chorus into a spatula.", "effects": Array[Dictionary]([{"quality": &"arc_rival_band", "op": "set", "value": true}, {"quality": &"milestone_arc_rival_band", "op": "set", "value": true}])}, {"label": "Hold the cymbal and look cool. Mostly hold.", "effects": Array[Dictionary]([{"quality": &"arc_rival_band", "op": "set", "value": true}, {"quality": &"milestone_arc_rival_band", "op": "set", "value": true}])}])

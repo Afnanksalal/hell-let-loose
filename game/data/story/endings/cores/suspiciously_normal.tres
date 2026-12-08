@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllEnding" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_ending.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"suspiciously_normal"
+title = "Suspiciously Normal"
+requirements = Array[Dictionary]([])
+affinity = {}
+priority = 0
+fallback = true
+core_a = "Nothing happened. Nothing at all. {parents} checked the house every night for {days} days and found it exactly as tidy as they left it. This is, frankly, the most terrifying thing {party} could have done."
+core_b = "{party} grew up quietly, ate their vegetables and said please. The ghosts got so bored they took up knitting. Somewhere, a sock monster is still waiting for a rematch that never comes."
+core_c = "The official family record for generation {generation} reads: 'Fine. Everything was fine.' {parents} still lie awake wondering what they missed. They missed {memory}. Everyone did."

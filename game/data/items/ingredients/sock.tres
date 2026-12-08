@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="HllIngredient" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/items/hll_ingredient.gd" id="1_part"]
+
+[resource]
+script = ExtResource("1_part")
+id = &"sock"
+display_name = "Lone Sock"
+flavor = "Smells faintly of adventure. Missing its twin since the dryer incident."
+min_stage = 0
+max_stage = 4
+unlock_id = &""
+tags = PackedStringArray("soft", "smelly")
+weight = 10
+craft_only = false

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="HllEpilogueBeat" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_epilogue_beat.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"boss_legend_poster"
+subject = 4
+conditions = Array[Dictionary]([{"axis": "bravery", "min": 150}])
+endings = Array[StringName]([])
+weight = 3
+text = "A poster of {boss}'s defeat hangs in the nursery. Under it, in crayon: 'NEXT?'"

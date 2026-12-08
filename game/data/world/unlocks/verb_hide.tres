@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllUnlockRule" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_unlock_rule.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"verb_hide"
+category = &"verb"
+display_name = "Hide"
+flavor = "If you cannot see them, they cannot see you."
+event = &"sneaked_past_parent"
+count = 2
+reason = "the party sneaked past the parent {count} times and learned the value of cover"

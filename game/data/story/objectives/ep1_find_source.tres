@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="HllObjective" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_objective.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"ep1_find_source"
+title = "Find where the sock came from"
+text = "Somebody keeps losing socks. Something keeps finding them. Learn which."
+clues_needed = 2

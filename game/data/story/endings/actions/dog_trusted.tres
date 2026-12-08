@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="HllReputationAction" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/endings/hll_reputation_action.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"dog_trusted"
+source = 2
+triggers = Array[StringName]([&"story.night_dog_bark.0", &"story.ep1_day_sock_trail.1"])
+deltas = {"family_bond": 8, "kindness": 6, "bravery": 4}
+tags = Array[StringName]([&"dog", &"teamwork"])
+daily_cap = 1
+memory = "the Night the Dog Took Point"

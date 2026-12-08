@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"visitor_grandma"
+slot = &"visitor"
+display_name = "Grandma With a Purse Full of Mints"
+flavor = "The purse also holds three tissues, a mystery key and a small boat."
+effects = {"baby_energy": 0.4, "parent_alert": -0.4}

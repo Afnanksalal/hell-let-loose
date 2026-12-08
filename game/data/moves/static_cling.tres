@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="HllMove" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/battle/hll_move.gd" id="1_move"]
+
+[resource]
+script = ExtResource("1_move")
+id = &"static_cling"
+display_name = "Static Cling"
+kind = 3
+power = 0
+status_id = &"sticky"
+status_chance = 0.9
+target = 0
+chart = [{"beat": 0.0, "lane": 1}, {"beat": 1.0, "lane": 1}, {"beat": 2.0, "lane": 2}, {"beat": 3.0, "lane": 2}, {"beat": 4.0, "lane": 1}, {"beat": 5.0, "lane": 2}]
+length_beats = 6.0
+flavor = "Crackle. Now everything is stuck to everything."

@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="HllDayPart" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/world/hll_day_part.gd" id="1_res"]
+
+[resource]
+script = ExtResource("1_res")
+id = &"deed_hose"
+slot = &"deed"
+display_name = "borrowed the garden hose and a hat"
+flavor = "The hat came back. The hose is still out there."
+memory_weight = -2

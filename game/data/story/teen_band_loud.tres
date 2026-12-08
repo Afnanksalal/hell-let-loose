@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HllStorylet" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://game/runtime/story/hll_storylet.gd" id="1_story"]
+
+[resource]
+script = ExtResource("1_story")
+id = &"teen_band_loud"
+phase = 0
+conditions = Array[Dictionary]([{"quality": &"scene_stage", "op": "==", "value": 3}, {"quality": &"scene_stage_days", "op": ">=", "value": 23}, {"quality": &"band_beat", "op": "==", "value": &"loud"}])
+weight = 1.0
+priority = 6
+once = true
+text = "The battle starts at four. By four-oh-one the drum kit has quit, the goat costume is stuck in the fridge, and the neighbors have reviewed both bands: Ow, but with feeling."
+choices = Array[Dictionary]([{"label": "Take a bow anyway.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}, {"label": "Blame the acoustics. The garage is mostly bikes.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}, {"label": "Ask the drum kit for a statement.", "effects": Array[Dictionary]([{"quality": &"band_beat", "op": "set", "value": &"deal"}])}])
