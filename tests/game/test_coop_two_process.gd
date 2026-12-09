@@ -9,6 +9,7 @@ extends GdUnitTestSuite
 ## is played out in real time.
 
 const TIMEOUT_SEC: float = 420.0
+const SEED: int = 4
 
 
 func _run_pair(port: int) -> Dictionary:
@@ -32,6 +33,10 @@ func _run_pair(port: int) -> Dictionary:
 				"--autoplay",
 				"--life",
 				"--days=2",
+				# Seed 4 makes the night of the later day (HllAutoplayLife.LATER_DAY) a minion night
+				# (HllFoeDesk roll 0). A random seed gave a hand-made boss one run in three, whose
+				# fight plays 15 real-time rounds and runs past the deadline.
+				"--seed=%d" % SEED,
 				"--timeout=%d" % int(TIMEOUT_SEC - 20.0),
 			]
 		)

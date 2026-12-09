@@ -72,6 +72,9 @@ var current_story: HllStorylet
 var last_summary: Dictionary = {}
 var party: Array = []
 var owners: Dictionary = {}
+## The campaign seed a new co-op game starts with; below 0 a random one (the autoplay driver
+## sets it so a test plays the same nights every run).
+var coop_seed: int = -1
 ## Where the host of a co-op game saves each morning.
 var coop_save_path: String = HllSave.COOP_PATH
 ## This machine's own files of stickers and cosmetics (see HllGrowthFront). A test or a demo
@@ -302,7 +305,7 @@ func _begin_coop() -> void:
 	home.coop = true
 	if Net.is_host():
 		if _resumed_memories.is_empty():
-			campaign.rng_seed = randi()
+			campaign.rng_seed = randi() if coop_seed < 0 else coop_seed
 			memory = HllMemory.new()
 			habits = HllMemory.new(HllLoopRules.habit_config())
 		else:
