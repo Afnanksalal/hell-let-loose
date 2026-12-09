@@ -20,8 +20,8 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	var key: String = "%s@%.3f" % [path, art_scale]
 	if _cache.has(key):
 		return _cache[key]
-	var tex: Texture2D = null
-	if FileAccess.file_exists(path):
+	var tex: Texture2D = _png_texture(path, art_scale)
+	if tex == null and FileAccess.file_exists(path):
 		var img := Image.new()
 		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale * RES) == OK:
 			tex = ImageTexture.create_from_image(img)
@@ -32,6 +32,57 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 		_natural[path] = tex.get_size() / (2.0 if imported_2x else 1.0)
 	_cache[key] = tex
 	return tex
+
+
+## The PNG sibling of an `.svg` path (the generated art wins over the SVG), or "" when none.
+static func png_sibling(path: String) -> String:
+	if not path.ends_with(".svg"):
+		return ""
+	var png: String = path.trim_suffix(".svg") + ".png"
+	if FileAccess.file_exists(png) or ResourceLoader.exists(png):
+		return png
+	return ""
+
+
+## The PNG for `path` resampled to the size its SVG would be drawn at, so layouts keep working.
+static func _png_texture(path: String, art_scale: float) -> Texture2D:
+	var png: String = png_sibling(path)
+	if png == "":
+		return null
+	var img: Image = null
+	if FileAccess.file_exists(png):
+		img = Image.load_from_file(png)
+	if img == null or img.is_empty():
+		var imported := load(png) as Texture2D
+		if imported == null:
+			return null
+		img = imported.get_image()
+	if img == null or img.is_empty():
+		return null
+	var nat: Vector2 = _svg_size(path)
+	if nat == Vector2.ZERO:
+		nat = img.get_size()
+	_natural[path] = nat
+	var target := Vector2i((nat * art_scale * RES).round())
+	if target.x > 0 and target.y > 0 and Vector2i(img.get_size()) != target:
+		img.decompress()
+		img.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(img)
+
+
+## Width and height an SVG declares, or zero when it cannot be read.
+static func _svg_size(path: String) -> Vector2:
+	if FileAccess.file_exists(path):
+		var head: String = FileAccess.get_file_as_string(path).left(400)
+		var re := RegEx.create_from_string("width=\"([0-9.]+)\"\\s+height=\"([0-9.]+)\"")
+		var m := re.search(head)
+		if m != null:
+			return Vector2(m.get_string(1).to_float(), m.get_string(2).to_float())
+	if ResourceLoader.exists(path):
+		var tex := load(path) as Texture2D
+		if tex != null:
+			return tex.get_size()
+	return Vector2.ZERO
 
 
 ## Unscaled size in pixels of an SVG already loaded with `texture`.

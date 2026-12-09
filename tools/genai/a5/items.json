@@ -1,0 +1,1634 @@
+{
+ "gear": [
+  {
+   "id": "balloon_launcher",
+   "name": "Water Balloon Launcher",
+   "flavor": "Fires wet joy. Sometimes fires wet regret.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "bib_of_valor",
+   "name": "Bib of Valor",
+   "flavor": "Catches crumbs, glory and the occasional pea.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "binky_buckler",
+   "name": "Binky Buckler",
+   "flavor": "A shield shaped like a pacifier. Foes bounce off, then feel strangely sleepy.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "blankie_cape",
+   "name": "Blankie Cape",
+   "flavor": "Smells like home. Makes you eight percent braver.",
+   "slot": "back",
+   "tags": ""
+  },
+  {
+   "id": "booty_boots",
+   "name": "Booty Boots",
+   "flavor": "Silent as a sleeping cat, and about as fluffy as an angry one.",
+   "slot": "feet",
+   "tags": ""
+  },
+  {
+   "id": "borrowed_keys",
+   "name": "Borrowed Car Keys",
+   "flavor": "You have a feeling you were not supposed to take these. Jingles guiltily.",
+   "slot": "charm",
+   "tags": ""
+  },
+  {
+   "id": "bubble_wand",
+   "name": "Bubble Wand",
+   "flavor": "Foes wander off to chase the bubbles. A few are still chasing.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "calendar_codex",
+   "name": "Calendar Codex",
+   "flavor": "Every day is full. Every square says dentist. Nobody knows why.",
+   "slot": "charm",
+   "tags": ""
+  },
+  {
+   "id": "cardboard_shield",
+   "name": "Cardboard Shield",
+   "flavor": "Has a window cut in it for peeking. Not a tank, whatever the label says.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "cereal_box_helm",
+   "name": "Cereal Box Helm",
+   "flavor": "Comes with a free toy. The toy is your whole head.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "couch_fort_plating",
+   "name": "Couch Fort Plating",
+   "flavor": "Five cushions, one blanket, zero grown-ups allowed.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "crayon_lance",
+   "name": "Crayon Lance",
+   "flavor": "Draws the line at nothing, including the living room wall.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "door_slammer",
+   "name": "Door Slammer",
+   "flavor": "One mighty slam echoes through the house and a bit of the neighborhood.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "eye_roll_visor",
+   "name": "Eye-Roll Visor",
+   "flavor": "Rolls its eyes automatically. Deals psychic embarrassment.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "flashlight_saber",
+   "name": "Flashlight Saber",
+   "flavor": "The humming sound is provided by you, at no extra charge.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "grill_apron",
+   "name": "Grill Apron of Smoke",
+   "flavor": "Splattered with the memory of a hundred burgers and one small fire.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "headphone_halo",
+   "name": "Headphone Halo",
+   "flavor": "Blocks out advice. Also blocks out ghosts. Mostly.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "hoodie_of_gloom",
+   "name": "Hoodie of Gloom",
+   "flavor": "Pulled all the way down. Enemies cannot see your feelings.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "jump_rope_whip",
+   "name": "Jump Rope Whip",
+   "flavor": "Skips lunch, skips arguments, skips most of the enemy's health bar.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "megaphone_mom_voice",
+   "name": "Mom Voice Megaphone",
+   "flavor": "Uses your full name, including the middle one nobody else knew about.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "mitten_gauntlets",
+   "name": "Mitten Gauntlets",
+   "flavor": "Nothing can be gripped. That is the whole defensive strategy.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "mood_ring_charm",
+   "name": "Mood Ring Charm",
+   "flavor": "Turns whatever color you are already feeling. Mostly murky green.",
+   "slot": "charm",
+   "tags": ""
+  },
+  {
+   "id": "mug_of_resolve",
+   "name": "Mug of Resolve",
+   "flavor": "Bottomless, lukewarm, and somehow the only thing holding the family together.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "pillow_pauldrons",
+   "name": "Pillow Pauldrons",
+   "flavor": "Shoulder armor stuffed with feathers and the feeling of Sunday.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "potty_crown",
+   "name": "Potty Crown",
+   "flavor": "It was not built to be a hat. It is now the finest hat in the realm.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "puddle_stompers",
+   "name": "Puddle Stompers",
+   "flavor": "Splash damage. Splash everything. Splash the dog.",
+   "slot": "feet",
+   "tags": ""
+  },
+  {
+   "id": "rattletrap_skateboard",
+   "name": "Rattletrap Skateboard",
+   "flavor": "Four wheels, three bruises, one very confident wave at the neighbors.",
+   "slot": "feet",
+   "tags": ""
+  },
+  {
+   "id": "reading_glasses_of_doom",
+   "name": "Reading Glasses of Doom",
+   "flavor": "Pushed to the end of the nose. Sees every lie and every typo.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "roller_sneakers",
+   "name": "Roller Sneakers",
+   "flavor": "Wheels in the heels. Lessons in the knees.",
+   "slot": "feet",
+   "tags": ""
+  },
+  {
+   "id": "selfie_spear",
+   "name": "Selfie Spear",
+   "flavor": "Reach: extreme. Angle: always flattering.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "sensible_slippers",
+   "name": "Sensible Slippers",
+   "flavor": "Arch support for the final boss: the hallway at three in the morning.",
+   "slot": "feet",
+   "tags": ""
+  },
+  {
+   "id": "sippy_bazooka",
+   "name": "Sippy Bazooka",
+   "flavor": "Fires more milk than anyone put in. Nobody asks where it comes from.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "sippy_cup_helm",
+   "name": "Sippy Cup Helm",
+   "flavor": "Spill-proof, mostly. Smells of old apple juice and bravery.",
+   "slot": "head",
+   "tags": ""
+  },
+  {
+   "id": "smudgy_slab_shield",
+   "name": "Smudgy Slab Shield",
+   "flavor": "A glass rectangle. Reflects light, enemies and your own surprised face.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "snap_onesie_plate",
+   "name": "Snap-Button Onesie Plate",
+   "flavor": "Armor with snaps for quick emergency changes.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "sock_sling",
+   "name": "Sock Sling",
+   "flavor": "Loaded with one sock. Range: far. Smell range: farther.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "spatula_of_authority",
+   "name": "Spatula of Authority",
+   "flavor": "Flips pancakes and issues orders. Deals because-I-said-so damage.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "squeaky_mallet",
+   "name": "Squeaky Mallet",
+   "flavor": "Every swing says eek. Enemies start saying it back.",
+   "slot": "hand",
+   "tags": ""
+  },
+  {
+   "id": "sticker_vest",
+   "name": "Sticker Vest",
+   "flavor": "Heavily armored in unicorns. Enemies feel judged.",
+   "slot": "body",
+   "tags": ""
+  },
+  {
+   "id": "teddy_rucksack",
+   "name": "Teddy Rucksack",
+   "flavor": "A bear that carries your stuff. The bear counts as stuff.",
+   "slot": "back",
+   "tags": ""
+  },
+  {
+   "id": "toolbox_satchel",
+   "name": "Toolbox Satchel",
+   "flavor": "Contains every tool except the one you need. That one is next door.",
+   "slot": "back",
+   "tags": ""
+  },
+  {
+   "id": "whoopee_trap",
+   "name": "Whoopee Trap",
+   "flavor": "Wins wars by sound alone. Nobody can prove who did it.",
+   "slot": "charm",
+   "tags": ""
+  }
+ ],
+ "skills": [
+  {
+   "id": "blanket_burrito",
+   "name": "Blanket Burrito",
+   "flavor": "Rolls up in a blanket. Damage from the outside: very little. Smugness: lots.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "budget_spreadsheet",
+   "name": "Budget Spreadsheet",
+   "flavor": "Colors in the cells. Nobody knows where the money goes, but it looks good.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "burp_blast",
+   "name": "Burp Blast",
+   "flavor": "A rumble from the tummy, a gust from the throat. The curtains flap.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "cannonball_splash",
+   "name": "Cannonball Splash",
+   "flavor": "Tuck, leap, splash! The tub has opinions about this.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "cartwheel_dodge",
+   "name": "Cartwheel Dodge",
+   "flavor": "Flips over the attack. Lands on someone's lunchbox.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "casserole_surprise",
+   "name": "Casserole Surprise",
+   "flavor": "The surprise is that it exists. The second surprise is the center.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "count_to_three",
+   "name": "Count to Three",
+   "flavor": "Reaches two and a half. Everyone panics. Nobody has seen three.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "crayon_scribble",
+   "name": "Crayon Scribble",
+   "flavor": "Draws a door. Tries the door. It does not open, but it is a nice door.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "cuddle_pulse",
+   "name": "Cuddle Pulse",
+   "flavor": "An aura of warm hugs that heals friends and confuses enemies.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "dad_joke_barrage",
+   "name": "Dad Joke Barrage",
+   "flavor": "Seven puns in a row. Enemies groan so hard they fall over.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "diaper_dart",
+   "name": "Diaper Dart",
+   "flavor": "Throws a very full diaper at ghosts. Ghosts discover they have a nose.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "dramatic_exit",
+   "name": "Dramatic Exit",
+   "flavor": "Door slam, hair flip, total retreat. Cooldown: until dinner.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "drool_slip",
+   "name": "Drool Slip",
+   "flavor": "Leaves a puddle shaped like a map of somewhere sticky.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "eye_roll",
+   "name": "Eye Roll",
+   "flavor": "A full-rotation roll that stuns anything nearby. It takes some practice.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "first_aid_kiss",
+   "name": "First Aid Kiss",
+   "flavor": "Heals scraped knees, bruised pride and, rarely, a ghost.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "fort_builder",
+   "name": "Fort Builder",
+   "flavor": "Turns three chairs and a sheet into a castle with a strict password policy.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "grab_everything",
+   "name": "Grab Everything",
+   "flavor": "Fingers close on anything. Anything includes hair, keys and the cat's tail.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "hide_and_squeak",
+   "name": "Hide and Squeak",
+   "flavor": "Hides under a blanket with a squeaky toy. Squeaks give it away. Every time.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "lawn_mastery",
+   "name": "Lawn Mastery",
+   "flavor": "Perfect stripes, perfect edges, lingering resentment of that one dandelion.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "midnight_snack_raid",
+   "name": "Midnight Snack Raid",
+   "flavor": "Fridge light on. Floorboard creaks. Sandwiches are acquired.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "mixtape_mojo",
+   "name": "Mixtape Mojo",
+   "flavor": "Hand-labeled tape, one track too long. Allies gain courage. Enemies gain opinions.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "nap_ambush",
+   "name": "Nap Ambush",
+   "flavor": "Pretends to sleep. Strikes the moment someone tiptoes by.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "no_no_no",
+   "name": "No No No",
+   "flavor": "A word so strong it pushes back furniture and responsibilities.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "parental_sigh",
+   "name": "Parental Sigh",
+   "flavor": "A sound that reduces everyone nearby to the age of seven.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "peekaboo_panic",
+   "name": "Peekaboo Panic",
+   "flavor": "Hands over eyes. Foes forget what they were doing. So does the player.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "pillow_barrage",
+   "name": "Pillow Barrage",
+   "flavor": "Eight pillows airborne. None of them are where they started.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "puddle_jump",
+   "name": "Puddle Jump",
+   "flavor": "Lands with a splash that reaches the ceiling and the neighbors.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "sarcasm_shield",
+   "name": "Sarcasm Shield",
+   "flavor": "Oh, wonderful. A wall of dry remarks. Incoming attacks lose confidence.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "secret_handshake",
+   "name": "Secret Handshake",
+   "flavor": "Eleven steps, two snaps, one wiggle. Friends get a power boost. Enemies get dizzy.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "shadow_puppetry",
+   "name": "Shadow Puppetry",
+   "flavor": "Hands in the flashlight beam. The shadow bunny is not on your side.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "slow_burn",
+   "name": "Slow Burn",
+   "flavor": "Takes forever to start and then goes on forever. Teens call it patience.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "snack_stash",
+   "name": "Snack Stash",
+   "flavor": "Hides crackers in every pocket, shoe and potted plant.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "sneak_out",
+   "name": "Sneak Out",
+   "flavor": "Pillows under the blanket, shoes in the hand, hope in the heart.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "stern_look",
+   "name": "Stern Look of Doom",
+   "flavor": "Eyebrow arched. Arms folded. Evil dismantled.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "stomp_stomp",
+   "name": "Stomp Stomp",
+   "flavor": "Two stomps. Two! A third would be a dance, and that is for later.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "sugar_rush",
+   "name": "Sugar Rush",
+   "flavor": "Runs at the speed of sprinkles. Crashes at the speed of a sleeping cat.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "tattle_tale",
+   "name": "Tattle Tale",
+   "flavor": "Tells the grown-ups. The grown-ups sigh in surround sound.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "tiny_wail",
+   "name": "Tiny Wail",
+   "flavor": "Starts small, ends with every dog on the street joining in.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "whisper_network",
+   "name": "Whisper Network",
+   "flavor": "News of your snack heist reaches the neighbors faster than light.",
+   "slot": "household",
+   "tags": ""
+  },
+  {
+   "id": "whistle_whiz",
+   "name": "Whistle Whiz",
+   "flavor": "One shrill note that opens locked doors and reopens old arguments.",
+   "slot": "battle",
+   "tags": ""
+  },
+  {
+   "id": "wiggle_dodge",
+   "name": "Wiggle Dodge",
+   "flavor": "Becomes a wet noodle. Grown-ups cannot hold a wet noodle.",
+   "slot": "household",
+   "tags": ""
+  }
+ ],
+ "cosmetics": [
+  {
+   "id": "balloon_animal",
+   "name": "Balloon Animal",
+   "flavor": "It's a dog. Maybe a giraffe. Does not matter, it squeaks when squeezed.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "bath_towel_turban",
+   "name": "Bath Towel Turban",
+   "flavor": "Shows off a very relaxed head and a very damp neck.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "bubble_pipe",
+   "name": "Bubble Pipe",
+   "flavor": "Smoke-free, bubble-full, perfect for thinking about nothing in particular.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "bubble_trail",
+   "name": "Bubble Trail",
+   "flavor": "Pop, pop, pop. A neat line of bubbles marks your route.",
+   "slot": "trail",
+   "tags": ""
+  },
+  {
+   "id": "bubble_wrap_tux",
+   "name": "Bubble Wrap Tuxedo",
+   "flavor": "Every step goes pop. Spies despise it. Nobody can sneak up on you either.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "bunny_slippers",
+   "name": "Giant Bunny Slippers",
+   "flavor": "Ears flop. Eyes stare. Footsteps go thump.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "candle_crown",
+   "name": "Candle Crown (Unlit)",
+   "flavor": "Very regal. Very much not lit, because grown-ups said so.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "cardboard_monocle",
+   "name": "Cardboard Tube Monocle",
+   "flavor": "Observes the world with the dignity of a very fancy telescope.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "cardboard_robot_suit",
+   "name": "Cardboard Robot Suit",
+   "flavor": "Beep boop. The armholes are too small. The vibes are huge.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "cardboard_sword",
+   "name": "Cardboard Sword",
+   "flavor": "Sharp as a promise. Folds on contact with a very small cat.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "cheese_wedge_hat",
+   "name": "Cheese Wedge Hat",
+   "flavor": "Fashionable and snackable. Mice nod in approval.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "colander_helm",
+   "name": "Colander Helm",
+   "flavor": "Drains spaghetti. Drains your dignity. Looks great from above.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "cozy_glow",
+   "name": "Cozy Blanket Glow",
+   "flavor": "Smells like clean laundry and hot chocolate from a distance.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "crumb_trail",
+   "name": "Crumb Trail",
+   "flavor": "Easy to follow, easy to snack on, easy for ants to join.",
+   "slot": "trail",
+   "tags": ""
+  },
+  {
+   "id": "dino_pajamas",
+   "name": "Dinosaur Pajamas",
+   "flavor": "Spikes down the back. Roars at bedtime. Has a tail that trips guests.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "duck_on_a_stick",
+   "name": "Duck on a Stick",
+   "flavor": "Quack! Wait, no, it's a rubber duck. Quack anyway.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "dust_bunny_sidekick",
+   "name": "Dust Bunny Sidekick",
+   "flavor": "Rolls along behind you. Sneezes at everything.",
+   "slot": "buddy",
+   "tags": ""
+  },
+  {
+   "id": "flipper_flops",
+   "name": "Flipper Flops",
+   "flavor": "Flip, flop, slap. The sound of confidence on tile.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "floating_duck",
+   "name": "Floating Rubber Duck",
+   "flavor": "Hovers over your shoulder and judges your bathing habits.",
+   "slot": "buddy",
+   "tags": ""
+  },
+  {
+   "id": "flour_cloud",
+   "name": "Cloud of Flour",
+   "flavor": "Poof! The flour bag went off and nobody knows why.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "friendly_mini_ghost",
+   "name": "Friendly Mini Ghost",
+   "flavor": "Gently says boo, then apologizes. Prefers blankets as a house.",
+   "slot": "buddy",
+   "tags": ""
+  },
+  {
+   "id": "frosting_beard",
+   "name": "Frosting Beard",
+   "flavor": "Wise, sweet, and attracting every ant in the county.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "giggle_haze",
+   "name": "Haze of Giggles",
+   "flavor": "Everyone within three meters starts to giggle for no reason. Even the dog.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "glitter_footprints",
+   "name": "Glitter Footprints",
+   "flavor": "Dazzling prints on the floor. Do not ask about the carpet.",
+   "slot": "trail",
+   "tags": ""
+  },
+  {
+   "id": "glow_sneakers",
+   "name": "Glow Sneakers",
+   "flavor": "Lights up with every step. Burglars, ghosts and parents can see you from space.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "gnome_cap",
+   "name": "Garden Gnome Cap",
+   "flavor": "Pointy, red, and full of garden secrets.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "googly_glasses",
+   "name": "Googly Eyes Glasses",
+   "flavor": "Two big wobbly eyeballs. Look in different directions during serious talks.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "grippy_sock_slippers",
+   "name": "Sock Slippers With Grips",
+   "flavor": "Silent on tile. Loud in spirit. Grips are shaped like tiny paws.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "inside_out_sweater",
+   "name": "Inside-Out Sweater",
+   "flavor": "Seams on the outside, mystery on the inside. Very in this season.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "juice_stain_labcoat",
+   "name": "Lab Coat (Juice Stains)",
+   "flavor": "Science! Mostly orange. The lab smells of grape.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "lampshade_topper",
+   "name": "Lampshade Topper",
+   "flavor": "Gives off a warm and slightly dusty glow of authority.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "macaroni_trophy",
+   "name": "Macaroni Trophy",
+   "flavor": "First place in an event nobody remembers. Glue is still tacky.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "marker_freckles",
+   "name": "Marker Freckles",
+   "flavor": "Seventeen freckles. Twelve are on the forehead. Washable-ish.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "mismatched_socks",
+   "name": "Mismatched Socks",
+   "flavor": "One striped, one dotted, both missing a partner somewhere in the dryer.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "mixing_bowl_helm",
+   "name": "Mixing Bowl Helm",
+   "flavor": "Contains a sprinkling of flour and a lifetime of cake dreams.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "napping_wizard_hat",
+   "name": "Napping Wizard Hat",
+   "flavor": "Casts Sleep on the wearer. It's super effective.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "noodle_top_hat",
+   "name": "Top Hat Full of Noodles",
+   "flavor": "Tip your hat and a pasta slides down. Dignified, in a damp way.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "oversized_shades",
+   "name": "Oversized Sunglasses",
+   "flavor": "Borrowed from a bigger face. Sees nothing, looks amazing.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "paper_crown",
+   "name": "Paper Crown",
+   "flavor": "Crinkly gold from a fast-food bag. Rules over a kingdom of ketchup.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "peeling_mustache",
+   "name": "Fake Mustache (Peeling)",
+   "flavor": "Stuck on with jam. Falls off at the worst moment. Always lands in the soup.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "pet_rock_gary",
+   "name": "Pet Rock Named Gary",
+   "flavor": "Never complains, never wiggles, never runs away. A perfect friend.",
+   "slot": "buddy",
+   "tags": ""
+  },
+  {
+   "id": "pinwheel",
+   "name": "Pinwheel",
+   "flavor": "Spins at breath speed. Can be loudly blown on.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "pirate_sash",
+   "name": "Pirate Sash",
+   "flavor": "Holds a plastic sword, a granola bar, and several hopes.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "pot_lid_beret",
+   "name": "Pot Lid Beret",
+   "flavor": "Bonjour! Clank! Excuse me, the soup is on fire.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "puddle_prints",
+   "name": "Puddle Prints",
+   "flavor": "Wet little footprints that vanish when someone brings a towel.",
+   "slot": "trail",
+   "tags": ""
+  },
+  {
+   "id": "puddle_raincoat",
+   "name": "Puddle Raincoat",
+   "flavor": "Yellow as a duckling. Keeps you dry from rain and from details.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "rainbow_drizzle",
+   "name": "Rainbow Drizzle",
+   "flavor": "A tiny rain cloud with a tiny rainbow, hanging out above your head.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "rosy_cheek_paint",
+   "name": "Rosy Cheek Paint",
+   "flavor": "Two perfect circles that make everyone say aww. Strategically useful.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "snack_trophy",
+   "name": "Trophy of Snacks",
+   "flavor": "Awarded for eating the most crackers. Crumbs are included, free.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "snorkel_mask",
+   "name": "Snorkel and Mask",
+   "flavor": "Ready for the deep end of the bathtub. Do not breathe the soap.",
+   "slot": "face",
+   "tags": ""
+  },
+  {
+   "id": "sock_monster_pal",
+   "name": "Tiny Sock Monster Friend",
+   "flavor": "Defeated once, adopted forever. Prefers the left foot.",
+   "slot": "buddy",
+   "tags": ""
+  },
+  {
+   "id": "sock_puppet_hat",
+   "name": "Sock Puppet Hat",
+   "flavor": "Wears a sock that wears a smaller sock. It's turtles all the way down.",
+   "slot": "hat",
+   "tags": ""
+  },
+  {
+   "id": "sparkle_cloud",
+   "name": "Faint Sparkle Cloud",
+   "flavor": "A mist of glitter follows you. The vacuum fears you.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "spoon_scepter",
+   "name": "Wooden Spoon Scepter",
+   "flavor": "Rules the pots and pans. Stirs ominously.",
+   "slot": "held",
+   "tags": ""
+  },
+  {
+   "id": "squelch_gumboots",
+   "name": "Gumboots of Squelch",
+   "flavor": "Each step sounds like a very unhappy frog. Mud included.",
+   "slot": "shoes",
+   "tags": ""
+  },
+  {
+   "id": "stink_lines",
+   "name": "Stink Lines",
+   "flavor": "Squiggly green lines. Flies rate them five stars.",
+   "slot": "aura",
+   "tags": ""
+  },
+  {
+   "id": "stray_feathers",
+   "name": "Stray Feathers",
+   "flavor": "Drifts off a pillow that has lost its battle.",
+   "slot": "trail",
+   "tags": ""
+  },
+  {
+   "id": "terror_tutu",
+   "name": "Tutu of Terror",
+   "flavor": "Frilly, fierce and deployed at the first sign of ghost trouble.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "tinfoil_jumpsuit",
+   "name": "Tinfoil Jumpsuit",
+   "flavor": "Reflects sunlight, radio waves and your uncle's opinions.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "towel_cape",
+   "name": "Superhero Towel Cape",
+   "flavor": "Flaps heroically when you run. Falls off when you jump.",
+   "slot": "outfit",
+   "tags": ""
+  },
+  {
+   "id": "wizard_bathrobe",
+   "name": "Wizard Bathrobe",
+   "flavor": "Stars on the sleeves. Soup on the lapels. Fully enchanted.",
+   "slot": "outfit",
+   "tags": ""
+  }
+ ],
+ "ingredients": [
+  {
+   "id": "banana_peel",
+   "name": "Banana Peel",
+   "flavor": "Slips, slides and sets up a very old joke.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "bath_towel",
+   "name": "Bath Towel",
+   "flavor": "Damp in a way that is not necessarily the bath's fault.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "bedsheet",
+   "name": "Spare Bedsheet",
+   "flavor": "Can be a ghost, a cape, a tent or a very flat sail.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "bubble_soap",
+   "name": "Bubble Soap",
+   "flavor": "Smells like flowers, tastes like regret.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "cardboard_box",
+   "name": "Cardboard Box",
+   "flavor": "Holds a toy. Is a better toy than what it held.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "cereal_puffs",
+   "name": "Cereal Puffs",
+   "flavor": "Found in a sofa. Found in a shoe. Found in the dog's bed.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "cheese_dust",
+   "name": "Cheese Puff Dust",
+   "flavor": "Orange powder that leaves fingerprints on your crimes.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "clean_diaper",
+   "name": "Clean Diaper",
+   "flavor": "Fresh and fluffy. An unsung hero of every battle.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "couch_coin",
+   "name": "Couch Coin",
+   "flavor": "Spent twice already, in dreams.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "crayon_stub",
+   "name": "Crayon Stub",
+   "flavor": "Has seen many walls. Has been to many places.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "dog_biscuit",
+   "name": "Dog Biscuit",
+   "flavor": "Meant for the dog. Tasted anyway. Not recommended.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "egg_carton",
+   "name": "Egg Carton",
+   "flavor": "Twelve bumps for twelve toys. Nine are now empty.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "flashlight_battery",
+   "name": "Flashlight Battery",
+   "flavor": "Still has a little juice. Like a grandparent.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "fort_panel",
+   "name": "Fort Panel",
+   "flavor": "Cardboard plus blanket plus ambition. Strong as a promise.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "fridge_magnet",
+   "name": "Fridge Magnet",
+   "flavor": "Holds up one drawing and one very serious letter.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "glitter_jar",
+   "name": "Jar of Glitter",
+   "flavor": "Opened once. Still finding it in the next generation.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "gnome_hat",
+   "name": "Gnome Hat",
+   "flavor": "Fell off a gnome. The gnome has not noticed. Yet.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "jam_blob",
+   "name": "Blob of Jam",
+   "flavor": "Scooped from the jar with a finger. A very sticky finger.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "kazoo",
+   "name": "Kazoo",
+   "flavor": "Hums every tune badly and with great joy.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "lint_ball",
+   "name": "Lint Ball",
+   "flavor": "Grey, round, and quietly proud of itself.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "mega_bubbles",
+   "name": "Mega Bubbles",
+   "flavor": "A bubble that eats a whole room. Gently.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "noodle_rope",
+   "name": "Noodle Rope",
+   "flavor": "Surprisingly sturdy. Surprisingly edible.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "old_shoe",
+   "name": "Old Shoe",
+   "flavor": "Has seen things. Has stepped in things. Has opinions.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "old_spatula",
+   "name": "Old Spatula",
+   "flavor": "Flips pancakes and also an occasional drumstick.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "oven_mitt",
+   "name": "Oven Mitt",
+   "flavor": "A big fat puppet for a very bold hand.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "paper_bag",
+   "name": "Paper Bag",
+   "flavor": "Crinkles dramatically. Makes any mask better.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "pasta_noodles",
+   "name": "Cold Noodles",
+   "flavor": "Last night's dinner, in a mood.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "pillow_fluff",
+   "name": "Pillow Fluff",
+   "flavor": "Escaped from a pillow. Dreams of a cloud.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "pillow_pile",
+   "name": "Pillow Pile",
+   "flavor": "A mound of pillows and unfinished naps.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "plastic_bucket",
+   "name": "Plastic Bucket",
+   "flavor": "Sandcastle builder, helmet, drum, the world's loudest hat.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "pot_lid",
+   "name": "Pot Lid",
+   "flavor": "Clangs loudly on tile. Wakes up the whole street.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "rubber_band",
+   "name": "Rubber Band",
+   "flavor": "Snaps. Stretches. Snaps again. Ouch.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "rubber_duck",
+   "name": "Rubber Duck",
+   "flavor": "Squeaks, floats, judges. A full-time job.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "shoelace",
+   "name": "Shoelace",
+   "flavor": "Comes untied in public. A true professional.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "sock",
+   "name": "Lone Sock",
+   "flavor": "Smells faintly of adventure. Missing its twin since the dryer incident.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "sock_puppet",
+   "name": "Sock Puppet",
+   "flavor": "A sock with eyes. Talks too much, mostly about snacks.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "sticky_sparkle",
+   "name": "Sticky Sparkle",
+   "flavor": "A glittery goo that sticks to everything but its own jar.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "stuffed_bunny",
+   "name": "Stuffed Bunny",
+   "flavor": "One ear chewed off. Deeply loved. Slightly damp.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "tape_roll",
+   "name": "Roll of Tape",
+   "flavor": "The end is lost. It will not be found. It never is.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "toilet_paper",
+   "name": "Toilet Paper Roll",
+   "flavor": "Unrolled across three rooms. A modern art masterpiece.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "whistle_toy",
+   "name": "Whistle Toy",
+   "flavor": "One shrill note. Plenty of confused dogs.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "wind_up_key",
+   "name": "Wind-Up Key",
+   "flavor": "Turns something. Nobody knows what. Everyone keeps it.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "wooden_spoon",
+   "name": "Wooden Spoon",
+   "flavor": "Stirs soup, threatens siblings, drums on every pot.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "yarn_ball",
+   "name": "Ball of Yarn",
+   "flavor": "The cat is certain this was left for her.",
+   "slot": "",
+   "tags": ""
+  }
+ ],
+ "rarities": [
+  {
+   "id": "crusty",
+   "name": "Crusty",
+   "flavor": "Found under a couch. Still mostly works.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "magnificent",
+   "name": "Magnificent",
+   "flavor": "Has its own theme music. Sort of. It's mostly humming.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "ridiculous",
+   "name": "Ridiculous",
+   "flavor": "No one can explain it. Everyone wants it. Comes with a small parade.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "snazzy",
+   "name": "Snazzy",
+   "flavor": "Looks good. Smells acceptable. Gets compliments from aunties.",
+   "slot": "",
+   "tags": ""
+  },
+  {
+   "id": "spiffy",
+   "name": "Spiffy",
+   "flavor": "Polished with a sleeve and a lot of hope.",
+   "slot": "",
+   "tags": ""
+  }
+ ],
+ "states": [
+  {
+   "id": "butterfingers",
+   "name": "Butterfingers",
+   "flavor": "If it can be dropped, it will be, and spectacularly."
+  },
+  {
+   "id": "cookie_crumbs",
+   "name": "Crumb Trail",
+   "flavor": "Every step leaves evidence. Delicious evidence."
+  },
+  {
+   "id": "diarrhea",
+   "name": "Volcano Diaper",
+   "flavor": "Something is brewing in there, and it has opinions."
+  },
+  {
+   "id": "dog_hair_coat",
+   "name": "Fur Coat",
+   "flavor": "Part baby, part rug, entirely loved."
+  },
+  {
+   "id": "drool_slick",
+   "name": "Drool Slick",
+   "flavor": "A glossy trail follows the baby everywhere. It shines."
+  },
+  {
+   "id": "fountain_chomp",
+   "name": "Fountain Chomp",
+   "flavor": "It bites and it sprays. It is a feature."
+  },
+  {
+   "id": "gassy",
+   "name": "Gassy",
+   "flavor": "A tiny trumpet section lives in the belly now."
+  },
+  {
+   "id": "giggle_fit",
+   "name": "Giggle Fit",
+   "flavor": "Funny the first time. Funnier the second. Unstoppable by the sixth."
+  },
+  {
+   "id": "gremlin_mode",
+   "name": "Gremlin Mode",
+   "flavor": "Do not feed after midnight. Do not give sugar before it either."
+  },
+  {
+   "id": "mud_armor",
+   "name": "Mud Armor",
+   "flavor": "Nine layers of dried garden. Knights would be jealous."
+  },
+  {
+   "id": "mud_mutt",
+   "name": "Mud Mutt",
+   "flavor": "Good boy. Good baby. Very, very dirty baby."
+  },
+  {
+   "id": "overtired",
+   "name": "Overtired Zombie",
+   "flavor": "The eyes say yes, the body says no, the mouth says WAAAAH."
+  },
+  {
+   "id": "pea_jet",
+   "name": "Pea Propulsion",
+   "flavor": "Green fuel, green fire."
+  },
+  {
+   "id": "pea_power",
+   "name": "Pea Power",
+   "flavor": "Vegetables, the secret weapon of the weak."
+  },
+  {
+   "id": "snot_rocket",
+   "name": "Snot Rockets",
+   "flavor": "The nose is a launch pad now."
+  },
+  {
+   "id": "snot_web",
+   "name": "Snot Web",
+   "flavor": "Spiders are jealous. Spiders are also disgusted."
+  },
+  {
+   "id": "snuggle_cape",
+   "name": "Snuggle Cape",
+   "flavor": "Heroes have blankets. This is a fact."
+  },
+  {
+   "id": "squeaky_clean",
+   "name": "Squeaky Clean",
+   "flavor": "Smells like lavender and a tiny bit of victory."
+  },
+  {
+   "id": "sticky_fingers",
+   "name": "Sticky Fingers",
+   "flavor": "Sticks to everything, especially things it should not."
+  },
+  {
+   "id": "sugar_high",
+   "name": "Sugar High",
+   "flavor": "Eyes wide. Legs vibrating. Plans: none."
+  },
+  {
+   "id": "swamp_baby",
+   "name": "Swamp Baby",
+   "flavor": "A creature of the bog. It gurgles. It is loved."
+  },
+  {
+   "id": "teething_rage",
+   "name": "Teething Rage",
+   "flavor": "Every surface is food and every food is an enemy."
+  },
+  {
+   "id": "turbo_toot",
+   "name": "Turbo Toot",
+   "flavor": "Two bad ideas, one propulsion system."
+  },
+  {
+   "id": "well_rested",
+   "name": "Well Rested",
+   "flavor": "Slept like a log. A very small, very smug log."
+  }
+ ],
+ "statuses": [
+  {
+   "id": "bogged",
+   "name": "Bogged",
+   "flavor": "Stuck in the mud up to the knees. Hits very softly."
+  },
+  {
+   "id": "cape_cozy",
+   "name": "Cape Cozy",
+   "flavor": "Tucked under a cape. Takes half damage and mends a little."
+  },
+  {
+   "id": "crumb_daze",
+   "name": "Crumb Daze",
+   "flavor": "Busy collecting crumbs. Not busy hitting."
+  },
+  {
+   "id": "diaper_goo",
+   "name": "Diaper Goo",
+   "flavor": "Covered in goo. Moves slow and hits soft."
+  },
+  {
+   "id": "giggly",
+   "name": "Giggly",
+   "flavor": "Cannot stop laughing. Cannot aim."
+  },
+  {
+   "id": "gremlin_scare",
+   "name": "Gremlin Scare",
+   "flavor": "Rattled by the gremlin. Takes extra damage."
+  },
+  {
+   "id": "jetpack",
+   "name": "Jetpack",
+   "flavor": "Floating a little above the problem. Hits harder, gets hit less."
+  },
+  {
+   "id": "jetpack_max",
+   "name": "Jetpack Max",
+   "flavor": "Full thrust. The ceiling is just a suggestion."
+  },
+  {
+   "id": "mud_coat",
+   "name": "Mud Coat",
+   "flavor": "Crusty and dry. Takes half damage."
+  },
+  {
+   "id": "mud_fortress_coat",
+   "name": "Mud Fortress",
+   "flavor": "A fortress of mud that mends itself. Takes a third of the damage."
+  },
+  {
+   "id": "slimed",
+   "name": "Slimed",
+   "flavor": "A slippery mess. Hits soft, takes a bit more."
+  },
+  {
+   "id": "snot_glue",
+   "name": "Snot Glue",
+   "flavor": "Stuck in a sheet of goo. Slow and itchy."
+  },
+  {
+   "id": "sugar_zoom",
+   "name": "Sugar Zoom",
+   "flavor": "Hits like a truck and is just as easy to hit."
+  },
+  {
+   "id": "sugar_zoom_max",
+   "name": "Sugar Zoom Max",
+   "flavor": "A streak of pure joy with a very short fuse."
+  },
+  {
+   "id": "webbed",
+   "name": "Webbed",
+   "flavor": "Stuck in a web of nose. It itches, it hurts, and it is gross."
+  }
+ ],
+ "moves": [
+  {
+   "id": "binky_blast",
+   "name": "Binky Blast",
+   "flavor": "Pop! The pacifier leaves the mouth at alarming speed."
+  },
+  {
+   "id": "creepy_shadow",
+   "name": "Creepy Shadow",
+   "flavor": "The shadow on the ceiling is NOT the shape of a giraffe."
+  },
+  {
+   "id": "cuddle_heal",
+   "name": "Cuddle Heal",
+   "flavor": "A hug that fixes everything, including the thing you broke."
+  },
+  {
+   "id": "diaper_bomb",
+   "name": "Diaper Bomb",
+   "flavor": "Heavy, warm and thrown with zero remorse."
+  },
+  {
+   "id": "lullaby_drone",
+   "name": "Lullaby Drone",
+   "flavor": "A tune that is slightly off in a way that is slightly rude."
+  },
+  {
+   "id": "nap_shield",
+   "name": "Nap Shield",
+   "flavor": "Curl up under a blanket. Nothing can reach you in there."
+  },
+  {
+   "id": "rattle_rush",
+   "name": "Rattle Rush",
+   "flavor": "Shake it faster. Then even faster. Sugar is not required."
+  },
+  {
+   "id": "sock_slam",
+   "name": "Sock Slam",
+   "flavor": "A damp wallop from the lost half of a pair."
+  },
+  {
+   "id": "spin_cycle",
+   "name": "Spin Cycle",
+   "flavor": "The arms whirl. The tiny plastic moon goes for your head."
+  },
+  {
+   "id": "spit_up_splash",
+   "name": "Spit-Up Splash",
+   "flavor": "Yesterday's lunch, today's weapon."
+  },
+  {
+   "id": "static_cling",
+   "name": "Static Cling",
+   "flavor": "Crackle. Now everything is stuck to everything."
+  },
+  {
+   "id": "stink_wave",
+   "name": "Stink Wave",
+   "flavor": "A week-old gym sock aura. Eyelids get heavy."
+  },
+  {
+   "id": "tantrum_wail",
+   "name": "Tantrum Wail",
+   "flavor": "A scream so rude the monster checks if it left the oven on."
+  },
+  {
+   "id": "teething_chomp",
+   "name": "Teething Chomp",
+   "flavor": "Gums, drool and a surprising amount of grip."
+  }
+ ]
+}
