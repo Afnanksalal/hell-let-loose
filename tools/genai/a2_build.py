@@ -64,16 +64,21 @@ def image_any(prompt: str, out: Path, refs: list[Path], model: str, aspect: str,
     usd = genai.PRICE[model]
     data: dict = {}
     for attempt in range(12 if "3-pro" in model else 40):
+        with LOG_LOCK:
+            _rr[0] += 1
+            n = _rr[0]
+        # rotate projects (art/main 9477b97: same credit-backed billing account) and regions
+        proj = genai.PROJECTS[(n // 2) % len(genai.PROJECTS)] if "3-pro" in model else genai.PROJECTS[n % len(genai.PROJECTS)]
         if "3-pro" in model:
-            base = genai.VERTEX_GLOBAL
+            base = f"https://aiplatform.googleapis.com/v1/projects/{proj}/locations/global/publishers/google/models"
         else:
-            with LOG_LOCK:
-                _rr[0] += 1
-                loc = FLASH_LOCS[_rr[0] % len(FLASH_LOCS)]
-            base = f"https://{loc}-aiplatform.googleapis.com/v1/projects/{genai.PROJECT}/locations/{loc}/publishers/google/models"
+            loc = FLASH_LOCS[(n // len(genai.PROJECTS)) % len(FLASH_LOCS)]
+            base = f"https://{loc}-aiplatform.googleapis.com/v1/projects/{proj}/locations/{loc}/publishers/google/models"
         genai._reserve(model, usd, label)
+        hdr = genai._headers()
+        hdr["x-goog-user-project"] = proj
         try:
-            r = requests.post(f"{base}/{model}:generateContent", headers=genai._headers(), json=body, timeout=240)
+            r = requests.post(f"{base}/{model}:generateContent", headers=hdr, json=body, timeout=240)
         except requests.RequestException as e:
             genai._reserve(model, -usd, f"refund neterr {label}")
             time.sleep(5)
@@ -126,6 +131,8 @@ def gen(out: Path, prompt: str, refs: list[Path], model: str = FLASH, aspect: st
                     # Pro quota exhausted by the parallel workers: draw the master with flash (D227).
                     log("PRO->FLASH", out)
                     model = FLASH
+                elif "spend.lock" in msg or "gave up" in msg:
+                    time.sleep(3 + 5 * attempt)  # ledger lock race between threads, or quota: retry
                 elif attempt >= 1:
                     break
     return None
