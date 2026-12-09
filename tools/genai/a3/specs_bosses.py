@@ -193,7 +193,7 @@ SPECS["lullaby_banshee"] = finish({
         P("body", "the baby-blue nightgown torso fading into wisps of mist at the bottom, NO head, NO hair, NO arms, empty neckline at the top", 480, (0.5, 0.9), None, 2, model="pro"),
         P("hair_r", "one long flowing lock of lavender hair with star charms, thick wavy ribbon, hanging down, top end overlapped", 460, (0.5, 0.05), (0.8, 0.12), 1, parent="head"),
         P("hair_l", "", 460, (0.5, 0.05), (0.2, 0.12), 1, parent="head", mirror_of="hair_r"),
-        P("arm_r", "one thin pale ghostly arm with long fingers hanging down, floaty sleeve", 320, (0.5, 0.07), (0.85, 0.15), 3, model="pro"),
+        P("arm_r", "ONE single arm only, nothing else (no body, no head, no hair): a thin pale-blue ghostly arm in a short floaty baby-blue sleeve, hanging straight down from a rounded shoulder cap, long fingers", 320, (0.5, 0.07), (0.85, 0.15), 3, model="pro"),
         P("arm_l", "", 320, (0.5, 0.07), (0.15, 0.15), 0, mirror_of="arm_r"),
     ],
     "swaps": [
@@ -214,14 +214,14 @@ SPECS["mirror_baby"] = finish({
     "concept": "Mirror Baby: a creepy-cute pale blue-silver doll baby with huge unblinking glossy eyes inside a tall ornate cracked silver hand-mirror frame, reversed cool colours, pale baby arms reaching out of the glass, shards of mirror around, no diaper pin",
     "lift": 30,
     "parts": [
-        P("body", "a tall ornate silver mirror frame with a glossy pale-cyan glass pane, small cracks at the corners, the glass empty and blank (NO baby), standing upright with a little pedestal foot", 540, (0.5, 0.95), None, 2, model="pro"),
-        P("arm_r", "one pale blue-silver doll baby arm with a chubby hand reaching down, the shoulder end fading into glassy ripples, hanging down", 300, (0.5, 0.07), (0.85, 0.5), 3, model="pro"),
-        P("arm_l", "", 300, (0.5, 0.07), (0.15, 0.5), 3, mirror_of="arm_r"),
+        P("body", "a tall ornate silver mirror frame with a glossy pale-cyan glass pane, small cracks at the corners, the glass empty and blank (NO baby), standing upright with a little pedestal foot", 640, (0.5, 0.95), None, 2, model="pro"),
+        P("arm_r", "one pale blue-silver doll baby arm with a chubby hand reaching down, the shoulder end fading into glassy ripples, hanging down", 220, (0.5, 0.07), (0.88, 0.5), 3, model="pro"),
+        P("arm_l", "", 220, (0.5, 0.07), (0.12, 0.5), 3, mirror_of="arm_r"),
     ],
     "swaps": [
-        head_swap("the head only: a pale blue-silver doll baby head with huge unblinking glossy eyes, a tiny curl of hair, rosy cheeks, slightly cracked like glass", "the face fractures into two overlapping reflections, eyes glowing violet, a second tiny mouth on the cheek", "the face is shattered into floating glass shards, three eyes, a manic giggle, reflections everywhere", 300, (0.5, 0.35), pivot=(0.5, 0.5)),
+        head_swap("the head only: a pale blue-silver doll baby head with huge unblinking glossy eyes, a tiny curl of hair, rosy cheeks, slightly cracked like glass", "the face fractures into two overlapping reflections, eyes glowing violet, a second tiny mouth on the cheek", "the face is shattered into floating glass shards, three eyes, a manic giggle, reflections everywhere", 250, (0.5, 0.32), pivot=(0.5, 0.5)),
         aura("an orbiting ring of extra pale baby hands reaching out and small mirror shards around an empty centre (no large character)", "a huge swarm of dozens of pale baby hands and many reflections of a baby face and flying glass shards around an empty centre (no large character)"),
-        S("crack", {"none": None, "c1": "a few thin glowing white crack lines across a mirror pane, nothing else, transparent glass", "c2": "many spreading cracks across a mirror pane with chipped corners, nothing else", "c3": "the mirror pane completely shattered, hanging shards and a big hole, nothing else"}, "none", 380, (0.5, 0.5), (0.5, 0.5), 8),
+        S("crack", {"none": None, "c1": "a few thin glowing white crack lines across a mirror pane, nothing else, transparent glass", "c2": "many spreading cracks across a mirror pane with chipped corners, nothing else", "c3": "the mirror pane completely shattered, hanging shards and a big hole, nothing else"}, "none", 470, (0.5, 0.5), (0.5, 0.45), 3),
         weak("a glowing pink cracked-mirror shard target with radiating burst lines, game weak-point marker", (0.5, 0.8)),
     ],
     "arms": ["arm_r", "arm_l"], "sway_bones": [],
@@ -240,8 +240,8 @@ SPECS["dentist_phantom"] = finish({
     "lift": 90,
     "parts": [
         P("body", "the white lab coat torso fading into wispy mist at the bottom, with a pocket full of tools, NO head, NO arms, empty collar at the top", 470, (0.5, 0.9), None, 2, model="pro"),
-        P("arm_r", "one arm in a white coat sleeve and blue rubber glove hanging down gripping a dental drill with a spinning bit", 360, (0.5, 0.07), (0.85, 0.2), 3, model="pro"),
-        P("arm_l", "one arm in a white coat sleeve and blue rubber glove hanging down holding a tiny round dental mouth mirror on a stick", 330, (0.5, 0.07), (0.15, 0.2), 0),
+        P("arm_r", "ONE single arm only (no coat body, no torso, no second hand): a white coat sleeve hanging straight down from a rounded shoulder cap to a blue rubber glove gripping a dental drill with a spinning bit", 360, (0.5, 0.07), (0.85, 0.2), 3, model="pro"),
+        P("arm_l", "ONE single arm only (no coat body, no torso, no second hand): a white coat sleeve hanging straight down from a rounded shoulder cap to a blue rubber glove holding a tiny round dental mouth mirror on a stick", 330, (0.5, 0.07), (0.15, 0.2), 0),
         P("lamp", "a floating articulated dental exam lamp on a bent arm with a big glowing yellow lamp head, base end overlapped", 300, (0.5, 0.92), (0.1, 0.0), 4, parent="body"),
     ],
     "swaps": [
@@ -256,6 +256,9 @@ SPECS["dentist_phantom"]["moves"] = styles("dentist_phantom", {
     "dp_drill_hum": ("lunge", "arm_r"), "dp_lamp_glare": ("spit", "lamp"), "dp_floss_flail": ("swing", "arm_l", "arm_r"), "dp_polish": ("swing", "arm_r"),
     "dp_scrape": ("swing", "arm_r", "arm_l"), "dp_spit_sink": ("spit", "arm_l"), "dp_x_ray": ("spit", "lamp"), "dp_numbing": ("lob", "arm_l", "arm_r"),
     "dp_gas": ("spit", "arm_l"), "dp_wiggle": ("lunge", "arm_l")})
+
+
+
 
 
 
