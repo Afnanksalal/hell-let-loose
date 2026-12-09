@@ -78,7 +78,7 @@ static func _lying_bottle(ledger: HllItemLedger, actor: StringName) -> StringNam
 			and not ledger.is_gone(item)
 		):
 			found.append(item)
-	found.sort()
+	found.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return found[0] if not found.is_empty() else &""
 
 

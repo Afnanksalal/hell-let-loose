@@ -465,7 +465,7 @@ func _item_to_take(actor: StringName, kind: StringName) -> StringName:
 	for item in engine.ledger.items_at(TAKE_SPOTS[kind]):
 		if engine.ledger.kind_of(item) == kind:
 			found.append(item)
-	found.sort()
+	found.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return found[0] if not found.is_empty() else &""
 
 
@@ -474,7 +474,7 @@ func _held_of_kind(actor: StringName, kind: StringName) -> StringName:
 	for item in engine.ledger.held_by(actor):
 		if engine.ledger.kind_of(item) == kind:
 			found.append(item)
-	found.sort()
+	found.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return found[0] if not found.is_empty() else &""
 
 
