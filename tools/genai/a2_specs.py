@@ -67,7 +67,7 @@ HUMANS: dict[str, dict] = {
             "eyes, big ears, dog hair stuck all over his clothes. Wears a fleece vest with paw prints over "
             "a shirt, cargo shorts with treat pouches, hiking sandals with socks."
         ),
-        "hair": "a fluffy shaggy mop with a little beard",
+        "hair": "a fluffy shaggy mop of hair on top and over the ears only, NO beard, NO moustache", "hair_behind": True, "beard": "a full fluffy short beard that wraps the jaw and chin, with no mouth in it (a clear gap where the mouth goes) and nothing above the cheeks",
     },
     "mentor_drill_nanny": {
         "body": "adult",
@@ -91,7 +91,41 @@ HUMANS: dict[str, dict] = {
         ),
         "hair": "a big puffy cloud perm", "hair_behind": True,
     },
-    # Neighbours (visitor_neighbour_*). Five distinct designs (D223).
+    # Elders: the grown-up baby of an earlier generation (D222). Bald head + tintable hair and outfit; shared
+    # round big eyes, small button nose and rosy cheeks as the family resemblance with the babies.
+    "elder_soft": {
+        "body": "elder_round",
+        "tint": True,
+        "extra": [],
+        "desc": (
+            "A SOFT GROWN-UP, the baby of an earlier generation grown old: short and cuddly, round face, "
+            "big kind round eyes, small button nose, rosy cheeks, gentle smile, small round glasses. Wears a "
+            "cosy knitted cardigan over a plain dress shirt, comfy trousers and slippers."
+        ),
+        "hair": "a short soft curly cap of hair",
+    },
+    "elder_stern": {
+        "body": "elder",
+        "tint": True,
+        "extra": [],
+        "desc": (
+            "A STERN GROWN-UP, the baby of an earlier generation grown old: tall and straight, a long face "
+            "with big round eyes, small button nose, a firm line of a mouth, one raised eyebrow. Wears a "
+            "buttoned waistcoat over a shirt, neat trousers and polished shoes, a pocket watch chain."
+        ),
+        "hair": "neat short swept-back hair",
+    },
+    "elder_wild": {
+        "body": "slim",
+        "tint": True,
+        "extra": [],
+        "desc": (
+            "A WILD GROWN-UP, the baby of an earlier generation grown old: wiry and lively, big round eyes "
+            "with a cheeky glint, small button nose, rosy cheeks, a crooked grin with a missing tooth. Wears "
+            "a patched jacket over a striped jumper, baggy trousers and mismatched boots."
+        ),
+        "hair": "a big wild untidy tuft of hair sticking in all directions",
+    },    # Neighbours (visitor_neighbour_*). Five distinct designs (D223).
     "neighbour_borrow": {
         "body": "slim",
         "tint": False,

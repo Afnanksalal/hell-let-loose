@@ -161,7 +161,15 @@
    "parent": "head",
    "pos": [
     0,
-    -162.8
+    -245.5
+   ]
+  },
+  {
+   "name": "beard",
+   "parent": "head",
+   "pos": [
+    -0.5,
+    -98.5
    ]
   }
  ],
@@ -312,7 +320,18 @@
    "file": "parts/hair.png",
    "pivot": [
     185,
-    222
+    186
+   ],
+   "z": 7.5,
+   "tint": "hair"
+  },
+  {
+   "id": "beard",
+   "bone": "beard",
+   "file": "parts/beard.png",
+   "pivot": [
+    132,
+    103
    ],
    "z": 9,
    "tint": "hair"
@@ -495,7 +514,7 @@
     ],
     "frown": [
      40,
-     14
+     31
     ]
    }
   },
@@ -3710,7 +3729,8 @@
   "hair": {
    "source": "identity.hair_colour",
    "parts": [
-    "hair"
+    "hair",
+    "beard"
    ]
   },
   "outfit": {

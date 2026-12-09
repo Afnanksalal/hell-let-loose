@@ -221,6 +221,8 @@ def gen_human(cid: str) -> None:
         head = ("the HEAD (hair, ears and nose included) with a completely BLANK face: no eyes, no eyebrows, no mouth, just smooth "
                 "skin where they go; a short rounded neck stub at the bottom")
     jobs.append((raw / "head.png", _human_prompt(name, head, sp["tint"], "head"), [master], FLASH))
+    if sp.get("beard"):
+        jobs.append((raw / "beard.png", f"{STYLE}\n{KEY_BG}\nThe reference image shows {name}. Draw ONLY the BEARD of this character: {sp['beard']}, as one separate cut-out part with no head, front view. Draw it in neutral light grey (around #d9d9d9) with the same dark ink outline and one grey cel-shadow tone so the engine can colour-tint it.", [master], FLASH))
     parts = dict(HUMAN_PARTS)
     if "parent" in sp["extra"]:
         parts.update(PARENT_PARTS)
@@ -583,6 +585,8 @@ def build_human(cid: str) -> Path:
     im["foot_r"] = cut_scaled(raw / "foot.png", P / "foot_r.png", width=T["foot"])
     if sp["tint"]:
         im["hair"] = cut_scaled(raw / "hair.png", P / "hair.png", width=T["head_w"] * 1.12)
+    if sp.get("beard"):
+        im["beard"] = cut_scaled(raw / "beard.png", P / "beard.png", width=T["head_w"] * 0.8)
     hands = ["open", "fist", "point", "grab"] + (["flashlight"] if "parent" in sp["extra"] else [])
     for side, mir in (("l", False), ("r", True)):
         for h in hands:
@@ -656,6 +660,19 @@ def build_human(cid: str) -> Path:
                 p["tint"] = "outfit"
         tint = {"hair": {"source": "identity.hair_colour", "parts": ["hair"]},
                 "outfit": {"source": "identity.primary_colour", "parts": [p["id"] for p in parts if p.get("tint") == "outfit"]}}
+    if (raw / "glasses.png").exists():
+        gl = cut_scaled(raw / "glasses.png", P / "glasses.png", width=fw * 0.86)
+        ga = np.asarray(gl).astype(np.int32).copy()
+        lens = (ga[..., 1] > ga[..., 0] + 15) & (ga[..., 1] > ga[..., 2] - 5) & (ga[..., 3] > 0)
+        ga[..., 3] = np.where(lens, 30, ga[..., 3])
+        gl = Image.fromarray(ga.clip(0, 255).astype(np.uint8), "RGBA")
+        gl.save(P / "glasses.png", optimize=True)
+        parts.append({"id": "glasses", "bone": "face_eyes", "file": "parts/glasses.png", "pivot": [gl.width // 2, gl.height // 2], "z": 10.5})
+    if sp.get("beard"):
+        bd = im["beard"]
+        bones.append({"name": "beard", "parent": "head", "pos": hx(fy0 + (fy1 - fy0) * 0.62 + bd.height * 0.25)})
+        parts.append({"id": "beard", "bone": "beard", "file": "parts/beard.png", "pivot": [bd.width // 2, bd.height // 2], "z": 9, "tint": "hair"})
+        tint["hair"]["parts"].append("beard")
     swaps = {}
     for s in ("l", "r"):
         h0 = im[f"hand_{s}_open"]

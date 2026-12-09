@@ -17,7 +17,7 @@
    "parent": "root",
    "pos": [
     0,
-    -552.4
+    -520.4
    ]
   },
   {
@@ -248,7 +248,7 @@
    "file": "parts/foot_l.png",
    "pivot": [
     80,
-    40
+    37
    ],
    "z": 2
   },
@@ -302,7 +302,7 @@
    "file": "parts/foot_r.png",
    "pivot": [
     80,
-    40
+    37
    ],
    "z": 2
   },
