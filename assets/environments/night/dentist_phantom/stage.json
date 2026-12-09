@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "dentist_lamp",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "toothbrush_cup",
+      "anim": "wobble",
+      "pos": [
+        480,
+        370
+      ],
+      "width": 260
+    },
+    {
+      "id": "tooth_drill",
+      "anim": "flicker",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}

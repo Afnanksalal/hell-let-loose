@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "fridge_glow",
+      "anim": "pulse",
+      "pos": [
+        130,
+        190
+      ],
+      "width": 230
+    },
+    {
+      "id": "high_chair",
+      "anim": "wobble",
+      "pos": [
+        480,
+        370
+      ],
+      "width": 260
+    },
+    {
+      "id": "broccoli_forest",
+      "anim": "sway",
+      "pos": [
+        840,
+        0
+      ],
+      "width": 230
+    }
+  ]
+}

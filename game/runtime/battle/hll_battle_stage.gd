@@ -190,8 +190,10 @@ func _spawn_fx(art: StringName, pos: Vector2, age: float = 0.0) -> void:
 
 func _draw() -> void:
 	var enemy_id: StringName = enemy.id if enemy != null else &""
-	var stage_path := HllBattleArt.stage_path(enemy_id)
-	draw_texture_rect(HllBattleArt.tex(stage_path, 0.5), Rect2(Vector2.ZERO, SIZE), false)
+	var stage_id := HllBattleArt.stage_id(enemy_id)
+	if not HllStageArt.draw(self, stage_id, SIZE, _time):
+		var stage_path := HllBattleArt.stage_path(enemy_id)
+		draw_texture_rect(HllBattleArt.tex(stage_path, 0.5), Rect2(Vector2.ZERO, SIZE), false)
 	_draw_fog(250.0, 1.0, 9.0, 0.5)
 	_draw_wisps()
 	if state.is_empty():
