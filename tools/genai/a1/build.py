@@ -194,7 +194,8 @@ def split_wear(im: Image.Image, trim_bottom: float = 0.0) -> tuple[Image.Image, 
     """Body art = tintable skin layer + untinted underwear layer (the diaper/shorts keep their colour)."""
     a, hue, sat, val, lum = _hsv(im)
     m = skin_mask(im)
-    wear = (a[..., 3] > 0.05) & ~m & (lum > 0.3)
+    # underwear is the white/grey/lavender cloth: low saturation and light; everything else is skin + ink
+    wear = (a[..., 3] > 0.05) & (sat < 0.32) & (lum > 0.42)
     if trim_bottom:  # thigh stubs under the hem are drawn by the leg parts (the seam fix)
         cut = int(im.height * (1 - trim_bottom))
         kill = np.zeros_like(m)
