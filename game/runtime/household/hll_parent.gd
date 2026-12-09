@@ -8,9 +8,8 @@ enum Mode { PATROL, PAUSE, INVESTIGATE, REACT }
 
 const BASE_SPEED: float = 70.0
 const INVESTIGATE_MULT: float = 2.2
-const ART_SCALE: float = 0.32
-## Feet line in the 320 px tall parent art.
-const FEET_Y: float = 300.0
+## How tall the parent stands on screen.
+const HEIGHT: float = 104.0
 const FEET_DROP: float = 30.0
 
 var view_range: float = 250.0
@@ -19,6 +18,8 @@ var speed_mult: float = 1.0
 var facing: Vector2 = Vector2.RIGHT
 var night: bool = false
 var mode: Mode = Mode.PATROL
+## Set by `catch_baby`: the alert plays the "caught you" anim instead of the startle.
+var catching: bool = false
 
 var _route: Array[Dictionary] = []
 var _index: int = 0
@@ -36,6 +37,9 @@ var _line_t: float = 0.0
 var _cone: HllDrawProxy
 var _overlay: HllDrawProxy
 var _bubble_box: StyleBoxFlat
+## The parent on duty (HllCast.parent_rig): mom by day, dad on the night watch.
+var _actor: HllRigActor = null
+var _actor_id: StringName = &""
 
 
 ## Route entries: {"pos": Vector2, "pause": float}.
@@ -54,10 +58,22 @@ func investigate(pos: Vector2) -> void:
 
 ## Stops to react: shows the big "!" for `seconds`.
 func alert(seconds: float = 1.4) -> void:
+	catching = false
 	mode = Mode.REACT
 	_timer = seconds
 	_alert_pop = 1.0
 	_alert_t = 0.0
+
+
+## The parent has caught the baby: the alert with the "caught you" pose.
+func catch_baby(seconds: float = 1.6) -> void:
+	alert(seconds)
+	catching = true
+
+
+## The Voice id of the parent on duty, so a line is spoken by the one on screen.
+func voice_id() -> StringName:
+	return HllCast.parent_voice(night)
 
 
 ## Shows a speech bubble over the parent for a few seconds.
@@ -117,15 +133,42 @@ func _process(delta: float) -> void:
 	queue_redraw()
 	_cone.queue_redraw()
 	_overlay.queue_redraw()
+	_update_actor()
 
 
-## The art for this moment: alert, walk cycle (two frames) or standing.
-func _pose() -> StringName:
+## The rig anim for this moment: caught, alerted, searching, walking or standing.
+func _anim() -> StringName:
 	if mode == Mode.REACT:
-		return &"parent_alert"
+		return &"catch" if catching else &"alert"
+	if mode == Mode.INVESTIGATE:
+		return &"flashlight_search" if night else &"suspicious_look"
 	if _moving:
-		return &"parent_walk_1" if int(floor(_bob / (PI * 0.5))) % 2 == 0 else &"parent_walk_2"
-	return &"parent"
+		return &"patrol_walk"
+	return &"idle"
+
+
+## Shows the parent on duty and plays what they are doing.
+func _update_actor() -> void:
+	var wanted := HllCast.parent_rig(night)
+	if _actor == null or _actor_id != wanted:
+		if _actor != null:
+			remove_child(_actor)
+			_actor.queue_free()
+		_actor_id = wanted
+		_actor = HllRigActor.create(
+			wanted, HEIGHT, [HllCast.parent_voice(night)] as Array[StringName]
+		)
+		if _actor != null:
+			add_child(_actor)
+	if _actor == null:
+		return
+	var bob: float = absf(sin(_bob)) * 3.5 if _moving else 0.0
+	var hop: float = 0.0
+	if _alert_t < 0.5:
+		hop = absf(sin(_alert_t * 18.0)) * 10.0 * (1.0 - _alert_t * 2.0)
+	_actor.position = Vector2(0, FEET_DROP - bob - hop)
+	_actor.set_flip(_flip)
+	_actor.play_first([_anim(), &"walk" if _moving else &"idle", &"idle"])
 
 
 func _advance_route() -> void:
@@ -163,25 +206,13 @@ func _walk_to(target: Vector2, speed: float, delta: float) -> void:
 	_moving = true
 
 
+## Only the ground shadow is drawn here; the parent is a rig (`_update_actor`).
 func _draw() -> void:
-	var bob: float = absf(sin(_bob)) * 3.5 if _moving else 0.0
 	var hop: float = 0.0
 	if _alert_t < 0.5:
 		hop = absf(sin(_alert_t * 18.0)) * 10.0 * (1.0 - _alert_t * 2.0)
-	# Blob shadow.
 	draw_set_transform(Vector2(0, FEET_DROP), 0.0, Vector2(1.0, 0.3))
 	draw_circle(Vector2.ZERO, 30.0 - hop * 0.4, Color(Palette.INK, 0.3))
-	var sway: float = sin(_bob) * 0.04 if _moving else 0.0
-	var squash: float = 1.0 + (0.03 if _moving else 0.0) * sin(_bob * 2.0)
-	draw_set_transform(
-		Vector2(0, FEET_DROP - bob - hop), sway + facing.x * 0.03, Vector2(1.0 / squash, squash)
-	)
-	var width: float = 256.0 * ART_SCALE
-	var height: float = 320.0 * ART_SCALE
-	var rect := Rect2(Vector2(-width * 0.5, -FEET_Y * ART_SCALE), Vector2(width, height))
-	if _flip:
-		rect = Rect2(rect.position + Vector2(width, 0.0), Vector2(-width, height))
-	draw_texture_rect(HllHouseArt.character(_pose(), ART_SCALE), rect, false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
@@ -213,7 +244,7 @@ func _paint_cone(canvas: CanvasItem) -> void:
 
 ## The bouncy "!" and the speech bubble, drawn above everything.
 func _paint_overlay(canvas: CanvasItem) -> void:
-	var top: float = FEET_DROP - FEET_Y * ART_SCALE - 8.0
+	var top: float = FEET_DROP - HEIGHT - 8.0
 	if mode == Mode.REACT or mode == Mode.INVESTIGATE:
 		var spring: float = 1.0 + 0.55 * exp(-5.0 * _alert_t) * cos(17.0 * _alert_t)
 		var c := Vector2(0, top - 26.0 - absf(sin(_t * 9.0)) * 4.0)

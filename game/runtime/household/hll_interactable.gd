@@ -3,7 +3,8 @@ extends Node2D
 ## A thing in the house the baby can use with `interact`. Draws itself from
 ## the house SVG art. Behaviour lives in HllHousehold and HllHouseholdRules.
 
-const HEART: String = "res://assets/environments/night/fx/heal_heart.svg"
+## How tall the dog stands on screen.
+const DOG_HEIGHT: float = 78.0
 
 var kind: StringName = &""
 var prompt: String = ""
@@ -26,6 +27,8 @@ var peek_skin: Color = Palette.SKIN[0]
 var night: bool = false
 
 var _t: float = 0.0
+var _dog: HllRigActor = null
+var _heart_t: float = 0.0
 
 
 func setup(p_kind: StringName, p_prompt: String, p_radius: float = 60.0) -> HllInteractable:
@@ -102,7 +105,6 @@ func _draw_memory_box() -> void:
 		_sparkle(Vector2(0, -64))
 
 
-
 func _sparkle(at: Vector2, size: float = 22.0) -> void:
 	var s: float = size * (1.0 + 0.2 * sin(_t * 9.0))
 	draw_set_transform(at, _t * 1.5, Vector2.ONE)
@@ -125,30 +127,20 @@ func _draw_vase() -> void:
 		_sparkle(Vector2(16, -92))
 
 
+## The dog bed is drawn; Biscuit is a rig on top (asleep at night, happy when petted or fed).
 func _draw_dog() -> void:
 	var happy: bool = highlighted or used
-	var rock: float = sin(_t * 10.0) * 0.07 if happy else 0.0
-	var breathe: float = 1.0 + 0.025 * sin(_t * 2.4)
-	var scale_px: float = 0.42
-	var size := Vector2(256.0, 208.0) * scale_px
-	var art: StringName = &"dog_sleep" if night else (&"dog_happy" if happy else &"dog")
 	HllHouseArt.draw_prop(self, &"dog_bed", Vector2(0, 30), 0.9)
-	draw_set_transform(Vector2(0, 26), rock, Vector2(1.0 / breathe, breathe))
-	var rect := Rect2(Vector2(-size.x * 0.5, -196.0 * scale_px), size)
-	draw_texture_rect(HllHouseArt.character(art, scale_px), rect, false)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if used:
-		var heart: Texture2D = HllHouseArt.texture(HEART, 0.16)
-		for k in range(2):
-			var rise: float = fposmod(_t * 0.8 + 0.5 * k, 1.0)
-			var s: float = 26.0 - 8.0 * k
-			var pos := Vector2(-22.0 + 34.0 * k, -48.0 - rise * 22.0)
-			draw_texture_rect(
-				heart,
-				Rect2(pos - Vector2(s, s) * 0.5, Vector2(s, s)),
-				false,
-				Color(Color.WHITE, 1.0 - rise * 0.6)
-			)
+	if _dog == null:
+		_dog = HllRigActor.create(HllCast.DOG, DOG_HEIGHT, [&"dog"] as Array[StringName])
+		if _dog != null:
+			_dog.position = Vector2(0, 26)
+			add_child(_dog)
+	if _dog != null:
+		_dog.play_first([&"sleep" if night else (&"happy" if happy else &"idle"), &"idle"])
+	if used and not night and _t - _heart_t > 1.1:
+		_heart_t = _t
+		HllFx.play(self, &"heart_pop", Vector2(0, -70))
 
 
 func _draw_chest() -> void:
@@ -156,12 +148,14 @@ func _draw_chest() -> void:
 	draw_set_transform(Vector2(0, 30), wiggle, Vector2.ONE)
 	if occupied:
 		# The baby's head pokes up behind the open chest.
-		var side: float = 256.0 * 0.2
-		var rect := Rect2(Vector2(-side * 0.5, -side * 0.62 - 38.0), Vector2(side, side))
-		draw_texture_rect(HllHouseArt.character(&"baby_head", 0.2), rect, false, peek_skin)
-		draw_texture_rect(HllHouseArt.character(&"skin_shading", 0.2), rect, false)
-		draw_texture_rect(HllHouseArt.character(&"baby_face_sneaky", 0.2), rect, false)
-	var chest: StringName = &"toy_chest_open" if occupied else HllHouseArt.variant(&"toy_chest", night)
+		var side: float = 60.0
+		var rect := Rect2(Vector2(-side * 0.5, -side - 22.0), Vector2(side, side))
+		var face := HllPortraits.baby(&"sneaky")
+		if face != null:
+			draw_texture_rect(face, rect, false)
+	var chest: StringName = (
+		&"toy_chest_open" if occupied else HllHouseArt.variant(&"toy_chest", night)
+	)
 	HllHouseArt.draw_prop(self, chest, Vector2.ZERO, 0.85)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 

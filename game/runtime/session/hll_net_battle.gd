@@ -668,3 +668,8 @@ func _settle() -> void:
 
 func _check_view(data: Dictionary) -> String:
 	return HllSchema.validate(data, view_spec())
+
+
+## True for the request kinds the battle host answers (a chart, a sequence, a bottle).
+static func is_battle_request(kind: StringName) -> bool:
+	return kind == KIND or kind == SEQUENCE_KIND or kind == BOTTLE_KIND

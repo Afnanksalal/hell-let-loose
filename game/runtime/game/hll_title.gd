@@ -168,4 +168,11 @@ func _add_button(
 	b.pressed.connect(target.emit)
 	parent.add_child(b)
 	buttons.append(b)
-	HllUi.pop_in.call_deferred(b, 0.08 * buttons.size())
+	_pop_in_later.call_deferred(b, 0.08 * buttons.size())
+
+
+## Pops a button in once the frame is laid out. The button is a plain Variant here: a title
+## that is closed first frees it, and a typed parameter would turn that into an engine error.
+func _pop_in_later(button: Variant, delay: float) -> void:
+	if is_instance_valid(button) and (button as Control).is_inside_tree():
+		HllUi.pop_in(button as Control, delay)

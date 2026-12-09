@@ -57,6 +57,9 @@ var _flipped: bool = false
 var _flash_left: float = 0.0
 var _flash_total: float = 0.0
 var _material: ShaderMaterial = null
+## Per-instance bone rest positions (bone -> Vector2) that replace the rig data's `pos`.
+## A shared rig whose parts differ in shape (the minion body) places its bones with this.
+var _bone_pos: Dictionary = {}
 
 
 func _init(p_data: HllRigData = null) -> void:
@@ -148,6 +151,15 @@ func play(clip: StringName, restart: bool = false) -> bool:
 	_abs_frame = -1
 	_finished = false
 	_step_body(0)
+	_apply()
+	return true
+
+
+## Moves a bone's rest position for this rig only (`pos` of the rig data stays shared).
+func set_bone_pos(bone: StringName, pos: Vector2) -> bool:
+	if data == null or not data.bone_index.has(bone):
+		return false
+	_bone_pos[bone] = pos
 	_apply()
 	return true
 
@@ -460,7 +472,10 @@ func _apply() -> void:
 	var face_frame := _local(_face, _face_abs) if _face != null else 0
 	for i in data.bones.size():
 		var bone := data.bones[i]
-		var local := Transform2D(0.0, bone.pos)
+		var rest: Vector2 = (
+			_bone_pos.get(bone.name, bone.pos) if not _bone_pos.is_empty() else bone.pos
+		)
+		var local := Transform2D(0.0, rest)
 		var keyed_body := _anim != null and _anim.keys.has(bone.name)
 		var keyed_face := _face != null and _face.keys.has(bone.name)
 		if keyed_body or keyed_face:
@@ -477,7 +492,7 @@ func _apply() -> void:
 				rot += float(fk[0])
 				off += fk[1] as Vector2
 				sc *= fk[2] as Vector2
-			local = Transform2D(deg_to_rad(rot), sc, 0.0, bone.pos + off)
+			local = Transform2D(deg_to_rad(rot), sc, 0.0, rest + off)
 		# Setting a node transform notifies the renderer; skip bones that did not move.
 		if _bones[i].transform != local:
 			_bones[i].transform = local

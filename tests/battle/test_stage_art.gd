@@ -50,4 +50,9 @@ func test_a_png_wins_over_an_svg_of_the_same_id() -> void:
 func test_every_room_has_a_day_and_a_night_back_plate() -> void:
 	for room in ["nursery", "hallway", "kitchen", "closet", "bathroom", "bedroom"]:
 		for tag in ["day", "night"]:
-			assert_bool(HllHouseArt.has_art("res://assets/environments/room_%s_%s.svg" % [room, tag])).is_true()
+			(
+				assert_bool(
+					HllHouseArt.has_art("res://assets/environments/room_%s_%s.svg" % [room, tag])
+				)
+				. is_true()
+			)

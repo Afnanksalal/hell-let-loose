@@ -17,9 +17,13 @@ func test_every_track_decodes_and_matches_its_loop_points() -> void:
 		var length := stream.get_length()
 		assert_float(length).override_failure_message("%s length" % id).is_between(40.0, 120.0)
 		assert_float(HllMusicLibrary.loop_start(id)).is_equal(0.0)
-		assert_float(HllMusicLibrary.loop_end(id)).override_failure_message(
-			"%s loop_end %s vs length %s" % [id, HllMusicLibrary.loop_end(id), length]
-		).is_equal_approx(length, LENGTH_TOLERANCE_SEC)
+		(
+			assert_float(HllMusicLibrary.loop_end(id))
+			. override_failure_message(
+				"%s loop_end %s vs length %s" % [id, HllMusicLibrary.loop_end(id), length]
+			)
+			. is_equal_approx(length, LENGTH_TOLERANCE_SEC)
+		)
 
 
 func test_a_track_is_a_whole_number_of_bars_at_its_bpm() -> void:
@@ -72,7 +76,11 @@ func test_every_boss_has_its_own_fight_track() -> void:
 			continue
 		var boss := StringName(file.get_basename())
 		var track := HllMusicLibrary.fight_track(boss)
-		assert_bool(HllMusicLibrary.is_battle(track)).override_failure_message("boss %s" % boss).is_true()
+		(
+			assert_bool(HllMusicLibrary.is_battle(track))
+			. override_failure_message("boss %s" % boss)
+			. is_true()
+		)
 		assert_str(String(track)).is_equal("boss_" + String(boss))
 		seen[track] = true
 	assert_int(seen.size()).is_equal(8)
@@ -95,4 +103,8 @@ func test_provenance_is_recorded() -> void:
 	for id in HllMusicLibrary.ids():
 		var e := HllMusicLibrary.entry(id)
 		assert_str(String(e["prompt"])).is_not_empty()
-		assert_bool((e["sources"] as Array).size() >= 2).override_failure_message("%s sources" % id).is_true()
+		(
+			assert_bool((e["sources"] as Array).size() >= 2)
+			. override_failure_message("%s sources" % id)
+			. is_true()
+		)

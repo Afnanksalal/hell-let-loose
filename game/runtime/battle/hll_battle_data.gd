@@ -9,10 +9,10 @@ const CHECK_SEAT_HP := 60
 ## A move chart shorter than this many notes is topped up from the track chart.
 const MIN_NOTES := 8
 const BEATMAP_PATH := "res://assets/audio/beatmap_battle_01.json"
+const PAD_SPAN_BEATS := 16.0
 ## The beatmap the move charts are topped up from: the chart of the fight track that plays.
 ## HllBattle sets it when a fight starts; peers pick the same track from the same enemy id.
 static var beatmap_path: String = BEATMAP_PATH
-const PAD_SPAN_BEATS := 16.0
 
 
 ## The chart to play for a move. Short move charts get extra notes from the

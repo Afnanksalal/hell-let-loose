@@ -243,6 +243,7 @@ func view() -> Dictionary:
 		"id": String(enemy.id),
 		"name": enemy.display_name,
 		"look": String(enemy.look),
+		"parts": Array(enemy.parts),
 		"weakness": String(snap["weakness"]),
 		"phase": int(snap["phase"]),
 		"phase_name": String(snap["phase_name"]),
@@ -267,6 +268,7 @@ func apply_view(data: Dictionary) -> bool:
 		return false
 	enemy.display_name = String(data["name"])
 	enemy.look = StringName(data["look"])
+	enemy.parts = PackedStringArray(data["parts"])
 	enemy.weakness = StringName(data["weakness"])
 	enemy.surge_name = String(data["surge_name"])
 	_phase_name = String(data["phase_name"])
@@ -340,6 +342,7 @@ static func view_spec() -> Dictionary:
 			"id",
 			"name",
 			"look",
+			"parts",
 			"weakness",
 			"phase",
 			"phase_name",
@@ -361,6 +364,7 @@ static func view_spec() -> Dictionary:
 			"id": id,
 			"name": text,
 			"look": id,
+			"parts": {"type": "array", "max": 5, "items": id},
 			"weakness": id,
 			"phase": {"type": "int", "min": 0, "max": 16},
 			"phase_name": text,

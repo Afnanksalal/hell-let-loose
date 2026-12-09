@@ -225,7 +225,7 @@ func _frame_box(night: bool) -> HllSkinBox:
 func _set_speaker(speaker: StringName) -> void:
 	var info: Array = SPEAKERS.get(speaker, SPEAKERS[&"narrator"])
 	_tag.text = info[0]
-	_portrait.texture = HllHouseArt.character(StringName(info[1]), HllSkinBox.ART_SCALE)
+	_portrait.texture = HllPortraits.for_speaker(speaker if SPEAKERS.has(speaker) else &"narrator")
 	_portrait.pivot_offset = _portrait_frame.custom_minimum_size * 0.5
 	if not instant:
 		_portrait_frame.pivot_offset = _portrait_frame.custom_minimum_size * 0.5

@@ -74,6 +74,20 @@ const HOUSE_FX: Dictionary = {
 	&"toot": &"toot_cloud",
 }
 
+## Effect id -> the sound effect that plays with it (HllAudio.SFX_IDS), so the splat, the toot,
+## the unlock and the crafting table are heard wherever they are seen.
+const FX_SFX: Dictionary = {
+	&"diaper_splat": &"diaper_splat",
+	&"toot_cloud": &"toot",
+	&"unlock_key": &"unlock",
+	&"craft_success": &"craft_success",
+	&"boss_telegraph": &"boss_telegraph",
+	&"guard_break": &"boss_weak_open",
+	&"cry_tears": &"baby_cry",
+	&"heart_pop": &"baby_giggle",
+}
+## A move whose id holds one of these words drips drool.
+const DROOL_WORDS: Array[String] = ["drool", "slobber", "spit", "dribble"]
 ## Where the boss telegraph flashes, above the enemy's feet.
 const TELEGRAPH_OFFSET := Vector2(0, -230)
 ## A move whose id holds one of these words is a gas move and shows the toot cloud.
@@ -90,6 +104,7 @@ const EXTRA_FX: Array[StringName] = [
 	&"craft_success",
 	&"unlock_key",
 	&"ko_stars",
+	&"drool_drip",
 	&"sugar_rush",
 	&"sweat_drops",
 ]
@@ -134,7 +149,20 @@ static func play(
 	player.scale = Vector2(fx_scale, fx_scale)
 	player.start(fx, loop)
 	_active.append(player)
+	_sound(fx_id, loop)
 	return player
+
+
+## Plays the sound that goes with a one-shot effect, when the game has an Audio autoload.
+static func _sound(fx_id: StringName, loop: bool) -> void:
+	if loop or not FX_SFX.has(fx_id):
+		return
+	var tree := Engine.get_main_loop() as SceneTree
+	if tree == null or tree.root == null:
+		return
+	var audio := tree.root.get_node_or_null("Audio") as HllAudio
+	if audio != null:
+		audio.play_sfx(FX_SFX[fx_id], 0.03)
 
 
 ## Loops `fx_id` on `node` at `offset`, so it follows the node until stopped or freed, or
@@ -192,6 +220,9 @@ static func battle_fx(ev: Dictionary) -> StringName:
 			for word: String in GAS_WORDS:
 				if ref.contains(word):
 					return &"toot_cloud"
+			for word: String in DROOL_WORDS:
+				if ref.contains(word):
+					return &"drool_drip"
 			return &""
 	return BATTLE_FX.get(kind, &"")
 

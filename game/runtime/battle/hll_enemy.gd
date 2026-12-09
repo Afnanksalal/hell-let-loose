@@ -14,6 +14,9 @@ extends Resource
 @export var moves: Array[HllMove] = []
 @export var weakness: StringName = &""
 @export var look: StringName = &"sock"
+## The ids of the parts a generated minion was built from, in HllBossPart.Kind order (body,
+## trait, ability, weakness, quirk). Empty for a hand-made enemy. The minion rig draws them.
+@export var parts: PackedStringArray = PackedStringArray()
 @export var guard_mult: float = 1.0
 @export var guard_break_rounds: int = 2
 @export var surge_every: int = 0

@@ -545,14 +545,14 @@ func _in_sight() -> bool:
 func _on_caught(info: Dictionary) -> void:
 	if not bool(info.get("accepted", false)):
 		return
-	parent_npc.alert(1.6)
+	parent_npc.catch_baby(1.6)
 	HllFx.on_house_event(_actors, &"caught", baby.position + Vector2(0, -110))
 	HllFx.attach(baby, &"sweat_drops", Vector2(0, -50), 1.6)
 	var seen := SEEN_LINES[_rng.randi() % SEEN_LINES.size()]
 	parent_npc.say(seen, 2.4)
 	var voice := HllVoice.get_voice()
 	if voice != null:
-		voice.speak_text(seen, &"parents", "dramatic")
+		voice.speak_text(seen, &"parents", "dramatic", parent_npc.voice_id())
 		voice.babble(HllVoice.baby_voice_for(look_seed), &"scared", false)
 	baby.show_face(&"scared", 1.8)
 	baby.pop(1.0)
@@ -687,6 +687,7 @@ func _celebrate(answer: Dictionary, it: HllInteractable, verb: StringName) -> vo
 			baby.rush_left = SUGAR_RUSH_SECONDS
 			HllFx.attach(baby, &"sugar_rush", Vector2(0, -40), SUGAR_RUSH_SECONDS)
 			HllHouseFx.puff(_actors, baby.position, Palette.PERFECT, 14, 110.0)
+			_toot_later(0.9)
 		&"take":
 			var tint: Color = Palette.PERFECT if it.kind == &"flashlight" else Palette.DAY_FLOOR
 			HllHouseFx.puff(_actors, it.position, tint, 12, 90.0)
@@ -870,6 +871,13 @@ func _escape(success: bool) -> void:
 
 
 ## A small speech chip above the baby that fades out. Never overlaps the banner.
+## A sugary tummy: the baby toots a moment after the cookie.
+func _toot_later(seconds: float) -> void:
+	await get_tree().create_timer(seconds).timeout
+	if is_instance_valid(baby) and is_instance_valid(_actors):
+		HllFx.on_house_event(_actors, &"toot", baby.position + Vector2(-14, 8))
+
+
 func _say(text: String, kind: StringName) -> void:
 	var origin: Vector2 = baby.get_global_transform_with_canvas().origin
 	hud.say(text, CHIP_ICONS.get(kind, ""), origin + Vector2(6, -22))

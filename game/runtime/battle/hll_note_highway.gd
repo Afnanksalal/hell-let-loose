@@ -14,7 +14,6 @@ const ARROW_PX := 64.0
 const ARROW_NATURAL := Vector2(128, 128)
 const GRADE_NATURAL := Vector2(800, 320)
 const GRADE_PX := 150.0
-const SPARK_NATURAL := Vector2(256, 256)
 
 var run: HllChartRun
 var clock: HllBattleClock
@@ -153,25 +152,11 @@ func _draw_notes(now: float) -> void:
 		)
 
 
+## The grade sticker of a judgement; the pixel burst is an HllFx effect (see `on_judged`).
 func _draw_burst(b: Dictionary) -> void:
 	var t: float = b["age"] / 0.5
 	var c := Vector2(lane_x(b["lane"]), RECEPTOR_Y)
 	_draw_grade_sticker(c, b["grade"], t)
-	if b["grade"] == HllRhythmJudge.Grade.MISS:
-		return
-	var big: bool = b["grade"] == HllRhythmJudge.Grade.PERFECT
-	var art := "star_burst" if big else "hit_spark"
-	var size := (130.0 if big else 96.0) * (0.5 + 0.7 * ease(minf(1.0, t * 2.5), 0.25))
-	draw_set_transform(c, float(b["lane"]) + t, Vector2.ONE)
-	HllBattleArt.draw_centered(
-		self,
-		HllBattleArt.fx_path(StringName(art)),
-		SPARK_NATURAL,
-		Vector2.ZERO,
-		size,
-		Color(1, 1, 1, 1.0 - t * t)
-	)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 ## The grade sticker pops in above the receptor, rises and fades out.

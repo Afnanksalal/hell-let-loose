@@ -10,7 +10,9 @@ extends RefCounted
 const DIR: String = "res://assets/environments/night/"
 ## Animation frame rate: stepped, like the rest of the art.
 const FPS: float = 12.0
-const ANIMS: Array[StringName] = [&"sway", &"wobble", &"flicker", &"pulse", &"drift", &"bob", &"rock"]
+const ANIMS: Array[StringName] = [
+	&"sway", &"wobble", &"flicker", &"pulse", &"drift", &"bob", &"rock"
+]
 
 static var _cache: Dictionary = {}
 
@@ -59,7 +61,9 @@ static func _path(stage_id: StringName, id: String) -> String:
 
 
 ## Draws the stage on `canvas` at `time` seconds. `pulse` (0 to 1) brightens the floor on a beat.
-static func draw(canvas: CanvasItem, stage_id: StringName, size: Vector2, time: float, pulse: float = 0.0) -> bool:
+static func draw(
+	canvas: CanvasItem, stage_id: StringName, size: Vector2, time: float, pulse: float = 0.0
+) -> bool:
 	var data := layers(stage_id)
 	if data.is_empty():
 		return false
@@ -78,7 +82,9 @@ static func draw(canvas: CanvasItem, stage_id: StringName, size: Vector2, time: 
 	return true
 
 
-static func _draw_piece(canvas: CanvasItem, stage_id: StringName, piece: Dictionary, t: float) -> void:
+static func _draw_piece(
+	canvas: CanvasItem, stage_id: StringName, piece: Dictionary, t: float
+) -> void:
 	var path := _path(stage_id, str(piece["id"]))
 	var tex: Texture2D = HllHouseArt.texture(path, 1.0)
 	var w: float = float(piece.get("width", 200.0))

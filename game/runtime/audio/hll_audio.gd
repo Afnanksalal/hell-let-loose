@@ -17,7 +17,6 @@ const MUSIC_DIR := "res://assets/audio/music/"
 const VOICE_COUNT := 16
 const SILENT_DB := -80.0
 
-
 const SFX_IDS: Array[StringName] = [
 	&"ui_click",
 	&"ui_confirm",

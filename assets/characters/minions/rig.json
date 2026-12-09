@@ -1060,14 +1060,7 @@
      ]
     ]
    },
-   "swaps": {
-    "weak": [
-     [
-      0,
-      "weak_binky_blast"
-     ]
-    ]
-   }
+   "swaps": {}
   },
   "special": {
    "fps": 12,

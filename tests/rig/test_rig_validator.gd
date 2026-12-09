@@ -212,7 +212,8 @@ func test_bad_anim_headers_and_events() -> void:
 func test_idle_is_required_and_other_gaps_are_listed() -> void:
 	var raw := HllRigFixture.raw()
 	(raw["anims"] as Dictionary).erase("idle")
-	_expect_problem(raw, "needs an 'idle' anim")
+	(raw["anims"] as Dictionary).erase("battle_idle")
+	_expect_problem(raw, "needs an 'idle' or 'battle_idle' anim")
 	raw = HllRigFixture.raw()
 	(raw["anims"] as Dictionary).erase("sneak")
 	(raw["anims"] as Dictionary).erase("special_spin")

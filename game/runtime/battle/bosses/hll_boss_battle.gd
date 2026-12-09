@@ -465,6 +465,7 @@ func _build_enemy() -> void:
 		HllBattleEngine.MAX_HP
 	)
 	enemy.look = def.look
+	enemy.parts = PackedStringArray(def.params.get("parts", []))
 	enemy.flavor = HllBossData.text(def.id, "flavor", def.flavor)
 	enemy.surge_every = 0
 	enemy.moves = _attack_moves(def.phases[0])

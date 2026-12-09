@@ -165,7 +165,7 @@ func start(
 		var id := StringName(member["id"])
 		_party[id] = member
 		_names[id] = String(member.get("name", id))
-		looks[id] = {"onesie": member.get("onesie", 0), "skin": member.get("skin", 0)}
+		looks[id] = member
 		if _is_authority():
 			var seat := _seat_for(member)
 			_seats[id] = seat
@@ -255,6 +255,7 @@ func _start_music(enemy_id: StringName) -> void:
 func _apply_state(view: Dictionary) -> void:
 	state = view
 	_stage.state = view
+	_stage.set_foe_view(view.get("foe", foe.view() if foe != null else {}))
 	HllFx.on_intent(_stage, HllBattleView.intent_text(view, enemy, _locale, foe))
 
 
@@ -466,6 +467,8 @@ func _ask_mentor(id: StringName, mentor: String) -> void:
 		await _wait(EVENT_PAUSE)
 		return
 	_stage.caption(answer, 2.0)
+	_stage.show_mentor(StringName(mentor), 3.0)
+	HllBattleVoices.mentor(_locale, mentor, answer)
 	_apply_state(HllBattleView.build(engine))
 	await _show_events(events)
 
@@ -505,6 +508,7 @@ func _end_scene(won: bool) -> void:
 	_stage.intent_text = ""
 	_stage.finale = &"won" if won else &"lost"
 	_stage.show_banner("VICTORY!" if won else "NAP TIME...")
+	HllBattleVoices.celebrate(_party.keys(), won)
 	_shake = 0.6 if won else 0.2
 	await _wait(2.0)
 	finished.emit(won)
@@ -573,14 +577,6 @@ func _sequence_plan(seat: StringName, move: HllMove, round_no: int) -> Dictionar
 ## True for the plan that plays the move's own rhythm chart (the legacy path).
 func _is_chart(plan: Dictionary) -> bool:
 	return StringName(plan["kind"]) == HllRhythmSequence.KIND
-
-
-func _is_battle_request(kind: StringName) -> bool:
-	return (
-		kind == HllNetBattle.KIND
-		or kind == HllNetBattle.SEQUENCE_KIND
-		or kind == HllNetBattle.BOTTLE_KIND
-	)
 
 
 ## Plays the sequence of `plan` for `seat` and returns `HllFightSequence.finish`'s result.
@@ -690,7 +686,7 @@ func _on_replica_changed(domain: StringName) -> void:
 
 
 func _on_net_event(kind: StringName, _payload: Dictionary) -> void:
-	if net.is_host() and _is_battle_request(kind):
+	if net.is_host() and HllNetBattle.is_battle_request(kind):
 		_publish_view()
 
 
@@ -889,6 +885,7 @@ func _coop_cheer(round_no: int) -> void:
 func _show_boss_lines() -> void:
 	for text in foe.new_lines(2):
 		_stage.caption(text, 2.4)
+		HllBattleVoices.boss(enemy, text)
 		await _wait(1.1)
 
 
@@ -909,12 +906,16 @@ func _show_events(events: Array) -> void:
 			&"move_used":
 				var actor: StringName = ev["actor"]
 				var used := foe.move(ev["ref"])
-				_stage.set_pose(actor, &"attack", 0.9)
+				_stage.set_pose(actor, &"attack", 0.9, StringName(ev["ref"]))
+				if HllBattleVoices.is_party(state, actor):
+					HllBattleVoices.babble(actor, &"battle_cry")
 				var used_name := _move_name(used) if used != null else String(ev["ref"])
 				_stage.caption("%s uses %s!" % [_name_of(actor), used_name], 1.6)
 			&"damage", &"tick_damage":
 				var big: float = clampf(float(ev["amount"]) / 30.0, 0.15, 1.0)
 				_stage.hit_actor(target)
+				if HllBattleVoices.is_party(state, target):
+					HllBattleVoices.babble(target, &"hurt", false)
 				_stage.popup("-%d" % ev["amount"], pos, Palette.DAY_ACCENT, int(26 + 24 * big))
 				_shake = maxf(_shake, 0.3 + 0.6 * big)
 				_play(&"damage")
@@ -961,14 +962,7 @@ func _simple_popup(row: Dictionary, ev: Dictionary, target: StringName, pos: Vec
 
 ## Two babies landed a pair: burst on both, name the combo.
 func _combo_fx(ev: Dictionary) -> void:
-	var combo := HllContent.shared().get_resource(HllContent.KIND_COMBO, ev["ref"]) as HllCombo
-	var label := (
-		_locale.text(
-			HllRegistry.loc_key(HllContent.KIND_COMBO, combo.id, "name"), combo.display_name
-		)
-		if combo != null
-		else String(ev["ref"])
-	)
+	var label := HllBattlePopups.combo_label(_locale, ev)
 	for id: StringName in [ev["actor"], ev["target"]]:
 		_stage.crit_fx(id)
 	_stage.popup("TEAM COMBO!", Vector2(480, 120), Palette.PERFECT, 44)
