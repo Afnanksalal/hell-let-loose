@@ -21,15 +21,32 @@ var _cost: Label
 var _done: Button
 var _column: VBoxContainer
 var _built: bool = false
+var _music_before: StringName = &""
 
 
 ## Shows the shop for `progress` (the household's resources and upgrades).
 func show_shop(progress: HllCampaignProgress) -> void:
+	_start_music()
 	_progress = progress
 	if not _built:
 		_build()
 	refresh(progress)
 	_focus_first.call_deferred()
+
+
+## The shop has its own theme; the music that played before comes back when it closes.
+func _start_music() -> void:
+	var audio := get_node_or_null("/root/Audio") as HllAudio
+	if audio == null or audio.current_music == &"shop_theme":
+		return
+	_music_before = audio.current_music
+	audio.play_cue(&"shop", 0.6)
+
+
+func _exit_tree() -> void:
+	var audio := get_node_or_null("/root/Audio") as HllAudio
+	if audio != null and _music_before != &"" and audio.current_music == &"shop_theme":
+		audio.request_music(_music_before, 0.6)
 
 
 ## Updates the balances and the rows after something was bought or the host's state changed.

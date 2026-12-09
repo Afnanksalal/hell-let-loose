@@ -27,7 +27,7 @@
    },
    {
     "beat": 11.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 12.0,
@@ -43,11 +43,11 @@
    },
    {
     "beat": 16.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 18.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 20.0,
@@ -55,7 +55,7 @@
    },
    {
     "beat": 22.0,
-    "lane": 0
+    "lane": 2
    },
    {
     "beat": 24.0,
@@ -75,11 +75,11 @@
    },
    {
     "beat": 32.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 34.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 36.0,
@@ -91,11 +91,11 @@
    },
    {
     "beat": 40.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 42.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 43.0,
@@ -115,11 +115,11 @@
    },
    {
     "beat": 48.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 50.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 52.0,
@@ -131,7 +131,7 @@
    },
    {
     "beat": 55.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 56.0,
@@ -151,19 +151,19 @@
    },
    {
     "beat": 64.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 65.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 66.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 68.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 69.0,
@@ -171,23 +171,23 @@
    },
    {
     "beat": 70.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 72.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 74.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 76.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 78.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 79.0,
@@ -195,23 +195,23 @@
    },
    {
     "beat": 80.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 81.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 82.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 84.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 86.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 87.0,
@@ -219,15 +219,15 @@
    },
    {
     "beat": 88.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 90.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 92.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 93.0,
@@ -235,23 +235,23 @@
    },
    {
     "beat": 94.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 95.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 96.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 97.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 98.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 99.0,
@@ -263,7 +263,7 @@
    },
    {
     "beat": 102.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 103.0,
@@ -271,11 +271,11 @@
    },
    {
     "beat": 106.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 108.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 109.0,
@@ -283,23 +283,23 @@
    },
    {
     "beat": 110.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 111.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 113.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 114.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 115.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 116.0,
@@ -311,11 +311,11 @@
    },
    {
     "beat": 118.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 120.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 121.0,
@@ -323,15 +323,15 @@
    },
    {
     "beat": 122.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 124.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 126.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 127.0,
@@ -341,7 +341,7 @@
   "normal": [
    {
     "beat": 0.5,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 1.5,
@@ -349,11 +349,11 @@
    },
    {
     "beat": 2.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 3.5,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 4.0,
@@ -361,7 +361,7 @@
    },
    {
     "beat": 5.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 6.0,
@@ -373,15 +373,15 @@
    },
    {
     "beat": 7.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 8.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 8.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 9.5,
@@ -389,11 +389,11 @@
    },
    {
     "beat": 10.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 11.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 11.5,
@@ -413,15 +413,15 @@
    },
    {
     "beat": 14.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 14.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 16.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 16.5,
@@ -433,15 +433,15 @@
    },
    {
     "beat": 18.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 19.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 20.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 21.5,
@@ -449,7 +449,7 @@
    },
    {
     "beat": 22.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 24.0,
@@ -457,7 +457,7 @@
    },
    {
     "beat": 24.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 25.5,
@@ -465,7 +465,7 @@
    },
    {
     "beat": 26.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 27.5,
@@ -481,19 +481,19 @@
    },
    {
     "beat": 30.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 31.0,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 32.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 32.5,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 33.5,
@@ -501,7 +501,7 @@
    },
    {
     "beat": 34.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 35.5,
@@ -509,11 +509,11 @@
    },
    {
     "beat": 36.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 37.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 38.0,
@@ -521,11 +521,11 @@
    },
    {
     "beat": 40.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 40.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 41.5,
@@ -533,11 +533,11 @@
    },
    {
     "beat": 42.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 43.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 43.5,
@@ -557,11 +557,11 @@
    },
    {
     "beat": 45.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 46.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 46.5,
@@ -573,7 +573,7 @@
    },
    {
     "beat": 48.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 48.5,
@@ -585,7 +585,7 @@
    },
    {
     "beat": 50.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 51.5,
@@ -601,11 +601,11 @@
    },
    {
     "beat": 54.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 55.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 56.0,
@@ -613,7 +613,7 @@
    },
    {
     "beat": 56.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 57.5,
@@ -621,15 +621,15 @@
    },
    {
     "beat": 58.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 59.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 60.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 61.5,
@@ -637,27 +637,27 @@
    },
    {
     "beat": 62.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 63.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 64.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 64.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 65.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 66.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 67.0,
@@ -665,7 +665,7 @@
    },
    {
     "beat": 68.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 69.0,
@@ -673,31 +673,31 @@
    },
    {
     "beat": 70.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 72.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 74.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 75.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 76.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 77.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 78.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 79.0,
@@ -705,51 +705,51 @@
    },
    {
     "beat": 80.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 81.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 82.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 83.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 84.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 85.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 86.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 87.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 88.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 89.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 90.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 92.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 93.0,
@@ -757,31 +757,31 @@
    },
    {
     "beat": 94.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 95.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 96.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 97.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 98.0,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 99.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 100.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 101.0,
@@ -789,11 +789,11 @@
    },
    {
     "beat": 102.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 103.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 105.5,
@@ -801,15 +801,15 @@
    },
    {
     "beat": 106.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 106.5,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 108.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 109.0,
@@ -817,81 +817,81 @@
    },
    {
     "beat": 110.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 111.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 112.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 113.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 114.0,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 115.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 116.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 117.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 118.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 120.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 121.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 122.0,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 124.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 125.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 126.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 127.0,
-    "lane": 0
+    "lane": 1
    }
   ],
   "hard": [
    {
     "beat": 0.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 0.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 1.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 1.5,
@@ -899,15 +899,15 @@
    },
    {
     "beat": 2.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 3.5,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 4.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 5.0,
@@ -923,11 +923,11 @@
    },
    {
     "beat": 6.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 7.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 7.75,
@@ -935,11 +935,11 @@
    },
    {
     "beat": 8.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 8.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 9.5,
@@ -947,11 +947,11 @@
    },
    {
     "beat": 10.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 11.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 11.25,
@@ -971,43 +971,43 @@
    },
    {
     "beat": 13.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 13.25,
-    "lane": 2
+    "lane": 0
    },
    {
     "beat": 13.5,
-    "lane": 0
-   },
-   {
-    "beat": 14.0,
-    "lane": 0
-   },
-   {
-    "beat": 14.5,
-    "lane": 1
-   },
-   {
-    "beat": 14.75,
-    "lane": 0
-   },
-   {
-    "beat": 15.0,
     "lane": 2
    },
    {
-    "beat": 15.75,
+    "beat": 14.0,
     "lane": 1
+   },
+   {
+    "beat": 14.5,
+    "lane": 0
+   },
+   {
+    "beat": 14.75,
+    "lane": 2
+   },
+   {
+    "beat": 15.0,
+    "lane": 0
+   },
+   {
+    "beat": 15.75,
+    "lane": 2
    },
    {
     "beat": 16.0,
-    "lane": 3
+    "lane": 0
    },
    {
     "beat": 16.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 17.5,
@@ -1015,15 +1015,15 @@
    },
    {
     "beat": 18.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 19.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 20.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 21.5,
@@ -1031,7 +1031,7 @@
    },
    {
     "beat": 22.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 22.5,
@@ -1039,7 +1039,7 @@
    },
    {
     "beat": 23.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 23.75,
@@ -1047,11 +1047,11 @@
    },
    {
     "beat": 24.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 24.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 25.5,
@@ -1059,7 +1059,7 @@
    },
    {
     "beat": 26.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 27.5,
@@ -1075,11 +1075,11 @@
    },
    {
     "beat": 30.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 31.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 31.75,
@@ -1087,7 +1087,7 @@
    },
    {
     "beat": 32.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 32.5,
@@ -1099,7 +1099,7 @@
    },
    {
     "beat": 34.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 35.5,
@@ -1107,11 +1107,11 @@
    },
    {
     "beat": 36.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 37.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 38.0,
@@ -1119,7 +1119,7 @@
    },
    {
     "beat": 39.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 39.75,
@@ -1127,11 +1127,11 @@
    },
    {
     "beat": 40.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 40.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 41.5,
@@ -1139,15 +1139,15 @@
    },
    {
     "beat": 42.0,
-    "lane": 1
-   },
-   {
-    "beat": 43.0,
     "lane": 2
    },
    {
+    "beat": 43.0,
+    "lane": 3
+   },
+   {
     "beat": 43.25,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 43.5,
@@ -1167,15 +1167,15 @@
    },
    {
     "beat": 45.25,
-    "lane": 2
-   },
-   {
-    "beat": 45.5,
     "lane": 1
    },
    {
+    "beat": 45.5,
+    "lane": 2
+   },
+   {
     "beat": 46.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 46.5,
@@ -1183,23 +1183,23 @@
    },
    {
     "beat": 46.75,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 47.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 47.75,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 48.0,
-    "lane": 3
+    "lane": 0
    },
    {
     "beat": 48.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 49.5,
@@ -1207,7 +1207,7 @@
    },
    {
     "beat": 50.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 51.5,
@@ -1223,23 +1223,23 @@
    },
    {
     "beat": 54.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 55.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 55.75,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 56.0,
-    "lane": 2
+    "lane": 0
    },
    {
     "beat": 56.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 57.5,
@@ -1247,15 +1247,15 @@
    },
    {
     "beat": 58.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 59.5,
-    "lane": 1
+    "lane": 0
    },
    {
     "beat": 60.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 61.5,
@@ -1263,11 +1263,11 @@
    },
    {
     "beat": 62.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 63.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 63.75,
@@ -1275,19 +1275,19 @@
    },
    {
     "beat": 64.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 64.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 65.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 66.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 67.0,
@@ -1295,11 +1295,11 @@
    },
    {
     "beat": 68.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 68.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 69.0,
@@ -1311,31 +1311,31 @@
    },
    {
     "beat": 70.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 71.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 72.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 73.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 73.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 73.75,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 74.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 74.25,
@@ -1343,7 +1343,7 @@
    },
    {
     "beat": 74.5,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 74.75,
@@ -1351,75 +1351,75 @@
    },
    {
     "beat": 75.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 76.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 76.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 77.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 78.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 79.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 80.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 81.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 82.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 83.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 84.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 84.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 85.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 86.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 87.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 88.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 89.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 90.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 90.5,
@@ -1427,7 +1427,7 @@
    },
    {
     "beat": 92.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 92.5,
@@ -1435,39 +1435,39 @@
    },
    {
     "beat": 93.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 94.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 95.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 96.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 97.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 98.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 99.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 100.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 100.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 101.0,
@@ -1479,11 +1479,11 @@
    },
    {
     "beat": 102.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 103.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 103.75,
@@ -1495,27 +1495,27 @@
    },
    {
     "beat": 104.5,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 105.5,
-    "lane": 0
-   },
-   {
-    "beat": 105.75,
-    "lane": 2
-   },
-   {
-    "beat": 106.0,
     "lane": 1
    },
    {
-    "beat": 106.25,
+    "beat": 105.75,
     "lane": 0
    },
    {
-    "beat": 106.5,
+    "beat": 106.0,
     "lane": 2
+   },
+   {
+    "beat": 106.25,
+    "lane": 1
+   },
+   {
+    "beat": 106.5,
+    "lane": 3
    },
    {
     "beat": 106.75,
@@ -1523,15 +1523,15 @@
    },
    {
     "beat": 107.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 108.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 108.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 109.0,
@@ -1539,39 +1539,39 @@
    },
    {
     "beat": 110.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 111.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 112.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 113.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 114.0,
-    "lane": 1
+    "lane": 3
    },
    {
     "beat": 115.0,
-    "lane": 2
+    "lane": 1
    },
    {
     "beat": 116.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 117.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 118.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 119.0,
@@ -1579,15 +1579,15 @@
    },
    {
     "beat": 120.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 121.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 122.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 122.5,
@@ -1595,27 +1595,27 @@
    },
    {
     "beat": 123.0,
-    "lane": 1
+    "lane": 2
    },
    {
     "beat": 124.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 124.5,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 125.0,
-    "lane": 0
+    "lane": 1
    },
    {
     "beat": 126.0,
-    "lane": 2
+    "lane": 3
    },
    {
     "beat": 127.0,
-    "lane": 0
+    "lane": 1
    }
   ]
  }

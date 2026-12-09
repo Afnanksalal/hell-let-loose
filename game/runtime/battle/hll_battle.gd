@@ -37,7 +37,6 @@ signal view_changed
 const LEAD_IN_BEATS := 4.0
 const TAIL_SEC := 0.35
 const EVENT_PAUSE := 0.45
-const BATTLE_MUSIC := &"battle_01"
 const SEQUENCE_RUNNER := "res://game/scenes/battle/sequences/sequence_runner.tscn"
 ## Co-op: how long the host waits for a round's actions: a move chart and a defense chart
 ## after the pick, with room for the previous round's animations.
@@ -172,7 +171,8 @@ func start(
 			_seats[id] = seat
 			seats.append(seat)
 	_seq_seed = _choose_sequence_seed(party)
-	_start_music()
+	var plan: HllFoeDesk.Plan = options.get("foe_plan")
+	_start_music(plan.enemy_id() if plan != null and plan.enemy_id() != &"" else enemy_id)
 	foe = _build_foe(seats, enemy_id, options.get("foe_plan"))
 	enemy = foe.enemy
 	engine = foe.engine
@@ -241,10 +241,14 @@ func _lane_action(lane: int) -> StringName:
 	return [&"lane_left", &"lane_down", &"lane_up", &"lane_right"][lane]
 
 
-func _start_music() -> void:
+## The fight music: a boss has its own track, a minion one of three, both chosen from the enemy
+## id so every peer hears the same. The move charts are topped up from the same track.
+func _start_music(enemy_id: StringName) -> void:
+	var track := HllMusicLibrary.fight_track(enemy_id)
+	HllBattleData.beatmap_path = HllMusicLibrary.beatmap_path(track)
 	var audio := get_node_or_null("/root/Audio") as HllAudio
 	if audio != null:
-		audio.play_music(BATTLE_MUSIC, 0.5)
+		audio.play_music(track, 0.5)
 
 
 ## Shows a view: the stage draws it and the enemy plate reads its intent.

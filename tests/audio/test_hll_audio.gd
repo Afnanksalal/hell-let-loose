@@ -45,7 +45,7 @@ func test_play_music_sets_current_and_bpm() -> void:
 	add_child(audio)
 	assert_bool(audio.play_music(&"battle_01", 0.0)).is_true()
 	assert_str(String(audio.current_music)).is_equal("battle_01")
-	assert_float(audio.get_music_bpm()).is_equal(120.0)
+	assert_float(audio.get_music_bpm()).is_equal(HllMusicLibrary.bpm(&"battle_01"))
 	assert_bool(audio.play_music(&"missing_track")).is_false()
 	audio.stop_music(0.0)
 	assert_str(String(audio.current_music)).is_equal("")

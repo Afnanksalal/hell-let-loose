@@ -17,8 +17,6 @@ const MUSIC_DIR := "res://assets/audio/music/"
 const VOICE_COUNT := 16
 const SILENT_DB := -80.0
 
-## Tempo of each music track. The battle track is the only one charts rely on.
-const MUSIC_BPM := {&"day_theme": 128.0, &"night_theme": 120.0, &"battle_01": 120.0}
 
 const SFX_IDS: Array[StringName] = [
 	&"ui_click",
@@ -44,13 +42,17 @@ const SFX_IDS: Array[StringName] = [
 	&"defeat_sting",
 	&"phase_whoosh",
 ]
-const MUSIC_IDS: Array[StringName] = [&"day_theme", &"night_theme", &"battle_01"]
 
 ## Current duck on the Music bus in dB (0 = none). The bus volume is the player's chosen
 ## volume (HllSettings) plus this offset, so ducking never overwrites the setting.
 static var music_duck_db: float = 0.0
 
 var current_music: StringName = &""
+## The youngest age stage of the party (0 baby .. 4 adult): it picks the day track.
+var stage_index: int = 0
+
+var _pin_until_msec: int = 0
+var _pending: Dictionary = {}
 
 var _voices: Array[AudioStreamPlayer] = []
 var _next_voice := 0
@@ -77,6 +79,7 @@ func _ready() -> void:
 		player.name = "Music%d" % i
 		add_child(player)
 		_music_players.append(player)
+	set_process(false)
 
 
 ## Creates the Music and SFX buses (sending to Master) when they do not exist.
@@ -118,6 +121,47 @@ func play_sfx(id: StringName, pitch_jitter: float = 0.05) -> bool:
 	voice.volume_db = 0.0
 	voice.play()
 	return true
+
+
+## Every music track id of tracks.json.
+static func music_ids() -> Array[StringName]:
+	return HllMusicLibrary.ids()
+
+
+## Plays the track of a cue ("menu", "day", "night", "bedtime", "results", "shop", "ending",
+## "epilogue", "handoff"), crossfading. While a track is pinned (`pin_music`) the change waits
+## for the pin to run out. Returns false for a cue without a track.
+func play_cue(cue: StringName, crossfade_sec: float = 0.8) -> bool:
+	var id := HllMusicLibrary.track_for_cue(cue, stage_index)
+	if id == &"" or not HllMusicLibrary.has(id):
+		return false
+	return request_music(id, crossfade_sec)
+
+
+## Plays a track unless one is pinned; then it plays when the pin ends.
+func request_music(id: StringName, crossfade_sec: float = 0.8) -> bool:
+	if Time.get_ticks_msec() < _pin_until_msec and current_music != id:
+		_pending = {"id": id, "fade": crossfade_sec}
+		set_process(true)
+		return true
+	_pending = {}
+	return play_music(id, crossfade_sec)
+
+
+## Keeps the current track playing for `seconds`: cue changes made meanwhile wait.
+func pin_music(seconds: float) -> void:
+	_pin_until_msec = Time.get_ticks_msec() + int(seconds * 1000.0)
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if Time.get_ticks_msec() < _pin_until_msec:
+		return
+	if not _pending.is_empty():
+		var pending := _pending
+		_pending = {}
+		play_music(StringName(pending["id"]), float(pending["fade"]))
+	set_process(false)
 
 
 ## Starts a looping music track, crossfading from whatever is playing.
@@ -172,13 +216,13 @@ func get_music_length_sec() -> float:
 	return player.stream.get_length()
 
 
-## Beats into the current track, from the tempo recorded in MUSIC_BPM.
+## Beats into the current track, from the tempo recorded in tracks.json.
 func get_music_position_beats() -> float:
 	return seconds_to_beats(get_music_position_sec(), get_music_bpm())
 
 
 func get_music_bpm() -> float:
-	return float(MUSIC_BPM.get(current_music, 120.0))
+	return HllMusicLibrary.bpm(current_music)
 
 
 ## Lowers the Music bus, for dialogue, narration or the day/night switch.
@@ -191,8 +235,10 @@ func unduck_music(fade_sec: float = 0.6) -> void:
 
 
 ## Day/night helper: swaps the theme while the music dips and recovers.
-func switch_day_night(is_night: bool, crossfade_sec: float = 1.2) -> void:
-	play_music(&"night_theme" if is_night else &"day_theme", crossfade_sec)
+func switch_day_night(is_night: bool, crossfade_sec: float = 1.2, cue: StringName = &"") -> void:
+	if cue == &"":
+		cue = &"night" if is_night else &"day"
+	play_cue(cue, crossfade_sec)
 	if AudioServer.get_bus_index(BUS_MUSIC) == -1:
 		return
 	if _duck_tween != null:
@@ -210,8 +256,26 @@ func _get_sfx(id: StringName) -> AudioStream:
 
 func _get_music(id: StringName) -> AudioStream:
 	if not _music_cache.has(id):
-		_music_cache[id] = _load_stream(MUSIC_DIR + String(id) + ".wav", true)
+		_music_cache[id] = _load_music(id)
 	return _music_cache[id]
+
+
+func _load_music(id: StringName) -> AudioStream:
+	if not HllMusicLibrary.has(id):
+		push_warning("HllAudio: unknown music track %s" % id)
+		return null
+	var path := HllMusicLibrary.file_path(id)
+	if not ResourceLoader.exists(path):
+		push_warning("HllAudio: missing audio file %s" % path)
+		return null
+	var stream: AudioStream = load(path)
+	var ogg := stream as AudioStreamOggVorbis
+	if ogg != null:
+		ogg = ogg.duplicate() as AudioStreamOggVorbis
+		ogg.loop = true
+		ogg.loop_offset = HllMusicLibrary.loop_start(id)
+		return ogg
+	return _load_stream(path, true)
 
 
 func _load_stream(path: String, looped: bool) -> AudioStream:

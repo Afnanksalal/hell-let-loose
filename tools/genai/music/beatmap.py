@@ -81,7 +81,12 @@ def generate(audio: np.ndarray, bpm: float, length_beats: int) -> dict:
     easy |= set()
     normal |= easy
     hard |= normal
-    charts = {n: _notes(sorted(c), lane_of) for n, c in (("easy", easy), ("normal", normal), ("hard", hard))}
+    charts = {}
+    for name, chosen in (("easy", easy), ("normal", normal), ("hard", hard)):
+        # Quartiles of this tier's own notes, so every tier uses all four lanes evenly.
+        own = np.array([centroid[s] for s in chosen])
+        tier_cuts = np.percentile(own, [25, 50, 75]) if own.size > 8 else cuts
+        charts[name] = _notes(sorted(chosen), lambda s, c=tier_cuts: int(np.searchsorted(c, centroid[s])))
     return {"bpm": bpm, "beats_per_bar": 4, "offset_sec": 0.0, "length_beats": float(length_beats), "charts": charts}
 
 

@@ -272,7 +272,27 @@ def build_track(track: Track, beatmaps: bool = True) -> dict | None:
     return entry
 
 
+def rebuild_beatmaps() -> None:
+    """Redo only the beatmaps, from the OGG files already shipped (no loop rebuild)."""
+    data = json.loads(TRACKS_JSON.read_text())
+    for entry in data["tracks"]:
+        if entry.get("kind") != "battle":
+            continue
+        decoded = A.decode(MUSIC_DIR / entry["file"])
+        chart = BM.generate(decoded, float(entry["bpm"]), int(entry["length_beats"]))
+        problems = BM.validate(chart)
+        if problems:
+            raise SystemExit(f"{entry['id']}: invalid beatmap {problems[:3]}")
+        (BEATMAP_DIR / f"beatmap_{entry['id']}.json").write_text(json.dumps(chart, indent=1) + "\n", encoding="utf-8")
+        entry["beatmap_stats"] = BM.summary(chart)
+        print(entry["id"], entry["beatmap_stats"])
+    TRACKS_JSON.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
+
+
 def main(argv: list[str]) -> int:
+    if "--beatmaps-only" in argv:
+        rebuild_beatmaps()
+        return 0
     beatmaps = "--no-beatmap" not in argv
     ids = [a for a in argv if not a.startswith("--")]
     tracks = [BY_ID[i] for i in ids] if ids else TRACKS
