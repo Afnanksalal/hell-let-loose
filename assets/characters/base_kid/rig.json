@@ -2,6 +2,7 @@
  "version": 1,
  "id": "base_kid",
  "kind": "baby",
+ "strict": true,
  "scale": 0.5,
  "bones": [
   {
@@ -403,8 +404,8 @@
   "smear_arm_r": {
    "bone": "smear_r",
    "pivot": [
-    21,
-    63
+    27,
+    79
    ],
    "z": 20,
    "tint": "skin",

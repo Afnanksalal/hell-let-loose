@@ -164,12 +164,12 @@ def head_skin(im: Image.Image) -> tuple[Image.Image, Image.Image]:
     returned as its own soft untinted cheek layer (D297)."""
     from PIL import ImageFilter
     a, hue, sat, val, lum = _hsv(im)
-    inner = np.asarray(Image.fromarray((a[..., 3] > 0.5).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(int(im.width * 0.1) | 1))) > 0
+    inner = np.asarray(Image.fromarray((a[..., 3] > 0.5).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(int(im.width * 0.16) | 1))) > 0
     m0 = skin_mask(im)
     hm = float(np.median(hue[m0 & (hue < 60)])) if (m0 & (hue < 60)).sum() > 50 else 18.0
     dh = (hm - hue) % 360  # degrees towards pink/red from the skin's own hue
     yy, xx = np.mgrid[0:im.height, 0:im.width]
-    band = (yy > im.height * 0.42) & (yy < im.height * 0.85) & (xx > im.width * 0.12) & (xx < im.width * 0.88)
+    band = (yy > im.height * 0.42) & (yy < im.height * 0.85) & (((xx > im.width * 0.14) & (xx < im.width * 0.42)) | ((xx > im.width * 0.58) & (xx < im.width * 0.86)))
     blush = inner & band & (dh > 7) & (dh < 50) & (sat > 0.28) & (lum > 0.55)
     blush = np.asarray(Image.fromarray(blush.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
     m = skin_mask(im)
@@ -315,7 +315,7 @@ def build(age: str, previews: bool) -> None:
     foot = by_h(keyed("foot", tmp), foot_h)
     hands = {k: by_h(keyed(f"hand_{k}", tmp), hand_h) for k in ("open", "fist", "point") if have(f"hand_{k}")}
     if have("smear"):
-        smear = by_w(keyed("smear", tmp), arm_len * 1.9)
+        smear = by_w(keyed("smear", tmp), arm_len * 2.4)
     else:
         smear = derived_smear(arm, hands.get("fist", hands["open"]), arm_len)
     hw = head.width
@@ -520,7 +520,7 @@ def build(age: str, previews: bool) -> None:
             for s in seq:
                 if s[1] not in fr:
                     s[1] = swaps[slot]["default"]
-    rig = {"version": 1, "id": f"base_{age}", "kind": "baby", "scale": 0.5, "bones": rig_bones, "parts": parts,
+    rig = {"version": 1, "id": f"base_{age}", "kind": "baby", "strict": True, "scale": 0.5, "bones": rig_bones, "parts": parts,
            "swaps": swaps, "anims": anims}
     (cdir / "rig.json").write_text(json.dumps(rig, indent=1), encoding="utf-8")
     shutil.rmtree(tmp, ignore_errors=True)
@@ -629,6 +629,7 @@ def anim_previews(cdir: Path) -> None:
 
 if __name__ == "__main__":
     build(sys.argv[1], "--previews" in sys.argv)
+
 
 
 

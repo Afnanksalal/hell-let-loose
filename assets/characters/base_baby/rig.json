@@ -2,6 +2,7 @@
  "version": 1,
  "id": "base_baby",
  "kind": "baby",
+ "strict": true,
  "scale": 0.5,
  "bones": [
   {
@@ -80,7 +81,7 @@
    "name": "arm_l",
    "parent": "torso",
    "pos": [
-    -85,
+    -81,
     -106
    ]
   },
@@ -112,7 +113,7 @@
    "name": "arm_r",
    "parent": "torso",
    "pos": [
-    85,
+    81,
     -106
    ]
   },
@@ -144,7 +145,7 @@
    "name": "smear_r",
    "parent": "torso",
    "pos": [
-    85,
+    81,
     -106
    ]
   }
@@ -221,7 +222,7 @@
    "bone": "arm_l",
    "file": "parts/arm_l.png",
    "pivot": [
-    28,
+    32,
     9
    ],
    "z": 7,
@@ -232,7 +233,7 @@
    "bone": "arm_r",
    "file": "parts/arm_r.png",
    "pivot": [
-    28,
+    32,
     9
    ],
    "z": 7,
@@ -327,8 +328,8 @@
   "smear_arm_r": {
    "bone": "smear_r",
    "pivot": [
-    11,
-    30
+    14,
+    38
    ],
    "z": 20,
    "tint": "skin",
@@ -380,7 +381,7 @@
   "outfit_arm_l": {
    "bone": "arm_l",
    "pivot": [
-    36,
+    41,
     5
    ],
    "z": 8,
@@ -393,7 +394,7 @@
   "outfit_arm_r": {
    "bone": "arm_r",
    "pivot": [
-    36,
+    41,
     5
    ],
    "z": 8,
