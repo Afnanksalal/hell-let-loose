@@ -46,7 +46,7 @@ BODIES = {
     "body_pillow": "a squishy rumpled white pillow with a striped pillowcase and corner tufts",
     "body_slipper": "a big fuzzy pink bunny slipper standing on its heel, ears flopped",
     "body_sock": "a lumpy green tube sock with yellow stripes, toe at the top",
-    "body_teddy": "a patched one-button-eye-missing brown teddy bear torso with stitched seams (torso and head as one round blob, ears on top)",
+    "body_teddy": "a FACELESS patched brown teddy bear torso with stitched seams, torso and head as one round blob with two round ears on top; the face area is a plain smooth tan felt patch with NO eyes, NO buttons, NO nose, NO mouth",
 }
 TRAIT_RULE = (
     "a ring of surface effects arranged around an EMPTY centre (no character, no object in the middle), "
@@ -147,7 +147,7 @@ def _anchors(body: Image.Image) -> dict:
     hrow = [x for x in range(body.width) if a.getpixel((x, hip_y)) > 128]
     hl, hr = (min(hrow), max(hrow)) if hrow else (l, r)
     cx = (l + r) / 2
-    return {"arm_l": [al + 14, arm_y], "arm_r": [ar - 14, arm_y], "face": [cx, t + round(h * 0.42)],
+    return {"arm_l": [al + 6, arm_y], "arm_r": [ar - 6, arm_y], "face": [cx, t + round(h * 0.42)],
             "leg_l": [cx - min(60, (hr - hl) / 4), hip_y], "leg_r": [cx + min(60, (hr - hl) / 4), hip_y],
             "weak": [cx, t + round(h * 0.75)], "top": [cx, t]}
 
@@ -181,7 +181,7 @@ def build() -> dict:
                 anchors[pid] = _anchors(cv)
     # shared limbs: arms 150 px, legs 90 px tall; left side mirrored from the right
     limb_info = {}
-    for lid, h in (("arm_r", 150), ("leg_r", 90)):
+    for lid, h in (("arm_r", 230), ("leg_r", 120)):
         im = C._cut(RAW / f"{lid}.png")
         im = im.resize((max(1, round(im.width * h / im.height)), h), Image.Resampling.LANCZOS)
         C._save(im, OUT / "parts" / f"{lid}.png")
@@ -204,7 +204,7 @@ def build() -> dict:
         {"name": "leg_r", "parent": "body", "pos": med["leg_r"]},
         {"name": "arm_l", "parent": "body", "pos": med["arm_l"]},
         {"name": "arm_r", "parent": "body", "pos": med["arm_r"]},
-        {"name": "hand_r", "parent": "arm_r", "pos": [0, 140]},
+        {"name": "hand_r", "parent": "arm_r", "pos": [0, 215]},
         {"name": "face", "parent": "body", "pos": med["face"]},
         {"name": "weak", "parent": "body", "pos": med["weak"]},
         {"name": "trait", "parent": "body", "pos": [0, -180]},
@@ -212,7 +212,7 @@ def build() -> dict:
     parts = [
         {"id": "leg_l", "bone": "leg_l", "file": "parts/leg_l.png", "pivot": limb_info["leg_l"], "z": 0},
         {"id": "leg_r", "bone": "leg_r", "file": "parts/leg_r.png", "pivot": limb_info["leg_r"], "z": 0},
-        {"id": "arm_l", "bone": "arm_l", "file": "parts/arm_l.png", "pivot": limb_info["arm_l"], "z": 1},
+        {"id": "arm_l", "bone": "arm_l", "file": "parts/arm_l.png", "pivot": limb_info["arm_l"], "z": 3},
         {"id": "arm_r", "bone": "arm_r", "file": "parts/arm_r.png", "pivot": limb_info["arm_r"], "z": 5},
     ]
     z = {"trait": -1, "body": 2, "quirk": 6, "weak": 7, "ability": 8}
@@ -238,8 +238,8 @@ def build() -> dict:
 def minion_anims() -> dict:
     a = {}
     a["battle_idle"] = _anim(24, {"body": [K(0), K(6, 0, 0, -8, 1.02), K(12, 0, 0, 0), K(18, 0, 0, -8, 1.02), K(24)],
-                                   "arm_l": [K(0), K(6, 8), K(12, 0), K(18, -8), K(24)],
-                                   "arm_r": [K(0), K(6, -8), K(12, 0), K(18, 8), K(24)],
+                                   "arm_l": [K(0, 25), K(6, 33), K(12, 25), K(18, 17), K(24, 25)],
+                                   "arm_r": [K(0, -25), K(6, -33), K(12, -25), K(18, -17), K(24, -25)],
                                    "face": [K(0), K(12, 0, 0, -3), K(24)], "trait": [K(0), K(12, 4), K(24)]}, loop=True)
     a["telegraph"] = _anim(16, {"body": [K(0), K(2, 0, 12, 6, 0.96), K(6, 0, 16, 8, 0.94), K(10, 0, 12, 6, 0.95), K(14, 0, 16, 8, 0.94), K(16, 0, 16, 8, 0.94)],
                                  "arm_r": [K(0), K(2, -60), K(6, -150), K(16, -150)], "arm_l": [K(0), K(6, 30), K(16, 30)]})
@@ -284,7 +284,7 @@ def combos(n: int = 10, seed: int = 7) -> Path:
         for s in r2["swaps"].values():
             s["frames"] = {k: str(OUT / v) for k, v in s["frames"].items()}
         (d / "rig.json").write_text(json.dumps(r2), encoding="utf-8")
-        cells.append((RP.render(d), pick))
+        cells.append((RP.render(d, "battle_idle", 0), pick))
     cell = 300
     sh = Image.new("RGBA", (cell * 5, cell * 2), (40, 30, 60, 255))
     for i, (p, _) in enumerate(cells):
@@ -309,6 +309,10 @@ if __name__ == "__main__":
         print("built minions")
     elif step == "combos":
         print(combos())
+
+
+
+
 
 
 

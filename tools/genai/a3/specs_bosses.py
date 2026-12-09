@@ -97,7 +97,7 @@ SPECS["dust_bunny_queen"] = finish({
     "concept": "the Dust Bunny Swarm Queen: a huge fluffy grey dust-bunny made of lint and dust clumps with long floppy dusty ears, a crooked crown made of a bent paperclip and a bottle cap, a cobweb cape, small dusty arms holding a pencil scepter topped with a hairball, glowing red eyes, sneezy and regal",
     "lift": 40,
     "parts": [
-        P("body", "the round fluffy dust-clump body with a torn cobweb cape trim, NO head, NO ears, NO arms", 440, (0.5, 0.9), None, 2, model="pro"),
+        P("body", "ONE round fluffy grey dust-clump body blob on its own with a torn cobweb cape trim behind it, a smooth rounded top with NO neck and NO stump, NO head, NO ears, NO arms, NO hands, NO paws, NO scepter, nothing beside it", 440, (0.5, 0.9), None, 2, model="pro"),
         P("arm_r", "one small fluffy dust arm hanging down holding a long pencil scepter with a hairball on top, upright", 300, (0.5, 0.1), (0.85, 0.3), 3, model="pro"),
         P("arm_l", "one small fluffy dust arm hanging down with an open paw, clutching a bit of fluff", 220, (0.5, 0.1), (0.15, 0.3), 0),
     ],
@@ -126,7 +126,7 @@ SPECS["vacuum_wraith"] = finish({
     ],
     "swaps": [
         head_swap("the head only: a ghostly white sheet hood draped over the vacuum top with glowing yellow hollow eyes and a jagged mouth, little headlamp on the front", "a turbo version: sheet streaming back in the wind, eyes blazing orange, headlamp blindingly bright, dust whirling", "a mega version: the sheet torn to ribbons, eyes burning white, mouth a gaping vortex pulling in dust", 290, (0.5, 0.2)),
-        S("belly", {"empty": "a see-through vacuum dust bag mostly empty with a few grey crumbs, belly-sized, front view", "half": "a see-through vacuum dust bag half full of grey dust, crumbs and a lost toy, belly-sized, front view", "full": "a see-through vacuum dust bag stuffed to bursting with dust, crumbs and toys, stretched tight, seams about to burst, belly-sized, front view"}, "empty", 200, (0.5, 0.5), (0.5, 0.55), 4),
+        S("belly", {"empty": "a bright glowing cyan see-through vacuum dust bag with a thick hot-pink seam outline, nearly empty with a thin layer of grey dust at the bottom and a few crumbs, belly-sized, front view", "half": "a see-through vacuum dust bag half full of grey dust, crumbs and a lost toy, belly-sized, front view", "full": "a see-through vacuum dust bag stuffed to bursting with dust, crumbs and toys, stretched tight, seams about to burst, belly-sized, front view"}, "empty", 250, (0.5, 0.5), (0.5, 0.55), 4),
         aura("an orange glowing exhaust swoosh and speed lines whirling in a ring around an empty centre (no character)", "a swirling tornado of dust, crumbs, toys and sparks around an empty centre (no character)"),
         weak("a glowing pink dust-bag seam target with radiating burst lines, game weak-point marker", (0.5, 0.4)),
     ],
@@ -145,10 +145,10 @@ SPECS["bathtime_kraken"] = finish({
     "lift": 20,
     "parts": [
         P("body", "the pink clawfoot bathtub full of bubbly foam suds, front 3/4 view, with the top foam edge empty where a creature rises (NO octopus, NO tentacles)", 380, (0.5, 0.92), None, 2, model="pro"),
-        P("tent_r", "one long thick curly purple tentacle with pink suckers, hanging and curling, the base end overlapped and rounded", 460, (0.5, 0.05), (0.92, 0.35), 3, model="pro"),
-        P("tent_l", "", 460, (0.5, 0.05), (0.08, 0.35), 3, mirror_of="tent_r"),
-        P("tent_br", "one long thick curly purple tentacle with pink suckers, hanging and curling, base end overlapped and rounded, slightly darker shade", 400, (0.5, 0.05), (0.75, 0.2), 0),
-        P("tent_bl", "", 400, (0.5, 0.05), (0.25, 0.2), 0, mirror_of="tent_br"),
+        P("tent_r", "one long thick curly purple tentacle with pink suckers, hanging and curling, the base end overlapped and rounded", 460, (0.5, 0.05), (0.88, 0.82), 3, parent="head", model="pro"),
+        P("tent_l", "", 460, (0.5, 0.05), (0.12, 0.82), 3, parent="head", mirror_of="tent_r"),
+        P("tent_br", "one long thick curly purple tentacle with pink suckers, hanging and curling, base end overlapped and rounded, slightly darker shade", 400, (0.5, 0.05), (0.72, 0.75), 0, parent="head"),
+        P("tent_bl", "", 400, (0.5, 0.05), (0.28, 0.75), 0, parent="head", mirror_of="tent_br"),
     ],
     "swaps": [
         head_swap("the head only: a big purple octopus head with a soap-suds beard, huge bulging eyes and a yellow rubber duck sitting on top", "the beard became a mountain of foam, three rubber ducks on its head, eyes glowing, steam rising", "gigantic, soaked and furious, dozens of tiny ducks swirling on its head, bathwater whirlpool in its mouth, eyes spinning", 340, (0.5, 0.08), pivot=(0.5, 0.9)),
@@ -221,7 +221,7 @@ SPECS["mirror_baby"] = finish({
     "swaps": [
         head_swap("the head only: a pale blue-silver doll baby head with huge unblinking glossy eyes, a tiny curl of hair, rosy cheeks, slightly cracked like glass", "the face fractures into two overlapping reflections, eyes glowing violet, a second tiny mouth on the cheek", "the face is shattered into floating glass shards, three eyes, a manic giggle, reflections everywhere", 250, (0.5, 0.32), pivot=(0.5, 0.5)),
         aura("an orbiting ring of extra pale baby hands reaching out and small mirror shards around an empty centre (no large character)", "a huge swarm of dozens of pale baby hands and many reflections of a baby face and flying glass shards around an empty centre (no large character)"),
-        S("crack", {"none": None, "c1": "a few thin glowing white crack lines across a mirror pane, nothing else, transparent glass", "c2": "many spreading cracks across a mirror pane with chipped corners, nothing else", "c3": "the mirror pane completely shattered, hanging shards and a big hole, nothing else"}, "none", 470, (0.5, 0.5), (0.5, 0.45), 3),
+        S("crack", {"none": None, "c1": "a few thin glowing white crack lines across a mirror pane, nothing else, transparent glass", "c2": "many spreading cracks across a mirror pane with chipped corners, nothing else", "c3": "only shattered glass inside a pane: a big jagged hole in the middle and radiating cracks with glowing white edges and a few hanging shards, absolutely NO frame, NO border, NO handle, NO mirror outline"}, "none", 470, (0.5, 0.5), (0.5, 0.45), 3),
         weak("a glowing pink cracked-mirror shard target with radiating burst lines, game weak-point marker", (0.5, 0.8)),
     ],
     "arms": ["arm_r", "arm_l"], "sway_bones": [],
@@ -246,7 +246,7 @@ SPECS["dentist_phantom"] = finish({
     ],
     "swaps": [
         head_swap("the head only: a pale ghost face wearing a surgical mask drawn with a huge toothy grin, round head mirror with a glowing headlamp on the forehead, bushy white eyebrows over huge eyes", "mask torn open showing too many teeth, headlamp blazing, eyes glowing blue", "face is a giant gaping mouth full of enormous teeth with tiny eyes above it, lamp shattered, dark cavity mist pouring out", 310, (0.5, 0.06)),
-        aura("floating teeth, dental picks and a ring of cold blue glow orbiting an empty centre (no large character)", "a giant gaping dark mouth shadow with flying teeth and drills and cavity-dark mist around an empty centre (no large character)"),
+        aura("floating teeth, dental picks and a ring of cold blue glow orbiting an empty centre (no large character)", "a thin ring of flying teeth, spinning drills and wisps of purple cavity smoke around a large completely EMPTY green centre (the middle must stay plain green, no disc, no mouth, no character)"),
         weak("a glowing pink cavity-tooth target with radiating burst lines, game weak-point marker", (0.5, 0.4)),
     ],
     "arms": ["arm_r", "arm_l"], "extra_bones": ["lamp"], "sway_bones": [],
@@ -264,3 +264,66 @@ SPECS["dentist_phantom"]["moves"] = styles("dentist_phantom", {
 
 
 
+
+
+# ------------------------------------------------------------------------------------------ older enemies (D238)
+# These have no move data of their own (HllBattleArt uses them as stand-in art), so each gets
+# three named moves: two attacks and a room surge.
+SPECS["haunted_mobile"] = finish({
+    "id": "haunted_mobile",
+    "concept": "the Haunted Mobile: a possessed baby crib mobile hanging from a hook: a wooden cross-bar painted with stars, a sinister grinning crescent-moon face hub in the middle, plush giraffes with grim little faces and felt stars dangling on strings from the bar ends, glowing purple haunted wisps",
+    "lift": 0,
+    "parts": [
+        P("body", "the wooden cross-bar top of a crib mobile only: two crossed painted wooden bars with star decals and a metal hanging hook and ring on top, NO face, NO hanging toys, NO strings", 260, (0.5, 0.2), None, 2, model="pro"),
+        P("giraffe_r", "ONE plush giraffe toy with a grim scowling little face, hanging from a short string at the top (string end is the top of the image), dangling straight down", 300, (0.5, 0.02), (0.92, 0.62), 3, model="pro"),
+        P("giraffe_l", "", 300, (0.5, 0.02), (0.08, 0.62), 3, mirror_of="giraffe_r"),
+        P("star_r", "ONE felt star ornament with stitched angry eyebrows hanging from a short string at the top, dangling straight down", 220, (0.5, 0.02), (0.75, 0.45), 1, model="pro"),
+        P("star_l", "", 220, (0.5, 0.02), (0.25, 0.45), 1, mirror_of="star_r"),
+    ],
+    "swaps": [
+        head_swap("the hub ornament only: a wooden crescent-moon with a sinister grinning cartoon face, hanging from a short string at the top", "the moon glows purple, eyes burning, the string crackling with ghost wisps", "the moon cracked and blazing, mouth gaping, tiny ghost giraffes swirling around it", 260, (0.5, 0.55), pivot=(0.5, 0.05)),
+        aura("purple ghost wisps and floating musical notes orbiting an empty centre (no character)", "a whirling storm of purple ghost fire, spinning stars and tiny screaming giraffes around an empty centre (no character)"),
+        weak("a glowing pink frayed-string target with radiating burst lines, game weak-point marker", (0.5, 0.2), h=140),
+    ],
+    "arms": ["giraffe_r", "giraffe_l"], "sway_bones": ["star_r", "star_l"],
+    "moves": {"mobile_spin": ("spin", "giraffe_r"), "toy_drop": ("lob", "giraffe_r", "giraffe_l"),
+              "lullaby_drone": ("surge", "giraffe_r", "giraffe_l")},
+})
+
+SPECS["closet_shadow"] = finish({
+    "id": "closet_shadow",
+    "concept": "the Closet Shadow: a tall inky-black shadow monster oozing out of a half-open closet, a smoky wispy body with a long trailing tail of shadow, long thin arms with oversized curled claw fingers, glowing yellow eyes and a huge crooked toothy grin, a coat hanger stuck on its head like a crown",
+    "lift": 40,
+    "parts": [
+        P("body", "the smoky inky-black shadow torso fading into a long wispy trailing tail at the bottom, with a deep violet rim light, NO head, NO arms", 440, (0.5, 0.9), None, 2, model="pro"),
+        P("arm_r", "ONE long thin inky shadow arm hanging straight down from a rounded shoulder cap, ending in an oversized hand with long curled claw fingers, violet rim light", 380, (0.5, 0.05), (0.85, 0.15), 3, model="pro"),
+        P("arm_l", "", 380, (0.5, 0.05), (0.15, 0.15), 0, mirror_of="arm_r"),
+    ],
+    "swaps": [
+        head_swap("the head only: an inky smoky shadow head with glowing yellow eyes, a huge crooked toothy grin and a wire coat hanger perched on top like a crown", "eyes blazing orange, the grin wider, the hanger bent into horns, smoke curling up", "three glowing eyes, the mouth a gaping void full of jagged teeth, the shadow splitting into tendrils", 300, (0.5, 0.06)),
+        aura("drifting shadow tendrils and floating coat hangers around an empty centre (no character)", "a swirling vortex of black smoke, clutching shadow hands and flying clothes around an empty centre (no character)"),
+        weak("a glowing pink nightlight-bulb target with radiating burst lines, game weak-point marker", (0.5, 0.35)),
+    ],
+    "arms": ["arm_r", "arm_l"], "sway_bones": [],
+    "moves": {"shadow_swipe": ("swing", "arm_r", "arm_l"), "closet_lunge": ("lunge", "arm_r"),
+              "lights_out": ("surge", "arm_r", "arm_l")},
+})
+
+SPECS["dust_bunny_king"] = finish({
+    "id": "dust_bunny_king",
+    "concept": "the Dust Bunny King: a plump grumpy grey dust-bunny made of lint clumps with a sewing-thimble crown, a bristly broom-straw beard, a cape made of an old sock, little dusty arms holding a toothbrush scepter, droopy dusty ears, beady red eyes",
+    "lift": 40,
+    "parts": [
+        P("body", "the round plump fluffy grey dust-clump body with an old striped sock draped as a cape behind it, smooth rounded top with NO neck stump, NO head, NO ears, NO arms, NO hands, NO paws", 420, (0.5, 0.9), None, 2, model="pro"),
+        P("arm_r", "ONE short fluffy grey dust arm on its own hanging down from a rounded shoulder cap, the paw gripping an upright toothbrush scepter", 290, (0.5, 0.08), (0.86, 0.32), 3, model="pro"),
+        P("arm_l", "ONE short fluffy grey dust arm on its own hanging down from a rounded shoulder cap with an open empty paw", 210, (0.5, 0.08), (0.14, 0.32), 0, model="pro"),
+    ],
+    "swaps": [
+        head_swap("the head only with its two droopy dusty rabbit ears attached on top: a round grumpy grey dust-bunny face with beady red eyes, a bristly broom-straw beard and a silver sewing-thimble crown", "the thimble crown glowing, beard bristling outward, eyes blazing orange", "the beard exploded into a huge dust cloud, the thimble dented, eyes glowing white, a massive sneeze building", 360, (0.5, 0.12)),
+        aura("a few small dust bunnies and lint tufts hopping in a ring around an empty centre (no large character)", "a swirling ring of dust clouds, lint and dozens of tiny dust bunnies around an empty centre (no large character)"),
+        weak("a glowing pink tickly-nose target with radiating burst lines, game weak-point marker", (0.5, 0.45)),
+    ],
+    "arms": ["arm_r", "arm_l"], "sway_bones": [],
+    "moves": {"royal_flop": ("slam", "arm_r", "arm_l"), "lint_sneeze": ("spit", "arm_l"),
+              "dust_storm": ("surge", "arm_r", "arm_l")},
+})

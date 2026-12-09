@@ -186,6 +186,14 @@ def build(spec: dict, root: Path | None = None) -> dict:
         bones.append({"name": eid, "parent": par, "pos": [round(fx * pi["w"] - pi["pivot"][0], 1), round(fy * pi["h"] - pi["pivot"][1], 1)]})
     parts = []
     swaps = {}
+    # parents before children (a part may hang from a swap slot's bone, e.g. tentacles on the head)
+    ordered, placed = [], set()
+    while len(ordered) < len(bones):
+        for b in bones:
+            if b["name"] not in placed and (not b["parent"] or b["parent"] in placed):
+                ordered.append(b)
+                placed.add(b["name"])
+    bones = ordered
     for e in elems:
         eid = e["id"]
         if e["kind"] == "part":
