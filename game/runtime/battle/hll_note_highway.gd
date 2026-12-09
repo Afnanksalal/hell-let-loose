@@ -9,7 +9,7 @@ const TOP_Y := 110.0
 const RECEPTOR_Y := 440.0
 const APPROACH_SEC := 1.5
 const LANE_ACTIONS: Array[StringName] = [&"lane_left", &"lane_down", &"lane_up", &"lane_right"]
-## Arrow, note and receptor art is 128 svg units, drawn this many pixels wide.
+## Arrow, note and receptor art is 128 layout pixels, drawn this many pixels wide.
 const ARROW_PX := 64.0
 const ARROW_NATURAL := Vector2(128, 128)
 const GRADE_NATURAL := Vector2(800, 320)

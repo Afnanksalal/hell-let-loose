@@ -13,7 +13,7 @@ signal back_pressed
 signal resumed(checkpoint: Dictionary)
 
 const TILE_SIZE := Vector2(160, 150)
-const ROOM := "res://assets/environments/room_nursery_day.svg"
+const ROOM := "res://assets/environments/room_nursery_day.png"
 
 ## Off for tests that run two lobbies in one process with their own Net and Session.
 var use_autoloads: bool = true

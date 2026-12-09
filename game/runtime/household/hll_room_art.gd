@@ -4,7 +4,7 @@ extends RefCounted
 ## floors, a clothes rack and stacked boxes; the bathroom has tiles, a tub and a sink; the
 ## parents' bedroom has a rose carpet, a bed and a night stand. It is all data (the tables
 ## below), so the art can be swapped without touching the scene: a floor is a pattern name and
-## three colours, a prop is the id of an SVG in `assets/environments/house`.
+## three colours, a prop is the id of a PNG in `assets/environments/house`.
 ##
 ## HllHouseView paints the floors with `draw_floor`; the household scene adds the props from
 ## `decor` next to HllHouseLayout.DECOR.
@@ -106,7 +106,7 @@ static func draw_floor(canvas: CanvasItem, room: StringName, night: bool) -> voi
 	var area := rect_of(room)
 	# A painted room plate (A4) replaces the drawn pattern.
 	var plate: String = (
-		"res://assets/environments/room_%s_%s.svg" % [room, "night" if night else "day"]
+		"res://assets/environments/room_%s_%s.png" % [room, "night" if night else "day"]
 	)
 	if HllHouseArt.has_art(plate):
 		canvas.draw_texture_rect(HllHouseArt.texture(plate, 1.0), area, false)

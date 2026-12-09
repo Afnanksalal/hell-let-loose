@@ -30,9 +30,28 @@ static func pose_texts(resource: Resource) -> Dictionary:
 	return {"name": (resource as HllPose).display_name}
 
 
+## Whether the base rig of at least one age stage draws `part`: a swap frame named after the
+## part in a rig slot of the part's identity slot (HllCharacterView.identity_slot), the slot's
+## own default frame, or, for a face, the face anim of the same id.
+static func drawn_on_rig(part: HllPart) -> bool:
+	for age in HllRigLibrary.AGES:
+		var rig := HllRigLibrary.base_rig(age)
+		if rig == null:
+			continue
+		if part.slot == HllPart.SLOT_FACE and rig.anims.has(part.id):
+			return true
+		for slot: StringName in rig.slots:
+			if HllCharacterView.identity_slot(slot) != part.slot:
+				continue
+			var piece: HllRigData.Piece = rig.slots[slot]
+			if piece.frames.has(part.id) or piece.default_frame == part.id:
+				return true
+	return false
+
+
 ## The resource path of an art id.
 static func art_path(art: StringName) -> String:
-	return "%s%s.svg" % [ART_DIR, art]
+	return "%s%s.png" % [ART_DIR, art]
 
 
 ## Problems with the identity content in `registry`, sorted. Empty when every part is
@@ -51,10 +70,8 @@ static func validate(registry: HllRegistry) -> Array[String]:
 		var part := composer.part_of(id)
 		for problem in part.problems():
 			out.append("part '%s': %s" % [id, problem])
-		for index in part.layers.size():
-			var layer := part.layers[index]
-			if layer != null and not ResourceLoader.exists(art_path(layer.art)):
-				out.append("part '%s': layer %d art '%s' has no file" % [id, index, layer.art])
+		if not drawn_on_rig(part):
+			out.append("part '%s': no base rig draws it (no swap frame or face anim)" % id)
 		for tag in part.requires_tags:
 			if not tags.has(tag):
 				out.append("part '%s': requires tag '%s' that no part has" % [id, tag])

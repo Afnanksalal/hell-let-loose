@@ -7,9 +7,9 @@ signal solo_pressed
 signal coop_pressed
 signal quit_pressed
 
-const ROOM := "res://assets/environments/room_nursery_day.svg"
-const SPARKLE := "res://assets/environments/house/sparkle.svg"
-const LOGO := "res://assets/ui/logo.svg"
+const ROOM := "res://assets/environments/room_nursery_day.png"
+const SPARKLE := "res://assets/environments/house/sparkle.png"
+const LOGO := "res://assets/ui/logo.png"
 const SPARKLE_COUNT := 20
 
 ## Set before adding to the tree.

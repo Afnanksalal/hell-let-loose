@@ -38,7 +38,7 @@ func test_there_are_enough_parts_to_tell_players_apart() -> void:
 	assert_int(composer.parts_in_slot(HllPart.SLOT_HEADWEAR).size()).is_greater_equal(3)
 
 
-func test_every_layer_art_has_a_file_and_every_part_has_a_localized_name() -> void:
+func test_every_part_is_drawn_by_a_base_rig_and_has_a_localized_name() -> void:
 	var registry := HllContent.shared()
 	var locale := HllContent.locale()
 	for id in registry.ids(HllIdentityCatalog.KIND_PART):
@@ -46,8 +46,11 @@ func test_every_layer_art_has_a_file_and_every_part_has_a_localized_name() -> vo
 		assert_str(locale.text(HllRegistry.loc_key(&"part", id, "name"), "")).is_equal(
 			part.display_name
 		)
-		for layer in part.layers:
-			assert_bool(ResourceLoader.exists(HllIdentityCatalog.art_path(layer.art))).is_true()
+		(
+			assert_bool(HllIdentityCatalog.drawn_on_rig(part))
+			. override_failure_message(String(id))
+			. is_true()
+		)
 
 
 func test_the_four_poses_exist_and_stay_inside_their_limits() -> void:
@@ -87,14 +90,16 @@ func test_a_missing_default_part_is_reported() -> void:
 	assert_bool(_has_problem(problems, "slot 'body': has no part")).is_true()
 
 
-func test_art_that_has_no_file_is_reported() -> void:
+func test_a_part_no_base_rig_draws_is_reported() -> void:
 	var parts := HllIdentityFixture.defaults()
 	parts.append(
 		HllIdentityFixture.part(
 			&"hat_ghost", HllPart.SLOT_HEADWEAR, [], [], [], &"art_that_is_gone"
 		)
 	)
-	assert_bool(_has_problem(_problems_of(parts), "art 'art_that_is_gone' has no file")).is_true()
+	var problems := _problems_of(parts)
+	assert_bool(_has_problem(problems, "part 'hat_ghost': no base rig draws it")).is_true()
+	assert_bool(_has_problem(problems, "part 'hat_beanie'")).is_false()
 
 
 func test_a_rule_that_names_a_tag_nobody_has_is_reported() -> void:
@@ -117,7 +122,7 @@ func test_a_part_that_every_other_part_forbids_is_reported() -> void:
 		assert_bool(_has_problem(problems, "part 'hat_x': cannot be worn in any allowed character"))
 		. is_true()
 	)
-	assert_bool(_has_problem(problems, "part 'hair_y'")).is_false()
+	assert_bool(_has_problem(problems, "part 'hair_y': cannot be worn")).is_false()
 
 
 func test_a_part_with_a_bad_slot_layer_or_anchor_is_reported() -> void:

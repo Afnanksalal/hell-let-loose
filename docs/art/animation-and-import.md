@@ -85,9 +85,9 @@ Decisions: [D308](../../decisions/register.md) to [D314](../../decisions/registe
 
 The battle enemy plays `battle_idle` (`battle_idle_p2` and `_p3` by phase), `telegraph` while a surge is announced, `weak_open` while the weak point is open, `phase_2` and `phase_3` once on entering a phase, `attack_<move id>` (else `attack`), `hurt`, `ko` and `victory`.
 
-## Legacy art (until every age has a rig)
+## Legacy layered view
 
-The SVG layers under `assets/characters/<art_id>.svg` and the two-group poses (`game/data/identity/poses/<id>.tres`, `HllPose`) still draw any character without a rig. Their rules are unchanged: a 256 by 256 canvas with the origin at the centre, white tintable fills with a light grey shadow, the ink outline `#1d1330`, and pose limits checked at load (head within 24 px of the torso, rotation within 20 degrees, scale 0.6 to 1.5). Do not add new SVG character art; new characters are rigs. `HllPose` is removed when every age ships a base rig.
+Every age ships a base rig, and no SVG ships ([D316](../../decisions/register.md)). The two-group view (`HllPose`, layers named `assets/characters/<art_id>.png`) is kept only as the code path a broken checkout falls back to; it draws placeholders, and the smoke test refuses a build without valid rigs. The identity catalog checks that a base rig draws every part. New characters are rigs.
 
 ## PNG rules and import
 

@@ -1,7 +1,7 @@
 extends GdUnitTestSuite
 ## The closet, the bathroom and the bedroom have floors and props of their own (D241).
 
-const HOUSE_ART: String = "res://assets/environments/house/%s.svg"
+const HOUSE_ART: String = "res://assets/environments/house/%s.png"
 ## The doors in the hallway's front wall (x ranges), which no prop may stand in front of.
 const DOORS: Dictionary = {
 	&"closet": Vector2(1080, 1200),

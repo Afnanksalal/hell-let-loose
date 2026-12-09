@@ -22,6 +22,9 @@ const SPEND_FORCE: String = "force_storylet"
 ## Most scenes a box lists for "Make it Happen".
 const MAX_SCENES: int = 5
 const CALL_MODE: String = "quest"
+## Row icons: a keepsake shows the picture of its kind, a token spend the icon of the spend.
+const KEEPSAKE_ICON: String = "res://assets/ui/items/keepsakes/%s.png"
+const SPEND_ICON: String = "res://assets/ui/icons/%s.png"
 const TEXTS: Dictionary = {
 	"life.box.title": "THE MEMORY BOX",
 	"life.box.tokens": "Story tokens: %d",
@@ -133,16 +136,17 @@ func _keepsake_rows(state: HllSocialState, here: HllGrowthSeat, rows: Array[Dict
 		var keepsake := StringName(String(id))
 		var item: Dictionary = state.keepsakes.items[id]
 		var name := state.keepsakes.display_name(keepsake)
+		var icon := HllItemIcons.texture_at(KEEPSAKE_ICON % String(item.get("kind", "")))
 		for use in state.keepsakes.uses_of(keepsake):
 			match use:
 				HllSocialData.USE_RESTORE:
 					var text := HllContent.ui_text("life.box.restore") % name
-					_add(rows, text, _keepsake(keepsake, use, String(item["memory"])))
+					_add(rows, text, _keepsake(keepsake, use, String(item["memory"])), icon)
 				HllSocialData.USE_CALLBACK:
 					for scene in state.keepsakes.callbacks_for(keepsake):
 						var label := _data.text("social.callback.%s.name" % scene)
 						var text := HllContent.ui_text("life.box.callback") % [name, label]
-						_add(rows, text, _keepsake(keepsake, use, String(scene)))
+						_add(rows, text, _keepsake(keepsake, use, String(scene)), icon)
 				HllSocialData.USE_BOND:
 					for other in here.actors:
 						if other == here.me:
@@ -151,7 +155,7 @@ func _keepsake_rows(state: HllSocialState, here: HllGrowthSeat, rows: Array[Dict
 							HllContent.ui_text("life.box.bond") % [name, HllLoopRules.pretty(other)]
 						)
 						var pair := "%s|%s" % [here.me, other]
-						_add(rows, text, _keepsake(keepsake, use, pair))
+						_add(rows, text, _keepsake(keepsake, use, pair), icon)
 
 
 func _token_rows(state: HllSocialState, rows: Array[Dictionary]) -> void:
@@ -185,7 +189,7 @@ func _spend_row(
 	var name := _data.text("social.token.%s.name" % spend)
 	var text := HllContent.ui_text("life.box.spend") % [name, cost, what]
 	var body := {"kind": HllSocialHost.KIND_SPEND_TOKEN, "id": spend, "use": "", "arg": arg}
-	var row := _add(rows, text, body)
+	var row := _add(rows, text, body, HllItemIcons.texture_at(SPEND_ICON % spend))
 	if not row.is_empty() and state.tokens.balance < cost:
 		row["ready"] = false
 		row["why"] = HllContent.ui_text("life.box.short") % cost
@@ -200,12 +204,14 @@ func _keepsake(keepsake: StringName, use: StringName, arg: String) -> Dictionary
 	}
 
 
-func _add(rows: Array[Dictionary], text: String, body: Dictionary) -> Dictionary:
+func _add(
+	rows: Array[Dictionary], text: String, body: Dictionary, icon: Texture2D = null
+) -> Dictionary:
 	if rows.size() >= MAX_ROWS:
 		return {}
 	var id := "r%d" % rows.size()
 	_requests[id] = body
-	var row := {"id": id, "text": text, "ready": true, "why": ""}
+	var row := {"id": id, "text": text, "ready": true, "why": "", "icon": icon}
 	rows.append(row)
 	return row
 

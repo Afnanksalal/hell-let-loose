@@ -7,13 +7,13 @@ extends Node2D
 ## The entry that was picked, as it was passed to `open`.
 signal picked(entry: Dictionary)
 
-## The card art is 400 x 560 svg units; this many pixels per unit on screen.
+## The card art is 400 x 560 layout pixels; this many pixels per unit on screen.
 const CARD_SCALE := 0.34
 const CARD_NATURAL := Vector2(400, 560)
 const CARD_SIZE := CARD_NATURAL * CARD_SCALE
 const CARD_GAP := 8.0
 const CARD_TOP := 338.0
-## Text slots inside the card art, in svg units.
+## Text slots inside the card art, in layout pixels.
 const NAME_CENTER := Vector2(200, 331)
 const NAME_WIDTH := 280.0
 

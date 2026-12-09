@@ -40,7 +40,7 @@ Layer rules:
 - **Attachment**: a layer sits at its `attach` anchor on the body, plus its `offset`. A wider body moves the anchors, so hair and hats follow the head without new art.
 - **Colour**: `tint` is `none`, `skin`, `clothing` or `hair`. Tinted art is drawn in white with a grey shadow so the palette colour keeps the shading ([style guide](../art/style-guide.md)).
 - **Group**: `torso` or `head`. A pose moves a group, so any part animates.
-- **Art id**: the file `assets/characters/<art>.svg`. The id is the file name, never a path.
+- **Art id**: the name of a layer of the legacy layered view (`assets/characters/<art>.png`). The id is the file name, never a path. The game draws parts from the base rigs, where the part id is the swap frame id (D316).
 
 ### Shipped parts
 

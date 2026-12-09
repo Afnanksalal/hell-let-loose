@@ -57,7 +57,7 @@ static func problems(stage_id: StringName) -> Array[String]:
 
 
 static func _path(stage_id: StringName, id: String) -> String:
-	return "%s%s/%s.svg" % [DIR, stage_id, id]
+	return "%s%s/%s.png" % [DIR, stage_id, id]
 
 
 ## Draws the stage on `canvas` at `time` seconds. `pulse` (0 to 1) brightens the floor on a beat.

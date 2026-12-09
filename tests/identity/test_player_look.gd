@@ -186,7 +186,7 @@ func test_a_saved_look_names_parts_not_file_order_or_art() -> void:
 	assert_array(payload.keys()).contains_exactly_in_any_order(["name", "look", "unlocked"])
 	assert_array(payload["look"].keys()).contains_exactly_in_any_order(["v", "parts", "colors"])
 	assert_bool(envelope["payload"].contains("res://")).is_false()
-	assert_bool(envelope["payload"].contains(".svg")).is_false()
+	assert_bool(envelope["payload"].contains(".png")).is_false()
 
 
 func test_a_saved_look_that_names_parts_this_build_lacks_is_kept_and_drawn_repaired() -> void:

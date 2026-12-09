@@ -7,7 +7,7 @@ extends Control
 const UI_DIR: String = "res://assets/ui/"
 const BAR_SCALE: float = 0.6
 const BAR_POS: Vector2 = Vector2(78, 30)
-## Bar art units (the SVG is 400 x 56 with a 368 x 24 track at 16, 16).
+## Bar art units (the art is laid out at 400 x 56 with a 368 x 24 track at 16, 16).
 const TRACK_POS: Vector2 = Vector2(16, 16)
 const TRACK_W: float = 368.0
 const TRACK_H: float = 24.0
@@ -129,7 +129,7 @@ func _suspicion_fraction() -> float:
 
 
 func _ui(file: String, art_scale: float) -> Texture2D:
-	return HllHouseArt.texture(UI_DIR + file + ".svg", art_scale)
+	return HllHouseArt.texture(UI_DIR + file + ".png", art_scale)
 
 
 ## An icon from assets/ui/icons drawn into a square of `px` pixels.

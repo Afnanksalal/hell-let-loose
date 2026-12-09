@@ -131,7 +131,7 @@ func toggle_night() -> void:
 func _apply_look(night: bool) -> void:
 	is_night = night
 	_room.texture = HllHouseArt.texture(
-		ENV + ("room_nursery_night.svg" if night else "room_nursery_day.svg")
+		ENV + ("room_nursery_night.png" if night else "room_nursery_day.png")
 	)
 	_room.scale = Vector2.ONE * (1920.0 / _room.texture.get_width())
 	_set_cast_visible(night)

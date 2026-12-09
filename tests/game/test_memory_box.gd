@@ -45,6 +45,14 @@ func test_the_box_opens_by_day_only_with_its_rows_and_the_token_balance() -> voi
 	assert_object(box.panel).is_null()
 
 
+func test_every_keepsake_and_token_row_has_an_icon() -> void:
+	var box := _box()
+	var rows := box.rows_now()
+	assert_array(rows).is_not_empty()
+	for row in rows:
+		assert_object(row["icon"]).override_failure_message(String(row["text"])).is_not_null()
+
+
 func test_every_row_is_a_request_the_host_accepts_the_shape_of() -> void:
 	var box := _box()
 	for row in box.rows_now():

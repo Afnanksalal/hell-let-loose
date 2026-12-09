@@ -10,7 +10,7 @@ content_margin_top = 14.0
 content_margin_right = 34.0
 content_margin_bottom = 14.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/button_disabled.svg"
+path = "res://assets/ui/button_disabled.png"
 
 [sub_resource type="StyleBox" id="StyleBox_y2p3l"]
 resource_local_to_scene = false
@@ -20,7 +20,7 @@ content_margin_top = 14.0
 content_margin_right = 34.0
 content_margin_bottom = 14.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/button_hover.svg"
+path = "res://assets/ui/button_hover.png"
 
 [sub_resource type="StyleBox" id="StyleBox_eosny"]
 resource_local_to_scene = false
@@ -30,7 +30,7 @@ content_margin_top = 14.0
 content_margin_right = 34.0
 content_margin_bottom = 14.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/button_hover.svg"
+path = "res://assets/ui/button_hover.png"
 
 [sub_resource type="StyleBox" id="StyleBox_q02x2"]
 resource_local_to_scene = false
@@ -40,7 +40,7 @@ content_margin_top = 14.0
 content_margin_right = 34.0
 content_margin_bottom = 14.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/button.svg"
+path = "res://assets/ui/button.png"
 
 [sub_resource type="StyleBox" id="StyleBox_qi3d0"]
 resource_local_to_scene = false
@@ -50,7 +50,7 @@ content_margin_top = 14.0
 content_margin_right = 34.0
 content_margin_bottom = 14.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/button_pressed.svg"
+path = "res://assets/ui/button_pressed.png"
 
 [sub_resource type="StyleBox" id="StyleBox_202ht"]
 resource_local_to_scene = false
@@ -60,7 +60,7 @@ content_margin_top = 34.0
 content_margin_right = 34.0
 content_margin_bottom = 42.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/panel_night.svg"
+path = "res://assets/ui/panel_night.png"
 margins = Vector4(48, 48, 48, 64)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_2174o"]
@@ -143,7 +143,7 @@ content_margin_top = 34.0
 content_margin_right = 34.0
 content_margin_bottom = 42.0
 script = ExtResource("1_l0pp4")
-path = "res://assets/ui/panel.svg"
+path = "res://assets/ui/panel.png"
 margins = Vector4(48, 48, 48, 64)
 
 [resource]

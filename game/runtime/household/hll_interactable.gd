@@ -1,7 +1,7 @@
 class_name HllInteractable
 extends Node2D
 ## A thing in the house the baby can use with `interact`. Draws itself from
-## the house SVG art. Behaviour lives in HllHousehold and HllHouseholdRules.
+## the house PNG art. Behaviour lives in HllHousehold and HllHouseholdRules.
 
 ## How tall the dog stands on screen.
 const DOG_HEIGHT: float = 78.0
@@ -185,6 +185,6 @@ func _draw_exit_marker(at: Vector2, angle: float) -> void:
 	draw_texture_rect(ring, Rect2(Vector2(-w, -w) * 0.5, Vector2(w, w)), false, glow)
 	var hop: float = absf(sin(_t * 5.0)) * 10.0
 	draw_set_transform(at, angle, Vector2.ONE)
-	var arrow: Texture2D = HllHouseArt.texture("res://assets/ui/arrow_right.svg", 0.5)
+	var arrow: Texture2D = HllHouseArt.texture("res://assets/ui/arrow_right.png", 0.5)
 	draw_texture_rect(arrow, Rect2(Vector2(10.0 + hop, -22.0), Vector2(44, 44)), false)
 	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

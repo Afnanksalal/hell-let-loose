@@ -1,0 +1,245 @@
+{
+	"note": "Layout size in pixels of each UI image at scale 1 (the size its PNG is drawn at when art_scale is 1). The PNGs are painted larger and resampled to this.",
+	"sizes": {
+		"ui/arrow_down": [
+			128.0,
+			128.0
+		],
+		"ui/arrow_left": [
+			128.0,
+			128.0
+		],
+		"ui/arrow_right": [
+			128.0,
+			128.0
+		],
+		"ui/arrow_up": [
+			128.0,
+			128.0
+		],
+		"ui/bar_fill": [
+			368.0,
+			24.0
+		],
+		"ui/bar_frame": [
+			400.0,
+			56.0
+		],
+		"ui/bar_lag": [
+			368.0,
+			24.0
+		],
+		"ui/button": [
+			480.0,
+			160.0
+		],
+		"ui/button_disabled": [
+			480.0,
+			160.0
+		],
+		"ui/button_hover": [
+			480.0,
+			160.0
+		],
+		"ui/button_pressed": [
+			480.0,
+			160.0
+		],
+		"ui/card_bedtime": [
+			1920.0,
+			360.0
+		],
+		"ui/card_day": [
+			1920.0,
+			360.0
+		],
+		"ui/card_morning": [
+			1920.0,
+			360.0
+		],
+		"ui/card_night": [
+			1920.0,
+			360.0
+		],
+		"ui/grade_good": [
+			800.0,
+			320.0
+		],
+		"ui/grade_miss": [
+			800.0,
+			320.0
+		],
+		"ui/grade_ok": [
+			800.0,
+			320.0
+		],
+		"ui/grade_perfect": [
+			800.0,
+			320.0
+		],
+		"ui/icons/back": [
+			96.0,
+			96.0
+		],
+		"ui/icons/clue": [
+			96.0,
+			96.0
+		],
+		"ui/icons/cookie": [
+			96.0,
+			96.0
+		],
+		"ui/icons/crib_strike": [
+			96.0,
+			96.0
+		],
+		"ui/icons/crib_strike_empty": [
+			96.0,
+			96.0
+		],
+		"ui/icons/dog_paw": [
+			96.0,
+			96.0
+		],
+		"ui/icons/flashlight": [
+			96.0,
+			96.0
+		],
+		"ui/icons/haunt": [
+			96.0,
+			96.0
+		],
+		"ui/icons/heart": [
+			96.0,
+			96.0
+		],
+		"ui/icons/memory": [
+			96.0,
+			96.0
+		],
+		"ui/icons/moon": [
+			96.0,
+			96.0
+		],
+		"ui/icons/music": [
+			96.0,
+			96.0
+		],
+		"ui/icons/pause": [
+			96.0,
+			96.0
+		],
+		"ui/icons/play": [
+			96.0,
+			96.0
+		],
+		"ui/icons/players": [
+			96.0,
+			96.0
+		],
+		"ui/icons/settings": [
+			96.0,
+			96.0
+		],
+		"ui/icons/sfx": [
+			96.0,
+			96.0
+		],
+		"ui/icons/sun": [
+			96.0,
+			96.0
+		],
+		"ui/icons/suspicion": [
+			96.0,
+			96.0
+		],
+		"ui/icons/vase": [
+			96.0,
+			96.0
+		],
+		"ui/logo": [
+			1200.0,
+			400.0
+		],
+		"ui/logo_small": [
+			600.0,
+			200.0
+		],
+		"ui/move_card": [
+			400.0,
+			560.0
+		],
+		"ui/move_card_forgotten": [
+			400.0,
+			560.0
+		],
+		"ui/move_card_selected": [
+			400.0,
+			560.0
+		],
+		"ui/note_down": [
+			128.0,
+			128.0
+		],
+		"ui/note_down_hold": [
+			128.0,
+			128.0
+		],
+		"ui/note_left": [
+			128.0,
+			128.0
+		],
+		"ui/note_left_hold": [
+			128.0,
+			128.0
+		],
+		"ui/note_right": [
+			128.0,
+			128.0
+		],
+		"ui/note_right_hold": [
+			128.0,
+			128.0
+		],
+		"ui/note_up": [
+			128.0,
+			128.0
+		],
+		"ui/note_up_hold": [
+			128.0,
+			128.0
+		],
+		"ui/panel": [
+			192.0,
+			192.0
+		],
+		"ui/panel_night": [
+			192.0,
+			192.0
+		],
+		"ui/receptor_down_pressed": [
+			128.0,
+			128.0
+		],
+		"ui/receptor_left_pressed": [
+			128.0,
+			128.0
+		],
+		"ui/receptor_right_pressed": [
+			128.0,
+			128.0
+		],
+		"ui/receptor_up_pressed": [
+			128.0,
+			128.0
+		],
+		"ui/speech_bubble": [
+			240.0,
+			200.0
+		],
+		"ui/speech_bubble_night": [
+			240.0,
+			200.0
+		]
+	}
+}

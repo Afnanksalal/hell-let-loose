@@ -1,63 +1,54 @@
 class_name HllHouseArt
 extends RefCounted
-## Loads and draws the house SVG art. SVGs are rasterised at the size they
-## are drawn, so the small characters stay crisp. Falls back to the imported
-## texture when the raw file is not shipped (exported builds).
+## Loads and draws the generated PNG art of the house, the stages and the interface. An art
+## path names the PNG (`.../sofa.png`); the old `.svg` spelling of the same id still works.
+## Environment PNGs are painted at PNG_RES times their layout size and used as they are. UI
+## PNGs are resampled to their layout size (`assets/ui/sizes.json`) times `art_scale`, so
+## nine-slice margins and layouts keep their numbers.
 
 const HOUSE_DIR: String = "res://assets/environments/house/"
 const CHAR_DIR: String = "res://assets/characters/"
-## Every prop SVG keeps its ground shadow this many pixels above its bottom edge.
+const SIZES_PATH: String = "res://assets/ui/sizes.json"
+## Every prop keeps its ground shadow this many pixels above its bottom edge.
 const FOOT: float = 10.0
-## Textures are rasterised at this multiple of their on-screen size, so they stay crisp at 1080p.
+## Textures are made at this multiple of their on-screen size, so they stay crisp at 1080p.
 const RES: float = 2.0
 ## Environment PNGs are painted at this multiple of the size they are laid out at.
 const PNG_RES: float = 2.0
 
 static var _cache: Dictionary = {}
 static var _natural: Dictionary = {}
+static var _sizes: Dictionary = {}
 
 
-## A texture for an art path. A PNG of the same id always wins over an SVG; the SVG is
-## rasterised at `art_scale` only when no PNG ships.
+## The texture of an art path at `art_scale`, or null when no PNG ships for it.
 static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	var key: String = "%s@%.3f" % [path, art_scale]
 	if _cache.has(key):
 		return _cache[key]
 	var tex: Texture2D = _png_texture(path, art_scale)
-	if tex == null and path.ends_with(".svg") and FileAccess.file_exists(path):
-		var img := Image.new()
-		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale * RES) == OK:
-			tex = ImageTexture.create_from_image(img)
-			_natural[path] = img.get_size() / (art_scale * RES)
-	if tex == null:
-		tex = load(path) as Texture2D if ResourceLoader.exists(path) else null
-		if tex == null:
-			return null
-		var imported_2x: bool = path.contains("/environments/") or path.contains("/characters/")
-		_natural[path] = tex.get_size() / (2.0 if imported_2x else 1.0)
-	_cache[key] = tex
+	if tex != null:
+		_cache[key] = tex
 	return tex
 
 
-## The PNG sibling of an `.svg` path (the generated art wins over the SVG), or "" when none.
+## The PNG an art path names (the path itself, or its `.svg` spelling turned into `.png`), or ""
+## when none ships.
 static func png_sibling(path: String) -> String:
-	if not path.ends_with(".svg"):
-		return ""
-	var png: String = path.trim_suffix(".svg") + ".png"
+	var png: String = path.get_basename() + ".png"
 	if FileAccess.file_exists(png) or ResourceLoader.exists(png):
 		return png
 	return ""
 
 
-## The PNG for `path`. Environment art is painted at PNG_RES times its layout size and is used
-## as is; other art (UI, items) is resampled to the size its SVG was drawn at, when one exists.
 static func _png_texture(path: String, art_scale: float) -> Texture2D:
 	var png: String = png_sibling(path)
 	if png == "":
 		return null
 	# The imported texture is the shipped one; the raw file only stands in before an import.
 	var imported: Texture2D = load(png) as Texture2D if ResourceLoader.exists(png) else null
-	if imported != null and path.contains("/environments/"):
+	var layout: Vector2 = layout_size(path)
+	if imported != null and layout == Vector2.ZERO:
 		_natural[path] = imported.get_size() / PNG_RES
 		return imported
 	var img: Image = imported.get_image() if imported != null else null
@@ -65,57 +56,57 @@ static func _png_texture(path: String, art_scale: float) -> Texture2D:
 		img = Image.load_from_file(png)
 	if img == null or img.is_empty():
 		return null
-	if path.contains("/environments/"):
+	if layout == Vector2.ZERO:
 		_natural[path] = img.get_size() / PNG_RES
 		return ImageTexture.create_from_image(img)
-	var nat: Vector2 = _svg_size(path)
-	if nat == Vector2.ZERO:
-		nat = img.get_size()
-	_natural[path] = nat
-	var target := Vector2i((nat * art_scale * RES).round())
+	_natural[path] = layout
+	var target := Vector2i((layout * art_scale * RES).round())
 	if target.x > 0 and target.y > 0 and Vector2i(img.get_size()) != target:
 		img.decompress()
 		img.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
 	return ImageTexture.create_from_image(img)
 
 
-## Width and height an SVG declares, or zero when it cannot be read.
-static func _svg_size(path: String) -> Vector2:
-	if FileAccess.file_exists(path):
-		var head: String = FileAccess.get_file_as_string(path).left(400)
-		var re := RegEx.create_from_string('width="([0-9.]+)"\\s+height="([0-9.]+)"')
-		var m := re.search(head)
-		if m != null:
-			return Vector2(m.get_string(1).to_float(), m.get_string(2).to_float())
+## The layout size of a UI image (`assets/ui/sizes.json`), or zero for art that is laid out at
+## its PNG size over PNG_RES (environments, stages).
+static func layout_size(path: String) -> Vector2:
+	if _sizes.is_empty():
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(SIZES_PATH))
+		if raw is Dictionary and (raw as Dictionary).get("sizes") is Dictionary:
+			_sizes = raw["sizes"]
+	var id: String = path.get_basename().trim_prefix("res://assets/")
+	var size: Variant = _sizes.get(id)
+	if size is Array and (size as Array).size() == 2:
+		return Vector2(float(size[0]), float(size[1]))
 	return Vector2.ZERO
 
 
-## Whether an art file (a PNG, or the SVG it replaces) ships for `path`.
+## Whether a PNG ships for an art path.
 static func has_art(path: String) -> bool:
-	return png_sibling(path) != "" or FileAccess.file_exists(path) or ResourceLoader.exists(path)
+	return png_sibling(path) != ""
 
 
-## Unscaled size in pixels of an SVG already loaded with `texture`.
+## Layout size in pixels of an art path at scale 1.
 static func natural(path: String) -> Vector2:
 	if not _natural.has(path):
 		texture(path, 1.0)
-	return _natural[path]
+	return _natural.get(path, Vector2.ZERO)
 
 
 ## The `_night` variant of a prop when one exists and it is bedtime.
 static func variant(art: StringName, night: bool) -> StringName:
 	var alt := StringName(String(art) + "_night")
-	if night and has_art(HOUSE_DIR + String(alt) + ".svg"):
+	if night and has_art(HOUSE_DIR + String(alt) + ".png"):
 		return alt
 	return art
 
 
 static func prop(art: StringName, art_scale: float = 1.0) -> Texture2D:
-	return texture(HOUSE_DIR + String(art) + ".svg", art_scale)
+	return texture(HOUSE_DIR + String(art) + ".png", art_scale)
 
 
 static func character(art: StringName, art_scale: float = 1.0) -> Texture2D:
-	return texture(CHAR_DIR + String(art) + ".svg", art_scale)
+	return texture(CHAR_DIR + String(art) + ".png", art_scale)
 
 
 ## Draws a prop with its ground line (or its center, for wall props) at `at`.
@@ -129,7 +120,7 @@ static func draw_prop(
 	mod: Color = Color.WHITE
 ) -> void:
 	var tex: Texture2D = prop(art, art_scale)
-	var size: Vector2 = natural(HOUSE_DIR + String(art) + ".svg") * art_scale
+	var size: Vector2 = natural(HOUSE_DIR + String(art) + ".png") * art_scale
 	var top_left: Vector2 = at - size * 0.5
 	if not centered:
 		top_left = at - Vector2(size.x * 0.5, size.y - FOOT * art_scale)
@@ -172,3 +163,4 @@ static func draw_heart(canvas: CanvasItem, at: Vector2, size: float, color: Colo
 static func release() -> void:
 	_cache.clear()
 	_natural.clear()
+	_sizes.clear()

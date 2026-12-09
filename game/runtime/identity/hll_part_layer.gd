@@ -19,7 +19,7 @@ const MAX_OFFSET: float = 128.0
 const MIN_SCALE: float = 0.25
 const MAX_SCALE: float = 4.0
 
-## The art id: `assets/characters/<art>.svg`.
+## The art id: `assets/characters/<art>.png` (the layered fallback; rigs draw the game).
 @export var art: StringName = &""
 ## Draw order across the whole character, low first. Equal values keep slot order.
 @export_range(0, 99) var z: int = 0

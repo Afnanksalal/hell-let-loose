@@ -25,7 +25,7 @@ static func panel_box(fill: Color, border: Color = Palette.INK) -> StyleBoxFlat:
 
 static func _skin(art: String, pad: Vector4) -> HllSkinBox:
 	var slice := HllUi.PANEL_SLICE if art.begins_with("panel") else Vector4(48, 48, 48, 48)
-	return HllSkinBox.make("res://assets/ui/%s.svg" % art, slice, pad)
+	return HllSkinBox.make("res://assets/ui/%s.png" % art, slice, pad)
 
 
 static func build() -> Theme:
