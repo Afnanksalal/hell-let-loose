@@ -95,6 +95,8 @@ Colours: four skin tones, eight clothing colours and five hair colours. Shapes a
 
 A pose is a list of keys from time 0 to time 1 that move two groups, `torso` and `head`: offset in art pixels, rotation in degrees, scale. `idle`, `move`, `interact` and `attack` ship in `game/data/identity/poses/`. Limits keep every pose readable on every body: the head may leave the torso by at most 24 px, nothing rotates more than 20 degrees and scale stays between 0.6 and 1.5. A loop ends where it starts, a one-shot holds its last key. `HllCharacterView.advance(delta)` takes the time from the caller, so tests step it with fixed values.
 
+When the age stage ships a base rig (`assets/characters/base_<age>/rig.json`), the view draws the look with `HllRig` instead: part ids pick swap frames, colour roles tint the rig, the face part plays its face anim and the poses play the rig anims `idle`, `walk`, `interact` and `attack`. The two-group poses above are the fallback for ages without a rig ([D207](../../decisions/register.md), [D208](../../decisions/register.md)). The rig format, its transform convention and the identity mapping are in [animation and import](../art/animation-and-import.md).
+
 ## Customization screen
 
 `HllCustomize` (`game/scenes/customize/customize.tscn`) opens from the lobby with DRESS UP.

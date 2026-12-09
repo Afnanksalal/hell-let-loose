@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "note_good",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#a6ff3d",
+    "#3ddc6a"
+  ],
+  "seed": 1291739082,
+  "description": "rhythm note GOOD burst",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

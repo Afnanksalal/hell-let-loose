@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## Layered baby look, parent pose art and HUD speech chips.
+## Layered baby look, the parent rig and HUD speech chips.
 
 
 func test_look_for_seed_is_stable_and_in_range() -> void:
@@ -26,17 +26,33 @@ func test_baby_sprite_topper_toggles() -> void:
 	assert_str(sprite.topper()).is_equal("")
 
 
-func test_parent_pose_follows_mode() -> void:
+func test_parent_anim_follows_mode() -> void:
 	var parent: HllParent = auto_free(HllParent.new())
 	add_child(parent)
-	assert_str(String(parent._pose())).is_equal("parent")
+	assert_str(String(parent._anim())).is_equal("idle")
 	parent._moving = true
-	parent._bob = 0.0
-	assert_str(String(parent._pose())).is_equal("parent_walk_1")
-	parent._bob = PI * 0.5 + 0.1
-	assert_str(String(parent._pose())).is_equal("parent_walk_2")
+	assert_str(String(parent._anim())).is_equal("patrol_walk")
 	parent.alert(1.0)
-	assert_str(String(parent._pose())).is_equal("parent_alert")
+	assert_str(String(parent._anim())).is_equal("alert")
+	parent.catch_baby(1.0)
+	assert_str(String(parent._anim())).is_equal("catch")
+	parent.investigate(Vector2(100, 100))
+	parent.night = true
+	assert_str(String(parent._anim())).is_equal("flashlight_search")
+	parent.night = false
+	assert_str(String(parent._anim())).is_equal("suspicious_look")
+
+
+func test_the_parent_on_duty_is_a_rig_and_dad_takes_the_night() -> void:
+	var parent: HllParent = auto_free(HllParent.new())
+	add_child(parent)
+	parent._update_actor()
+	assert_str(String(parent._actor.char_id)).is_equal("mom")
+	assert_str(String(parent.voice_id())).is_equal("mum")
+	parent.night = true
+	parent._update_actor()
+	assert_str(String(parent._actor.char_id)).is_equal("dad")
+	assert_str(String(parent.voice_id())).is_equal("dad")
 
 
 func test_hud_chip_shows_then_fades() -> void:

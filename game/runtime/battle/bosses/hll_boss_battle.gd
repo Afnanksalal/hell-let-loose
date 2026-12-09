@@ -22,6 +22,12 @@ const ERR_LOCKED := &"locked"
 const RNG_SALT := 0x5BD1E995
 const MAX_LOG := 4000
 const HURT_BELOW := 0.5
+## Bark trigger -> boss-move sound played with it (live game only).
+const BARK_STINGS := {
+	&"exposed": &"boss_weak_open",
+	&"phase": &"boss_phase",
+	&"defeat": &"boss_defeat",
+}
 const GENERATED_TAG: StringName = &"generated"
 const GENERATED_KEY := "generated"
 const BARK_NOVELTY: StringName = &"boss_bark"
@@ -284,6 +290,10 @@ func say(trigger: StringName) -> String:
 	_setup.memory.record_bark(String(key))
 	var text := HllBossData.text(def.id, "bark_%s_%d" % [trigger, best], String(lines[best]))
 	record(&"bark", trigger, best, text)
+	var voice := HllVoice.get_voice()
+	if voice != null and voice.active:
+		voice.speak_text(text, StringName("boss_%s" % def.id), "", &"", true)
+	_sting(BARK_STINGS.get(trigger, &""))
 	return text
 
 
@@ -455,6 +465,7 @@ func _build_enemy() -> void:
 		HllBattleEngine.MAX_HP
 	)
 	enemy.look = def.look
+	enemy.parts = PackedStringArray(def.params.get("parts", []))
 	enemy.flavor = HllBossData.text(def.id, "flavor", def.flavor)
 	enemy.surge_every = 0
 	enemy.moves = _attack_moves(def.phases[0])
@@ -599,6 +610,19 @@ func _plan_next() -> void:
 	_last_choice = choice.id
 	_announce(plan)
 	record(&"intent", plan.move_id if not plan.surge else choice.id, 0, plan.label)
+	_sting(&"boss_surge" if plan.surge else &"boss_telegraph")
+
+
+## A boss-move sound for the live game (never in headless simulations).
+func _sting(id: StringName) -> void:
+	if id == &"":
+		return
+	var voice := HllVoice.get_voice()
+	if voice == null or not voice.active:
+		return
+	var audio := voice.get_node_or_null("/root/Audio") as HllAudio
+	if audio != null:
+		audio.play_sfx(id, 0.02)
 
 
 func _candidates(phase: HllBossPhase) -> Array[HllBossMove]:

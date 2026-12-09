@@ -60,6 +60,15 @@ static func text_of(row: Dictionary, event: Dictionary) -> String:
 	return text % int(event.get("amount", 0)) if text.contains("%d") else text
 
 
+## The localized name of the combo an event names, or its id when the combo is unknown.
+static func combo_label(locale: HllLocale, event: Dictionary) -> String:
+	var combo := HllContent.shared().get_resource(HllContent.KIND_COMBO, event["ref"]) as HllCombo
+	if combo == null:
+		return String(event["ref"])
+	var key := HllRegistry.loc_key(HllContent.KIND_COMBO, combo.id, "name")
+	return locale.text(key, combo.display_name)
+
+
 ## The battle's short synthesized sounds, by id.
 static func sounds() -> Dictionary:
 	return {

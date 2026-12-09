@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "big_mirror",
+      "anim": "pulse",
+      "pos": [
+        130,
+        190
+      ],
+      "width": 230
+    },
+    {
+      "id": "vanity_bottles",
+      "anim": "wobble",
+      "pos": [
+        480,
+        370
+      ],
+      "width": 260
+    },
+    {
+      "id": "bed_curtain",
+      "anim": "sway",
+      "pos": [
+        840,
+        0
+      ],
+      "width": 230
+    }
+  ]
+}

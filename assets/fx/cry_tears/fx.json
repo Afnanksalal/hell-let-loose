@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "cry_tears",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 12,
+  "loop": true,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#b8f6ff",
+    "#2de2ff"
+  ],
+  "seed": 1946209059,
+  "description": "crying tears",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

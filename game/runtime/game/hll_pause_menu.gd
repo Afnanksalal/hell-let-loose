@@ -14,6 +14,7 @@ var settings_button: Button
 var title_button: Button
 var music_slider: HSlider
 var sfx_slider: HSlider
+var voice_slider: HSlider
 var subtitle_size_slider: HSlider
 var subtitle_contrast_box: CheckBox
 
@@ -84,6 +85,8 @@ func _build_settings(column: VBoxContainer) -> void:
 	music_slider = _add_slider_row("Music", "music", HllSettings.music_volume, _on_music_changed)
 	sfx_slider = _add_slider_row("Sound effects", "sfx", HllSettings.sfx_volume, _on_sfx_changed)
 	sfx_slider.drag_ended.connect(_on_sfx_released)
+	voice_slider = _add_slider_row("Voices", "sfx", HllSettings.voice_volume, _on_voice_changed)
+	voice_slider.drag_ended.connect(_on_voice_released)
 	_build_subtitle_rows()
 	_add_button(_settings_box, "Done", Palette.GOOD, _show_main, "back")
 
@@ -147,6 +150,18 @@ func _on_sfx_released(_changed: bool) -> void:
 	var audio := get_node_or_null("/root/Audio") as HllAudio
 	if audio != null:
 		audio.play_sfx(&"ui_click")
+
+
+func _on_voice_changed(value: float) -> void:
+	HllSettings.voice_volume = value
+	HllSettings.apply()
+
+
+## A narrator bark previews the new voice level.
+func _on_voice_released(_changed: bool) -> void:
+	var voice := get_node_or_null("/root/Voice") as HllVoice
+	if voice != null:
+		voice.bark(&"narrator", &"reaction")
 
 
 ## Saves the sliders no matter how the menu closes.

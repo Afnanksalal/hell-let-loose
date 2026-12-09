@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "tub_tentacle_bubbles",
+      "anim": "bob",
+      "pos": [
+        130,
+        190
+      ],
+      "width": 230
+    },
+    {
+      "id": "rubber_ducks",
+      "anim": "bob",
+      "pos": [
+        480,
+        190
+      ],
+      "width": 260
+    },
+    {
+      "id": "shower_curtain",
+      "anim": "sway",
+      "pos": [
+        840,
+        0
+      ],
+      "width": 230
+    }
+  ]
+}

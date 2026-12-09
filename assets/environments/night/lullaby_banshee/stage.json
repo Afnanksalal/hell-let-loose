@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "rocking_chair",
+      "anim": "rock",
+      "pos": [
+        130,
+        370
+      ],
+      "width": 230
+    },
+    {
+      "id": "music_notes",
+      "anim": "bob",
+      "pos": [
+        480,
+        190
+      ],
+      "width": 260
+    },
+    {
+      "id": "moon_window",
+      "anim": "pulse",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}

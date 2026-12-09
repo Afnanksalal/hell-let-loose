@@ -36,7 +36,7 @@ func test_the_rooms_do_not_share_a_floor_or_their_own_props() -> void:
 func test_every_prop_has_art_stands_in_its_room_and_clear_of_the_door() -> void:
 	for row in HllRoomArt.PROPS:
 		var room: StringName = row[0]
-		assert_bool(FileAccess.file_exists(HOUSE_ART % row[1])).is_true()
+		assert_bool(HllHouseArt.has_art(HOUSE_ART % row[1])).is_true()
 		var at: Vector2 = row[2]
 		assert_bool(HllRoomArt.rect_of(room).has_point(at)).is_true()
 		assert_str(String(HllHouseLayout.room_at(at))).is_equal(String(room))

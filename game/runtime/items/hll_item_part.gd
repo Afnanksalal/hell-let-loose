@@ -13,6 +13,9 @@ extends Resource
 ## An unlock id (HllUnlocks) that must be granted first, or empty for none.
 @export var unlock_id: StringName = &""
 @export var tags: PackedStringArray = PackedStringArray()
+## Icon file under res://assets/ui/ (no extension), or empty to use the part's own id in its kind's
+## folder (assets/ui/items/<folder>/<id>.png). Older data without this field keeps working.
+@export var icon: String = ""
 ## Relative chance among the parts that fit (1 to 100).
 @export_range(1, 100) var weight: int = 10
 

@@ -1,7 +1,7 @@
 class_name HllNeighbour
 extends Node2D
-## The visiting neighbour in the house scene (D243): a simple grown-up figure drawn from
-## shapes (swappable for art later), with their name and the line they say. It only shows what
+## The visiting neighbour in the house scene (D243): a rig of the visitor (HllCast), with their
+## name and the line they say. It only shows what
 ## the household's view says (HllHouseLink.view["visitor"]); where they stand comes from the
 ## host, and the figure walks to it so the route looks smooth between two views.
 
@@ -11,6 +11,8 @@ const FOND: Color = Color("ffb3c7")
 const ANNOYED: Color = Color("ff6b5e")
 const HAIR: Color = Color("8a6a4a")
 const LINE_WIDTH: float = 260.0
+## How tall the visitor stands on screen.
+const HEIGHT: float = 112.0
 
 var neighbour_id: StringName = &""
 var mood: StringName = HllVisitor.MOOD_CALM
@@ -20,6 +22,9 @@ var title: String = ""
 var _target: Vector2 = Vector2.ZERO
 var _bob: float = 0.0
 var _label: Label
+var _actor: HllRigActor = null
+var _actor_id: StringName = &""
+var _spoken: String = ""
 var _line: Label
 
 
@@ -49,6 +54,7 @@ func follow(view: Dictionary) -> void:
 	if neighbour_id != StringName(String(view["id"])) or not visible:
 		position = at  # a neighbour who just came in starts at the door
 	neighbour_id = StringName(String(view["id"]))
+	_show_actor()
 	_target = at
 	title = String(view["name"])
 	mood = StringName(String(view["mood"]))
@@ -57,6 +63,7 @@ func follow(view: Dictionary) -> void:
 	if _label != null:
 		_label.text = title
 		_line.text = speech
+	_speak()
 
 
 ## True when the view has every field of a neighbour, of the right type and in range.
@@ -81,10 +88,52 @@ func _process(delta: float) -> void:
 		return
 	position = position.move_toward(_target, SPEED * delta)
 	_bob += delta * 6.0 if position != _target else 0.0
+	_animate()
 	queue_redraw()
 
 
+## The rig of the visitor, made once per visitor.
+func _show_actor() -> void:
+	var rig_id := HllCast.visitor_rig(neighbour_id)
+	if _actor != null and _actor_id == rig_id:
+		return
+	if _actor != null:
+		remove_child(_actor)
+		_actor.queue_free()
+	_actor_id = rig_id
+	_actor = HllRigActor.create(rig_id, HEIGHT, HllCast.NEIGHBOUR_VOICES)
+	if _actor != null:
+		add_child(_actor)
+
+
+## Walk or stand, and a smile, a frown or a straight mouth for the mood.
+func _animate() -> void:
+	if _actor == null:
+		return
+	_actor.play_first([&"walk" if position != _target else &"idle", &"idle"])
+	var mouth := (
+		&"smile"
+		if mood == HllVisitor.MOOD_FOND
+		else (&"frown" if mood == HllVisitor.MOOD_ANNOYED else &"closed")
+	)
+	if not _actor.rig.is_speaking():
+		_actor.rig.set_swap(&"mouth", mouth)
+
+
+## Says a new line aloud: the recorded neighbour voice, or a bark.
+func _speak() -> void:
+	if speech == "" or speech == _spoken:
+		return
+	_spoken = speech
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.speak_text(speech, &"neighbours", "")
+
+
 func _draw() -> void:
+	if _actor != null:
+		draw_ellipse_shadow(Vector2(0, 6))
+		return
 	var lift := absf(sin(_bob)) * 5.0
 	var tint := BODY
 	if mood == HllVisitor.MOOD_FOND:

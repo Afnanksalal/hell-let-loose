@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "sneak_alert",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ff3b4e"
+  ],
+  "seed": 1818937074,
+  "description": "spotted! exclamation",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

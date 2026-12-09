@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "hit_crit",
+  "sheet": "sheet.png",
+  "frame_size": [
+    224,
+    224
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    112,
+    112
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ff3d8b",
+    "#2de2ff"
+  ],
+  "seed": 1329855364,
+  "description": "critical hit flash and starburst",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

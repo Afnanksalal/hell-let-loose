@@ -128,7 +128,7 @@ func _build_ui() -> void:
 	_status.add_theme_color_override("font_color", Palette.INK)
 	box.add_child(_status)
 	box.add_child(_header("Music"))
-	for id in HllAudio.MUSIC_IDS:
+	for id in HllAudio.music_ids():
 		box.add_child(_button(String(id), func() -> void: _audio.play_music(id), Palette.PERFECT))
 	box.add_child(_button("stop music", func() -> void: _audio.stop_music(), Palette.MISS))
 	box.add_child(_header("Sound effects"))

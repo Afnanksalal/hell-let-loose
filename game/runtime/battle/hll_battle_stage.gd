@@ -10,8 +10,6 @@ const ENEMY_FEET := Vector2(750, 372)
 const MOBILE_HOOK := Vector2(750, 80)
 ## Where each baby's feet land. The first slot is the stage's teal glow spot.
 const BABY_SLOTS: Array[Vector2] = [Vector2(150, 458), Vector2(262, 428), Vector2(62, 416)]
-const BABY_SCALE := 0.6
-const ENEMY_SCALE := 0.5
 const STATUS_COLORS := {
 	&"sticky": Color("#80ed99"),
 	&"sleepy": Color("#a9c8ff"),
@@ -22,13 +20,23 @@ const STATUS_COLORS := {
 const BAR_W := 280.0
 const BAR_SCALE := BAR_W / 400.0
 const WISP_COUNT := 4
-const FX_LIFE := {&"hit_spark": 0.4, &"star_burst": 0.7, &"heal_heart": 1.0}
-const FX_SIZE := {&"hit_spark": 120.0, &"star_burst": 170.0, &"heal_heart": 44.0}
-const FX_NATURAL := {
-	&"hit_spark": Vector2(256, 256),
-	&"star_burst": Vector2(256, 256),
-	&"heal_heart": Vector2(192, 192),
+## Battle babies are drawn from the base rig of their age at this size (1.0 = the 256 px canvas).
+const BABY_ART_SCALE := 0.8
+## How tall the enemy stands on screen.
+const ENEMY_HEIGHT := 236.0
+## Pose -> rig anim of a party baby. Every base rig has all of them.
+const BABY_ANIMS := {
+	&"idle": &"battle_idle",
+	&"attack": &"attack",
+	&"hurt": &"hurt",
+	&"victory": &"victory",
+	&"ko": &"ko",
+	&"defeated": &"ko",
 }
+const STATUS_ICON_PX := 40.0
+## Where a called mentor stands, and how tall.
+const MENTOR_FEET := Vector2(470, 470)
+const MENTOR_HEIGHT := 250.0
 
 var state: Dictionary = {}
 var enemy: HllEnemy
@@ -46,9 +54,22 @@ var _time: float = 0.0
 var _squash: Dictionary = {}
 var _flash: Dictionary = {}
 var _poses: Dictionary = {}
+## The rig actors: the enemy, and per party id {pivot, view, anim, index}.
+var _enemy_actor: HllRigActor = null
+var _enemy_bounds: Rect2 = Rect2()
+var _enemy_anim: StringName = &""
+var _baby_nodes: Dictionary = {}
+var _back: HllDrawProxy = null
+## A called mentor standing in the fight for a moment, and how long it stays.
+var _mentor: HllRigActor = null
+var _mentor_left: float = 0.0
+## The boss phase last seen (0 based) and the transition clip playing because of it.
+var _foe_phase: int = 0
+var _foe_exposed: bool = false
+var _phase_clip: StringName = &""
+var _phase_left: float = 0.0
 var _disp: Dictionary = {}
 var _popups: Array[Dictionary] = []
-var _fx: Array[Dictionary] = []
 var _caption: String = ""
 var _caption_left: float = 0.0
 var _banner: String = ""
@@ -66,6 +87,10 @@ func setup(
 	party_look = looks
 	for id: StringName in state["actors"]:
 		_disp[id] = {"front": 1.0, "lag": 1.0, "hold": 0.0}
+	_build_back()
+	_build_enemy_actor()
+	_build_baby_actors()
+	sync_actors(0.0)
 
 
 ## Where to show something that happens to id. An event with no one in the party as its
@@ -81,22 +106,23 @@ func hit_actor(id: StringName) -> void:
 	_squash[id] = 0.0
 	_flash[id] = 1.0
 	set_pose(id, &"hurt", 0.55)
-	_spawn_fx(&"hit_spark", actor_pos(id))
+	var rig := _rig_of(id)
+	if rig != null:
+		rig.flash(0.14)
 
 
 func crit_fx(id: StringName) -> void:
-	_spawn_fx(&"star_burst", actor_pos(id))
+	_squash[id] = 0.0
 
 
 func heal_fx(id: StringName) -> void:
-	var pos := actor_pos(id)
-	for k in 3:
-		_spawn_fx(&"heal_heart", pos + Vector2((k - 1) * 26.0, 10.0 - k * 6.0), -0.12 * k)
+	_flash[id] = 0.0
 
 
-## Shows `pose` (idle, attack, hurt, victory, ko, defeated) for `seconds`.
-func set_pose(id: StringName, pose: StringName, seconds: float) -> void:
-	_poses[id] = {"name": pose, "left": seconds, "total": seconds}
+## Shows `pose` (idle, attack, hurt, victory, ko, defeated) for `seconds`. `move` is the id of
+## the move an attack pose uses: a boss rig plays `attack_<move>` when it has that anim.
+func set_pose(id: StringName, pose: StringName, seconds: float, move: StringName = &"") -> void:
+	_poses[id] = {"name": pose, "left": seconds, "total": seconds, "move": move}
 
 
 ## The pose an actor shows right now.
@@ -141,13 +167,13 @@ func _process(delta: float) -> void:
 	for p in _popups:
 		p["age"] += delta
 	_popups = _popups.filter(func(p: Dictionary) -> bool: return p["age"] < 1.1)
-	for f in _fx:
-		f["age"] += delta
-	_fx = _fx.filter(func(f: Dictionary) -> bool: return f["age"] < FX_LIFE[f["art"]])
 	_caption_left -= delta
 	_banner_age += delta
 	if not state.is_empty():
 		_step_bars(delta)
+		sync_actors(delta)
+	if _back != null:
+		_back.queue_redraw()
 	queue_redraw()
 
 
@@ -181,37 +207,279 @@ func _slot(index: int) -> Vector2:
 	return BABY_SLOTS[mini(index, BABY_SLOTS.size() - 1)]
 
 
-func _spawn_fx(art: StringName, pos: Vector2, age: float = 0.0) -> void:
-	_fx.append({"art": art, "pos": pos, "age": age, "spin": randf_range(-0.6, 0.6)})
+# --- drawing ---------------------------------------------------------------
+
+# --- rig actors ------------------------------------------------------------
+
+
+## The background plate sits under the actors, so it paints on its own node.
+func _build_back() -> void:
+	if _back != null:
+		return
+	_back = HllDrawProxy.new()
+	_back.name = "Back"
+	_back.z_index = -100
+	_back.painter = _paint_back
+	add_child(_back)
+	move_child(_back, 0)
+
+
+func _paint_back(canvas: CanvasItem) -> void:
+	var enemy_id: StringName = enemy.id if enemy != null else &""
+	var stage_id := HllBattleArt.stage_id(enemy_id)
+	if not HllStageArt.draw(canvas, stage_id, SIZE, _time):
+		var stage_path := HllBattleArt.stage_path(enemy_id)
+		canvas.draw_texture_rect(
+			HllBattleArt.tex(stage_path, 0.5), Rect2(Vector2.ZERO, SIZE), false
+		)
+
+
+func _build_enemy_actor() -> void:
+	if _enemy_actor != null:
+		remove_child(_enemy_actor)
+		_enemy_actor.queue_free()
+		_enemy_actor = null
+	if enemy == null:
+		return
+	if art_id == HllMinionRig.RIG_ID:
+		_enemy_actor = HllMinionRig.create(enemy.parts, ENEMY_HEIGHT)
+	else:
+		_enemy_actor = HllRigActor.create(art_id, ENEMY_HEIGHT)
+	if _enemy_actor == null:
+		return
+	_enemy_actor.name = "Enemy"
+	_enemy_actor.z_index = -60
+	add_child(_enemy_actor)
+	_enemy_actor.play(&"battle_idle")
+	_enemy_bounds = _enemy_actor.bounds()
+	_enemy_anim = &"battle_idle"
+
+
+func _build_baby_actors() -> void:
+	for id: StringName in _baby_nodes.keys():
+		var old: Node2D = _baby_nodes[id]["pivot"]
+		remove_child(old)
+		old.queue_free()
+	_baby_nodes.clear()
+	var index := 0
+	for id: StringName in state["order"]:
+		if state["actors"][id]["side"] != &"party":
+			continue
+		var info: Dictionary = party_look.get(id, {})
+		var view := HllCharacterView.new()
+		var age := StringName(info.get("age", &"baby"))
+		view.age = age if HllRigLibrary.AGES.has(age) else &"baby"
+		view.art_scale = BABY_ART_SCALE
+		view.show_look(_look_of(info, index))
+		if not view.uses_rig():
+			view.free()
+			index += 1
+			continue
+		view.position = Vector2(0.0, -HllRigLibrary.CANVAS_FEET_Y * BABY_ART_SCALE)
+		var pivot := Node2D.new()
+		pivot.name = "Baby_%s" % id
+		pivot.add_child(view)
+		add_child(pivot)
+		var voice := HllBattleVoices.baby_voice(id)
+		HllLipSync.attach(pivot, view.rig(), [voice] as Array[StringName])
+		view.set_pose(&"battle_idle")
+		_baby_nodes[id] = {"pivot": pivot, "view": view, "anim": &"battle_idle", "index": index}
+		index += 1
+
+
+## The look a battle baby is dressed in: its own (co-op, wire form), else the old colour numbers.
+func _look_of(info: Dictionary, index: int) -> HllLook:
+	var raw: Variant = info.get("look")
+	if raw != null:
+		var parsed := HllLook.parse(raw)
+		if parsed.ok():
+			return parsed.look
+	return HllLook.from_legacy(int(info.get("onesie", index)), int(info.get("skin", index)))
+
+
+func _rig_of(id: StringName) -> HllRig:
+	if enemy != null and id == enemy.id:
+		return _enemy_actor.rig if _enemy_actor != null else null
+	if _baby_nodes.has(id):
+		return (_baby_nodes[id]["view"] as HllCharacterView).rig()
+	return null
+
+
+## The boss view (`HllFoe.view`): its phase and whether its weak point is open.
+func set_foe_view(view: Dictionary) -> void:
+	var phase := int(view.get("phase", 0))
+	if phase > _foe_phase and _enemy_actor != null:
+		var clip := StringName("phase_%d" % (phase + 1))
+		if _enemy_actor.has_anim(clip):
+			_phase_clip = clip
+			_phase_left = _clip_seconds(clip)
+	_foe_phase = phase
+	_foe_exposed = bool(view.get("exposed", false))
+
+
+## A mentor (archetype id) steps into the fight beside the babies for `seconds`.
+func show_mentor(archetype: StringName, seconds: float) -> void:
+	if _mentor != null:
+		remove_child(_mentor)
+		_mentor.queue_free()
+		_mentor = null
+	var speaker := StringName("mentor_%s" % archetype)
+	_mentor = HllRigActor.create(speaker, MENTOR_HEIGHT, [speaker] as Array[StringName])
+	if _mentor == null:
+		return
+	_mentor.name = "Mentor"
+	_mentor.position = MENTOR_FEET
+	_mentor.z_index = -45
+	add_child(_mentor)
+	_mentor.play_first([&"interact", &"idle", &"battle_idle"], true)
+	_mentor_left = seconds
+
+
+func _clip_seconds(clip: StringName) -> float:
+	var anim: HllRigData.Anim = _enemy_actor.rig.data.anims[clip]
+	return float(anim.length) / float(anim.fps)
+
+
+func _weak_open() -> bool:
+	return _foe_exposed or int(state.get("guard_open_rounds", 0)) > 0
+
+
+## The rig anim the enemy shows now: a timed pose, a phase change, the open weak point, the
+## telegraphed surge, else the idle of its phase.
+func _enemy_target_anim() -> StringName:
+	var id: StringName = enemy.id
+	var pose := pose_for(id)
+	var rig := _enemy_actor
+	var intent: Dictionary = state.get("intent", {})
+	var surge: bool = (
+		int(intent.get("kind", 0)) == HllBattleIntent.Kind.SURGE
+		and not bool(intent.get("staggered", false))
+	)
+	var phased := StringName("battle_idle_p%d" % (_foe_phase + 1))
+	var clip: StringName = &"battle_idle"
+	if pose == &"defeated":
+		clip = &"ko"
+	elif pose == &"hurt":
+		clip = &"hurt"
+	elif pose == &"attack":
+		var move := StringName(_poses.get(id, {}).get("move", &""))
+		var named := StringName("attack_%s" % move)
+		clip = named if move != &"" and rig.has_anim(named) else &"attack"
+	elif _phase_left > 0.0:
+		clip = _phase_clip
+	elif finale == &"lost":
+		clip = &"victory"
+	elif _weak_open() and rig.has_anim(&"weak_open"):
+		clip = &"weak_open"
+	elif surge and rig.has_anim(&"telegraph"):
+		clip = &"telegraph"
+	elif _foe_phase > 0 and rig.has_anim(phased):
+		clip = phased
+	return clip
+
+
+## The enemy's rig actor, or null when it has none.
+func enemy_actor() -> HllRigActor:
+	return _enemy_actor
+
+
+## The rig anim the enemy plays now.
+func enemy_anim() -> StringName:
+	return _enemy_anim
+
+
+## The character view of a party baby, or null.
+func baby_view(id: StringName) -> HllCharacterView:
+	return _baby_nodes[id]["view"] if _baby_nodes.has(id) else null
+
+
+## The called mentor standing in the fight, or null.
+func mentor_actor() -> HllRigActor:
+	return _mentor
+
+
+## Moves the rigs to what the fight shows now: poses, phase, timers (also run every frame).
+func sync_actors(delta: float) -> void:
+	_phase_left = maxf(0.0, _phase_left - delta)
+	if _mentor != null:
+		_mentor_left -= delta
+		if _mentor_left <= 0.0:
+			remove_child(_mentor)
+			_mentor.queue_free()
+			_mentor = null
+	if _enemy_actor != null and enemy != null:
+		_sync_enemy()
+	for id: StringName in _baby_nodes:
+		_sync_baby(id)
+
+
+func _sync_enemy() -> void:
+	var id: StringName = enemy.id
+	var pose := pose_for(id)
+	var anim := _enemy_target_anim()
+	if anim != _enemy_anim:
+		_enemy_anim = anim
+		_enemy_actor.play(anim, true)
+	if enemy.parts.size() == HllMinionRig.SLOTS.size():
+		HllMinionRig.show_weak(_enemy_actor, enemy.parts, _weak_open())
+	var flash: float = _flash.get(id, 0.0)
+	var hangs := enemy.look == &"mobile" and pose != &"defeated"
+	var wobble := Vector2.ONE
+	var rot := 0.0
+	var base := ENEMY_FEET
+	if hangs:
+		rot = sin(_time * 1.1) * 0.07
+		base = MOBILE_HOOK - Vector2(0.0, _enemy_bounds.position.y)
+	else:
+		var w := sin(_time * 1.7)
+		wobble = Vector2(1.0 - 0.018 * w, 1.0 + 0.03 * w)
+		rot = sin(_time * 0.9) * 0.012
+	var shift := Vector2(sin(_time * 70.0) * 9.0 * flash, 0.0)
+	if pose == &"attack":
+		shift.x -= 40.0 * sin(PI * _pose_t(id))
+	_enemy_actor.position = base + shift
+	_enemy_actor.rotation = rot
+	_enemy_actor.scale = wobble * _squash_scale(id)
+
+
+func _sync_baby(id: StringName) -> void:
+	var node: Dictionary = _baby_nodes[id]
+	var view: HllCharacterView = node["view"]
+	var pivot: Node2D = node["pivot"]
+	var index: int = node["index"]
+	var down: bool = state["actors"][id]["hp"] <= 0
+	var pose := pose_for(id)
+	var anim: StringName = BABY_ANIMS.get(pose, &"battle_idle")
+	if anim != node["anim"]:
+		node["anim"] = anim
+		view.set_pose(anim)
+	var feet := _slot(index)
+	if pose == &"attack":
+		feet.x += 34.0 * sin(PI * _pose_t(id))
+	elif pose == &"hurt":
+		feet.x -= 8.0 * (1.0 - _pose_t(id)) * sin(_time * 70.0)
+	var is_active := id == active_id
+	var rate := 5.0 if is_active else 2.4
+	var amp := 0.035 if is_active else 0.022
+	var breathe := sin(_time * rate + index * 1.3)
+	var wobble := Vector2.ONE if down else Vector2(1.0 - amp * 0.5 * breathe, 1.0 + amp * breathe)
+	pivot.position = feet
+	pivot.scale = wobble * _squash_scale(id)
+	# Back to front: the baby further up the floor is behind.
+	pivot.z_index = -50 + int(feet.y / 10.0)
 
 
 # --- drawing ---------------------------------------------------------------
 
 
+## The foreground: everything that sits over the actors.
 func _draw() -> void:
-	var enemy_id: StringName = enemy.id if enemy != null else &""
-	var stage_path := HllBattleArt.stage_path(enemy_id)
-	draw_texture_rect(HllBattleArt.tex(stage_path, 0.5), Rect2(Vector2.ZERO, SIZE), false)
-	_draw_fog(250.0, 1.0, 9.0, 0.5)
-	_draw_wisps()
 	if state.is_empty():
 		return
-	_draw_enemy()
-	var babies: Array[Dictionary] = []
-	for id: StringName in state["order"]:
-		if state["actors"][id]["side"] == &"party":
-			babies.append({"id": id, "index": babies.size()})
-	# Back to front, so the baby further up the floor is drawn first.
-	babies.sort_custom(
-		func(a: Dictionary, b: Dictionary) -> bool: return _slot(a["index"]).y < _slot(b["index"]).y
-	)
-	for entry in babies:
-		_draw_baby(entry["id"], entry["index"])
-	_draw_fog(392.0, 0.8, -16.0, 0.28)
+	_draw_missing_art()
+	_draw_active_marker()
 	_draw_statuses()
 	_draw_downed()
-	for f in _fx:
-		_draw_fx(f)
 	_draw_panels()
 	_draw_intent()
 	for p in _popups:
@@ -230,29 +498,33 @@ func _draw() -> void:
 		_text(Vector2(480, 250), _banner, s, Palette.PERFECT, 8)
 
 
-## A looping band of mist that slides sideways. `speed` is pixels per second.
-func _draw_fog(y: float, band_scale: float, speed: float, alpha: float) -> void:
-	var path := HllBattleArt.fx_path(&"fog_strip")
-	var w := 960.0 * band_scale
-	var tex := HllBattleArt.tex(path, w / 1024.0)
-	var h := 240.0 * band_scale
-	var x := fposmod(_time * speed, w) - w
-	var col := Color(1, 1, 1, alpha)
-	while x < SIZE.x:
-		draw_texture_rect(tex, Rect2(x, y, w, h), false, col)
-		x += w
+## Safety path when a rig cannot be built: a plain blob in the actor's colours. The smoke test
+## refuses to ship without rigs, so this only shows in a broken checkout.
+func _draw_missing_art() -> void:
+	if _enemy_actor == null and enemy != null:
+		draw_circle(ENEMY_FEET + Vector2(0, -90), 80.0, Palette.NIGHT_HAUNT)
+	var index := 0
+	for id: StringName in state["order"]:
+		if state["actors"][id]["side"] != &"party":
+			continue
+		if not _baby_nodes.has(id):
+			var look: Dictionary = party_look.get(id, {})
+			var c: Color = Palette.ONESIE[int(look.get("onesie", index)) % Palette.ONESIE.size()]
+			draw_circle(_slot(index) + Vector2(0, -50), 44.0, c)
+		index += 1
 
 
-func _draw_wisps() -> void:
-	var path := HllBattleArt.fx_path(&"haunt_wisp")
-	for i in WISP_COUNT:
-		var p := Vector2(
-			150.0 + i * 220.0 + sin(_time * 0.4 + i * 1.7) * 60.0,
-			130.0 + (i % 2) * 70.0 + sin(_time * 0.7 + i) * 24.0
-		)
-		var size := 58.0 + sin(_time * 1.3 + i) * 5.0
-		var col := Color(1, 1, 1, 0.55 + 0.25 * sin(_time * 1.1 + i * 2.0))
-		HllBattleArt.draw_centered(self, path, Vector2(256, 256), p, size, col)
+## The arrow over the baby whose turn it is.
+func _draw_active_marker() -> void:
+	if active_id == &"" or not state["actors"].has(active_id):
+		return
+	if state["actors"][active_id]["hp"] <= 0 or state["actors"][active_id]["side"] != &"party":
+		return
+	var tip := _slot(_party_index(active_id)) + Vector2(0, -196 + sin(_time * 8.0) * 5.0)
+	var pts := PackedVector2Array([tip, tip + Vector2(-13, -18), tip + Vector2(13, -18)])
+	draw_colored_polygon(pts, Palette.UI_HIGHLIGHT)
+	pts.append(pts[0])
+	draw_polyline(pts, Palette.INK, 3.0, true)
 
 
 func _text(pos: Vector2, s: String, size: int, color: Color, outline: int = 5) -> void:
@@ -279,81 +551,6 @@ func _pose_t(id: StringName) -> float:
 	return 1.0 - float(p["left"]) / maxf(0.001, float(p["total"]))
 
 
-func _draw_baby(id: StringName, index: int) -> void:
-	var down: bool = state["actors"][id]["hp"] <= 0
-	var pose := pose_for(id)
-	var look: Dictionary = party_look.get(id, {})
-	var onesie: Color = Palette.ONESIE[int(look.get("onesie", index)) % Palette.ONESIE.size()]
-	var skin: Color = Palette.SKIN[int(look.get("skin", index)) % Palette.SKIN.size()]
-	var flash: float = _flash.get(id, 0.0)
-	onesie = onesie.lerp(Color.WHITE, flash)
-	skin = skin.lerp(Color.WHITE, flash)
-	var is_active := id == active_id
-	var rate := 5.0 if is_active else 2.4
-	var breathe := sin(_time * rate + index * 1.3)
-	var amp := 0.035 if is_active else 0.022
-	var wobble := Vector2(1.0 - amp * 0.5 * breathe, 1.0 + amp * breathe)
-	if down:
-		wobble = Vector2.ONE
-	var feet := _slot(index)
-	if pose == &"attack":
-		feet.x += 34.0 * sin(PI * _pose_t(id))
-	elif pose == &"victory":
-		feet.y -= absf(sin(_time * 6.0 + index)) * 16.0
-	elif pose == &"hurt":
-		feet.x -= 8.0 * (1.0 - _pose_t(id)) * sin(_time * 70.0)
-	draw_set_transform(feet, 0.0, wobble * _squash_scale(id))
-	var canvas := HllBattleArt.BABY_CANVAS * BABY_SCALE
-	var rect := Rect2(-HllBattleArt.BABY_FEET * BABY_SCALE, Vector2(canvas, canvas))
-	draw_texture_rect(
-		HllBattleArt.tex(HllBattleArt.baby_path("body", pose), BABY_SCALE), rect, false, skin
-	)
-	draw_texture_rect(
-		HllBattleArt.tex(HllBattleArt.baby_path("onesie", pose), BABY_SCALE), rect, false, onesie
-	)
-	draw_texture_rect(
-		HllBattleArt.tex(HllBattleArt.baby_path("face", pose), BABY_SCALE), rect, false
-	)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-	if is_active and not down:
-		var tip := _slot(index) + Vector2(0, -196 + sin(_time * 8.0) * 5.0)
-		var pts := PackedVector2Array([tip, tip + Vector2(-13, -18), tip + Vector2(13, -18)])
-		draw_colored_polygon(pts, Palette.UI_HIGHLIGHT)
-		pts.append(pts[0])
-		draw_polyline(pts, Palette.INK, 3.0, true)
-
-
-func _draw_enemy() -> void:
-	var id: StringName = enemy.id
-	var pose := pose_for(id)
-	var path := HllBattleArt.enemy_path(art_id if art_id != &"" else id, pose)
-	if not FileAccess.file_exists(path) and not ResourceLoader.exists(path):
-		return
-	var flash: float = _flash.get(id, 0.0)
-	var mod := Color(1.0 + flash, 1.0 + flash, 1.0 + flash)
-	var canvas := HllBattleArt.ENEMY_CANVAS * ENEMY_SCALE
-	var size := Vector2(canvas, canvas)
-	var hangs := enemy.look == &"mobile" and pose != &"defeated"
-	var pivot := MOBILE_HOOK if hangs else ENEMY_FEET
-	var anchor := HllBattleArt.ENEMY_HOOK if hangs else HllBattleArt.ENEMY_FEET
-	var rot := 0.0
-	var wobble := Vector2.ONE
-	if hangs:
-		rot = sin(_time * 1.1) * 0.07
-	else:
-		var w := sin(_time * 1.7)
-		wobble = Vector2(1.0 - 0.018 * w, 1.0 + 0.03 * w)
-		rot = sin(_time * 0.9) * 0.012
-	var shift := Vector2(sin(_time * 70.0) * 9.0 * flash, 0.0)
-	if pose == &"attack":
-		shift.x -= 40.0 * sin(PI * _pose_t(id))
-	draw_set_transform(pivot + shift, rot, wobble * _squash_scale(id))
-	draw_texture_rect(
-		HllBattleArt.tex(path, ENEMY_SCALE), Rect2(-anchor * ENEMY_SCALE, size), false, mod
-	)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
-
-
 ## Status icons with turns left: above each baby, below the enemy's feet.
 func _draw_statuses() -> void:
 	for id: StringName in state["order"]:
@@ -367,12 +564,11 @@ func _draw_statuses() -> void:
 		)
 		var x := base.x - (count - 1) * 22.0
 		for sid: StringName in actor["statuses"]:
-			var art := &"heal_heart" if sid == &"cozy" else StringName("status_%s" % sid)
-			var natural := Vector2(192, 192) if sid == &"cozy" else Vector2(96, 96)
 			var c := Vector2(x, base.y + sin(_time * 3.0 + x) * 2.5)
-			var art_file := HllBattleArt.fx_path(art)
-			if FileAccess.file_exists(art_file) or ResourceLoader.exists(art_file):
-				HllBattleArt.draw_centered(self, art_file, natural, c, 40.0)
+			var sheet := HllFx.sheet(StringName("status_%s" % sid))
+			if sheet != null:
+				var box := Vector2(STATUS_ICON_PX, STATUS_ICON_PX)
+				draw_texture_rect_region(sheet.texture, Rect2(c - box * 0.5, box), sheet.region(0))
 			else:
 				_draw_status_badge(sid, c)
 			var turns := str(actor["statuses"][sid])
@@ -449,26 +645,6 @@ func _draw_intent() -> void:
 			13,
 			color
 		)
-
-
-func _draw_fx(f: Dictionary) -> void:
-	var art: StringName = f["art"]
-	var t: float = maxf(0.0, f["age"]) / float(FX_LIFE[art])
-	var size: float = FX_SIZE[art]
-	var pos: Vector2 = f["pos"]
-	var col := Color.WHITE
-	var path := HllBattleArt.fx_path(art)
-	if art == &"heal_heart":
-		pos += Vector2(sin(t * 6.0 + float(f["spin"]) * 9.0) * 8.0, -60.0 * ease(t, 0.5))
-		size *= 0.5 + 0.7 * ease(minf(1.0, t * 4.0), 0.3)
-		col.a = 1.0 - maxf(0.0, (t - 0.6) / 0.4)
-	else:
-		size *= 0.4 + 0.8 * ease(minf(1.0, t * 3.0), 0.25)
-		col.a = 1.0 - maxf(0.0, (t - 0.5) / 0.5)
-		draw_set_transform(pos, float(f["spin"]) + t * 1.5, Vector2.ONE)
-		pos = Vector2.ZERO
-	HllBattleArt.draw_centered(self, path, FX_NATURAL[art], pos, size, col)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 
 func _draw_panels() -> void:

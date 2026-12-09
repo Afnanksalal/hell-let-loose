@@ -7,6 +7,15 @@ const SAMPLE_STEPS: int = 12
 const HALF_CANVAS: float = 128.0
 
 
+## These tests check the layered fallback art, which draws when no rig ships.
+func before_test() -> void:
+	HllCharacterView.default_rig_root = "res://tests/fixtures/no_rigs"
+
+
+func after_test() -> void:
+	HllCharacterView.default_rig_root = HllRigLibrary.CHAR_DIR
+
+
 func _pose(id: StringName) -> HllPose:
 	return HllContent.shared().get_resource(HllIdentityCatalog.KIND_POSE, id) as HllPose
 

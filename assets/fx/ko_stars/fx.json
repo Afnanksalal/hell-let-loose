@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "ko_stars",
+  "sheet": "sheet.png",
+  "frame_size": [
+    160,
+    88
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 12,
+  "loop": true,
+  "anchor": [
+    80,
+    44
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#2de2ff"
+  ],
+  "seed": 800772763,
+  "description": "dizzy stars circling a KO'd head",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

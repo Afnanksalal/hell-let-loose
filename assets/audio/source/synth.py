@@ -4,7 +4,8 @@ Run from the repository root:  python assets/audio/source/synth.py
 
 Everything is synthesized from oscillators, noise and filters with fixed seeds,
 so the output is byte-for-byte reproducible. Writes 44.1 kHz 16-bit stereo WAVs
-to assets/audio/music and assets/audio/sfx, plus assets/audio/beatmap_battle_01.json.
+to assets/audio/music, plus assets/audio/beatmap_battle_01.json. Sound effects are built by
+sfx_build.py (OGG round-robin sets), which reuses some recipes from this file.
 """
 
 from __future__ import annotations
@@ -834,17 +835,11 @@ def trim_tail(stereo: np.ndarray, floor: float = 0.002) -> np.ndarray:
 
 
 def main() -> None:
+    # Sound effects moved to sfx_build.py (layered OGG round-robin sets); the SFX recipes
+    # above stay because sfx_build reuses the victory and defeat stings.
     for name, fn in (("day_theme", make_day), ("night_theme", make_night), ("battle_01", make_battle)):
         write_wav(OUT / "music" / f"{name}.wav", fn())
         print("wrote music", name)
-    for name, fn in SFX.items():
-        rng = np.random.default_rng(5000 + sorted(SFX).index(name))
-        stereo = fn(rng)
-        stereo = trim_tail(stereo)
-        peak = float(np.max(np.abs(stereo)))
-        stereo = stereo / max(peak, 1e-9) * 0.9
-        write_wav(OUT / "sfx" / f"{name}.wav", stereo)
-        print("wrote sfx", name)
     (OUT / "beatmap_battle_01.json").write_text(
         json.dumps(build_beatmap(), indent=1) + "\n", encoding="utf-8"
     )

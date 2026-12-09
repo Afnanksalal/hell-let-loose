@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "toot_cloud",
+  "sheet": "sheet.png",
+  "frame_size": [
+    160,
+    128
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    80,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#b9d63a",
+    "#6f8f22",
+    "#a6ff3d",
+    "#fff4d6"
+  ],
+  "seed": 129506853,
+  "description": "toot gas cloud",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "stink_cloud"
+  ]
+}

@@ -25,8 +25,11 @@ func test_ui_button_and_icon_load_their_textures() -> void:
 
 func test_every_story_speaker_has_portrait_art() -> void:
 	for speaker: StringName in HllStoryBubble.SPEAKERS:
-		var art: String = HllStoryBubble.SPEAKERS[speaker][1]
-		assert_bool(ResourceLoader.exists("res://assets/characters/%s.svg" % art)).is_true()
+		(
+			assert_object(HllPortraits.for_speaker(speaker))
+			. override_failure_message(String(speaker))
+			. is_not_null()
+		)
 
 
 func test_phase_cards_exist_for_every_phase() -> void:

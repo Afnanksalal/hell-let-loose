@@ -6,6 +6,8 @@ extends RefCounted
 ## live here so the game file stays small.
 
 const EPILOGUE_KIND: StringName = &"epilogue"
+## How long the handoff theme is kept before the day music of the new generation may replace it.
+const HANDOFF_PIN_SEC := 14.0
 
 
 ## Authority: ends this generation with the ending the party earned, at dawn of the day the
@@ -40,11 +42,33 @@ static func finish(game: HllGame) -> HllEndingHandoff.Result:
 static func show(game: HllGame, told: Dictionary) -> void:
 	game.epilogue = HllEpilogueCard.from_told(game.ui_root(), told)
 	game.epilogue.continue_pressed.connect(next_generation.bind(game))
+	_play_ending_music(game)
+
+
+## The ending theme plays while the card opens; once it has played through, the quieter
+## epilogue theme takes over for as long as the player reads.
+static func _play_ending_music(game: HllGame) -> void:
+	var audio := game.get_node_or_null("/root/Audio") as HllAudio
+	if audio == null:
+		return
+	audio.play_cue(&"ending", 1.5)
+	var length := float(HllMusicLibrary.entry(&"ending_theme").get("length_sec", 45.0))
+	var card := game.epilogue
+	game.get_tree().create_timer(length).timeout.connect(
+		func() -> void:
+			if is_instance_valid(game) and is_instance_valid(card) and game.epilogue == card:
+				audio.play_cue(&"epilogue", 2.5)
+	)
 
 
 ## The next generation begins from the save the handoff wrote: a solo game reloads at once,
 ## a co-op host returns to the lobby to resume it.
 static func next_generation(game: HllGame) -> void:
+	var audio := game.get_node_or_null("/root/Audio") as HllAudio
+	if audio != null:
+		# The handoff theme plays through the change, before the first day theme takes over.
+		audio.play_cue(&"handoff", 1.0)
+		audio.pin_music(HANDOFF_PIN_SEC)
 	if game.epilogue != null:
 		game.epilogue.queue_free()
 		game.epilogue = null

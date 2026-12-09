@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "ghost_poof",
+  "sheet": "sheet.png",
+  "frame_size": [
+    160,
+    160
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    80,
+    80
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#e6def2",
+    "#a99cc4",
+    "#c9a2ff"
+  ],
+  "seed": 665953323,
+  "description": "ghost appears and poofs",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "ghost"
+  ]
+}

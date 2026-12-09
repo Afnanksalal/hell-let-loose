@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "sugar_rush",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 12,
+  "loop": true,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ff3d8b"
+  ],
+  "seed": 468831143,
+  "description": "sugar rush speed lines",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

@@ -10,15 +10,15 @@ const CHARS_PER_SECOND := 55.0
 const SIDE_MARGIN := 40
 const BOTTOM_MARGIN := 14
 const CHAR_DIR := "res://assets/characters/"
-## speaker -> [name tag, portrait art]. Narration is the bear; the baby shows a mood.
+## speaker -> [name tag]. The portrait is HllPortraits.for_speaker. The baby shows a mood.
 const SPEAKERS := {
-	&"narrator": ["NARRATOR", "portrait_narrator"],
-	&"baby_happy": ["BABY", "portrait_baby_happy"],
-	&"baby_sneaky": ["BABY", "portrait_baby_sneaky"],
-	&"baby_scared": ["BABY", "portrait_baby_scared"],
-	&"baby_determined": ["BABY", "portrait_baby_determined"],
-	&"parent": ["PARENT", "portrait_parent"],
-	&"dog": ["DOG", "portrait_dog"],
+	&"narrator": ["NARRATOR"],
+	&"baby_happy": ["BABY"],
+	&"baby_sneaky": ["BABY"],
+	&"baby_scared": ["BABY"],
+	&"baby_determined": ["BABY"],
+	&"parent": ["PARENT"],
+	&"dog": ["DOG"],
 }
 
 var buttons: Array[Button] = []
@@ -223,9 +223,9 @@ func _frame_box(night: bool) -> HllSkinBox:
 
 
 func _set_speaker(speaker: StringName) -> void:
-	var info: Array = SPEAKERS.get(speaker, SPEAKERS[&"narrator"])
-	_tag.text = info[0]
-	_portrait.texture = HllHouseArt.character(StringName(info[1]), HllSkinBox.ART_SCALE)
+	var known: StringName = speaker if SPEAKERS.has(speaker) else &"narrator"
+	_tag.text = SPEAKERS[known][0]
+	_portrait.texture = HllPortraits.for_speaker(known)
 	_portrait.pivot_offset = _portrait_frame.custom_minimum_size * 0.5
 	if not instant:
 		_portrait_frame.pivot_offset = _portrait_frame.custom_minimum_size * 0.5

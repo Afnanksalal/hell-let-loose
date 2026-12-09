@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "hit_light",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ff7a1f"
+  ],
+  "seed": 114387314,
+  "description": "light hit spark",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

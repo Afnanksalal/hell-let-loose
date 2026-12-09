@@ -74,3 +74,8 @@ static func _merge(registry: HllRegistry, shipped: StringName, effects: StringNa
 		for id in registry.ids(kind):
 			out[id] = registry.get_resource(kind, id)
 	return out
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null

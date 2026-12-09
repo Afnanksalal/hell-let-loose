@@ -7,7 +7,13 @@ const LOBBY := preload("res://game/scenes/lobby/lobby.tscn")
 var _files: Array[String] = []
 
 
+## These tests check the layered fallback art, which draws when no rig ships.
+func before_test() -> void:
+	HllCharacterView.default_rig_root = "res://tests/fixtures/no_rigs"
+
+
 func after_test() -> void:
+	HllCharacterView.default_rig_root = HllRigLibrary.CHAR_DIR
 	for path: String in _files:
 		HllSaveStore.delete(path)
 	_files.clear()

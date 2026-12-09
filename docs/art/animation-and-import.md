@@ -1,64 +1,114 @@
 # Animation and asset import conventions
 
-How character art is produced, named, imported and animated so that any part combination moves correctly. Decisions: [D075](../../decisions/register.md) to [D079](../../decisions/register.md). Issue #34. The engine side is in the [identity engine](../architecture/identity.md).
+How character art is produced, named, imported and animated so that any part combination moves correctly. Decisions: [D206](../../decisions/register.md) to [D209](../../decisions/register.md) (rigs), [D075](../../decisions/register.md) to [D079](../../decisions/register.md) (the legacy art). The binding art brief is [art production](../../planning/art-production.md). The engine side is in the [identity engine](../architecture/identity.md).
 
 ## Production method
 
-Characters are **rigged cut-outs**: each part is static layered art, and an animation is data that moves two groups, the torso and the head. Frame-by-frame was the other option. It needs a drawn frame for every part combination and every pose, so the wardrobe would grow as the product of its parts. With groups, a new part needs one file and works in every pose.
+Characters are **rigged raster cut-outs**. Every part (torso, head, each limb segment, hands, feet) is its own trimmed RGBA PNG hung on a bone. Faces, mouths, hands and big moves are **drawn swap frames**. Motion is **stepped on twos** (12 fps) with held poses, anticipation and smear frames, as the style guide asks. `HllRig` (`game/runtime/rig/`) loads a character's `rig.json`, builds the nodes and plays its animations.
 
-The representative test is `tests/identity/test_poses_and_view.gd`. It builds seeded random allowed characters, samples idle, move, interact and attack across each pose and checks that no layer leaves the canvas and the head never leaves the torso by more than the limit. It also checks that the attack is larger than the idle and the move, so the poses are readable beside each other.
+A character folder:
 
-Expressions are parts (the `face` slot), not frames. An expression change swaps one layer.
+```text
+assets/characters/<char_id>/
+  source/master.png          # the approved full-body reference (not drawn in scenes)
+  parts/<part>.png           # one part per file
+  swaps/<slot>/<frame>.png   # drawn alternatives for a slot (mouth, eyes, brows, hand_l, smear_arm_r, ...)
+  rig.json                   # skeleton, part placement, swaps, animations
+  preview.png                # rest pose assembled by tools/genai/rig_preview.py
+```
 
-## Poses as data
+Customizable babies share one base rig per age stage, `assets/characters/base_<age>/` (`baby`, `toddler`, `kid`, `teen`, `adult`). Wardrobe parts are swap frames of that rig: `assets/characters/baby_parts/<age>/<rig_slot>/<part_id>.png`, drawn aligned to the base rig's slot pivot, so any outfit, hat or hair of an age fits every baby of that age. The frame id is the identity part id (`outfit_onesie`, `hat_beanie`).
 
-A pose is `game/data/identity/poses/<id>.tres` (`HllPose`). Keys run from time 0 to time 1; each key sets offset, rotation and scale for the `torso` and `head` groups, relative to rest.
+## rig.json version 1
 
-| Pose | Loop | Duration | Shape |
-| --- | --- | --- | --- |
-| `idle` | yes | 2.0 s | A 3 px rise and fall, a slight head tilt |
-| `move` | yes | 0.6 s | Two hops with a head counter-tilt |
-| `interact` | no | 0.8 s | Lean toward the object, head leads |
-| `attack` | no | 0.5 s | Wind up back, lunge forward and return |
+The schema is in the art brief. The validator (`HllRigData`) refuses a rig at load with one sentence per problem, naming the file. It checks:
 
-Limits (checked at load): head offset from the torso at most 24 px, rotation at most 20 degrees, scale 0.6 to 1.5, 2 to 16 keys, duration 0.2 to 4 s, a loop ends where it starts. Rotation turns around the centre of the layer's art, so art that must hinge elsewhere is drawn with that point at its centre.
+- version 1, lower snake case ids, one root bone, parents declared before children, no duplicate names;
+- the required bones for the `kind`: `humanoid` (16 bones), `baby` (root, hips, torso, head, hands, feet, and `arm_l` or `arm_upper_l` plus `arm_lower_l`, likewise for the other limbs), `creature` and `boss` declare their own;
+- every part and swap frame: a PNG inside the rig folder, under 1 MiB, at most 1024 px wide, with its `pivot` inside the image, on a bone that exists, `z` from -100 to 100, `tint` one of `none`, `skin`, `clothing`, `hair`;
+- swap slots: a `default` that is one of their frames; a `mouth` slot has `closed, open, o, wide, smile, frown` for lip-sync;
+- anims: `fps` 1 to 60, `length` 1 to 1200 frames, keys `[frame, rotation_degrees, [dx, dy], scale]` (scale a number or `[sx, sy]`) rising inside the length and naming real bones, swaps naming real slots and frames, events `[frame, name]` with `hit`, `step`, `interact`, `fx:<id>` or `sfx:<id>`, and an `idle` (or, for a fighter, `battle_idle`) anim. A swap frame image of 8 px or less is an empty marker and its pivot is not checked. Kinds: `humanoid`, `baby`, `creature`, `quadruped`, `boss`.
 
-Adding a pose: create the `.tres` with a stable id, add its `pose.<id>.name` to `game/data/locale/en.json` (regenerate with `HllContent.base_catalogue_json`), and add its id to `HllPose.REQUIRED` only if every character must have it.
+Contract gaps (a missing required anim, face slot or `special*` anim with a `smear*` swap) are listed as `gaps`. A rig that sets `"strict": true` fails on them too; set it when the character is complete.
 
-## Files and naming
+### Transform convention
+
+The engine and `tools/genai/rig_preview.py` use the same rule, and `tests/rig/test_rig_preview_agrees.gd` compares their bone matrices and draw order on the fixture rig.
 
 | Rule | Value |
 | --- | --- |
-| Location | `assets/characters/<art_id>.svg` |
-| Art id | Lower snake case, at most 64 characters, equal to the file stem, `^[a-z][a-z0-9_]{0,63}$` |
-| Canvas | 256 by 256 units, origin at the centre, every layer of a character drawn in that frame |
-| Prefix | `baby_` for body, head and clothing, `face` art as `baby_face_<name>`, `hair_`, `hat_` for accessories |
-| Tintable art | White fill with a light grey shadow so `modulate` keeps the shading |
-| Outline | Ink colour `#1d1330`, 6 unit stroke on the outer shape, 4 on inner details |
-| Part data | `game/data/identity/parts/<part_id>.tres`, id equal to the file name, slot as a prefix (`body_`, `face_`, `outfit_`, `hair_`, `hat_`) |
+| Units | Pixels of the part PNGs, y down. The rig `scale` scales the whole character on screen. |
+| Bone | Local transform = `translate(pos + key offset) * rotate(key degrees) * scale(key scale)`. World = `parent world * local`. |
+| Rotation | Positive degrees turn clockwise on screen. |
+| Part | Drawn with its `pivot` pixel on its bone's origin. |
+| Draw order | `z`, then declaration order: parts in file order, then swap slots in file order. |
+| Keys | Hold until the next key. Before its first key a bone holds the first key. A bone with no keys rests at `pos`. |
+| Ease | `"ease": true` inbetweens with smoothstep, still one pose per anim frame. A loop eases from its last key to its first. |
+| Scale keys | Squash and stretch: `[1.1, 0.9]` squashes, `[0.9, 1.1]` stretches. |
 
-A part names its art by id only. Replacing an SVG with new art of the same id changes no data. Replacing it with different art means a new art id in the part file.
+After changing either side, run `python tools/genai/make_rig_fixture.py` to rebuild the fixture and its expectations, then the rig tests.
 
-## Sources, exports and import
+## Playback
 
-The SVG is both the editable source and the shipped file. It is text, small and diffable, so no separate export step exists. If production moves to a raster or a rigged tool, keep the editable file under `assets/characters/source/<art_id>.<ext>` and export a PNG next to the other art; the part data then names the exported id and nothing else changes.
+`HllRig` plays one body anim and one face anim at a time, each on its own clock.
 
-Import settings (the Godot defaults for an SVG, checked into each `.svg.import`):
+- `play(anim)` starts from frame 0; playing the current anim again does nothing unless `restart`. A one-shot holds its last frame and emits `anim_finished` once.
+- `on_event(event, anim)` fires once per pass of the frame that keys it. A long step fires every frame it skips (a loop at most four passes).
+- Swap slots show, highest first: lip-sync (mouth), the face anim, the body anim, the slot's base frame (`set_swap`), the rig default.
+- A face anim's bone keys add to the body pose (rotation and offset add, scale multiplies), so a nod plays over a walk.
+- `lip_sync([[t_seconds, mouth_frame], ...])` drives the mouth from a viseme list (the voice worker writes them to `assets/audio/voice/<line>.json`) and releases it 0.1 s after the last viseme.
+- `set_flip`, `set_tint(part, colour)`, `set_role_tint(role, colour)` (identity colours, `self_modulate` so drawn shading stays), `flash(seconds, colour)` (hit flash shader on the rig, every part uses the parent material).
+- `bone_node(bone)` gives a node to attach props or effects to.
 
-- Importer `texture`, lossless compression, no mipmaps, `fix_alpha_border` on.
-- The game rasterises SVGs at the size it draws them (`HllHouseArt.texture`, at twice the on-screen size) so characters stay sharp at any scale. The imported texture is the fallback when the raw file is not shipped.
-- Do not change an import setting for one asset. A setting that all character art needs is changed for all of it in one commit.
+## Identity on the rig
 
-Missing art does not stop the game: `HllCharacterView` draws a plain placeholder block for an art id with no file, and the catalogue check fails the smoke test so the gap cannot ship.
+`HllCharacterView` and `HllBabySprite` draw with the age's base rig when it ships and with the legacy art when it does not (D207, D208):
+
+- a rig slot belongs to the identity slot its name starts with (`outfit_torso` is the outfit; `eyes` and `smear_arm_r` are rig-only);
+- the look's part id picks the frame; an empty optional slot shows the slot's `none` frame (or hides it); a part with no drawing for the age yet shows the slot's default frame;
+- the face part plays the face anim of the same id (`face_happy`), so expressions are drawn eyes, brows and mouth frames;
+- poses map to anims: `idle`, `move` to `walk`, `interact`, `attack`;
+- the rig root (the feet) stands 108 px below the centre of the old 256 px canvas (`HllRigLibrary.CANVAS_FEET_Y`), where the old baby art has its feet, so the rig drops into every place that drew the old art.
+
+## Rigs in the live game
+
+Decisions: [D308](../../decisions/register.md) to [D314](../../decisions/register.md).
+
+| Where | Class | What it does |
+| --- | --- | --- |
+| Any non-baby character | `HllRigActor` | Feet at the origin, fitted to a height, plays the first anim it has, lip-syncs. |
+| Who is who | `HllCast` | Mom by day and dad at night, visitors, elders by personality trait, mentors, the dog. |
+| Minions | `HllMinionRig` | Five part ids pick frames of the shared minion rig and `body_anchors` place its bones. |
+| Voice to mouth | `HllLipSync` | Hands `Voice.line_started` visemes to the rig of the speaker. |
+| Dialogue faces | `HllPortraits` | PNG portraits by character and mood, babies by age stage. |
+| Battle | `HllBattleStage` | Boss and minion rigs, party babies on the base rig of their age, mentor guests. |
+
+The battle enemy plays `battle_idle` (`battle_idle_p2` and `_p3` by phase), `telegraph` while a surge is announced, `weak_open` while the weak point is open, `phase_2` and `phase_3` once on entering a phase, `attack_<move id>` (else `attack`), `hurt`, `ko` and `victory`.
+
+## Legacy art (until every age has a rig)
+
+The SVG layers under `assets/characters/<art_id>.svg` and the two-group poses (`game/data/identity/poses/<id>.tres`, `HllPose`) still draw any character without a rig. Their rules are unchanged: a 256 by 256 canvas with the origin at the centre, white tintable fills with a light grey shadow, the ink outline `#1d1330`, and pose limits checked at load (head within 24 px of the torso, rotation within 20 degrees, scale 0.6 to 1.5). Do not add new SVG character art; new characters are rigs. `HllPose` is removed when every age ships a base rig.
+
+## PNG rules and import
+
+| Rule | Value |
+| --- | --- |
+| Format | PNG, RGBA, sRGB, trimmed to the art with a few pixels of clear border |
+| Size | Each file under **1 MiB** (quantize with Pillow if needed, keep alpha); no part wider than 1024 px |
+| Names | Lower snake case, `^[a-z][a-z0-9_]{0,63}$` for part, slot, frame and anim ids |
+| Edges | `fix_alpha_border` on (the Godot default for PNG), so scaled edges do not show a dark fringe |
+| Import | Godot defaults for 2D PNG (lossless, no mipmaps), checked into each `.png.import`. Change a setting for all character art in one commit, never for one asset. |
+
+`tests/rig/test_rig_perf_and_assets.gd` fails when any PNG under `assets/` is 1 MiB or larger. The validator refuses a rig file of that size too, and the smoke test refuses a shipped rig that does not validate.
 
 ## Git LFS
 
-**Decision: LFS is not used now.** Character art is SVG text, and no binary larger than 1 MiB has been added for identity.
+**Decision: LFS is not used now.** Every PNG under `assets/` is under 1 MiB and a test keeps it that way.
 
 LFS is required, from the first commit that adds one, for:
 
 - any file over 1 MiB;
-- raster sheets and atlases (`.png` over 1 MiB, `.psd`, `.kra`, `.aseprite`), rigged animation projects (`.spine`, `.blend`) and uncompressed audio sources.
+- raster sheets and atlases over 1 MiB, layered sources (`.psd`, `.kra`, `.aseprite`), rigged animation projects (`.spine`, `.blend`) and uncompressed audio sources.
 
 The same pull request that adds the first LFS file must also:
 
@@ -69,3 +119,7 @@ The same pull request that adds the first LFS file must also:
 5. Check the hosting plan's LFS storage and bandwidth against the file sizes.
 
 The audio files already in `assets/audio/` (about 33 MiB of WAV) predate this rule and stay as they are. Moving them is a separate decision that needs the same verification.
+
+## Tests
+
+`tests/rig/` uses the fixture rig `tests/fixtures/rig/chars/base_baby` (made by `tools/genai/make_rig_fixture.py` from the approved pilot head and flat shapes, no paid calls). It covers each class of bad rig, held and eased keys, loops and one-shots, events once per pass, swaps, the face layer, lip-sync, flip, tint, hit flash, preview agreement, the identity view and baby sprite on the rig, the shipped-rig check, the PNG size rule and the frame budget for 100 rigs.

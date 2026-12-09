@@ -72,6 +72,9 @@ var current_story: HllStorylet
 var last_summary: Dictionary = {}
 var party: Array = []
 var owners: Dictionary = {}
+## The campaign seed a new co-op game starts with; below 0 a random one (the autoplay driver
+## sets it so a test plays the same nights every run).
+var coop_seed: int = -1
 ## Where the host of a co-op game saves each morning.
 var coop_save_path: String = HllSave.COOP_PATH
 ## This machine's own files of stickers and cosmetics (see HllGrowthFront). A test or a demo
@@ -239,7 +242,7 @@ func show_title(message: String = "") -> void:
 	title.quit_pressed.connect(get_tree().quit)
 	_ui_root.add_child(title)
 	_ui_root.move_child(title, 0)
-	Audio.play_music(&"day_theme", 0.8)
+	Audio.play_cue(&"menu", 0.8)
 	Audio.play_sfx(&"baby_giggle")
 
 
@@ -247,6 +250,7 @@ func open_lobby(message: String = "") -> void:
 	_reset_world()
 	Net.leave()
 	in_game = false
+	Audio.play_cue(&"lobby", 0.8)
 	_lobby = LOBBY_SCENE.instantiate()
 	_ui_root.add_child(_lobby)
 	_ui_root.move_child(_lobby, 0)
@@ -301,7 +305,7 @@ func _begin_coop() -> void:
 	home.coop = true
 	if Net.is_host():
 		if _resumed_memories.is_empty():
-			campaign.rng_seed = randi()
+			campaign.rng_seed = randi() if coop_seed < 0 else coop_seed
 			memory = HllMemory.new()
 			habits = HllMemory.new(HllLoopRules.habit_config())
 		else:
@@ -498,6 +502,10 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 	if epoch != _epoch:
 		return  # the game was abandoned during the wipe
 	_free_scene()
+	Audio.stage_index = int(campaign.get_q(&"scene_stage", 0)) if campaign != null else 0
+	HllPortraits.baby_age = HllRigLibrary.AGES[clampi(
+		Audio.stage_index, 0, HllRigLibrary.AGES.size() - 1
+	)]
 	match next:
 		Phase.Id.DAY:
 			_build_house()
@@ -506,7 +514,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 		Phase.Id.BEDTIME:
 			_build_house()
 			household.start_bedtime()
-			Audio.switch_day_night(true)
+			Audio.switch_day_night(true, 1.2, &"bedtime")
 		Phase.Id.NIGHT:
 			_build_backdrop(true)
 			Audio.switch_day_night(true)
@@ -516,7 +524,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 			Audio.switch_day_night(false)
 		Phase.Id.RESULT:
 			_build_backdrop(false)
-			Audio.switch_day_night(false)
+			Audio.switch_day_night(false, 1.2, &"results")
 	if household != null:
 		household.process_mode = Node.PROCESS_MODE_DISABLED
 
@@ -700,6 +708,9 @@ func _show_offer(offer: Dictionary) -> bool:
 	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
 	bubble.show_story(said["text"], said["labels"], night, said["portrait"])
 	Audio.play_sfx(&"ui_confirm")
+	var voice := HllVoice.get_voice()
+	if voice != null and not instant:
+		voice.speak_plan(said["voice"])
 	story_shown.emit(storylet)
 	return true
 
@@ -708,6 +719,9 @@ func _show_offer(offer: Dictionary) -> bool:
 ## settles it at once, co-op sends it to the host.
 func _on_bubble_choice(button: int) -> void:
 	Audio.play_sfx(&"ui_click")
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.stop()
 	var shown: Array = _offer.get("choices", [])
 	if button < 0 or button >= shown.size():
 		return
@@ -807,6 +821,11 @@ func _start_battle(enemy: StringName) -> void:
 		options.merge(fights.battle_options())
 	options["mentor_cards"] = life_desk.mentor_cards
 	options["call_mentor"] = life_desk.call_mentor
+	var age: StringName = HllRigLibrary.AGES[clampi(
+		life_desk.scene_stage(), 0, HllRigLibrary.AGES.size() - 1
+	)]
+	for member: Dictionary in party:
+		member["age"] = age
 	battle = BATTLE_SCENE.instantiate()
 	_world.add_child(battle)
 	battle.finished.connect(_on_battle_finished)

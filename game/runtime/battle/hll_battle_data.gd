@@ -10,6 +10,9 @@ const CHECK_SEAT_HP := 60
 const MIN_NOTES := 8
 const BEATMAP_PATH := "res://assets/audio/beatmap_battle_01.json"
 const PAD_SPAN_BEATS := 16.0
+## The beatmap the move charts are topped up from: the chart of the fight track that plays.
+## HllBattle sets it when a fight starts; peers pick the same track from the same enemy id.
+static var beatmap_path: String = BEATMAP_PATH
 
 
 ## The chart to play for a move. Short move charts get extra notes from the
@@ -18,7 +21,7 @@ const PAD_SPAN_BEATS := 16.0
 static func chart_for(for_move: HllMove, turn_id: int) -> Array:
 	if for_move.chart.size() >= MIN_NOTES:
 		return for_move.chart
-	var beatmap := HllBeatmap.load_from(BEATMAP_PATH)
+	var beatmap := HllBeatmap.load_from(beatmap_path)
 	if beatmap == null:
 		return for_move.chart
 	var easy: Array = beatmap.get_chart(&"easy")

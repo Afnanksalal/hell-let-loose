@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "heart_pop",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ff3d8b",
+    "#ff9ccb",
+    "#ff3b4e",
+    "#ffffff"
+  ],
+  "seed": 188695977,
+  "description": "heart pop",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "heart"
+  ]
+}

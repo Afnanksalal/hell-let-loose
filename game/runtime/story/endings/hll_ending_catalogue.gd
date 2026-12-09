@@ -190,3 +190,8 @@ static func _beat_refs(resource: Resource) -> Array[Dictionary]:
 
 static func _beat_texts(resource: Resource) -> Dictionary:
 	return {"text": (resource as HllEpilogueBeat).text}
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null

@@ -17,6 +17,7 @@ extends Node
 ##   --expect-host-loss     client: quit 2 seconds after being sent back to the lobby
 ##   --life                 play the life systems too (HllAutoplayLife)
 ##   --timeout=SEC          give up and exit with code 3, default 900
+##   --seed=N               host: the campaign seed (default random), so the nights repeat
 ##
 ## The host saves to user://autoplay_coop_save.json, and the players' own files go to
 ## user://autoplay_progress.json and user://autoplay_player.json, so no real file is touched.
@@ -96,6 +97,7 @@ func run(p_game: HllGame, args: PackedStringArray) -> void:
 	expect_host_loss = "--expect-host-loss" in args
 	if "--life" in args:
 		life = HllAutoplayLife.new(game, is_host)
+	game.coop_seed = int(_value(args, "--seed", "-1"))
 	game.coop_save_path = "user://autoplay_coop_save.json"
 	game.growth.personal_path = "user://autoplay_progress.json"
 	game.growth.player_path = "user://autoplay_player.json"

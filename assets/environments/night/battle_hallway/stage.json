@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "hall_lamp",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "coat_hooks",
+      "anim": "sway",
+      "pos": [
+        480,
+        0
+      ],
+      "width": 260
+    },
+    {
+      "id": "door_gap",
+      "anim": "flicker",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}

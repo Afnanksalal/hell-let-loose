@@ -327,3 +327,9 @@ static func _line_pack_refs(resource: Resource) -> Array[Dictionary]:
 
 static func _line_pack_texts(resource: Resource) -> Dictionary:
 	return (resource as HllLinePack).texts()
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null
+	_locale = null

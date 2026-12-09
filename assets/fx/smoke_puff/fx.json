@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "smoke_puff",
+  "sheet": "sheet.png",
+  "frame_size": [
+    160,
+    160
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    80,
+    80
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#e6def2",
+    "#a99cc4"
+  ],
+  "seed": 531324558,
+  "description": "big smoke puff",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

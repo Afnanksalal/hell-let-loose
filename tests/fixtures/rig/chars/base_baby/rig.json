@@ -1,0 +1,1116 @@
+{
+ "version": 1,
+ "id": "base_baby",
+ "kind": "baby",
+ "strict": true,
+ "scale": 1.0,
+ "bones": [
+  {
+   "name": "root",
+   "parent": "",
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "hips",
+   "parent": "root",
+   "pos": [
+    0,
+    -40
+   ]
+  },
+  {
+   "name": "torso",
+   "parent": "hips",
+   "pos": [
+    0,
+    -4
+   ]
+  },
+  {
+   "name": "head",
+   "parent": "torso",
+   "pos": [
+    0,
+    -36
+   ]
+  },
+  {
+   "name": "eyes",
+   "parent": "head",
+   "pos": [
+    0,
+    -30
+   ]
+  },
+  {
+   "name": "brows",
+   "parent": "head",
+   "pos": [
+    0,
+    -40
+   ]
+  },
+  {
+   "name": "mouth",
+   "parent": "head",
+   "pos": [
+    0,
+    -14
+   ]
+  },
+  {
+   "name": "crown",
+   "parent": "head",
+   "pos": [
+    0,
+    -62
+   ]
+  },
+  {
+   "name": "arm_l",
+   "parent": "torso",
+   "pos": [
+    -16,
+    -30
+   ]
+  },
+  {
+   "name": "hand_l",
+   "parent": "arm_l",
+   "pos": [
+    0,
+    18
+   ]
+  },
+  {
+   "name": "arm_r",
+   "parent": "torso",
+   "pos": [
+    16,
+    -30
+   ]
+  },
+  {
+   "name": "hand_r",
+   "parent": "arm_r",
+   "pos": [
+    0,
+    18
+   ]
+  },
+  {
+   "name": "leg_l",
+   "parent": "hips",
+   "pos": [
+    -8,
+    0
+   ]
+  },
+  {
+   "name": "foot_l",
+   "parent": "leg_l",
+   "pos": [
+    0,
+    28
+   ]
+  },
+  {
+   "name": "leg_r",
+   "parent": "hips",
+   "pos": [
+    8,
+    0
+   ]
+  },
+  {
+   "name": "foot_r",
+   "parent": "leg_r",
+   "pos": [
+    0,
+    28
+   ]
+  }
+ ],
+ "parts": [
+  {
+   "id": "leg_l",
+   "bone": "leg_l",
+   "file": "parts/leg_l.png",
+   "pivot": [
+    6,
+    2
+   ],
+   "z": 0,
+   "tint": "skin"
+  },
+  {
+   "id": "leg_r",
+   "bone": "leg_r",
+   "file": "parts/leg_r.png",
+   "pivot": [
+    6,
+    2
+   ],
+   "z": 0,
+   "tint": "skin"
+  },
+  {
+   "id": "foot_l",
+   "bone": "foot_l",
+   "file": "parts/foot_l.png",
+   "pivot": [
+    8,
+    2
+   ],
+   "z": 1
+  },
+  {
+   "id": "foot_r",
+   "bone": "foot_r",
+   "file": "parts/foot_r.png",
+   "pivot": [
+    8,
+    2
+   ],
+   "z": 1
+  },
+  {
+   "id": "arm_l",
+   "bone": "arm_l",
+   "file": "parts/arm_l.png",
+   "pivot": [
+    5,
+    2
+   ],
+   "z": 1,
+   "tint": "skin"
+  },
+  {
+   "id": "hand_l",
+   "bone": "hand_l",
+   "file": "parts/hand_l.png",
+   "pivot": [
+    5,
+    2
+   ],
+   "z": 1,
+   "tint": "skin"
+  },
+  {
+   "id": "torso",
+   "bone": "torso",
+   "file": "parts/torso.png",
+   "pivot": [
+    18,
+    40
+   ],
+   "z": 2,
+   "tint": "skin"
+  },
+  {
+   "id": "head",
+   "bone": "head",
+   "file": "parts/head.png",
+   "pivot": [
+    32,
+    62
+   ],
+   "z": 4
+  },
+  {
+   "id": "arm_r",
+   "bone": "arm_r",
+   "file": "parts/arm_r.png",
+   "pivot": [
+    5,
+    2
+   ],
+   "z": 6,
+   "tint": "skin"
+  },
+  {
+   "id": "hand_r",
+   "bone": "hand_r",
+   "file": "parts/hand_r.png",
+   "pivot": [
+    5,
+    2
+   ],
+   "z": 6,
+   "tint": "skin"
+  }
+ ],
+ "swaps": {
+  "outfit_torso": {
+   "bone": "torso",
+   "pivot": [
+    18,
+    40
+   ],
+   "z": 3,
+   "tint": "clothing",
+   "default": "plain",
+   "frames": {
+    "plain": "swaps/outfit_torso/plain.png"
+   }
+  },
+  "eyes": {
+   "bone": "eyes",
+   "pivot": [
+    15,
+    5
+   ],
+   "z": 5,
+   "default": "open",
+   "frames": {
+    "open": "swaps/eyes/open.png",
+    "closed": "swaps/eyes/closed.png",
+    "happy": "swaps/eyes/happy.png"
+   }
+  },
+  "brows": {
+   "bone": "brows",
+   "pivot": [
+    15,
+    3
+   ],
+   "z": 5,
+   "default": "flat",
+   "frames": {
+    "flat": "swaps/brows/flat.png",
+    "up": "swaps/brows/up.png",
+    "happy": "swaps/brows/happy.png"
+   }
+  },
+  "mouth": {
+   "bone": "mouth",
+   "pivot": [
+    5,
+    2
+   ],
+   "z": 5,
+   "default": "closed",
+   "frames": {
+    "closed": "swaps/mouth/closed.png",
+    "open": "swaps/mouth/open.png",
+    "o": "swaps/mouth/o.png",
+    "wide": "swaps/mouth/wide.png",
+    "smile": "swaps/mouth/smile.png",
+    "frown": "swaps/mouth/frown.png"
+   }
+  },
+  "hair": {
+   "bone": "crown",
+   "pivot": [
+    1,
+    1
+   ],
+   "z": 5,
+   "tint": "hair",
+   "default": "none",
+   "frames": {
+    "none": "swaps/hair/none.png"
+   }
+  },
+  "headwear": {
+   "bone": "crown",
+   "pivot": [
+    1,
+    1
+   ],
+   "z": 6,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/headwear/none.png"
+   }
+  },
+  "smear_arm_r": {
+   "bone": "arm_r",
+   "pivot": [
+    1,
+    1
+   ],
+   "z": 7,
+   "default": "off",
+   "frames": {
+    "off": "swaps/smear_arm_r/off.png",
+    "blur": "swaps/smear_arm_r/blur.png"
+   }
+  }
+ },
+ "anims": {
+  "idle": {
+   "fps": 12,
+   "loop": true,
+   "length": 24,
+   "keys": {
+    "torso": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      12,
+      0,
+      [
+       0,
+       -2
+      ],
+      [
+       1.04,
+       0.96
+      ]
+     ]
+    ],
+    "head": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      12,
+      3,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   }
+  },
+  "walk": {
+   "fps": 12,
+   "loop": true,
+   "length": 12,
+   "keys": {
+    "leg_l": [
+     [
+      0,
+      20,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      6,
+      -20,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ],
+    "leg_r": [
+     [
+      0,
+      -20,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      6,
+      20,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ],
+    "hips": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      3,
+      0,
+      [
+       0,
+       -3
+      ],
+      1.0
+     ],
+     [
+      6,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      9,
+      0,
+      [
+       0,
+       -3
+      ],
+      1.0
+     ]
+    ]
+   },
+   "events": [
+    [
+     0,
+     "step"
+    ],
+    [
+     6,
+     "step"
+    ]
+   ]
+  },
+  "interact": {
+   "fps": 12,
+   "loop": false,
+   "length": 12,
+   "keys": {
+    "torso": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      4,
+      10,
+      [
+       4,
+       0
+      ],
+      1.0
+     ],
+     [
+      10,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ],
+    "arm_r": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      4,
+      -80,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      10,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "events": [
+    [
+     4,
+     "fx:sparkle"
+    ]
+   ]
+  },
+  "sneak": {
+   "fps": 12,
+   "loop": true,
+   "length": 16,
+   "keys": {
+    "hips": [
+     [
+      0,
+      0,
+      [
+       0,
+       6
+      ],
+      [
+       1.1,
+       0.9
+      ]
+     ],
+     [
+      8,
+      0,
+      [
+       2,
+       6
+      ],
+      [
+       1.1,
+       0.9
+      ]
+     ]
+    ],
+    "head": [
+     [
+      0,
+      6,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "happy"
+     ]
+    ]
+   },
+   "events": [
+    [
+     0,
+     "step"
+    ],
+    [
+     8,
+     "step"
+    ]
+   ]
+  },
+  "alert": {
+   "fps": 12,
+   "loop": false,
+   "length": 8,
+   "keys": {
+    "torso": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      [
+       0.9,
+       1.1
+      ]
+     ],
+     [
+      2,
+      0,
+      [
+       0,
+       -6
+      ],
+      [
+       1.0,
+       1.0
+      ]
+     ]
+    ]
+   },
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "open"
+     ]
+    ],
+    "brows": [
+     [
+      0,
+      "up"
+     ]
+    ],
+    "mouth": [
+     [
+      0,
+      "o"
+     ]
+    ]
+   },
+   "events": [
+    [
+     0,
+     "fx:exclaim"
+    ]
+   ]
+  },
+  "battle_idle": {
+   "fps": 12,
+   "loop": true,
+   "length": 12,
+   "ease": true,
+   "keys": {
+    "torso": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      6,
+      0,
+      [
+       0,
+       -4
+      ],
+      1.0
+     ]
+    ]
+   }
+  },
+  "attack": {
+   "fps": 12,
+   "loop": false,
+   "length": 12,
+   "keys": {
+    "torso": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      2,
+      -15,
+      [
+       -6,
+       0
+      ],
+      [
+       0.9,
+       1.1
+      ]
+     ],
+     [
+      6,
+      20,
+      [
+       10,
+       0
+      ],
+      [
+       1.15,
+       0.9
+      ]
+     ],
+     [
+      10,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ],
+    "arm_r": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      6,
+      -100,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      10,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "smear_arm_r": [
+     [
+      0,
+      "off"
+     ],
+     [
+      5,
+      "blur"
+     ],
+     [
+      7,
+      "off"
+     ]
+    ],
+    "mouth": [
+     [
+      0,
+      "wide"
+     ]
+    ]
+   },
+   "events": [
+    [
+     6,
+     "hit"
+    ],
+    [
+     6,
+     "fx:hit_light"
+    ]
+   ]
+  },
+  "hurt": {
+   "fps": 12,
+   "loop": false,
+   "length": 8,
+   "keys": {
+    "torso": [
+     [
+      0,
+      -12,
+      [
+       -6,
+       0
+      ],
+      [
+       1.1,
+       0.9
+      ]
+     ],
+     [
+      4,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "closed"
+     ]
+    ],
+    "mouth": [
+     [
+      0,
+      "frown"
+     ]
+    ]
+   }
+  },
+  "ko": {
+   "fps": 12,
+   "loop": false,
+   "length": 16,
+   "keys": {
+    "hips": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      8,
+      90,
+      [
+       0,
+       20
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "closed"
+     ]
+    ]
+   }
+  },
+  "victory": {
+   "fps": 12,
+   "loop": true,
+   "length": 24,
+   "keys": {
+    "root": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      6,
+      0,
+      [
+       0,
+       -12
+      ],
+      [
+       0.95,
+       1.05
+      ]
+     ],
+     [
+      12,
+      0,
+      [
+       0,
+       0
+      ],
+      [
+       1.1,
+       0.9
+      ]
+     ]
+    ],
+    "arm_l": [
+     [
+      0,
+      160,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ],
+    "arm_r": [
+     [
+      0,
+      -160,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "mouth": [
+     [
+      0,
+      "smile"
+     ]
+    ],
+    "eyes": [
+     [
+      0,
+      "happy"
+     ]
+    ]
+   }
+  },
+  "special_spin": {
+   "fps": 12,
+   "loop": false,
+   "length": 12,
+   "keys": {
+    "root": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      4,
+      180,
+      [
+       0,
+       -10
+      ],
+      1.0
+     ],
+     [
+      8,
+      360,
+      [
+       0,
+       0
+      ],
+      1.0
+     ]
+    ]
+   },
+   "swaps": {
+    "smear_arm_r": [
+     [
+      0,
+      "blur"
+     ],
+     [
+      8,
+      "off"
+     ]
+    ]
+   },
+   "events": [
+    [
+     4,
+     "fx:swirl"
+    ],
+    [
+     8,
+     "hit"
+    ]
+   ]
+  },
+  "face_happy": {
+   "fps": 12,
+   "loop": false,
+   "length": 1,
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "happy"
+     ]
+    ],
+    "brows": [
+     [
+      0,
+      "happy"
+     ]
+    ],
+    "mouth": [
+     [
+      0,
+      "smile"
+     ]
+    ]
+   }
+  },
+  "face_scared": {
+   "fps": 12,
+   "loop": false,
+   "length": 1,
+   "swaps": {
+    "eyes": [
+     [
+      0,
+      "open"
+     ]
+    ],
+    "brows": [
+     [
+      0,
+      "up"
+     ]
+    ],
+    "mouth": [
+     [
+      0,
+      "frown"
+     ]
+    ]
+   }
+  },
+  "face_nod": {
+   "fps": 12,
+   "loop": true,
+   "length": 8,
+   "keys": {
+    "head": [
+     [
+      0,
+      0,
+      [
+       0,
+       0
+      ],
+      1.0
+     ],
+     [
+      4,
+      0,
+      [
+       0,
+       3
+      ],
+      1.0
+     ]
+    ]
+   }
+  }
+ }
+}

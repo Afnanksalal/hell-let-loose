@@ -10,28 +10,89 @@ const CHAR_DIR: String = "res://assets/characters/"
 const FOOT: float = 10.0
 ## Textures are rasterised at this multiple of their on-screen size, so they stay crisp at 1080p.
 const RES: float = 2.0
+## Environment PNGs are painted at this multiple of the size they are laid out at.
+const PNG_RES: float = 2.0
 
 static var _cache: Dictionary = {}
 static var _natural: Dictionary = {}
 
 
-## A texture for an SVG, rasterised at `art_scale` when the file can be read.
+## A texture for an art path. A PNG of the same id always wins over an SVG; the SVG is
+## rasterised at `art_scale` only when no PNG ships.
 static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	var key: String = "%s@%.3f" % [path, art_scale]
 	if _cache.has(key):
 		return _cache[key]
-	var tex: Texture2D = null
-	if FileAccess.file_exists(path):
+	var tex: Texture2D = _png_texture(path, art_scale)
+	if tex == null and path.ends_with(".svg") and FileAccess.file_exists(path):
 		var img := Image.new()
 		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale * RES) == OK:
 			tex = ImageTexture.create_from_image(img)
 			_natural[path] = img.get_size() / (art_scale * RES)
 	if tex == null:
-		tex = load(path) as Texture2D
+		tex = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if tex == null:
+			return null
 		var imported_2x: bool = path.contains("/environments/") or path.contains("/characters/")
 		_natural[path] = tex.get_size() / (2.0 if imported_2x else 1.0)
 	_cache[key] = tex
 	return tex
+
+
+## The PNG sibling of an `.svg` path (the generated art wins over the SVG), or "" when none.
+static func png_sibling(path: String) -> String:
+	if not path.ends_with(".svg"):
+		return ""
+	var png: String = path.trim_suffix(".svg") + ".png"
+	if FileAccess.file_exists(png) or ResourceLoader.exists(png):
+		return png
+	return ""
+
+
+## The PNG for `path`. Environment art is painted at PNG_RES times its layout size and is used
+## as is; other art (UI, items) is resampled to the size its SVG was drawn at, when one exists.
+static func _png_texture(path: String, art_scale: float) -> Texture2D:
+	var png: String = png_sibling(path)
+	if png == "":
+		return null
+	# The imported texture is the shipped one; the raw file only stands in before an import.
+	var imported: Texture2D = load(png) as Texture2D if ResourceLoader.exists(png) else null
+	if imported != null and path.contains("/environments/"):
+		_natural[path] = imported.get_size() / PNG_RES
+		return imported
+	var img: Image = imported.get_image() if imported != null else null
+	if (img == null or img.is_empty()) and FileAccess.file_exists(png):
+		img = Image.load_from_file(png)
+	if img == null or img.is_empty():
+		return null
+	if path.contains("/environments/"):
+		_natural[path] = img.get_size() / PNG_RES
+		return ImageTexture.create_from_image(img)
+	var nat: Vector2 = _svg_size(path)
+	if nat == Vector2.ZERO:
+		nat = img.get_size()
+	_natural[path] = nat
+	var target := Vector2i((nat * art_scale * RES).round())
+	if target.x > 0 and target.y > 0 and Vector2i(img.get_size()) != target:
+		img.decompress()
+		img.resize(target.x, target.y, Image.INTERPOLATE_LANCZOS)
+	return ImageTexture.create_from_image(img)
+
+
+## Width and height an SVG declares, or zero when it cannot be read.
+static func _svg_size(path: String) -> Vector2:
+	if FileAccess.file_exists(path):
+		var head: String = FileAccess.get_file_as_string(path).left(400)
+		var re := RegEx.create_from_string('width="([0-9.]+)"\\s+height="([0-9.]+)"')
+		var m := re.search(head)
+		if m != null:
+			return Vector2(m.get_string(1).to_float(), m.get_string(2).to_float())
+	return Vector2.ZERO
+
+
+## Whether an art file (a PNG, or the SVG it replaces) ships for `path`.
+static func has_art(path: String) -> bool:
+	return png_sibling(path) != "" or FileAccess.file_exists(path) or ResourceLoader.exists(path)
 
 
 ## Unscaled size in pixels of an SVG already loaded with `texture`.
@@ -44,7 +105,7 @@ static func natural(path: String) -> Vector2:
 ## The `_night` variant of a prop when one exists and it is bedtime.
 static func variant(art: StringName, night: bool) -> StringName:
 	var alt := StringName(String(art) + "_night")
-	if night and ResourceLoader.exists(HOUSE_DIR + String(alt) + ".svg"):
+	if night and has_art(HOUSE_DIR + String(alt) + ".svg"):
 		return alt
 	return art
 
@@ -105,3 +166,9 @@ static func draw_heart(canvas: CanvasItem, at: Vector2, size: float, color: Colo
 		),
 		color
 	)
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_cache.clear()
+	_natural.clear()

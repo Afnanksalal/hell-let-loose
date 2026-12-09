@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "hanging_coats",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "shoe_pile",
+      "anim": "wobble",
+      "pos": [
+        480,
+        370
+      ],
+      "width": 260
+    },
+    {
+      "id": "glow_eyes",
+      "anim": "flicker",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}
