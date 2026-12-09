@@ -1,4 +1,5 @@
-"""Re-key the room layers (assets/environments/rooms/<room>/<tag>_<layer>.png).
+"""Re-key the room layers (assets/environments/rooms/<room>/<tag>_<layer>.png) and the stage floors
+(assets/environments/night/<stage>/floor.png).
 
 Some layers shipped with their chroma-green background still opaque (the border flood in
 env_post.full_cut stopped at content touching the frame). This keys pure green everywhere in the
@@ -19,7 +20,8 @@ import numpy as np
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-LAYERS = ROOT / "assets" / "environments" / "rooms"
+ENV = ROOT / "assets" / "environments"
+LAYERS = ENV / "rooms"
 LOW = 70.0  # distance to #00FF00 under which a pixel is key
 HIGH = 130.0  # distance over which it is content
 MAX_OPAQUE_KEY = 0.002  # share of pixels that may stay opaque key-coloured
@@ -49,7 +51,7 @@ def rekey(path: Path) -> None:
 
 
 def main() -> int:
-    paths = sorted(LAYERS.glob("*/*.png"))
+    paths = sorted(LAYERS.glob("*/*.png")) + sorted((ENV / "night").glob("*/floor.png"))
     if "--check" in sys.argv:
         bad = [(p, opaque_key_share(p)) for p in paths]
         bad = [(p, s) for p, s in bad if s > MAX_OPAQUE_KEY]
