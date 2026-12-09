@@ -63,7 +63,7 @@ def image_any(prompt: str, out: Path, refs: list[Path], model: str, aspect: str,
     import requests
     usd = genai.PRICE[model]
     data: dict = {}
-    for attempt in range(40):
+    for attempt in range(12 if "3-pro" in model else 40):
         if "3-pro" in model:
             base = genai.VERTEX_GLOBAL
         else:
@@ -122,6 +122,10 @@ def gen(out: Path, prompt: str, refs: list[Path], model: str = FLASH, aspect: st
                     # Resource exhausted is not billed: give the reservation back (D229).
                     genai._reserve(model, -genai.PRICE[model], f"refund 429 {label}")
                     time.sleep(30 + 30 * attempt)
+                elif model == PRO and "gave up" in msg:
+                    # Pro quota exhausted by the parallel workers: draw the master with flash (D227).
+                    log("PRO->FLASH", out)
+                    model = FLASH
                 elif attempt >= 1:
                     break
     return None
@@ -294,8 +298,61 @@ def fix_png(path: Path) -> None:
         im.quantize(colors=256, method=Image.Quantize.FASTOCTREE).save(path, optimize=True)
 
 
+# When a part could not be generated in time (quota), it is derived from a drawn sibling (D228).
+FALLBACK = {
+    "leg_lower": ["leg_upper"], "leg_upper": ["leg_lower"], "arm_lower": ["arm_upper"], "arm_upper": ["arm_lower"],
+    "hips": ["torso"],
+    "eyes_wide": ["eyes_open"], "eyes_narrow": ["eyes_half"], "eyes_half": ["eyes_narrow", "eyes_open"],
+    "eyes_closed": ["eyes_half"], "eyes_open": ["eyes_half", "eyes_wide"],
+    "brows_neutral": ["brows_raised", "brows_worried"], "brows_raised": ["brows_neutral"], "brows_worried": ["brows_neutral", "brows_raised"],
+    "brows_angry": ["brows_neutral", "brows_raised"],
+    "mouth_smile": ["mouth_closed"], "mouth_yawn": ["mouth_wide", "mouth_open"], "mouth_wide": ["mouth_open"], "mouth_open": ["mouth_wide", "mouth_o"],
+    "mouth_o": ["mouth_open"], "mouth_frown": ["mouth_closed"], "mouth_closed": ["mouth_frown", "mouth_smile"],
+    "hand_point": ["hand_open"], "hand_grab": ["hand_open"], "hand_fist": ["hand_grab", "hand_open"], "hand_open": ["hand_grab", "hand_fist"],
+    "head_sad": ["head_sleep", "head_neutral"], "head_neutral": ["head_happy"], "head_sniff": ["head_neutral"],
+}
+# transform applied to the derived art so it still reads as the intended frame
+DERIVE = {"eyes_wide": ("scale", 1.0, 1.25), "eyes_narrow": ("scale", 1.0, 0.6), "eyes_closed": ("scale", 1.0, 0.35),
+          "brows_angry": ("tilt", 14), "brows_worried": ("tilt", -14), "brows_raised": ("lift", 0),
+          "mouth_smile": ("flip_v",), "mouth_frown": ("flip_v",), "mouth_yawn": ("scale", 0.9, 1.3)}
+DERIVED: list[str] = []
+
+
+def resolve(src: Path) -> tuple[Path, str | None]:
+    if src.exists():
+        return src, None
+    for alt in FALLBACK.get(src.stem, []):
+        p = src.with_name(alt + ".png")
+        if p.exists():
+            DERIVED.append(f"{src.parent.parent.name}/{src.stem}<-{alt}")
+            return p, src.stem
+    raise FileNotFoundError(src)
+
+
+def derive(im: Image.Image, stem: str | None) -> Image.Image:
+    t = DERIVE.get(stem or "")
+    if not t:
+        return im
+    if t[0] == "scale":
+        return im.resize((max(2, int(im.width * t[1])), max(2, int(im.height * t[2]))), Image.Resampling.LANCZOS)
+    if t[0] == "flip_v":
+        return ImageOps.flip(im)
+    if t[0] == "tilt":
+        w = im.width // 2
+        l = im.crop((0, 0, w, im.height)).rotate(-t[1], expand=True, resample=Image.Resampling.BICUBIC)
+        r = im.crop((w, 0, im.width, im.height)).rotate(t[1], expand=True, resample=Image.Resampling.BICUBIC)
+        c = Image.new("RGBA", (l.width + r.width, max(l.height, r.height)))
+        c.alpha_composite(l, (0, 0))
+        c.alpha_composite(r, (l.width, 0))
+        return c
+    return im
+
+
 def cut_scaled(src: Path, dst: Path, height: float | None = None, width: float | None = None, mirror: bool = False) -> Image.Image:
+    src, stem = resolve(src)
     cut(src, dst)
+    if stem:
+        derive(Image.open(dst).convert("RGBA"), stem).save(dst)
     im = Image.open(dst).convert("RGBA")
     if height:
         f = height / im.height
@@ -327,7 +384,7 @@ TEMPLATES = {
     "elder": dict(head_w=330, torso_h=330, hips_h=130, au=180, al=170, hand=110, lu=170, ll=160, foot=150, scale=0.5),
     "elder_round": dict(head_w=340, torso_h=320, hips_h=130, au=170, al=160, hand=110, lu=150, ll=145, foot=150, scale=0.5),
     "giant": dict(head_w=470, torso_h=520, hips_h=180, au=300, al=290, hand=150, lu=360, ll=350, foot=210, scale=0.7),
-    "giant_wide": dict(head_w=500, torso_h=520, hips_h=200, au=290, al=280, hand=160, lu=330, ll=320, foot=220, scale=0.7),
+    "giant_wide": dict(head_w=450, torso_h=520, hips_h=200, au=290, al=280, hand=160, lu=330, ll=320, foot=220, scale=0.7),
 }
 
 
@@ -505,8 +562,16 @@ def build_human(cid: str) -> Path:
     im["torso"] = cut_scaled(raw / "torso.png", P / "torso.png", height=T["torso_h"])
     im["hips"] = cut_scaled(raw / "hips.png", P / "hips.png", width=im["torso"].width * 0.62)
     for part, key in (("arm_upper", "au"), ("arm_lower", "al"), ("leg_upper", "lu"), ("leg_lower", "ll")):
-        im[f"{part}_l"] = cut_scaled(raw / f"{part}.png", P / f"{part}_l.png", height=T[key])
-        im[f"{part}_r"] = cut_scaled(raw / f"{part}.png", P / f"{part}_r.png", height=T[key], mirror=True)
+        for side, mir in (("l", False), ("r", True)):
+            dst = P / f"{part}_{side}.png"
+            got = cut_scaled(raw / f"{part}.png", dst, height=T[key], mirror=mir)
+            if part == "arm_lower":
+                # flash often draws a hand on the forearm; the hand is its own swap, so keep the
+                # forearm down to the wrist only (D226)
+                got = got.crop((0, 0, got.width, int(got.height * 0.78)))
+                got = got.crop(got.getbbox())
+                got.save(dst, optimize=True)
+            im[f"{part}_{side}"] = got
     im["foot_l"] = cut_scaled(raw / "foot.png", P / "foot_l.png", width=T["foot"], mirror=True)
     im["foot_r"] = cut_scaled(raw / "foot.png", P / "foot_r.png", width=T["foot"])
     if sp["tint"]:
@@ -892,11 +957,18 @@ def main() -> None:
             elif cid == NARRATOR["id"]:
                 build_narrator()
             else:
-                print(build_human(cid))
+                try:
+                    print(build_human(cid))
+                except FileNotFoundError as e:
+                    print("MISSING", cid, e)
         elif cmd == "anims":
             print(anim_strip(CHARS / cid))
         elif cmd == "sheet":
             print(sheet(cid))
+    if DERIVED:
+        print("DERIVED", " ".join(DERIVED))
+        with (RAW / "derived.txt").open("a", encoding="utf-8") as f:
+            f.write(" ".join(sorted(set(DERIVED))) + "\n")
 
 
 if __name__ == "__main__":

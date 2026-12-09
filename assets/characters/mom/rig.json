@@ -81,7 +81,7 @@
    "parent": "arm_lower_l",
    "pos": [
     0,
-    188
+    146
    ]
   },
   {
@@ -129,7 +129,7 @@
    "parent": "arm_lower_r",
    "pos": [
     0,
-    188
+    146
    ]
   },
   {
@@ -224,7 +224,7 @@
    "file": "parts/arm_lower_l.png",
    "pivot": [
     57,
-    51
+    40
    ],
    "z": 5
   },
@@ -274,7 +274,7 @@
    "file": "parts/arm_lower_r.png",
    "pivot": [
     57,
-    51
+    40
    ],
    "z": 5
   },
