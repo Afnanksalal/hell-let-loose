@@ -31,22 +31,24 @@ var _topper_name: String = ""
 var _time: float = 0.0
 var _hop: Tween
 
-## The rig drawing this baby when the baby base rig ships (D200), else null and the SVG
+## The rig drawing this baby when the baby base rig ships (D200), else null and the old
 ## layers draw it.
 var _rig: HllRig = null
 
 
 func _init(rig_data: HllRigData = null) -> void:
-	_body = _layer("baby_body")
-	_onesie = _layer("baby_onesie")
-	_head = _layer("baby_head")
-	_shading = _layer("skin_shading")
-	_face = _layer("baby_face_happy")
+	_body = _layer("")
+	_onesie = _layer("")
+	_head = _layer("")
+	_shading = _layer("")
+	_face = _layer("")
 	_topper = _layer("")
 	_topper.visible = false
 	var data := rig_data if rig_data != null else HllRigLibrary.base_rig(&"baby")
 	if data != null:
 		_use_rig(data)
+	else:
+		_retexture()
 
 
 ## The rig drawing this baby, or null when the old layered art does.

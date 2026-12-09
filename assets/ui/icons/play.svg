@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96" stroke-linejoin="round" stroke-linecap="round">
-<defs><linearGradient id="l1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8dffa8"/><stop offset="0.45" stop-color="#3ddc84"/><stop offset="1" stop-color="#30c07d"/></linearGradient><radialGradient id="r2" cx="0.3" cy="0.2" r="0.6"><stop offset="0" stop-color="#fffbe0" stop-opacity="0.65"/><stop offset="1" stop-color="#fffbe0" stop-opacity="0"/></radialGradient></defs><path d="M30 18L80 48L30 78Z" fill="#1d1330" stroke="#1d1330" stroke-width="26" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M30 18L80 48L30 78Z" fill="#178d71" stroke="#178d71" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
-<g transform="translate(45.5 44.5) scale(0.9) translate(-48 -48)"><path d="M30 18L80 48L30 78Z" fill="url(#l1)" stroke="#3ddc84" stroke-width="16" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M30 18L80 48L30 78Z" fill="url(#r2)"/></g>
-<ellipse cx="36" cy="34" rx="5" ry="2.8" fill="#fff" opacity="0.92" transform="rotate(-35 36 34)"/>
-<circle cx="44.5" cy="41.5" r="1.5" fill="#fff" opacity="0.85"/>
-</svg>

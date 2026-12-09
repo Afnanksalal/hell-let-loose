@@ -20,7 +20,7 @@ const PREVIEW_SCALE: float = 1.25
 const SWATCH_SIZE: Vector2 = Vector2(56, 56)
 const OPTION_SIZE: Vector2 = Vector2(150, 52)
 const REPLAY_SEC: float = 1.2
-const ROOM: String = "res://assets/environments/room_nursery_day.svg"
+const ROOM: String = "res://assets/environments/room_nursery_day.png"
 
 var composer: HllComposer = null
 var player: HllPlayerData = null

@@ -5,7 +5,7 @@ extends RefCounted
 
 const UI_DIR := "res://assets/ui/"
 const ICON_DIR := "res://assets/ui/icons/"
-## Nine-slice margins of panel.svg. The bottom is taller so its stitch line is not stretched.
+## Nine-slice margins of panel.png. The bottom is taller so its stitch line is not stretched.
 const PANEL_SLICE := Vector4(48, 48, 48, 64)
 const THEME: Theme = preload("res://game/ui/theme/hll_theme.tres")
 
@@ -25,16 +25,16 @@ static func box(
 	return style
 
 
-## A frame from `assets/ui/<name>.svg`. See HllSkinBox.
+## A frame from `assets/ui/<name>.png`. See HllSkinBox.
 static func skin(
-	svg: String, slice: Vector4 = Vector4(48, 48, 48, 48), pad: Vector4 = Vector4.ZERO
+	art: String, slice: Vector4 = Vector4(48, 48, 48, 48), pad: Vector4 = Vector4.ZERO
 ) -> HllSkinBox:
-	return HllSkinBox.make(UI_DIR + svg + ".svg", slice, pad)
+	return HllSkinBox.make(UI_DIR + art + ".png", slice, pad)
 
 
 ## An icon texture (96 px art, drawn at 48 px in game).
 static func icon_texture(icon_name: String) -> Texture2D:
-	return HllHouseArt.texture(ICON_DIR + icon_name + ".svg", HllSkinBox.ART_SCALE)
+	return HllHouseArt.texture(ICON_DIR + icon_name + ".png", HllSkinBox.ART_SCALE)
 
 
 ## An icon that fills a square slot of `px` pixels.

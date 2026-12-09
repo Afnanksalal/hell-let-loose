@@ -3,7 +3,7 @@ extends GdUnitTestSuite
 
 
 func test_make_sets_content_margins_from_the_slice() -> void:
-	var box := HllSkinBox.make("res://assets/ui/button.svg", Vector4(48, 40, 48, 56), Vector4.ONE)
+	var box := HllSkinBox.make("res://assets/ui/button.png", Vector4(48, 40, 48, 56), Vector4.ONE)
 	assert_float(box.content_margin_left).is_equal(25.0)
 	assert_float(box.content_margin_top).is_equal(21.0)
 	assert_float(box.content_margin_bottom).is_equal(29.0)
@@ -34,4 +34,4 @@ func test_every_story_speaker_has_portrait_art() -> void:
 
 func test_phase_cards_exist_for_every_phase() -> void:
 	for card: String in HllGame.PHASE_CARDS:
-		assert_bool(ResourceLoader.exists("res://assets/ui/card_%s.svg" % card)).is_true()
+		assert_bool(ResourceLoader.exists("res://assets/ui/card_%s.png" % card)).is_true()

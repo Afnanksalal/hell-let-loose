@@ -55,8 +55,8 @@ func test_every_ui_png_is_under_one_mib_and_has_alpha() -> void:
 
 
 func test_a_png_with_the_same_id_wins_over_the_svg() -> void:
-	var tex := HllHouseArt.texture("res://assets/ui/logo.svg", 0.5)
-	var natural := HllHouseArt.natural("res://assets/ui/logo.svg")
+	var tex := HllHouseArt.texture("res://assets/ui/logo.png", 0.5)
+	var natural := HllHouseArt.natural("res://assets/ui/logo.png")
 	assert_vector(natural).is_equal(Vector2(1200, 400))
 	assert_int(tex.get_width()).is_equal(1200)
 

@@ -41,7 +41,7 @@ func test_a_stage_draws_every_layer_at_any_time() -> void:
 
 
 func test_a_png_wins_over_an_svg_of_the_same_id() -> void:
-	var path := "res://assets/environments/house/sofa.svg"
+	var path := "res://assets/environments/house/sofa.png"
 	assert_str(HllHouseArt.png_sibling(path)).is_equal("res://assets/environments/house/sofa.png")
 	assert_bool(HllHouseArt.has_art(path)).is_true()
 	assert_vector(HllHouseArt.natural(path)).is_not_equal(Vector2.ZERO)
@@ -52,7 +52,7 @@ func test_every_room_has_a_day_and_a_night_back_plate() -> void:
 		for tag in ["day", "night"]:
 			(
 				assert_bool(
-					HllHouseArt.has_art("res://assets/environments/room_%s_%s.svg" % [room, tag])
+					HllHouseArt.has_art("res://assets/environments/room_%s_%s.png" % [room, tag])
 				)
 				. is_true()
 			)

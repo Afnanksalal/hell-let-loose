@@ -3,7 +3,7 @@ extends Node2D
 ## Paints the house from the room art (day and bedtime), in layers for depth: the back plate
 ## of each room, a floor "mid" layer of light patches and scuffs, then rugs and wall props.
 ## A "fore" layer of occluders (curtain edges, a toy at the frame edge) is painted by a child
-## node above the actors. Day is warm, bedtime is cool. Art ids are SVG paths; HllHouseArt
+## node above the actors. Day is warm, bedtime is cool. Art ids are PNG paths; HllHouseArt
 ## draws the PNG of the same id (A4, D300).
 
 const ROOM_DIR: String = "res://assets/environments/"
@@ -55,7 +55,7 @@ func _draw() -> void:
 
 ## Draws the top-left part of a 960 x 540 room that fits `area`.
 func _room(art: String, area: Rect2) -> void:
-	var tex: Texture2D = HllHouseArt.texture(ROOM_DIR + art + ".svg", 1.0)
+	var tex: Texture2D = HllHouseArt.texture(ROOM_DIR + art + ".png", 1.0)
 	var k: float = tex.get_width() / 960.0
 	draw_texture_rect_region(tex, area, Rect2(Vector2.ZERO, area.size * k))
 
@@ -70,7 +70,7 @@ func _area_of(room: StringName) -> Rect2:
 ## Paints one transparent layer ("mid" or "fore") of a room over its whole area, when the
 ## room has that layer.
 func _layer(canvas: CanvasItem, room: StringName, layer: String) -> void:
-	var id: String = "%s%s/%s_%s.svg" % [LAYER_DIR, room, "night" if night else "day", layer]
+	var id: String = "%s%s/%s_%s.png" % [LAYER_DIR, room, "night" if night else "day", layer]
 	if not HllHouseArt.has_art(id):
 		return
 	canvas.draw_texture_rect(HllHouseArt.texture(id, 1.0), _area_of(room), false)

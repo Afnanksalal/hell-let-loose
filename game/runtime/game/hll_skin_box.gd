@@ -1,15 +1,15 @@
 class_name HllSkinBox
 extends StyleBox
-## A nine-slice frame cut from one of the UI SVGs. The SVG is authored at twice its
-## in-game size, so it is rasterised at that density and drawn at half size: corners
-## and lines stay sharp on a 1080p window, which a StyleBoxTexture cannot do.
+## A nine-slice frame cut from one of the UI PNGs. The art is laid out at twice its
+## in-game size, so it is drawn at half size: corners and lines stay sharp on a 1080p
+## window, which a StyleBoxTexture cannot do.
 
-## In-game pixels per SVG pixel.
+## In-game pixels per layout pixel of the art.
 const ART_SCALE: float = 0.5
 
-## Path of the SVG, e.g. res://assets/ui/button.svg.
+## Path of the PNG, e.g. res://assets/ui/button.png.
 @export var path: String = ""
-## Nine-slice margins in SVG pixels: left, top, right, bottom.
+## Nine-slice margins in layout pixels of the art: left, top, right, bottom.
 @export var margins: Vector4 = Vector4(48, 48, 48, 48)
 @export var tint: Color = Color.WHITE
 @export var draw_center: bool = true
@@ -17,10 +17,10 @@ const ART_SCALE: float = 0.5
 
 ## A frame with content margins set from the slice margins plus `pad`.
 static func make(
-	svg: String, slice: Vector4 = Vector4(48, 48, 48, 48), pad: Vector4 = Vector4.ZERO
+	art: String, slice: Vector4 = Vector4(48, 48, 48, 48), pad: Vector4 = Vector4.ZERO
 ) -> HllSkinBox:
 	var box := HllSkinBox.new()
-	box.path = svg
+	box.path = art
 	box.margins = slice
 	box.content_margin_left = slice.x * ART_SCALE + pad.x
 	box.content_margin_top = slice.y * ART_SCALE + pad.y

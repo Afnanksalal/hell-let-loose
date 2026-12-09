@@ -29,13 +29,19 @@ const STAT_ART := {
 	"Haunting": ["haunt", 10.0],
 }
 const BAR_SIZE := Vector2(104.0, 15.0)
-## bar_frame.svg is 400 x 56 with the track at (16, 16) and 368 x 24 inside.
+## bar_frame.png is laid out at 400 x 56 with the track at (16, 16) and 368 x 24 inside.
 const BAR_ART := Vector2(400.0, 56.0)
+
+## Where the speaking elder stands (feet) and how tall.
+const ELDER_FEET := Vector2(150, 1000)
+const ELDER_HEIGHT := 380.0
 
 var next_button: Button
 var workshop_button: Button
 var stand_button: Button
 var narrator_line: String = ""
+## The elder who speaks the morning's elder line, standing beside the card (null without one).
+var elder_actor: HllRigActor = null
 
 var _panel: PanelContainer
 var _sticker: TextureRect
@@ -108,6 +114,26 @@ func show_summary(summary: Dictionary, narration: String, button_text: String = 
 	next_button.grab_focus.call_deferred()
 	_panel.reset_size.call_deferred()
 	_pop.call_deferred()
+	_show_elder(summary.get("elder", {}))
+
+
+## An elder of an earlier generation (HllCast.elder_rig) stands at the left of the card and says
+## the line they had for this morning, lip-synced.
+func _show_elder(elder: Variant) -> void:
+	if not elder is Dictionary or not (elder as Dictionary).has("rig"):
+		return
+	var rig_id := StringName(String(elder["rig"]))
+	var voice_id := HllCast.elder_voice(rig_id)
+	elder_actor = HllRigActor.create(rig_id, ELDER_HEIGHT, [voice_id] as Array[StringName])
+	if elder_actor == null:
+		return
+	elder_actor.name = "Elder"
+	elder_actor.position = ELDER_FEET
+	add_child(elder_actor)
+	elder_actor.play_first([&"interact", &"idle"])
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.speak_text(String(elder.get("line", "")), voice_id, "")
 
 
 func _pop() -> void:
@@ -173,7 +199,7 @@ func _header(summary: Dictionary) -> Control:
 	var holder := VBoxContainer.new()
 	holder.add_theme_constant_override("separation", -4)
 	_sticker = TextureRect.new()
-	_sticker.texture = HllHouseArt.texture(HllUi.UI_DIR + String(stamp[2]) + ".svg", 0.5)
+	_sticker.texture = HllHouseArt.texture(HllUi.UI_DIR + String(stamp[2]) + ".png", 0.5)
 	_sticker.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_sticker.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_sticker.custom_minimum_size = Vector2(190, 76)
@@ -279,7 +305,7 @@ func _bar_layer(
 	if node_name != "":
 		clip.name = node_name
 	var image := TextureRect.new()
-	image.texture = HllHouseArt.texture(HllUi.UI_DIR + art + ".svg", 0.5)
+	image.texture = HllHouseArt.texture(HllUi.UI_DIR + art + ".png", 0.5)
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.stretch_mode = TextureRect.STRETCH_SCALE
 	image.size = full

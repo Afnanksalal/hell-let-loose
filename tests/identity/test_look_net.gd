@@ -70,7 +70,7 @@ func test_a_client_look_reaches_the_host_and_every_other_client_as_ids() -> void
 		assert_bool(_look_in(net.peers[b_id]).equals(theirs)).is_true()
 	var wire := var_to_str(rig.host_net.peers)
 	assert_bool(wire.contains("hat_bow")).is_true()
-	assert_bool(wire.contains(".svg")).is_false()
+	assert_bool(wire.contains(".png")).is_false()
 	assert_bool(wire.contains("res://")).is_false()
 
 

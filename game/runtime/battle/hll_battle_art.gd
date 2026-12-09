@@ -58,13 +58,13 @@ static func ui_path(art: String) -> String:
 	return UI_DIR + "%s.png" % art
 
 
-## The texture for `path` where one svg unit is `art_scale` on-screen pixels.
+## The texture for `path` where one layout pixel is `art_scale` on-screen pixels.
 static func tex(path: String, art_scale: float) -> Texture2D:
 	return HllHouseArt.texture(path, art_scale)
 
 
 ## Draws `path` centered on `at`, `size` on-screen pixels wide. `natural` is the
-## svg's own width and height, so the file is only rasterised once, at 2x.
+## art's layout width and height, so the texture is only made once, at 2x.
 static func draw_centered(
 	canvas: CanvasItem,
 	path: String,

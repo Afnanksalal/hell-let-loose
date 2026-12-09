@@ -879,6 +879,8 @@ func _finish_morning() -> void:
 	var summary := HllLoopRules.build_summary(
 		_before, campaign, memory, habits, _night_result, notes
 	)
+	if not growth.life.elder_lines.is_empty():
+		summary["elder"] = growth.life.elder_lines[0]
 	if coop:
 		HllGameSaves.coop(self)
 		# The clients get the day's last changes before the card that sums them up.

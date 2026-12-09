@@ -13,7 +13,7 @@ static func build(night: bool, party: Array) -> Node2D:
 	var room := Sprite2D.new()
 	room.centered = false
 	room.texture = HllHouseArt.texture(
-		"res://assets/environments/room_nursery_%s.svg" % ("night" if night else "day")
+		"res://assets/environments/room_nursery_%s.png" % ("night" if night else "day")
 	)
 	# The room art is laid out on a 1920 x 1080 canvas whatever its pixel size.
 	room.scale = Vector2.ONE * (1920.0 / room.texture.get_width())

@@ -89,6 +89,9 @@ var novelty: HllNovelty = HllNovelty.new()
 ## What the last dawn did, for the morning card: the lines of the social systems, the elders
 ## and the stage changes.
 var morning: Array[String] = []
+## The elders who spoke at the last dawn: [{rig, line}] (HllCast.elder_rig), so the morning
+## card can show who said it.
+var elder_lines: Array[Dictionary] = []
 
 var _data: HllSocialData = HllSocialData.load_default()
 var _campaign: CampaignState
@@ -112,6 +115,7 @@ func begin(
 	_campaign = campaign
 	_progress = progress
 	morning.clear()
+	elder_lines.clear()
 	_seen_events.clear()
 	unlocks = shared_unlocks if shared_unlocks != null else HllUnlocks.new()
 	novelty = shared_novelty if shared_novelty != null else HllNovelty.new()
@@ -519,6 +523,7 @@ func _elder_lines() -> void:
 			locale
 		):
 			morning.append(line)
+			elder_lines.append({"rig": String(HllCast.elder_rig(elder)), "line": line})
 
 
 ## A method, not a lambda: a lambda would hold this front and the picker would keep it alive.
