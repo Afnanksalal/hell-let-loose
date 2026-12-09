@@ -78,9 +78,17 @@ func _layer(canvas: CanvasItem, room: StringName, layer: String) -> void:
 
 func _paint_fore(canvas: CanvasItem) -> void:
 	for room: StringName in AREAS:
-		_layer(canvas, room, "fore")
+		_paint_room_fore(canvas, room)
 	for room in HllRoomArt.ROOMS:
-		_layer(canvas, room, "fore")
+		_paint_room_fore(canvas, room)
+
+
+## Paints the occluders of a room: each object on its own, sized and placed for the room.
+func _paint_room_fore(canvas: CanvasItem, room: StringName) -> void:
+	var id: String = "%s%s/%s_fore.png" % [LAYER_DIR, room, "night" if night else "day"]
+	if not HllHouseArt.has_art(id):
+		return
+	HllRoomFore.paint(canvas, room, night, _area_of(room), HllHouseArt.texture(id, 1.0))
 
 
 func _rugs() -> void:
