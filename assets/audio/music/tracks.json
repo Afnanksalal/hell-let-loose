@@ -622,15 +622,15 @@
    "length_beats": 192,
    "use": "minion fight A",
    "kind": "battle",
-   "lufs": -14.7,
-   "true_peak_db": -1.5,
+   "lufs": -14.2,
+   "true_peak_db": -1.26,
    "measured_bpm": 128.0,
    "seam": {
-    "jump": 0.154,
-    "jump_ratio": 2.193,
-    "level_ratio_db": -5.981,
-    "seam_onset_ratio": 2.672,
-    "level_step_db": -2.081
+    "jump": 0.16,
+    "jump_ratio": 2.117,
+    "level_ratio_db": -5.928,
+    "seam_onset_ratio": 2.651,
+    "level_step_db": -2.019
    },
    "sources": [
     {
@@ -654,6 +654,7 @@
    ],
    "prompt": "Friday-Night-Funkin' style battle. Punchy funk-rock drums with a hard snare on 2 and 4, a catchy brass-and-chiptune lead hook that you can hum, slapped bass, spooky organ stabs. High energy, clear beat for rhythm play. Tempo exactly 128 BPM, steady 4/4, key of C minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_battle_01.json",
    "beatmap_stats": {
     "easy": {
      "notes": 125,
@@ -682,14 +683,14 @@
    "use": "minion fight B",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.9,
+   "true_peak_db": -1.43,
    "measured_bpm": 140.0,
    "seam": {
     "jump": 0.001,
     "jump_ratio": 0.018,
-    "level_ratio_db": -0.791,
-    "seam_onset_ratio": 3.093,
-    "level_step_db": -1.292
+    "level_ratio_db": -0.817,
+    "seam_onset_ratio": 3.099,
+    "level_step_db": -1.308
    },
    "sources": [
     {
@@ -713,6 +714,7 @@
    ],
    "prompt": "Ska-punk battle theme for a rhythm game. Upstroke guitar skank, bright trumpet and trombone hook, driving punk drums with snare on 2 and 4, walking bass. Silly spooky organ run. Clear beat, high energy. Tempo exactly 138 BPM, steady 4/4, key of G minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_battle_02.json",
    "beatmap_stats": {
     "easy": {
      "notes": 125,
@@ -740,15 +742,15 @@
    "length_beats": 192,
    "use": "minion fight C",
    "kind": "battle",
-   "lufs": -15.5,
-   "true_peak_db": -1.5,
+   "lufs": -14.0,
+   "true_peak_db": -1.4,
    "measured_bpm": 148.0,
    "seam": {
-    "jump": 0.026,
-    "jump_ratio": 0.456,
-    "level_ratio_db": -2.431,
-    "seam_onset_ratio": 3.254,
-    "level_step_db": -2.169
+    "jump": 0.035,
+    "jump_ratio": 0.495,
+    "level_ratio_db": -2.059,
+    "seam_onset_ratio": 2.83,
+    "level_step_db": -1.959
    },
    "sources": [
     {
@@ -772,18 +774,19 @@
    ],
    "prompt": "Chiptune electro battle for a rhythm game. Square-wave lead with a catchy hook, pulse bass, four-on-the-floor kick with snare on 2 and 4, arpeggio runs, a haunted music-box bridge. Fast, punchy, clear beat. Tempo exactly 148 BPM, steady 4/4, key of D minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_battle_03.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 133,
-     "per_beat": 0.69
+     "notes": 131,
+     "per_beat": 0.68
     },
     "normal": {
-     "notes": 244,
-     "per_beat": 1.27
+     "notes": 245,
+     "per_beat": 1.28
     },
     "hard": {
-     "notes": 256,
-     "per_beat": 1.33
+     "notes": 259,
+     "per_beat": 1.35
     }
    }
   },
@@ -800,14 +803,14 @@
    "use": "boss: Mismatched Sock Monster",
    "kind": "battle",
    "lufs": -14.1,
-   "true_peak_db": -1.1,
+   "true_peak_db": -1.17,
    "measured_bpm": 140.0,
    "seam": {
     "jump": 0.001,
-    "jump_ratio": 0.026,
-    "level_ratio_db": -3.886,
-    "seam_onset_ratio": 11.295,
-    "level_step_db": -1.818
+    "jump_ratio": 0.023,
+    "level_ratio_db": -3.882,
+    "seam_onset_ratio": 11.217,
+    "level_step_db": -1.813
    },
    "sources": [
     {
@@ -831,6 +834,7 @@
    ],
    "prompt": "Squelchy funk boss battle. Wah guitar riff, slide-whistle lead hook, wobbly synth bass, punchy drums with snare on 2 and 4, clown-horn stabs. Goofy menace, clear beat for a rhythm game. Tempo exactly 140 BPM, steady 4/4, key of E minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_mismatched_sock_monster.json",
    "beatmap_stats": {
     "easy": {
      "notes": 131,
@@ -858,15 +862,15 @@
    "length_beats": 192,
    "use": "boss: Bathtime Kraken",
    "kind": "battle",
-   "lufs": -14.1,
-   "true_peak_db": -1.0,
+   "lufs": -14.2,
+   "true_peak_db": -1.45,
    "measured_bpm": 150.0,
    "seam": {
     "jump": 0.024,
-    "jump_ratio": 0.515,
-    "level_ratio_db": 0.125,
-    "seam_onset_ratio": 4.241,
-    "level_step_db": -0.134
+    "jump_ratio": 0.535,
+    "level_ratio_db": 0.148,
+    "seam_onset_ratio": 4.35,
+    "level_step_db": -0.042
    },
    "sources": [
     {
@@ -890,18 +894,19 @@
    ],
    "prompt": "Surf-rock sea-shanty boss battle. Tremolo reverb guitar hook, a squeaky rubber-duck lead melody, thundering toms, hard snare on 2 and 4, bubbly synth, accordion stabs. Splashy and huge, clear beat for a rhythm game. Tempo exactly 150 BPM, steady 4/4, key of D minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_bathtime_kraken.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 130,
-     "per_beat": 0.68
+     "notes": 129,
+     "per_beat": 0.67
     },
     "normal": {
      "notes": 182,
      "per_beat": 0.95
     },
     "hard": {
-     "notes": 228,
-     "per_beat": 1.19
+     "notes": 230,
+     "per_beat": 1.2
     }
    }
   },
@@ -918,7 +923,7 @@
    "use": "boss: Broccoli Lich",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.6,
+   "true_peak_db": -1.24,
    "measured_bpm": 160.0,
    "seam": {
     "jump": 0.024,
@@ -949,6 +954,7 @@
    ],
    "prompt": "Cartoon-metal boss battle. Baroque harpsichord hook, church pipe organ, galloping double kick, crunchy rhythm guitar, snare on 2 and 4, evil-laugh brass stabs. Dramatic but funny, clear beat for a rhythm game. Tempo exactly 160 BPM, steady 4/4, key of C-sharp minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_broccoli_lich.json",
    "beatmap_stats": {
     "easy": {
      "notes": 157,
@@ -977,14 +983,14 @@
    "use": "boss: Dentist Phantom",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.7,
+   "true_peak_db": -1.27,
    "measured_bpm": 169.85,
    "seam": {
     "jump": 0.006,
-    "jump_ratio": 0.064,
-    "level_ratio_db": -3.524,
-    "seam_onset_ratio": 3.023,
-    "level_step_db": -2.362
+    "jump_ratio": 0.068,
+    "level_ratio_db": -3.436,
+    "seam_onset_ratio": 3.042,
+    "level_step_db": -2.327
    },
    "sources": [
     {
@@ -1008,9 +1014,10 @@
    ],
    "prompt": "Horror-ska-punk boss battle. Buzzing drill-like tremolo strings, a creepy waltz theme turned into a fast 4/4 punk beat, bright staccato brass hook, snare on 2 and 4, a theremin screech. Frantic, clear beat for a rhythm game. Tempo exactly 168 BPM, steady 4/4, key of G minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_dentist_phantom.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 157,
+     "notes": 156,
      "per_beat": 0.65
     },
     "normal": {
@@ -1018,7 +1025,7 @@
      "per_beat": 0.93
     },
     "hard": {
-     "notes": 296,
+     "notes": 294,
      "per_beat": 1.23
     }
    }
@@ -1035,15 +1042,15 @@
    "length_beats": 192,
    "use": "boss: Dust Bunny Queen",
    "kind": "battle",
-   "lufs": -14.8,
-   "true_peak_db": -1.5,
+   "lufs": -14.2,
+   "true_peak_db": -1.14,
    "measured_bpm": 132.0,
    "seam": {
-    "jump": 0.017,
-    "jump_ratio": 0.177,
-    "level_ratio_db": -4.301,
-    "seam_onset_ratio": 3.637,
-    "level_step_db": -3.524
+    "jump": 0.016,
+    "jump_ratio": 0.146,
+    "level_ratio_db": -4.262,
+    "seam_onset_ratio": 3.709,
+    "level_step_db": -3.526
    },
    "sources": [
     {
@@ -1067,18 +1074,19 @@
    ],
    "prompt": "Regal trap-orchestra boss battle. A proud brass fanfare hook with sneezy staccato stabs, harpsichord, heavy 808 kick, rolling hi-hats, snare on 2 and 4, swirling strings. Royal and dusty, clear beat for a rhythm game. Tempo exactly 132 BPM, steady 4/4, key of F-sharp minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_dust_bunny_queen.json",
    "beatmap_stats": {
     "easy": {
      "notes": 125,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 208,
-     "per_beat": 1.08
+     "notes": 209,
+     "per_beat": 1.09
     },
     "hard": {
-     "notes": 281,
-     "per_beat": 1.46
+     "notes": 279,
+     "per_beat": 1.45
     }
    }
   },
@@ -1095,14 +1103,14 @@
    "use": "boss: Lullaby Banshee",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.7,
+   "true_peak_db": -1.22,
    "measured_bpm": 144.0,
    "seam": {
     "jump": 0.026,
-    "jump_ratio": 0.228,
-    "level_ratio_db": -11.942,
-    "seam_onset_ratio": 6.787,
-    "level_step_db": -6.508
+    "jump_ratio": 0.227,
+    "level_ratio_db": -11.964,
+    "seam_onset_ratio": 6.788,
+    "level_step_db": -6.524
    },
    "sources": [
     {
@@ -1126,6 +1134,7 @@
    ],
    "prompt": "Drum-and-bass-flavoured boss battle built on a twisted music-box lullaby hook. Wailing theremin, hard breakbeat drums with snare on 2 and 4, growling bass, eerie bells. Beautiful and terrifying, clear beat for a rhythm game. Tempo exactly 144 BPM, steady 4/4, key of A minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_lullaby_banshee.json",
    "beatmap_stats": {
     "easy": {
      "notes": 127,
@@ -1154,14 +1163,14 @@
    "use": "boss: Mirror Baby",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.1,
+   "true_peak_db": -1.12,
    "measured_bpm": 166.69,
    "seam": {
-    "jump": 0.056,
-    "jump_ratio": 0.458,
-    "level_ratio_db": -3.432,
-    "seam_onset_ratio": 5.347,
-    "level_step_db": -2.595
+    "jump": 0.058,
+    "jump_ratio": 0.472,
+    "level_ratio_db": -3.443,
+    "seam_onset_ratio": 5.343,
+    "level_step_db": -2.6
    },
    "sources": [
     {
@@ -1185,6 +1194,7 @@
    ],
    "prompt": "Glitchy electro-swing boss battle with call-and-response melodies that echo each other like a mirror. Stuttering synth lead, swung brass, punchy drums with snare on 2 and 4, bright bass. Uncanny and playful, clear beat for a rhythm game. Tempo exactly 156 BPM, steady 4/4, key of B minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_mirror_baby.json",
    "beatmap_stats": {
     "easy": {
      "notes": 145,
@@ -1212,15 +1222,15 @@
    "length_beats": 240,
    "use": "boss: Vacuum Wraith",
    "kind": "battle",
-   "lufs": -15.3,
-   "true_peak_db": -1.5,
+   "lufs": -14.2,
+   "true_peak_db": -1.46,
    "measured_bpm": 174.0,
    "seam": {
-    "jump": 0.107,
-    "jump_ratio": 1.131,
-    "level_ratio_db": -2.002,
-    "seam_onset_ratio": 3.897,
-    "level_step_db": -0.58
+    "jump": 0.093,
+    "jump_ratio": 0.848,
+    "level_ratio_db": -1.63,
+    "seam_onset_ratio": 4.067,
+    "level_step_db": -0.364
    },
    "sources": [
     {
@@ -1244,18 +1254,19 @@
    ],
    "prompt": "Frantic breakbeat-chiptune boss battle. A roaring distorted bass that sounds like a vacuum cleaner, whirring filter sweeps, a fast square-wave hook, snare on 2 and 4, siren stabs. Loud and relentless, clear beat for a rhythm game. Tempo exactly 174 BPM, steady 4/4, key of E minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
+   "beatmap": "res://assets/audio/beatmap_boss_vacuum_wraith.json",
    "beatmap_stats": {
     "easy": {
      "notes": 156,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 287,
-     "per_beat": 1.2
+     "notes": 284,
+     "per_beat": 1.18
     },
     "hard": {
-     "notes": 363,
-     "per_beat": 1.51
+     "notes": 361,
+     "per_beat": 1.5
     }
    }
   }
