@@ -23,12 +23,7 @@ const DAY_STOPS: Array = [
 const DECOY_CHANCE: float = 0.8
 const REACHED: float = 60.0
 
-## The driver that owns this helper. Held weakly: the driver holds this helper, and a strong
-## reference both ways is a cycle that reference counting never frees (every resource the
-## campaign loaded stayed in use at exit).
-var driver: HllCampaignDriver:
-	get:
-		return _driver_ref.get_ref() as HllCampaignDriver if _driver_ref != null else null
+var driver: HllCampaignDriver
 ## What the last phase did: requests the household accepted and refused, by verb.
 var accepted: Dictionary = {}
 var refused: Dictionary = {}
@@ -37,11 +32,9 @@ var escaped: bool = false
 ## The seconds of the household clock the last call used.
 var seconds_used: float = 0.0
 
-var _driver_ref: WeakRef = null
-
 
 func _init(p_driver: HllCampaignDriver) -> void:
-	_driver_ref = weakref(p_driver)
+	driver = p_driver
 
 
 # --- the day -------------------------------------------------------------------------------

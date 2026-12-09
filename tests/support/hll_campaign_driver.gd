@@ -94,10 +94,6 @@ func clean_up() -> void:
 			dir.remove(file)
 
 
-func _on_room_entered(_baby: StringName, room: StringName) -> void:
-	fights.on_room_entered(room)
-
-
 # --- starting ----------------------------------------------------------------------------------
 
 
@@ -173,9 +169,9 @@ func _build_layers() -> void:
 	home = HllHomeFront.new(null)
 	desk = HllGrowthDesk.new(growth, null, _growth_seat, _save_now)
 	fights.home = home
-	# A method, not a lambda: a lambda would capture this driver and the home it owns would
-	# keep it alive.
-	home.room_entered.connect(_on_room_entered)
+	home.room_entered.connect(
+		func(_baby: StringName, room: StringName) -> void: fights.on_room_entered(room)
+	)
 	home.verb_accepted.connect(_on_verb_accepted)
 	_home_play = HllCampaignHome.new(self)
 	_before = {}

@@ -26,15 +26,9 @@ const HEAL_BELOW: float = 0.4
 const WEAK_SPOT_CHANCE: float = 0.5
 const MAX_ROUND_PICKS: int = 12
 
-## The driver that owns this helper. Held weakly: the driver holds this helper, and a strong
-## reference both ways is a cycle that reference counting never frees (every resource the
-## campaign loaded stayed in use at exit).
-var driver: HllCampaignDriver:
-	get:
-		return _driver_ref.get_ref() as HllCampaignDriver if _driver_ref != null else null
+var driver: HllCampaignDriver
 var result: Result = Result.new()
 
-var _driver_ref: WeakRef = null
 var _foe: HllFoe
 var _seq_seed: int = 0
 var _history: HllSequenceHistory
@@ -45,7 +39,7 @@ var _mentor_tried: bool = false
 
 
 func _init(p_driver: HllCampaignDriver) -> void:
-	_driver_ref = weakref(p_driver)
+	driver = p_driver
 
 
 ## Plays the night against `enemy_id` (the foe the front chose; `plan` its boss plan or null).
