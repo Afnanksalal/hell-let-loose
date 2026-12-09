@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "suspicion_question",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#8f3dff",
+    "#c9a2ff"
+  ],
+  "seed": 1919461122,
+  "description": "parent suspicious ?",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

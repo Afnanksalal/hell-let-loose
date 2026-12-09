@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "note_miss",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ff3b4e",
+    "#ff9ccb",
+    "#8f3dff",
+    "#a99cc4"
+  ],
+  "seed": 1114250118,
+  "description": "rhythm note MISS cross",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

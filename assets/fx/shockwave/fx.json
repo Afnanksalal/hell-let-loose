@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "shockwave",
+  "sheet": "sheet.png",
+  "frame_size": [
+    256,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    128,
+    116
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#e6def2",
+    "#2de2ff"
+  ],
+  "seed": 1242899841,
+  "description": "ground shockwave / stagger",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

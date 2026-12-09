@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "id": "level_up",
+  "sheet": "sheet.png",
+  "frame_size": [
+    192,
+    224
+  ],
+  "frames": 16,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    96,
+    212
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ffb81f",
+    "#a6ff3d",
+    "#2de2ff"
+  ],
+  "seed": 589087367,
+  "description": "grew up / level up burst",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

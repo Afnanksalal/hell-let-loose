@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "id": "craft_success",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ffb81f",
+    "#ff7a1f",
+    "#e6def2",
+    "#a99cc4"
+  ],
+  "seed": 1790616009,
+  "description": "crafting success",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "wrench"
+  ]
+}

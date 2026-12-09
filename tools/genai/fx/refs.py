@@ -39,7 +39,7 @@ REFS: dict[str, tuple[str, list[str], int]] = {
     "shield": ("a round cartoon toy shield, cyan rim, blue centre, white star emblem", ["cyan", "blue", "white", "ice"], 16),
     "heart": ("a single plump glossy pink cartoon heart with a white shine spot", ["pink", "rose", "red", "white"], 12),
     "bottle": ("a cartoon baby milk bottle, white milk, pink cap, upright", ["white", "cream", "pink", "rose", "smoke_dark"], 14),
-    "diaper": ("a folded white cartoon baby diaper with two pink tabs, front view, slightly squashed", ["white", "cream", "rose", "pink", "smoke_dark"], 14),
+    "diaper": ("a folded white cartoon baby diaper with two pink tabs, front view, slightly squashed", ["white", "smoke", "rose", "pink"], 18),
 }
 
 

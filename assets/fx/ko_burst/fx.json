@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "ko_burst",
+  "sheet": "sheet.png",
+  "frame_size": [
+    224,
+    224
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    112,
+    112
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#ffe23d",
+    "#ff3b4e"
+  ],
+  "seed": 1402581511,
+  "description": "knock-out burst",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}
