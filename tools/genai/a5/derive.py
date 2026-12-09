@@ -39,7 +39,7 @@ def raster(name: str, scale: float = 2.0) -> Image.Image:
     renderPDF.drawToFile(d, str(tmp))
     pdf = pdfium.PdfDocument(str(tmp))
     page = pdf[0]
-    img = page.render(scale=scale).to_pil().convert("RGBA")
+    img = page.render(scale=scale, fill_color=(0, 0, 0, 0)).to_pil().convert("RGBA")
     pdf.close()
     tmp.unlink()
     return img
