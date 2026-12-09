@@ -104,6 +104,11 @@ static func draw_floor(canvas: CanvasItem, room: StringName, night: bool) -> voi
 	if data.is_empty():
 		return
 	var area := rect_of(room)
+	# A painted room plate (A4) replaces the drawn pattern.
+	var plate: String = "res://assets/environments/room_%s_%s.svg" % [room, "night" if night else "day"]
+	if HllHouseArt.has_art(plate):
+		canvas.draw_texture_rect(HllHouseArt.texture(plate, 1.0), area, false)
+		return
 	var base: Color = data["night"] if night else data["day"]
 	var line: Color = data["line"]
 	var alt: Color = data["alt"]

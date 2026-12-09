@@ -21,6 +21,13 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	if _cache.has(key):
 		return _cache[key]
 	var tex: Texture2D = null
+	var png: String = png_for(path)
+	if png != "":
+		tex = _load_png(png)
+		if tex != null:
+			_natural[path] = tex.get_size() / PNG_RES
+			_cache[key] = tex
+			return tex
 	if FileAccess.file_exists(path):
 		var img := Image.new()
 		if img.load_svg_from_string(FileAccess.get_file_as_string(path), art_scale * RES) == OK:
@@ -34,6 +41,34 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 	return tex
 
 
+## Environment PNGs are painted at this multiple of the size they are laid out at.
+const PNG_RES: float = 2.0
+
+
+## The PNG that replaces an environment or character SVG (same path, `.png`), or "" when the
+## art id has no PNG. A PNG always wins over an SVG of the same id (A4, D240).
+static func png_for(path: String) -> String:
+	if not path.ends_with(".svg") or not path.contains("/environments/"):
+		return ""
+	var png: String = path.trim_suffix(".svg") + ".png"
+	if FileAccess.file_exists(png) or ResourceLoader.exists(png):
+		return png
+	return ""
+
+
+static func _load_png(png: String) -> Texture2D:
+	if FileAccess.file_exists(png):
+		var img := Image.load_from_file(png)
+		if img != null and not img.is_empty():
+			return ImageTexture.create_from_image(img)
+	return load(png) as Texture2D
+
+
+## Whether an art file (a PNG, or the SVG it replaces) ships for `path`.
+static func has_art(path: String) -> bool:
+	return png_for(path) != "" or FileAccess.file_exists(path) or ResourceLoader.exists(path)
+
+
 ## Unscaled size in pixels of an SVG already loaded with `texture`.
 static func natural(path: String) -> Vector2:
 	if not _natural.has(path):
@@ -44,7 +79,7 @@ static func natural(path: String) -> Vector2:
 ## The `_night` variant of a prop when one exists and it is bedtime.
 static func variant(art: StringName, night: bool) -> StringName:
 	var alt := StringName(String(art) + "_night")
-	if night and ResourceLoader.exists(HOUSE_DIR + String(alt) + ".svg"):
+	if night and has_art(HOUSE_DIR + String(alt) + ".svg"):
 		return alt
 	return art
 

@@ -90,7 +90,9 @@ def prop_prompt(pid: str, has_ref: bool) -> str:
     return (
         f"{ref}Draw exactly ONE game prop: {desc}. {SCALE_NOTE}"
         + ("Flat, front-facing, as hung on a wall. " if wall else VIEW)
-        + "Whole object fully inside the frame with a margin, nothing cropped, no floor, no cast shadow, "
+        + "It is an inanimate object: it must NOT have a face, eyes, mouth or any character features. "
+        "Any see-through gaps or holes in the object show the flat key colour. "
+        "Whole object fully inside the frame with a margin, nothing cropped, no floor, no cast shadow, "
         "no other objects, no characters, no text. "
         + STYLE
         + " "

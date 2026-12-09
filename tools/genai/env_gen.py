@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 import threading
+import random
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -27,8 +28,11 @@ def run(jobs: list[tuple[str, str, list[Path], str]], model: str) -> None:
         out = RAW / f"{name}.png"
         if out.exists() or stop.is_set():
             return f"skip {name}"
+        layered = name.endswith(("_mid", "_fore")) or (name.startswith("stage/") and not name.endswith("_back"))
+        if layered and not refs[0].exists():
+            return f"wait {name} (no back plate yet)"
         usd = genai.PRICE[model]
-        for attempt in range(8):
+        for attempt in range(400):
             try:
                 genai.image(prompt, out, refs=[r for r in refs if r.exists()], model=model, aspect=aspect, label=f"a4 {name}")
                 return f"ok {name}"
@@ -39,14 +43,14 @@ def run(jobs: list[tuple[str, str, list[Path], str]], model: str) -> None:
                 if str(e).lstrip()[:3] == "429":
                     # Quota errors are not billed: give the reservation back, wait, retry.
                     genai._reserve(model, -usd, f"refund 429 a4 {name}")
-                    time.sleep(40 + 20 * attempt)
+                    time.sleep(random.uniform(6, 20))
                     continue
                 return f"FAIL {name}: {str(e)[:160]}"
             except Exception as e:  # noqa: BLE001
                 return f"FAIL {name}: {str(e)[:160]}"
         return f"FAIL {name}: quota"
 
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=8) as ex:
         for line in ex.map(one, jobs):
             print(line, flush=True)
 
@@ -119,5 +123,6 @@ if __name__ == "__main__":
     print(len(jobs), "jobs", flush=True)
     run(jobs, model)
     print("spent", genai.spent_usd())
+
 
 
