@@ -102,7 +102,9 @@ static func _collect(dir: String, out: PackedStringArray, depth: int) -> void:
 
 ## Problems with every shipped rig. Base rigs are checked with their swap sets. Rigs
 ## that set `"strict": true` also fail on contract gaps (missing required anims, etc.).
-static func shipped_problems(root: String = CHAR_DIR, parts_root: String = PARTS_DIR) -> Array[String]:
+static func shipped_problems(
+	root: String = CHAR_DIR, parts_root: String = PARTS_DIR
+) -> Array[String]:
 	var out: Array[String] = []
 	for dir in rig_dirs(root):
 		var extra: Dictionary = {}
@@ -111,7 +113,9 @@ static func shipped_problems(root: String = CHAR_DIR, parts_root: String = PARTS
 			extra = swap_sets(parts_root.path_join(name.trim_prefix("base_")))
 		var data := check_dir(dir, extra)
 		out.append_array(data.problems)
-		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("rig.json")))
+		var raw: Variant = JSON.parse_string(
+			FileAccess.get_file_as_string(dir.path_join("rig.json"))
+		)
 		if raw is Dictionary and bool((raw as Dictionary).get("strict", false)):
 			for gap in data.gaps:
 				out.append("%s: %s" % [dir.path_join("rig.json"), gap])

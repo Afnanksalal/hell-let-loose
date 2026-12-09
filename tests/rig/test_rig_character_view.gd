@@ -43,7 +43,9 @@ func test_the_look_picks_swap_frames_and_tints() -> void:
 	assert_bool(view.uses_rig()).is_true()
 	assert_int(view.layer_count()).is_equal(0)
 	var rig := view.rig()
-	assert_str(String(rig.swap_of(&"outfit_torso"))).is_equal(String(look.part_id(HllPart.SLOT_OUTFIT)))
+	assert_str(String(rig.swap_of(&"outfit_torso"))).is_equal(
+		String(look.part_id(HllPart.SLOT_OUTFIT))
+	)
 	assert_str(String(rig.swap_of(&"headwear"))).is_equal("hat_beanie")
 	assert_str(String(rig.swap_of(&"hair"))).is_equal("none")
 	assert_object(rig.part_sprite(&"torso").self_modulate).is_equal(HllLookColors.color(&"skin", 2))

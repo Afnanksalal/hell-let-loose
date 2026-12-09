@@ -25,7 +25,9 @@ func test_bone_transforms_and_draw_order_match_the_preview() -> void:
 			for i in 6:
 				(
 					assert_float(float(got[i]))
-					. override_failure_message("%s bone %s value %d: %s vs %s" % [where, bone, i, got, m])
+					. override_failure_message(
+						"%s bone %s value %d: %s vs %s" % [where, bone, i, got, m]
+					)
 					. is_equal_approx(float(m[i]), 0.01)
 				)
 		assert_array(Array(rig.draw_files())).override_failure_message(where).is_equal(c["files"])

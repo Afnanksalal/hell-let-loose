@@ -11,10 +11,10 @@ extends Node2D
 ##   moved in two groups, torso and head, by an HllPose.
 ##
 ## The node origin is the centre of the 256 px art canvas in both modes; a rig's root
-## bone (the feet) stands on the canvas feet line (HllRigLibrary.CANVAS_FEET_Y). Art that cannot be loaded is
-## replaced by a plain placeholder block, so a missing file costs the picture and not
-## the game. Time comes from `advance`, which tests call with fixed steps;
-## `auto_advance` lets `_process` do it in the running game.
+## bone (the feet) stands on the canvas feet line (HllRigLibrary.CANVAS_FEET_Y). Art
+## that cannot be loaded is replaced by a plain placeholder block, so a missing file costs
+## the picture and not the game. Time comes from `advance`, which tests call with fixed
+## steps; `auto_advance` lets `_process` do it in the running game.
 
 const CANVAS: float = 256.0
 ## Identity pose -> rig anim. A pose not listed plays the rig anim of the same id.

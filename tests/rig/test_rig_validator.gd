@@ -7,7 +7,11 @@ const BIG_DIR: String = "user://rig_validator_big"
 
 func _expect_problem(changed: Dictionary, words: String) -> void:
 	var rig := HllRigFixture.parse(changed)
-	assert_bool(rig.ok()).override_failure_message("expected a problem with '%s'" % words).is_false()
+	(
+		assert_bool(rig.ok())
+		. override_failure_message("expected a problem with '%s'" % words)
+		. is_false()
+	)
 	assert_str(HllRigFixture.joined(rig)).contains(words)
 
 
@@ -131,7 +135,8 @@ func test_files_of_1_mib_or_wider_than_1024_are_refused() -> void:
 	var wide := Image.create(1025, 4, false, Image.FORMAT_RGBA8)
 	wide.save_png(BIG_DIR.path_join("wide.png"))
 	var raw := {
-		"version": 1, "id": "big",
+		"version": 1,
+		"id": "big",
 		"bones": [{"name": "root", "parent": "", "pos": [0, 0]}],
 		"parts": [{"id": "a", "bone": "root", "file": "big.png", "pivot": [0, 0]}],
 		"anims": {"idle": {"fps": 12, "length": 1}},
@@ -219,11 +224,14 @@ func test_idle_is_required_and_other_gaps_are_listed() -> void:
 
 func test_a_rig_that_draws_nothing() -> void:
 	var raw := {
-		"version": 1, "id": "empty",
+		"version": 1,
+		"id": "empty",
 		"bones": [{"name": "root", "parent": "", "pos": [0, 0]}],
 		"anims": {"idle": {"fps": 12, "length": 1}},
 	}
-	assert_str(HllRigFixture.joined(HllRigData.parse(raw, HllRigFixture.DIR))).contains("draws nothing")
+	assert_str(HllRigFixture.joined(HllRigData.parse(raw, HllRigFixture.DIR))).contains(
+		"draws nothing"
+	)
 
 
 func test_bad_scale_tint_and_z() -> void:

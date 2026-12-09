@@ -1,3 +1,4 @@
+# gdlint: disable=max-public-methods
 class_name HllRig
 extends Node2D
 ## Draws and animates one character rig (HllRigData).
@@ -38,6 +39,8 @@ var _bones: Array[Node2D] = []
 var _world: Array[Transform2D] = []
 var _part_sprites: Dictionary = {}
 var _slot_sprites: Dictionary = {}
+var _sprite_list: Array[Sprite2D] = []
+var _sprite_bones: PackedInt32Array = PackedInt32Array()
 var _base_frames: Dictionary = {}
 var _hidden_slots: Dictionary = {}
 var _shown: Dictionary = {}
@@ -84,6 +87,8 @@ func setup(p_data: HllRigData) -> void:
 	_base_frames.clear()
 	_hidden_slots.clear()
 	_shown.clear()
+	_sprite_list.clear()
+	_sprite_bones = PackedInt32Array()
 	_body.scale = Vector2(-data.scale if _flipped else data.scale, data.scale)
 	for piece in data.draw_order:
 		var sprite := Sprite2D.new()
@@ -98,6 +103,8 @@ func setup(p_data: HllRigData) -> void:
 			sprite.texture = HllRigLibrary.texture(piece.file)
 			_part_sprites[piece.id] = sprite
 		sprite.set_meta(&"bone", data.bone_index[piece.bone])
+		_sprite_list.append(sprite)
+		_sprite_bones.append(int(data.bone_index[piece.bone]))
 		_body.add_child(sprite)
 	_skeleton = Node2D.new()
 	_skeleton.name = "Skeleton"
@@ -453,24 +460,37 @@ func _apply() -> void:
 	var face_frame := _local(_face, _face_abs) if _face != null else 0
 	for i in data.bones.size():
 		var bone := data.bones[i]
-		var k := _sample(_anim, bone.name, body_frame)
-		var rot: float = k[0]
-		var off: Vector2 = k[1]
-		var sc: Vector2 = k[2]
-		if _face != null and _face.keys.has(bone.name):
-			var fk := _sample(_face, bone.name, face_frame)
-			rot += float(fk[0])
-			off += fk[1] as Vector2
-			sc *= fk[2] as Vector2
-		var local := Transform2D(deg_to_rad(rot), sc, 0.0, bone.pos + off)
-		_bones[i].transform = local
+		var local := Transform2D(0.0, bone.pos)
+		var keyed_body := _anim != null and _anim.keys.has(bone.name)
+		var keyed_face := _face != null and _face.keys.has(bone.name)
+		if keyed_body or keyed_face:
+			var rot := 0.0
+			var off := Vector2.ZERO
+			var sc := Vector2.ONE
+			if keyed_body:
+				var k := _sample(_anim, bone.name, body_frame)
+				rot = k[0]
+				off = k[1]
+				sc = k[2]
+			if keyed_face:
+				var fk := _sample(_face, bone.name, face_frame)
+				rot += float(fk[0])
+				off += fk[1] as Vector2
+				sc *= fk[2] as Vector2
+			local = Transform2D(deg_to_rad(rot), sc, 0.0, bone.pos + off)
+		# Setting a node transform notifies the renderer; skip bones that did not move.
+		if _bones[i].transform != local:
+			_bones[i].transform = local
 		_world[i] = local if bone.parent_index < 0 else _world[bone.parent_index] * local
-	for child in _body.get_children():
-		if child is Sprite2D:
-			child.transform = _world[int(child.get_meta(&"bone"))]
+	for j in _sprite_list.size():
+		var t := _world[_sprite_bones[j]]
+		if _sprite_list[j].transform != t:
+			_sprite_list[j].transform = t
 	var lip := _lip_frame()
 	for slot: StringName in _slot_sprites:
-		var f: StringName = _base_frames.get(slot, (data.slots[slot] as HllRigData.Piece).default_frame)
+		var f: StringName = _base_frames.get(
+			slot, (data.slots[slot] as HllRigData.Piece).default_frame
+		)
 		var keyed := _swap_at(_anim, slot, body_frame)
 		if keyed != &"":
 			f = keyed
@@ -479,11 +499,13 @@ func _apply() -> void:
 			f = faced
 		if slot == &"mouth" and lip != &"":
 			f = lip
+		var sprite: Sprite2D = _slot_sprites[slot]
 		if _shown[slot] != f:
 			_shown[slot] = f
-			var sprite: Sprite2D = _slot_sprites[slot]
 			sprite.texture = HllRigLibrary.texture((data.slots[slot] as HllRigData.Piece).frames[f])
-		(_slot_sprites[slot] as Sprite2D).visible = not _hidden_slots.has(slot)
+		var on := not _hidden_slots.has(slot)
+		if sprite.visible != on:
+			sprite.visible = on
 
 
 ## [rotation_degrees, offset, scale] of a bone at an anim frame. A bone with no keys is

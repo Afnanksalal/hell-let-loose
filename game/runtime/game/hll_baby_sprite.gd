@@ -31,7 +31,6 @@ var _topper_name: String = ""
 var _time: float = 0.0
 var _hop: Tween
 
-
 ## The rig drawing this baby when the baby base rig ships (D200), else null and the SVG
 ## layers draw it.
 var _rig: HllRig = null

@@ -31,9 +31,22 @@ const TINTS: Array[StringName] = [&"none", &"skin", &"clothing", &"hair"]
 ## the rig declares its own bones.
 const KINDS: Array[StringName] = [&"humanoid", &"baby", &"creature", &"boss"]
 const HUMANOID_BONES: Array[StringName] = [
-	&"root", &"hips", &"torso", &"head",
-	&"arm_upper_l", &"arm_lower_l", &"hand_l", &"arm_upper_r", &"arm_lower_r", &"hand_r",
-	&"leg_upper_l", &"leg_lower_l", &"foot_l", &"leg_upper_r", &"leg_lower_r", &"foot_r",
+	&"root",
+	&"hips",
+	&"torso",
+	&"head",
+	&"arm_upper_l",
+	&"arm_lower_l",
+	&"hand_l",
+	&"arm_upper_r",
+	&"arm_lower_r",
+	&"hand_r",
+	&"leg_upper_l",
+	&"leg_lower_l",
+	&"foot_l",
+	&"leg_upper_r",
+	&"leg_lower_r",
+	&"foot_r",
 ]
 ## Babies may merge upper and lower limbs into arm_l, arm_r, leg_l, leg_r.
 const BABY_BONES: Array[StringName] = [
@@ -138,7 +151,10 @@ static func load_file(path: String, extra_frames: Dictionary = {}) -> HllRigData
 	var json := JSON.new()
 	if json.parse(text) != OK:
 		out.problems.append(
-			"%s: not valid JSON (line %d: %s)" % [path, json.get_error_line(), json.get_error_message()]
+			(
+				"%s: not valid JSON (line %d: %s)"
+				% [path, json.get_error_line(), json.get_error_message()]
+			)
 		)
 		return out
 	out._parse(json.data, extra_frames)
@@ -225,7 +241,7 @@ func _parse_bones(raw: Variant) -> void:
 		bone_index[bone.name] = bones.size()
 		bones.append(bone)
 	if roots != 1:
-		problems.append("needs exactly one root bone (parent \"\"), found %d" % roots)
+		problems.append('needs exactly one root bone (parent ""), found %d' % roots)
 
 
 func _parse_parts(raw: Variant) -> void:
@@ -258,7 +274,9 @@ func _parse_parts(raw: Variant) -> void:
 		var rel := str(p.get("file", ""))
 		var path := _resolve(rel)
 		if path == "":
-			problems.append("%s: file '%s' must be a relative path inside the rig folder" % [where, rel])
+			problems.append(
+				"%s: file '%s' must be a relative path inside the rig folder" % [where, rel]
+			)
 			continue
 		piece.file = path
 		if not _image_ok(path, piece.pivot, where):
@@ -270,7 +288,7 @@ func _parse_swaps(raw: Variant, extra_frames: Dictionary) -> void:
 	if not raw is Dictionary:
 		problems.append("swaps must be an object")
 		return
-	for key: Variant in (raw as Dictionary):
+	for key: Variant in raw as Dictionary:
 		var s: Variant = raw[key]
 		var piece := Piece.new()
 		piece.is_slot = true
@@ -289,7 +307,7 @@ func _parse_swaps(raw: Variant, extra_frames: Dictionary) -> void:
 			problems.append("%s: frames must be an object" % where)
 			continue
 		var good := true
-		for f: Variant in (frames as Dictionary):
+		for f: Variant in frames as Dictionary:
 			var fid := StringName(str(f))
 			if not _id_ok(String(fid)):
 				problems.append("%s: frame '%s' is not lower snake case" % [where, fid])
@@ -297,7 +315,12 @@ func _parse_swaps(raw: Variant, extra_frames: Dictionary) -> void:
 				continue
 			var path := _resolve(str(frames[f]))
 			if path == "":
-				problems.append("%s: frame '%s' file must be a relative path inside the rig folder" % [where, fid])
+				problems.append(
+					(
+						"%s: frame '%s' file must be a relative path inside the rig folder"
+						% [where, fid]
+					)
+				)
 				good = false
 				continue
 			if not _image_ok(path, piece.pivot, "%s frame '%s'" % [where, fid]):
@@ -318,7 +341,9 @@ func _parse_swaps(raw: Variant, extra_frames: Dictionary) -> void:
 			problems.append("%s has no frames" % where)
 			good = false
 		elif not piece.frames.has(piece.default_frame):
-			problems.append("%s: default '%s' is not one of its frames" % [where, piece.default_frame])
+			problems.append(
+				"%s: default '%s' is not one of its frames" % [where, piece.default_frame]
+			)
 			good = false
 		if good:
 			slots[piece.id] = piece
@@ -367,7 +392,7 @@ func _parse_anims(raw: Variant) -> void:
 	if not raw is Dictionary:
 		problems.append("anims must be an object")
 		return
-	for key: Variant in (raw as Dictionary):
+	for key: Variant in raw as Dictionary:
 		var a: Variant = raw[key]
 		var anim := Anim.new()
 		anim.name = StringName(str(key))
@@ -384,7 +409,9 @@ func _parse_anims(raw: Variant) -> void:
 			problems.append("%s: fps must be a whole number from 1 to %d" % [where, MAX_FPS])
 			continue
 		if not _is_int(length) or int(length) < 1 or int(length) > MAX_LENGTH:
-			problems.append("%s: length must be a whole number of frames from 1 to %d" % [where, MAX_LENGTH])
+			problems.append(
+				"%s: length must be a whole number of frames from 1 to %d" % [where, MAX_LENGTH]
+			)
 			continue
 		anim.fps = int(fps)
 		anim.length = int(length)
@@ -405,7 +432,7 @@ func _parse_keys(anim: Anim, raw: Variant, where: String) -> void:
 	if not raw is Dictionary:
 		problems.append("%s: keys must be an object of bone -> key list" % where)
 		return
-	for b: Variant in (raw as Dictionary):
+	for b: Variant in raw as Dictionary:
 		var bone := StringName(str(b))
 		if not bone_index.has(bone):
 			problems.append("%s: keys name '%s', which is not a bone" % [where, bone])
@@ -426,7 +453,10 @@ func _parse_keys(anim: Anim, raw: Variant, where: String) -> void:
 				break
 			if key.frame < 0 or key.frame >= anim.length:
 				problems.append(
-					"%s: key frame %d of '%s' is outside 0 to %d" % [where, key.frame, bone, anim.length - 1]
+					(
+						"%s: key frame %d of '%s' is outside 0 to %d"
+						% [where, key.frame, bone, anim.length - 1]
+					)
 				)
 				keys.clear()
 				break
@@ -471,7 +501,7 @@ func _parse_anim_swaps(anim: Anim, raw: Variant, where: String) -> void:
 	if not raw is Dictionary:
 		problems.append("%s: swaps must be an object of slot -> [[frame, name], ...]" % where)
 		return
-	for s: Variant in (raw as Dictionary):
+	for s: Variant in raw as Dictionary:
 		var slot := StringName(str(s))
 		if not slots.has(slot):
 			problems.append("%s: swaps name '%s', which is not a swap slot" % [where, slot])
@@ -491,11 +521,18 @@ func _parse_anim_swaps(anim: Anim, raw: Variant, where: String) -> void:
 			var f := int(e[0])
 			var name := StringName(str(e[1]))
 			if f < 0 or f >= anim.length or f <= last:
-				problems.append("%s: swap frames of '%s' must rise within 0 to %d" % [where, slot, anim.length - 1])
+				problems.append(
+					(
+						"%s: swap frames of '%s' must rise within 0 to %d"
+						% [where, slot, anim.length - 1]
+					)
+				)
 				out.clear()
 				break
 			if not piece.frames.has(name):
-				problems.append("%s: swap '%s' of slot '%s' is not one of its frames" % [where, name, slot])
+				problems.append(
+					"%s: swap '%s' of slot '%s' is not one of its frames" % [where, name, slot]
+				)
 				out.clear()
 				break
 			last = f
@@ -546,8 +583,10 @@ func _check_contract() -> void:
 				)
 				if not merged and not split:
 					problems.append(
-						"kind baby needs bone '%s_%s' (or %s_upper_%s and %s_lower_%s)"
-						% [limb, side, limb, side, limb, side]
+						(
+							"kind baby needs bone '%s_%s' (or %s_upper_%s and %s_lower_%s)"
+							% [limb, side, limb, side, limb, side]
+						)
 					)
 	if slots.has(&"mouth"):
 		var mouth: Piece = slots[&"mouth"]
@@ -578,41 +617,48 @@ func _check_contract() -> void:
 
 
 func _image_ok(path: String, pivot: Vector2, where: String) -> bool:
+	var problem := _image_problem(path, pivot)
+	if not problem.is_empty():
+		problems.append("%s: %s" % [where, problem])
+	return problem.is_empty()
+
+
+## What is wrong with a part or swap PNG, or "".
+static func _image_problem(path: String, pivot: Vector2) -> String:
 	if not path.to_lower().ends_with(".png"):
-		problems.append("%s: %s is not a PNG" % [where, path])
-		return false
+		return "%s is not a PNG" % path
 	var raw := FileAccess.file_exists(path)
 	if not raw and not ResourceLoader.exists(path):
-		problems.append("%s: file %s not found" % [where, path])
-		return false
+		return "file %s not found" % path
 	var size := Vector2i.ZERO
+	var bytes := FileAccess.get_file_as_bytes(path).size() if raw else 0
 	if raw:
-		var bytes := FileAccess.get_file_as_bytes(path).size()
-		if bytes >= MAX_FILE_BYTES:
-			problems.append("%s: %s is %d bytes, at least 1 MiB" % [where, path, bytes])
-			return false
 		size = HllRigLibrary.image_size(path)
 	else:
 		# An exported build ships only the imported texture.
 		var tex := HllRigLibrary.texture(path)
 		size = Vector2i(tex.get_size()) if tex != null else Vector2i.ZERO
-	if size == Vector2i.ZERO:
-		problems.append("%s: %s is not a readable PNG" % [where, path])
-		return false
-	if size.x > MAX_PART_WIDTH:
-		problems.append("%s: %s is %d px wide, over %d" % [where, path, size.x, MAX_PART_WIDTH])
-		return false
-	if pivot.x < 0.0 or pivot.y < 0.0 or pivot.x > size.x or pivot.y > size.y:
-		problems.append(
-			"%s: pivot (%d, %d) is outside the %dx%d image" % [where, pivot.x, pivot.y, size.x, size.y]
-		)
-		return false
-	return true
+	var out := ""
+	if bytes >= MAX_FILE_BYTES:
+		out = "%s is %d bytes, at least 1 MiB" % [path, bytes]
+	elif size == Vector2i.ZERO:
+		out = "%s is not a readable PNG" % path
+	elif size.x > MAX_PART_WIDTH:
+		out = "%s is %d px wide, over %d" % [path, size.x, MAX_PART_WIDTH]
+	elif pivot.x < 0.0 or pivot.y < 0.0 or pivot.x > size.x or pivot.y > size.y:
+		out = ("pivot (%d, %d) is outside the %dx%d image" % [pivot.x, pivot.y, size.x, size.y])
+	return out
 
 
 ## The res:// path of a file named relative to the rig folder, or "" when it escapes it.
 func _resolve(rel: String) -> String:
-	if rel.is_empty() or rel.is_absolute_path() or rel.contains("..") or rel.contains("\\") or rel.contains(":"):
+	if (
+		rel.is_empty()
+		or rel.is_absolute_path()
+		or rel.contains("..")
+		or rel.contains("\\")
+		or rel.contains(":")
+	):
 		return ""
 	return dir.path_join(rel)
 
