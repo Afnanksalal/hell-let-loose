@@ -131,19 +131,19 @@ func setup(p_data: HllRigData) -> void:
 # --- body and face anims -------------------------------------------------------------
 
 
-func has_anim(name: StringName) -> bool:
-	return data != null and data.anims.has(name)
+func has_anim(clip: StringName) -> bool:
+	return data != null and data.anims.has(clip)
 
 
 ## Starts an anim from frame 0. Playing the anim that is already playing does nothing
 ## unless `restart`. Returns false (and changes nothing) for an unknown anim.
-func play(name: StringName, restart: bool = false) -> bool:
-	if not has_anim(name):
+func play(clip: StringName, restart: bool = false) -> bool:
+	if not has_anim(clip):
 		return false
-	if name == anim_name and not restart:
+	if clip == anim_name and not restart:
 		return true
-	_anim = data.anims[name]
-	anim_name = name
+	_anim = data.anims[clip]
+	anim_name = clip
 	elapsed = 0.0
 	_abs_frame = -1
 	_finished = false
@@ -163,16 +163,16 @@ func stop() -> void:
 
 
 ## Plays a face anim over the body anim; `&""` clears it.
-func play_face(name: StringName) -> bool:
-	if name == &"":
+func play_face(clip: StringName) -> bool:
+	if clip == &"":
 		_face = null
 		face_name = &""
 		_apply()
 		return true
-	if not has_anim(name):
+	if not has_anim(clip):
 		return false
-	_face = data.anims[name]
-	face_name = name
+	_face = data.anims[clip]
+	face_name = clip
 	_face_time = 0.0
 	_face_abs = 0
 	_fire(_face, 0)
@@ -521,7 +521,7 @@ static func _sample(anim: HllRigData.Anim, bone: StringName, at: int) -> Array:
 		else:
 			break
 	var a: HllRigData.KeyFrame = keys[i]
-	if not anim.ease or a.frame > at:
+	if not anim.eased or a.frame > at:
 		return [a.rotation, a.offset, a.scale]
 	var b: HllRigData.KeyFrame = null
 	var b_frame := 0

@@ -101,7 +101,7 @@ class Anim:
 	var fps: int = 12
 	var loop: bool = true
 	var length: int = 1
-	var ease: bool = false
+	var eased: bool = false
 	## bone -> Array[KeyFrame], sorted by frame.
 	var keys: Dictionary = {}
 	## slot -> Array of [frame:int, frame_id:StringName], sorted.
@@ -419,7 +419,7 @@ func _parse_anims(raw: Variant) -> void:
 			problems.append("%s: loop and ease must be true or false" % where)
 			continue
 		anim.loop = bool(a.get("loop", true))
-		anim.ease = bool(a.get("ease", false))
+		anim.eased = bool(a.get("ease", false))
 		var before := problems.size()
 		_parse_keys(anim, a.get("keys", {}), where)
 		_parse_anim_swaps(anim, a.get("swaps", {}), where)
