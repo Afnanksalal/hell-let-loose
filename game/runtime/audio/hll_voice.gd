@@ -470,6 +470,9 @@ func _on_finished() -> void:
 
 ## Ducks the Music bus through the Audio autoload while anyone speaks.
 func _set_duck(on: bool) -> void:
+	# A muted voice (slider at 0) is not heard, so it must not take the music down either.
+	if on and HllSettings.voice_volume <= 0.001:
+		on = false
 	if on == _ducked:
 		return
 	_ducked = on

@@ -306,6 +306,8 @@ def process_take(t: dict) -> None:
         chain.append("equalizer=f=3200:t=q:w=1.2:g=3")
     elif t.get("fx"):
         chain.append(t["fx"])
+    # The pitch shifter and the FX add a little pre-roll: trim the head again before the fixed 30 ms lead.
+    chain += ["silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.02"]
     chain += ["adelay=30", "apad=pad_dur=0.08", f"aresample={SAMPLE_RATE}"]
     stage = RAW_DIR / "stage" / (t["clip"].replace("/", "__") + ".wav")
     stage.parent.mkdir(parents=True, exist_ok=True)

@@ -56,6 +56,14 @@ def loudness(audio: np.ndarray) -> dict[str, float]:
     }
 
 
+def true_peak_db(audio: np.ndarray) -> float:
+    """Peak after 4x oversampling, in dBFS (inter-sample peaks included)."""
+    if audio.size == 0:
+        return -120.0
+    up = signal.resample_poly(audio, 4, 1, axis=0)
+    return float(20 * np.log10(np.abs(up).max() + 1e-9))
+
+
 def onset_envelope(audio: np.ndarray) -> np.ndarray:
     """Spectral-flux onset strength at ENV_RATE frames per second, mono."""
     mono = audio.mean(axis=1)
@@ -236,6 +244,31 @@ def stats(audio: np.ndarray) -> dict[str, float]:
         "clip_frac": float(np.mean(np.abs(audio) >= 0.999)),
         "silent_sec": float(np.sum(blocks < 0.003)),
         "dyn_range": float(blocks.max() / (blocks.min() + 1e-6)),
+    }
+
+
+def band_profile(x: np.ndarray, bands: int = 16) -> np.ndarray:
+    """Mean power per log-spaced band (60 Hz to 16 kHz) in dB, level removed."""
+    mono = x.mean(axis=1)
+    f, _, spec = signal.stft(mono, SR, nperseg=4096, noverlap=2048, boundary=None, padded=False)
+    pw = (np.abs(spec) ** 2).mean(axis=1)
+    edges = np.geomspace(60.0, 16000.0, bands + 1)
+    out = np.array([pw[(f >= lo) & (f < hi)].sum() + 1e-12 for lo, hi in zip(edges[:-1], edges[1:])])
+    db = 10 * np.log10(out)
+    return db - db.mean()
+
+
+def seam_match(loop: np.ndarray, probe_sec: float = 2.0) -> dict[str, float]:
+    """Level and spectrum of the last probe_sec against the first probe_sec of a loop.
+
+    level_db is end minus start (RMS); spectral_db is the RMS gap between the band profiles.
+    """
+    n = int(probe_sec * SR)
+    head, tail = loop[:n], loop[-n:]
+    lvl = lambda x: 20 * np.log10(np.sqrt(np.mean(x**2)) + 1e-9)  # noqa: E731
+    return {
+        "level_db": float(lvl(tail) - lvl(head)),
+        "spectral_db": float(np.sqrt(np.mean((band_profile(tail) - band_profile(head)) ** 2))),
     }
 
 

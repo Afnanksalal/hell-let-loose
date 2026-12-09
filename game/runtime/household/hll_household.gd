@@ -574,7 +574,6 @@ func _plop_baby() -> void:
 	(_interactables[&"toy_chest"] as HllInteractable).occupied = false
 	camera.reset_smoothing()
 	link.report_position(baby.position)
-	HllHouseFx.puff(_actors, baby.position + Vector2(0, 20), Palette.UI_PANEL, 14, 90.0, 0.6)
 	HllFx.on_house_event(_actors, &"plop", baby.position + Vector2(0, 28))
 	_popup(baby.position + Vector2(0, -70), "PLOP!", Palette.UI_HIGHLIGHT)
 
@@ -668,7 +667,7 @@ func _on_events(events: Array) -> void:
 func _celebrate(answer: Dictionary, it: HllInteractable, verb: StringName) -> void:
 	var line := String(answer.get("reason", ""))
 	if line != "":
-		_say(line, it.kind)
+		_say(line, it.kind, "happy" if bool(answer["ok"]) else "dry")
 	if not bool(answer["ok"]):
 		baby.pop(0.4)
 		baby.show_face(&"sneaky", 0.8)
@@ -686,21 +685,10 @@ func _celebrate(answer: Dictionary, it: HllInteractable, verb: StringName) -> vo
 		&"eat":
 			baby.rush_left = SUGAR_RUSH_SECONDS
 			HllFx.attach(baby, &"sugar_rush", Vector2(0, -40), SUGAR_RUSH_SECONDS)
-			HllHouseFx.puff(_actors, baby.position, Palette.PERFECT, 14, 110.0)
 			_toot_later(0.9)
-		&"take":
-			var tint: Color = Palette.PERFECT if it.kind == &"flashlight" else Palette.DAY_FLOOR
-			HllHouseFx.puff(_actors, it.position, tint, 12, 90.0)
-		&"feed_dog", &"pet_dog":
-			HllHouseFx.puff(_actors, it.position + Vector2(0, -30), Palette.MISS, 10, 70.0, 0.8)
-		&"feed":
-			HllHouseFx.puff(_actors, it.position, Palette.DAY_FLOOR, 10, 80.0)
 		&"hide", &"unhide":
 			baby.hiding = verb == &"hide"
 			it.occupied = baby.hiding
-			HllHouseFx.puff(_actors, it.position, Palette.ONESIE[2], 8, 60.0)
-		&"return_home":
-			HllHouseFx.puff(_actors, it.position, Palette.NIGHT_GLOW, 14, 90.0, 0.7)
 
 
 ## Shows what the household reports besides the answer: noise the parent heard, cries,
@@ -737,7 +725,6 @@ func _toggle_hide(it: HllInteractable) -> void:
 	baby.hiding = not baby.hiding
 	it.occupied = baby.hiding
 	baby.pop(1.0)
-	HllHouseFx.puff(_actors, it.position, Palette.ONESIE[2], 8, 60.0)
 	HllFx.on_house_event(_actors, &"hide" if baby.hiding else &"unhide", it.position)
 	_say("Shh..." if baby.hiding else "Boo!", &"toy_chest")
 
@@ -767,7 +754,6 @@ func _after_vase(answer: Dictionary, it: HllInteractable) -> void:
 	baby.mischief_left = MISCHIEF_WINDOW
 	baby.show_face(&"happy", 2.0)
 	baby.pop(1.0)
-	HllHouseFx.puff(_actors, it.position + Vector2(0, -20), Palette.GOOD, 22, 150.0, 0.7)
 	HllFx.on_house_event(_actors, &"break_vase", it.position + Vector2(0, -30))
 	_popup(it.position + Vector2(0, -90), String(answer["reason"]), Palette.MISS, 40)
 	_shake(12.0, 0.4)
@@ -860,7 +846,6 @@ func _escape(success: bool) -> void:
 	hud.prompt = ""
 	if success:
 		hud.show_banner("ESCAPED! Into the night...", 4.0)
-		HllHouseFx.puff(_actors, baby.position, Palette.NIGHT_GLOW, 24, 140.0, 0.8)
 		HllFx.on_house_event(_actors, &"escaped", baby.position + Vector2(0, -30))
 	else:
 		hud.show_banner("Busted! Back to bed.", 4.0)
@@ -878,9 +863,13 @@ func _toot_later(seconds: float) -> void:
 		HllFx.on_house_event(_actors, &"toot", baby.position + Vector2(-14, 8))
 
 
-func _say(text: String, kind: StringName) -> void:
+func _say(text: String, kind: StringName, tone: String = "") -> void:
 	var origin: Vector2 = baby.get_global_transform_with_canvas().origin
 	hud.say(text, CHIP_ICONS.get(kind, ""), origin + Vector2(6, -22))
+	# The chip is the subtitle; the baby babbles along (the bark path), without cutting anyone off.
+	var voice := HllVoice.get_voice()
+	if voice != null and text.strip_edges() != "":
+		voice.speak_text(text, &"babies", tone, &"", false)
 
 
 ## Floating text, kept below the HUD banner so it is never clipped behind it.

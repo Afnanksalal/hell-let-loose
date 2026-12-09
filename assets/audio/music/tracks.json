@@ -4,24 +4,24 @@
   {
    "id": "menu_theme",
    "file": "menu_theme.ogg",
-   "bpm": 110.88,
+   "bpm": 109.76,
    "beats_per_bar": 4,
    "key": "C major",
    "loop_start": 0.0,
-   "loop_end": 51.948,
-   "length_sec": 51.948,
-   "length_beats": 96,
+   "loop_end": 78.7172,
+   "length_sec": 78.7172,
+   "length_beats": 144,
    "use": "title screen and lobby",
    "kind": "loop",
    "lufs": -14.0,
    "true_peak_db": -2.0,
-   "measured_bpm": 110.88,
+   "measured_bpm": 109.76,
    "seam": {
-    "jump": 0.022,
-    "jump_ratio": 0.892,
-    "level_ratio_db": -1.622,
-    "seam_onset_ratio": 4.643,
-    "level_step_db": 0.336
+    "jump": 0.006,
+    "jump_ratio": 0.219,
+    "level_ratio_db": -1.817,
+    "seam_onset_ratio": 5.099,
+    "level_step_db": 0.006
    },
    "sources": [
     {
@@ -31,9 +31,15 @@
      "bars": 12
     },
     {
+     "clip": "clip_2102.wav",
+     "seed": 2102,
+     "start_bar": 12,
+     "bars": 12
+    },
+    {
      "clip": "clip_2104.wav",
      "seed": 2104,
-     "start_bar": 12,
+     "start_bar": 24,
      "bars": 12
     }
    ],
@@ -58,9 +64,9 @@
    "seam": {
     "jump": 0.007,
     "jump_ratio": 0.098,
-    "level_ratio_db": -5.893,
-    "seam_onset_ratio": 11.0,
-    "level_step_db": -2.881
+    "level_ratio_db": -4.996,
+    "seam_onset_ratio": 10.917,
+    "level_step_db": -1.971
    },
    "sources": [
     {
@@ -92,25 +98,25 @@
    "beats_per_bar": 4,
    "key": "A minor",
    "loop_start": 0.0,
-   "loop_end": 50.5263,
-   "length_sec": 50.5263,
-   "length_beats": 64,
+   "loop_end": 75.7895,
+   "length_sec": 75.7895,
+   "length_beats": 96,
    "use": "night phase",
    "kind": "loop",
-   "lufs": -14.8,
+   "lufs": -14.9,
    "true_peak_db": -1.5,
    "measured_bpm": 76.0,
    "seam": {
-    "jump": 0.001,
-    "jump_ratio": 0.029,
-    "level_ratio_db": -5.344,
-    "seam_onset_ratio": 12.635,
-    "level_step_db": -2.072
+    "jump": 0.014,
+    "jump_ratio": 0.229,
+    "level_ratio_db": -2.225,
+    "seam_onset_ratio": 4.231,
+    "level_step_db": -1.525
    },
    "sources": [
     {
-     "clip": "clip_2303.wav",
-     "seed": 2303,
+     "clip": "clip_2300.wav",
+     "seed": 2300,
      "start_bar": 0,
      "bars": 8
     },
@@ -118,6 +124,12 @@
      "clip": "clip_2304.wav",
      "seed": 2304,
      "start_bar": 8,
+     "bars": 8
+    },
+    {
+     "clip": "clip_2303.wav",
+     "seed": 2303,
+     "start_bar": 16,
      "bars": 8
     }
    ],
@@ -127,24 +139,24 @@
   {
    "id": "bedtime_theme",
    "file": "bedtime_theme.ogg",
-   "bpm": 69.09,
+   "bpm": 68.34,
    "beats_per_bar": 4,
    "key": "D major",
    "loop_start": 0.0,
-   "loop_end": 55.5797,
-   "length_sec": 55.5797,
-   "length_beats": 64,
+   "loop_end": 98.3319,
+   "length_sec": 98.3319,
+   "length_beats": 112,
    "use": "bedtime in the house",
    "kind": "loop",
    "lufs": -14.0,
-   "true_peak_db": -2.0,
-   "measured_bpm": 69.12,
+   "true_peak_db": -1.9,
+   "measured_bpm": 68.34,
    "seam": {
-    "jump": 0.023,
-    "jump_ratio": 0.392,
-    "level_ratio_db": -1.234,
-    "seam_onset_ratio": 4.329,
-    "level_step_db": -1.701
+    "jump": 0.007,
+    "jump_ratio": 0.117,
+    "level_ratio_db": -3.272,
+    "seam_onset_ratio": 2.899,
+    "level_step_db": -2.097
    },
    "sources": [
     {
@@ -154,9 +166,21 @@
      "bars": 8
     },
     {
+     "clip": "clip_2407.wav",
+     "seed": 2407,
+     "start_bar": 8,
+     "bars": 8
+    },
+    {
+     "clip": "clip_2406.wav",
+     "seed": 2406,
+     "start_bar": 16,
+     "bars": 4
+    },
+    {
      "clip": "clip_2400.wav",
      "seed": 2400,
-     "start_bar": 8,
+     "start_bar": 20,
      "bars": 8
     }
    ],
@@ -177,24 +201,24 @@
    "kind": "loop",
    "lufs": -14.1,
    "true_peak_db": -1.6,
-   "measured_bpm": 110.06,
+   "measured_bpm": 110.0,
    "seam": {
-    "jump": 0.067,
-    "jump_ratio": 1.033,
-    "level_ratio_db": -6.689,
-    "seam_onset_ratio": 4.594,
-    "level_step_db": -4.073
+    "jump": 0.066,
+    "jump_ratio": 0.938,
+    "level_ratio_db": -3.765,
+    "seam_onset_ratio": 2.847,
+    "level_step_db": -1.958
    },
    "sources": [
     {
-     "clip": "clip_2504.wav",
-     "seed": 2504,
+     "clip": "clip_2501.wav",
+     "seed": 2501,
      "start_bar": 0,
      "bars": 12
     },
     {
-     "clip": "clip_2501.wav",
-     "seed": 2501,
+     "clip": "clip_2504.wav",
+     "seed": 2504,
      "start_bar": 12,
      "bars": 12
     },
@@ -211,36 +235,48 @@
   {
    "id": "ending_theme",
    "file": "ending_theme.ogg",
-   "bpm": 84.0,
+   "bpm": 84.5,
    "beats_per_bar": 4,
    "key": "E-flat major",
    "loop_start": 0.0,
-   "loop_end": 45.7143,
-   "length_sec": 45.7143,
-   "length_beats": 64,
+   "loop_end": 90.8876,
+   "length_sec": 90.8876,
+   "length_beats": 128,
    "use": "the ending",
    "kind": "loop",
    "lufs": -14.0,
-   "true_peak_db": -1.8,
-   "measured_bpm": 84.0,
+   "true_peak_db": -1.9,
+   "measured_bpm": 84.5,
    "seam": {
-    "jump": 0.198,
-    "jump_ratio": 3.377,
-    "level_ratio_db": -2.9,
-    "seam_onset_ratio": 4.43,
-    "level_step_db": -2.951
+    "jump": 0.009,
+    "jump_ratio": 0.201,
+    "level_ratio_db": -3.446,
+    "seam_onset_ratio": 13.197,
+    "level_step_db": -3.014
    },
    "sources": [
     {
+     "clip": "clip_2603.wav",
+     "seed": 2603,
+     "start_bar": 0,
+     "bars": 8
+    },
+    {
      "clip": "clip_2601.wav",
      "seed": 2601,
-     "start_bar": 0,
+     "start_bar": 8,
      "bars": 8
     },
     {
      "clip": "clip_2600.wav",
      "seed": 2600,
-     "start_bar": 8,
+     "start_bar": 16,
+     "bars": 8
+    },
+    {
+     "clip": "clip_2604.wav",
+     "seed": 2604,
+     "start_bar": 24,
      "bars": 8
     }
    ],
@@ -259,26 +295,26 @@
    "length_beats": 96,
    "use": "epilogue card",
    "kind": "loop",
-   "lufs": -14.0,
-   "true_peak_db": -2.0,
+   "lufs": -14.1,
+   "true_peak_db": -1.9,
    "measured_bpm": 74.7,
    "seam": {
-    "jump": 0.004,
-    "jump_ratio": 0.11,
-    "level_ratio_db": -16.451,
-    "seam_onset_ratio": 10.736,
-    "level_step_db": -11.758
+    "jump": 0.011,
+    "jump_ratio": 0.453,
+    "level_ratio_db": -8.224,
+    "seam_onset_ratio": 2.255,
+    "level_step_db": -6.32
    },
    "sources": [
     {
-     "clip": "clip_2704.wav",
-     "seed": 2704,
+     "clip": "clip_2700.wav",
+     "seed": 2700,
      "start_bar": 0,
      "bars": 8
     },
     {
-     "clip": "clip_2700.wav",
-     "seed": 2700,
+     "clip": "clip_2704.wav",
+     "seed": 2704,
      "start_bar": 8,
      "bars": 8
     },
@@ -304,32 +340,32 @@
    "length_beats": 144,
    "use": "generation handoff",
    "kind": "loop",
-   "lufs": -14.1,
+   "lufs": -14.0,
    "true_peak_db": -1.9,
    "measured_bpm": 96.72,
    "seam": {
-    "jump": 0.039,
-    "jump_ratio": 0.572,
-    "level_ratio_db": -3.358,
-    "seam_onset_ratio": 4.923,
-    "level_step_db": -2.56
+    "jump": 0.035,
+    "jump_ratio": 0.463,
+    "level_ratio_db": -4.338,
+    "seam_onset_ratio": 2.312,
+    "level_step_db": -4.392
    },
    "sources": [
     {
-     "clip": "clip_2800.wav",
-     "seed": 2800,
-     "start_bar": 0,
-     "bars": 12
-    },
-    {
      "clip": "clip_2804.wav",
      "seed": 2804,
-     "start_bar": 12,
+     "start_bar": 0,
      "bars": 12
     },
     {
      "clip": "clip_2802.wav",
      "seed": 2802,
+     "start_bar": 12,
+     "bars": 12
+    },
+    {
+     "clip": "clip_2800.wav",
+     "seed": 2800,
      "start_bar": 24,
      "bars": 12
     }
@@ -349,32 +385,32 @@
    "length_beats": 144,
    "use": "day, baby stage",
    "kind": "loop",
-   "lufs": -14.2,
+   "lufs": -14.3,
    "true_peak_db": -1.0,
    "measured_bpm": 100.0,
    "seam": {
-    "jump": 0.098,
-    "jump_ratio": 2.765,
-    "level_ratio_db": -2.582,
-    "seam_onset_ratio": 3.754,
-    "level_step_db": -4.197
+    "jump": 0.127,
+    "jump_ratio": 3.139,
+    "level_ratio_db": -10.446,
+    "seam_onset_ratio": 9.753,
+    "level_step_db": -3.523
    },
    "sources": [
     {
-     "clip": "clip_3100.wav",
-     "seed": 3100,
-     "start_bar": 0,
-     "bars": 12
-    },
-    {
      "clip": "clip_3103.wav",
      "seed": 3103,
-     "start_bar": 12,
+     "start_bar": 0,
      "bars": 12
     },
     {
      "clip": "clip_3102.wav",
      "seed": 3102,
+     "start_bar": 12,
+     "bars": 12
+    },
+    {
+     "clip": "clip_3100.wav",
+     "seed": 3100,
      "start_bar": 24,
      "bars": 12
     }
@@ -389,38 +425,44 @@
    "beats_per_bar": 4,
    "key": "G major",
    "loop_start": 0.0,
-   "loop_end": 73.2203,
-   "length_sec": 73.2203,
-   "length_beats": 144,
+   "loop_end": 97.6271,
+   "length_sec": 97.6271,
+   "length_beats": 192,
    "use": "day, toddler stage",
    "kind": "loop",
    "lufs": -14.0,
-   "true_peak_db": -1.7,
+   "true_peak_db": -1.3,
    "measured_bpm": 118.0,
    "seam": {
-    "jump": 0.014,
-    "jump_ratio": 0.539,
-    "level_ratio_db": -16.623,
-    "seam_onset_ratio": 5.723,
-    "level_step_db": -2.623
+    "jump": 0.065,
+    "jump_ratio": 5.856,
+    "level_ratio_db": -20.595,
+    "seam_onset_ratio": 2.837,
+    "level_step_db": -3.151
    },
    "sources": [
     {
+     "clip": "clip_3204.wav",
+     "seed": 3204,
+     "start_bar": 0,
+     "bars": 12
+    },
+    {
      "clip": "clip_3202.wav",
      "seed": 3202,
-     "start_bar": 0,
+     "start_bar": 12,
      "bars": 12
     },
     {
      "clip": "clip_3200.wav",
      "seed": 3200,
-     "start_bar": 12,
+     "start_bar": 24,
      "bars": 12
     },
     {
-     "clip": "clip_3204.wav",
-     "seed": 3204,
-     "start_bar": 24,
+     "clip": "clip_3201.wav",
+     "seed": 3201,
+     "start_bar": 36,
      "bars": 12
     }
    ],
@@ -440,27 +482,27 @@
    "use": "day, kid stage",
    "kind": "loop",
    "lufs": -14.0,
-   "true_peak_db": -1.7,
+   "true_peak_db": -1.9,
    "measured_bpm": 126.0,
    "seam": {
-    "jump": 0.074,
-    "jump_ratio": 3.359,
-    "level_ratio_db": -3.536,
-    "seam_onset_ratio": 2.723,
-    "level_step_db": -2.319
+    "jump": 0.077,
+    "jump_ratio": 1.577,
+    "level_ratio_db": -3.858,
+    "seam_onset_ratio": 2.504,
+    "level_step_db": -2.194
    },
    "sources": [
     {
-     "clip": "clip_3304.wav",
-     "seed": 3304,
-     "start_bar": 0,
-     "bars": 12
-    },
-    {
      "clip": "clip_3301.wav",
      "seed": 3301,
-     "start_bar": 12,
+     "start_bar": 0,
      "bars": 16
+    },
+    {
+     "clip": "clip_3304.wav",
+     "seed": 3304,
+     "start_bar": 16,
+     "bars": 12
     },
     {
      "clip": "clip_3302.wav",
@@ -484,34 +526,34 @@
    "length_beats": 128,
    "use": "day, teen stage",
    "kind": "loop",
-   "lufs": -14.1,
-   "true_peak_db": -1.3,
+   "lufs": -14.2,
+   "true_peak_db": -1.0,
    "measured_bpm": 100.0,
    "seam": {
-    "jump": 0.0,
-    "jump_ratio": 0.011,
-    "level_ratio_db": -9.145,
-    "seam_onset_ratio": 9.945,
-    "level_step_db": -4.408
+    "jump": 0.022,
+    "jump_ratio": 0.847,
+    "level_ratio_db": -3.085,
+    "seam_onset_ratio": 8.043,
+    "level_step_db": -0.711
    },
    "sources": [
     {
+     "clip": "clip_3401.wav",
+     "seed": 3401,
+     "start_bar": 0,
+     "bars": 8
+    },
+    {
      "clip": "clip_3402.wav",
      "seed": 3402,
-     "start_bar": 0,
+     "start_bar": 8,
      "bars": 12
     },
     {
      "clip": "clip_3404.wav",
      "seed": 3404,
-     "start_bar": 12,
+     "start_bar": 20,
      "bars": 12
-    },
-    {
-     "clip": "clip_3401.wav",
-     "seed": 3401,
-     "start_bar": 24,
-     "bars": 8
     }
    ],
    "prompt": "Moody-cute teenager theme. Detuned synth arpeggios, a sarcastic wobbly bass, snappy half-time drums with trap hi-hats, a sulky but catchy electric piano hook, record scratch accents. Tempo exactly 100 BPM, steady 4/4, key of E minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
@@ -524,32 +566,44 @@
    "beats_per_bar": 4,
    "key": "B-flat major",
    "loop_start": 0.0,
-   "loop_end": 41.7391,
-   "length_sec": 41.7391,
-   "length_beats": 64,
+   "loop_end": 83.4783,
+   "length_sec": 83.4783,
+   "length_beats": 128,
    "use": "day, adult stage",
    "kind": "loop",
    "lufs": -14.1,
    "true_peak_db": -1.5,
    "measured_bpm": 92.0,
    "seam": {
-    "jump": 0.049,
-    "jump_ratio": 2.07,
-    "level_ratio_db": -12.707,
-    "seam_onset_ratio": 15.264,
-    "level_step_db": -6.079
+    "jump": 0.003,
+    "jump_ratio": 0.133,
+    "level_ratio_db": -4.852,
+    "seam_onset_ratio": 15.895,
+    "level_step_db": -1.845
    },
    "sources": [
     {
-     "clip": "clip_3501.wav",
-     "seed": 3501,
+     "clip": "clip_3504.wav",
+     "seed": 3504,
      "start_bar": 0,
      "bars": 8
     },
     {
-     "clip": "clip_3504.wav",
-     "seed": 3504,
+     "clip": "clip_3501.wav",
+     "seed": 3501,
      "start_bar": 8,
+     "bars": 8
+    },
+    {
+     "clip": "clip_3500.wav",
+     "seed": 3500,
+     "start_bar": 16,
+     "bars": 8
+    },
+    {
+     "clip": "clip_3503.wav",
+     "seed": 3503,
+     "start_bar": 24,
      "bars": 8
     }
    ],
@@ -563,20 +617,20 @@
    "beats_per_bar": 4,
    "key": "C minor",
    "loop_start": 0.0,
-   "loop_end": 60.0,
-   "length_sec": 60.0,
-   "length_beats": 128,
+   "loop_end": 90.0,
+   "length_sec": 90.0,
+   "length_beats": 192,
    "use": "minion fight A",
    "kind": "battle",
-   "lufs": -14.1,
-   "true_peak_db": -1.2,
+   "lufs": -14.7,
+   "true_peak_db": -1.5,
    "measured_bpm": 128.0,
    "seam": {
-    "jump": 0.096,
-    "jump_ratio": 1.254,
-    "level_ratio_db": -7.319,
-    "seam_onset_ratio": 2.581,
-    "level_step_db": -3.421
+    "jump": 0.154,
+    "jump_ratio": 2.193,
+    "level_ratio_db": -5.981,
+    "seam_onset_ratio": 2.672,
+    "level_step_db": -2.081
    },
    "sources": [
     {
@@ -586,27 +640,32 @@
      "bars": 16
     },
     {
+     "clip": "clip_4100.wav",
+     "seed": 4100,
+     "start_bar": 16,
+     "bars": 16
+    },
+    {
      "clip": "clip_4101.wav",
      "seed": 4101,
-     "start_bar": 16,
+     "start_bar": 32,
      "bars": 16
     }
    ],
    "prompt": "Friday-Night-Funkin' style battle. Punchy funk-rock drums with a hard snare on 2 and 4, a catchy brass-and-chiptune lead hook that you can hum, slapped bass, spooky organ stabs. High energy, clear beat for rhythm play. Tempo exactly 128 BPM, steady 4/4, key of C minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_battle_01.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 83,
+     "notes": 125,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 135,
+     "notes": 202,
      "per_beat": 1.05
     },
     "hard": {
-     "notes": 184,
-     "per_beat": 1.44
+     "notes": 283,
+     "per_beat": 1.47
     }
    }
   },
@@ -626,11 +685,11 @@
    "true_peak_db": -1.9,
    "measured_bpm": 140.0,
    "seam": {
-    "jump": 0.134,
-    "jump_ratio": 2.747,
-    "level_ratio_db": -9.919,
-    "seam_onset_ratio": 5.965,
-    "level_step_db": -6.063
+    "jump": 0.001,
+    "jump_ratio": 0.018,
+    "level_ratio_db": -0.791,
+    "seam_onset_ratio": 3.093,
+    "level_step_db": -1.292
    },
    "sources": [
     {
@@ -640,33 +699,32 @@
      "bars": 16
     },
     {
-     "clip": "clip_4201.wav",
-     "seed": 4201,
+     "clip": "clip_4203.wav",
+     "seed": 4203,
      "start_bar": 16,
      "bars": 16
     },
     {
-     "clip": "clip_4203.wav",
-     "seed": 4203,
+     "clip": "clip_4201.wav",
+     "seed": 4201,
      "start_bar": 32,
      "bars": 16
     }
    ],
    "prompt": "Ska-punk battle theme for a rhythm game. Upstroke guitar skank, bright trumpet and trombone hook, driving punk drums with snare on 2 and 4, walking bass. Silly spooky organ run. Clear beat, high energy. Tempo exactly 138 BPM, steady 4/4, key of G minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_battle_02.json",
    "beatmap_stats": {
     "easy": {
      "notes": 125,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 211,
-     "per_beat": 1.1
+     "notes": 214,
+     "per_beat": 1.11
     },
     "hard": {
-     "notes": 279,
-     "per_beat": 1.45
+     "notes": 280,
+     "per_beat": 1.46
     }
    }
   },
@@ -677,25 +735,25 @@
    "beats_per_bar": 4,
    "key": "D minor",
    "loop_start": 0.0,
-   "loop_end": 51.8919,
-   "length_sec": 51.8919,
-   "length_beats": 128,
+   "loop_end": 77.8378,
+   "length_sec": 77.8378,
+   "length_beats": 192,
    "use": "minion fight C",
    "kind": "battle",
-   "lufs": -15.6,
+   "lufs": -15.5,
    "true_peak_db": -1.5,
    "measured_bpm": 148.0,
    "seam": {
-    "jump": 0.092,
-    "jump_ratio": 0.76,
-    "level_ratio_db": -10.643,
-    "seam_onset_ratio": 5.513,
-    "level_step_db": -4.189
+    "jump": 0.026,
+    "jump_ratio": 0.456,
+    "level_ratio_db": -2.431,
+    "seam_onset_ratio": 3.254,
+    "level_step_db": -2.169
    },
    "sources": [
     {
-     "clip": "clip_4304.wav",
-     "seed": 4304,
+     "clip": "clip_4305.wav",
+     "seed": 4305,
      "start_bar": 0,
      "bars": 16
     },
@@ -704,23 +762,28 @@
      "seed": 4301,
      "start_bar": 16,
      "bars": 16
+    },
+    {
+     "clip": "clip_4304.wav",
+     "seed": 4304,
+     "start_bar": 32,
+     "bars": 16
     }
    ],
    "prompt": "Chiptune electro battle for a rhythm game. Square-wave lead with a catchy hook, pulse bass, four-on-the-floor kick with snare on 2 and 4, arpeggio runs, a haunted music-box bridge. Fast, punchy, clear beat. Tempo exactly 148 BPM, steady 4/4, key of D minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_battle_03.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 82,
-     "per_beat": 0.64
+     "notes": 133,
+     "per_beat": 0.69
     },
     "normal": {
-     "notes": 157,
-     "per_beat": 1.23
+     "notes": 244,
+     "per_beat": 1.27
     },
     "hard": {
-     "notes": 164,
-     "per_beat": 1.28
+     "notes": 256,
+     "per_beat": 1.33
     }
    }
   },
@@ -741,10 +804,10 @@
    "measured_bpm": 140.0,
    "seam": {
     "jump": 0.001,
-    "jump_ratio": 0.033,
-    "level_ratio_db": -3.774,
-    "seam_onset_ratio": 11.056,
-    "level_step_db": -1.721
+    "jump_ratio": 0.026,
+    "level_ratio_db": -3.886,
+    "seam_onset_ratio": 11.295,
+    "level_step_db": -1.818
    },
    "sources": [
     {
@@ -768,15 +831,14 @@
    ],
    "prompt": "Squelchy funk boss battle. Wah guitar riff, slide-whistle lead hook, wobbly synth bass, punchy drums with snare on 2 and 4, clown-horn stabs. Goofy menace, clear beat for a rhythm game. Tempo exactly 140 BPM, steady 4/4, key of E minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_mismatched_sock_monster.json",
    "beatmap_stats": {
     "easy": {
      "notes": 131,
      "per_beat": 0.68
     },
     "normal": {
-     "notes": 183,
-     "per_beat": 0.95
+     "notes": 184,
+     "per_beat": 0.96
     },
     "hard": {
      "notes": 263,
@@ -791,50 +853,55 @@
    "beats_per_bar": 4,
    "key": "D minor",
    "loop_start": 0.0,
-   "loop_end": 51.2,
-   "length_sec": 51.2,
-   "length_beats": 128,
+   "loop_end": 76.8,
+   "length_sec": 76.8,
+   "length_beats": 192,
    "use": "boss: Bathtime Kraken",
    "kind": "battle",
-   "lufs": -14.2,
+   "lufs": -14.1,
    "true_peak_db": -1.0,
    "measured_bpm": 150.0,
    "seam": {
-    "jump": 0.014,
-    "jump_ratio": 0.167,
-    "level_ratio_db": -7.838,
-    "seam_onset_ratio": 4.133,
-    "level_step_db": -2.643
+    "jump": 0.024,
+    "jump_ratio": 0.515,
+    "level_ratio_db": 0.125,
+    "seam_onset_ratio": 4.241,
+    "level_step_db": -0.134
    },
    "sources": [
     {
-     "clip": "clip_5201.wav",
-     "seed": 5201,
+     "clip": "clip_5205.wav",
+     "seed": 5205,
      "start_bar": 0,
      "bars": 16
     },
     {
-     "clip": "clip_5205.wav",
-     "seed": 5205,
+     "clip": "clip_5201.wav",
+     "seed": 5201,
      "start_bar": 16,
+     "bars": 16
+    },
+    {
+     "clip": "clip_5204.wav",
+     "seed": 5204,
+     "start_bar": 32,
      "bars": 16
     }
    ],
    "prompt": "Surf-rock sea-shanty boss battle. Tremolo reverb guitar hook, a squeaky rubber-duck lead melody, thundering toms, hard snare on 2 and 4, bubbly synth, accordion stabs. Splashy and huge, clear beat for a rhythm game. Tempo exactly 150 BPM, steady 4/4, key of D minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_bathtime_kraken.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 88,
-     "per_beat": 0.69
+     "notes": 130,
+     "per_beat": 0.68
     },
     "normal": {
-     "notes": 126,
-     "per_beat": 0.98
+     "notes": 182,
+     "per_beat": 0.95
     },
     "hard": {
-     "notes": 167,
-     "per_beat": 1.3
+     "notes": 228,
+     "per_beat": 1.19
     }
    }
   },
@@ -845,20 +912,20 @@
    "beats_per_bar": 4,
    "key": "C-sharp minor",
    "loop_start": 0.0,
-   "loop_end": 60.0,
-   "length_sec": 60.0,
-   "length_beats": 160,
+   "loop_end": 90.0,
+   "length_sec": 90.0,
+   "length_beats": 240,
    "use": "boss: Broccoli Lich",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.4,
+   "true_peak_db": -1.6,
    "measured_bpm": 160.0,
    "seam": {
-    "jump": 0.023,
-    "jump_ratio": 0.202,
-    "level_ratio_db": -4.623,
-    "seam_onset_ratio": 4.301,
-    "level_step_db": -2.325
+    "jump": 0.024,
+    "jump_ratio": 0.225,
+    "level_ratio_db": -3.984,
+    "seam_onset_ratio": 4.006,
+    "level_step_db": -1.688
    },
    "sources": [
     {
@@ -868,26 +935,31 @@
      "bars": 20
     },
     {
+     "clip": "clip_5302.wav",
+     "seed": 5302,
+     "start_bar": 20,
+     "bars": 20
+    },
+    {
      "clip": "clip_5303.wav",
      "seed": 5303,
-     "start_bar": 20,
+     "start_bar": 40,
      "bars": 20
     }
    ],
    "prompt": "Cartoon-metal boss battle. Baroque harpsichord hook, church pipe organ, galloping double kick, crunchy rhythm guitar, snare on 2 and 4, evil-laugh brass stabs. Dramatic but funny, clear beat for a rhythm game. Tempo exactly 160 BPM, steady 4/4, key of C-sharp minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_broccoli_lich.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 107,
-     "per_beat": 0.67
+     "notes": 157,
+     "per_beat": 0.65
     },
     "normal": {
-     "notes": 180,
-     "per_beat": 1.12
+     "notes": 247,
+     "per_beat": 1.03
     },
     "hard": {
-     "notes": 243,
+     "notes": 365,
      "per_beat": 1.52
     }
    }
@@ -895,29 +967,29 @@
   {
    "id": "boss_dentist_phantom",
    "file": "boss_dentist_phantom.ogg",
-   "bpm": 168.0,
+   "bpm": 169.85,
    "beats_per_bar": 4,
    "key": "G minor",
    "loop_start": 0.0,
-   "loop_end": 57.1429,
-   "length_sec": 57.1429,
-   "length_beats": 160,
+   "loop_end": 84.7807,
+   "length_sec": 84.7807,
+   "length_beats": 240,
    "use": "boss: Dentist Phantom",
    "kind": "battle",
    "lufs": -14.0,
    "true_peak_db": -1.7,
-   "measured_bpm": 168.0,
+   "measured_bpm": 169.85,
    "seam": {
-    "jump": 0.018,
-    "jump_ratio": 0.306,
-    "level_ratio_db": -8.529,
-    "seam_onset_ratio": 5.556,
-    "level_step_db": -4.685
+    "jump": 0.006,
+    "jump_ratio": 0.064,
+    "level_ratio_db": -3.524,
+    "seam_onset_ratio": 3.023,
+    "level_step_db": -2.362
    },
    "sources": [
     {
-     "clip": "clip_5405.wav",
-     "seed": 5405,
+     "clip": "clip_5404.wav",
+     "seed": 5404,
      "start_bar": 0,
      "bars": 20
     },
@@ -926,23 +998,28 @@
      "seed": 5401,
      "start_bar": 20,
      "bars": 20
+    },
+    {
+     "clip": "clip_5405.wav",
+     "seed": 5405,
+     "start_bar": 40,
+     "bars": 20
     }
    ],
    "prompt": "Horror-ska-punk boss battle. Buzzing drill-like tremolo strings, a creepy waltz theme turned into a fast 4/4 punk beat, bright staccato brass hook, snare on 2 and 4, a theremin screech. Frantic, clear beat for a rhythm game. Tempo exactly 168 BPM, steady 4/4, key of G minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_dentist_phantom.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 104,
+     "notes": 157,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 147,
-     "per_beat": 0.92
+     "notes": 224,
+     "per_beat": 0.93
     },
     "hard": {
-     "notes": 193,
-     "per_beat": 1.21
+     "notes": 296,
+     "per_beat": 1.23
     }
    }
   },
@@ -953,20 +1030,20 @@
    "beats_per_bar": 4,
    "key": "F-sharp minor",
    "loop_start": 0.0,
-   "loop_end": 58.1818,
-   "length_sec": 58.1818,
-   "length_beats": 128,
+   "loop_end": 87.2727,
+   "length_sec": 87.2727,
+   "length_beats": 192,
    "use": "boss: Dust Bunny Queen",
    "kind": "battle",
-   "lufs": -14.1,
-   "true_peak_db": -1.3,
+   "lufs": -14.8,
+   "true_peak_db": -1.5,
    "measured_bpm": 132.0,
    "seam": {
-    "jump": 0.003,
-    "jump_ratio": 0.027,
-    "level_ratio_db": 1.316,
-    "seam_onset_ratio": 4.401,
-    "level_step_db": 1.831
+    "jump": 0.017,
+    "jump_ratio": 0.177,
+    "level_ratio_db": -4.301,
+    "seam_onset_ratio": 3.637,
+    "level_step_db": -3.524
    },
    "sources": [
     {
@@ -980,23 +1057,28 @@
      "seed": 5504,
      "start_bar": 16,
      "bars": 16
+    },
+    {
+     "clip": "clip_5505.wav",
+     "seed": 5505,
+     "start_bar": 32,
+     "bars": 16
     }
    ],
    "prompt": "Regal trap-orchestra boss battle. A proud brass fanfare hook with sneezy staccato stabs, harpsichord, heavy 808 kick, rolling hi-hats, snare on 2 and 4, swirling strings. Royal and dusty, clear beat for a rhythm game. Tempo exactly 132 BPM, steady 4/4, key of F-sharp minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_dust_bunny_queen.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 83,
+     "notes": 125,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 128,
-     "per_beat": 1.0
+     "notes": 208,
+     "per_beat": 1.08
     },
     "hard": {
-     "notes": 191,
-     "per_beat": 1.49
+     "notes": 281,
+     "per_beat": 1.46
     }
    }
   },
@@ -1007,25 +1089,25 @@
    "beats_per_bar": 4,
    "key": "A minor",
    "loop_start": 0.0,
-   "loop_end": 53.3333,
-   "length_sec": 53.3333,
-   "length_beats": 128,
+   "loop_end": 80.0,
+   "length_sec": 80.0,
+   "length_beats": 192,
    "use": "boss: Lullaby Banshee",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.8,
+   "true_peak_db": -1.7,
    "measured_bpm": 144.0,
    "seam": {
-    "jump": 0.012,
-    "jump_ratio": 0.08,
-    "level_ratio_db": -2.867,
-    "seam_onset_ratio": 12.899,
-    "level_step_db": -1.766
+    "jump": 0.026,
+    "jump_ratio": 0.228,
+    "level_ratio_db": -11.942,
+    "seam_onset_ratio": 6.787,
+    "level_step_db": -6.508
    },
    "sources": [
     {
-     "clip": "clip_5600.wav",
-     "seed": 5600,
+     "clip": "clip_5603.wav",
+     "seed": 5603,
      "start_bar": 0,
      "bars": 16
     },
@@ -1034,52 +1116,57 @@
      "seed": 5602,
      "start_bar": 16,
      "bars": 16
+    },
+    {
+     "clip": "clip_5600.wav",
+     "seed": 5600,
+     "start_bar": 32,
+     "bars": 16
     }
    ],
    "prompt": "Drum-and-bass-flavoured boss battle built on a twisted music-box lullaby hook. Wailing theremin, hard breakbeat drums with snare on 2 and 4, growling bass, eerie bells. Beautiful and terrifying, clear beat for a rhythm game. Tempo exactly 144 BPM, steady 4/4, key of A minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_lullaby_banshee.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 83,
-     "per_beat": 0.65
+     "notes": 127,
+     "per_beat": 0.66
     },
     "normal": {
-     "notes": 135,
-     "per_beat": 1.05
+     "notes": 200,
+     "per_beat": 1.04
     },
     "hard": {
-     "notes": 179,
-     "per_beat": 1.4
+     "notes": 276,
+     "per_beat": 1.44
     }
    }
   },
   {
    "id": "boss_mirror_baby",
    "file": "boss_mirror_baby.ogg",
-   "bpm": 163.33,
+   "bpm": 166.69,
    "beats_per_bar": 4,
    "key": "B minor",
    "loop_start": 0.0,
-   "loop_end": 58.7767,
-   "length_sec": 58.7767,
-   "length_beats": 160,
+   "loop_end": 86.3879,
+   "length_sec": 86.3879,
+   "length_beats": 240,
    "use": "boss: Mirror Baby",
    "kind": "battle",
    "lufs": -14.0,
-   "true_peak_db": -1.2,
-   "measured_bpm": 163.33,
+   "true_peak_db": -1.1,
+   "measured_bpm": 166.69,
    "seam": {
-    "jump": 0.002,
-    "jump_ratio": 0.024,
-    "level_ratio_db": -3.526,
-    "seam_onset_ratio": 4.475,
-    "level_step_db": -1.1
+    "jump": 0.056,
+    "jump_ratio": 0.458,
+    "level_ratio_db": -3.432,
+    "seam_onset_ratio": 5.347,
+    "level_step_db": -2.595
    },
    "sources": [
     {
-     "clip": "clip_5705.wav",
-     "seed": 5705,
+     "clip": "clip_5703.wav",
+     "seed": 5703,
      "start_bar": 0,
      "bars": 20
     },
@@ -1088,77 +1175,87 @@
      "seed": 5700,
      "start_bar": 20,
      "bars": 20
+    },
+    {
+     "clip": "clip_5705.wav",
+     "seed": 5705,
+     "start_bar": 40,
+     "bars": 20
     }
    ],
    "prompt": "Glitchy electro-swing boss battle with call-and-response melodies that echo each other like a mirror. Stuttering synth lead, swung brass, punchy drums with snare on 2 and 4, bright bass. Uncanny and playful, clear beat for a rhythm game. Tempo exactly 156 BPM, steady 4/4, key of B minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_mirror_baby.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 92,
-     "per_beat": 0.57
+     "notes": 145,
+     "per_beat": 0.6
     },
     "normal": {
-     "notes": 152,
-     "per_beat": 0.95
+     "notes": 240,
+     "per_beat": 1.0
     },
     "hard": {
-     "notes": 257,
-     "per_beat": 1.61
+     "notes": 418,
+     "per_beat": 1.74
     }
    }
   },
   {
    "id": "boss_vacuum_wraith",
    "file": "boss_vacuum_wraith.ogg",
-   "bpm": 171.26,
+   "bpm": 174.0,
    "beats_per_bar": 4,
    "key": "E minor",
    "loop_start": 0.0,
-   "loop_end": 56.0551,
-   "length_sec": 56.0551,
-   "length_beats": 160,
+   "loop_end": 82.7586,
+   "length_sec": 82.7586,
+   "length_beats": 240,
    "use": "boss: Vacuum Wraith",
    "kind": "battle",
-   "lufs": -14.6,
+   "lufs": -15.3,
    "true_peak_db": -1.5,
-   "measured_bpm": 171.35,
+   "measured_bpm": 174.0,
    "seam": {
-    "jump": 0.035,
-    "jump_ratio": 0.429,
-    "level_ratio_db": -3.511,
-    "seam_onset_ratio": 2.889,
-    "level_step_db": -1.297
+    "jump": 0.107,
+    "jump_ratio": 1.131,
+    "level_ratio_db": -2.002,
+    "seam_onset_ratio": 3.897,
+    "level_step_db": -0.58
    },
    "sources": [
     {
+     "clip": "clip_5800.wav",
+     "seed": 5800,
+     "start_bar": 0,
+     "bars": 20
+    },
+    {
      "clip": "clip_5804.wav",
      "seed": 5804,
-     "start_bar": 0,
+     "start_bar": 20,
      "bars": 20
     },
     {
      "clip": "clip_5805.wav",
      "seed": 5805,
-     "start_bar": 20,
+     "start_bar": 40,
      "bars": 20
     }
    ],
    "prompt": "Frantic breakbeat-chiptune boss battle. A roaring distorted bass that sounds like a vacuum cleaner, whirring filter sweeps, a fast square-wave hook, snare on 2 and 4, siren stabs. Loud and relentless, clear beat for a rhythm game. Tempo exactly 174 BPM, steady 4/4, key of E minor. Instrumental. Strong identity, funny spooky-cute cartoon haunted-house mood with a memorable catchy hook that repeats.",
    "negative_prompt": "vocals, singing, lyrics, choir words, spoken voice, generic background music, stock library music, corporate, elevator music, lofi study beat, ambient drone, sound effects, silence, tempo changes, key changes, fade out, fade in",
-   "beatmap": "res://assets/audio/beatmap_boss_vacuum_wraith.json",
    "beatmap_stats": {
     "easy": {
-     "notes": 104,
+     "notes": 156,
      "per_beat": 0.65
     },
     "normal": {
-     "notes": 185,
-     "per_beat": 1.16
+     "notes": 287,
+     "per_beat": 1.2
     },
     "hard": {
-     "notes": 222,
-     "per_beat": 1.39
+     "notes": 363,
+     "per_beat": 1.51
     }
    }
   }

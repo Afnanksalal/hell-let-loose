@@ -21,6 +21,7 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from scipy.signal import resample_poly
 
 sys.path.insert(0, str(Path(__file__).parent))
 from synth import (  # noqa: E402
@@ -555,15 +556,35 @@ def export(stereo: np.ndarray, out: Path) -> None:
                         "-q:a", "6", str(out)], check=True, timeout=60)
 
 
+def decoded_true_peak_db(path: Path) -> float:
+    """True peak (4x oversampled) of the encoded file as the game decodes it."""
+    pcm = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(path), "-f", "f32le", "-ac", "2",
+                          "-ar", str(SR), "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(pcm, dtype=np.float32).reshape(-1, 2)
+    up = resample_poly(x, 4, 1, axis=0)
+    return float(20 * np.log10(np.abs(up).max() + 1e-9))
+
+
+def export_under_ceiling(raw: np.ndarray, target: Path, ceiling_db: float = -0.5, peak: float = 0.89) -> None:
+    """Vorbis overshoots a hot signal by up to 1.3 dB, so lower the pre-encode peak until the
+    decoded file stays under `ceiling_db` dBTP. Quiet clips keep the standard 0.89."""
+    for _ in range(8):
+        export(finish(raw, peak), target)
+        if decoded_true_peak_db(target) <= ceiling_db:
+            return
+        peak *= 10 ** (-0.5 / 20.0)
+    raise SystemExit(f"{target.name}: cannot get under {ceiling_db} dBTP")
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     counts = {}
     for i, (name, (fn, n)) in enumerate(sorted(SFX.items())):
         for v in range(n):
             rng = np.random.default_rng(9000 + 31 * i + v)
-            stereo = finish(fn(rng, v))
+            raw = fn(rng, v)
             target = OUT / (f"{name}.ogg" if n == 1 else f"{name}_{v + 1}.ogg")
-            export(stereo, target)
+            export_under_ceiling(raw, target)
         counts[name] = n
         print("wrote", name, n)
     (OUT / "sfx.json").write_text(json.dumps({"version": 1, "variants": counts}, indent=1) + "\n", encoding="utf-8")

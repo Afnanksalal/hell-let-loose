@@ -506,6 +506,11 @@ func on_result(payload: Dictionary) -> void:
 
 func _show(text: String, _player_id: int) -> void:
 	box.say(text)
+	# The host's answer is also read by the narrator: recorded sentences play, anything else
+	# is a narrator bark with the text as its subtitle.
+	var voice := HllVoice.get_voice()
+	if voice != null and text.strip_edges() != "":
+		voice.speak_text(text, &"narrator", "dry", &"", false)
 	if table != null:
 		_refresh_table()
 		table.say(text)

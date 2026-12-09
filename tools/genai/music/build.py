@@ -10,13 +10,14 @@ For each track:
      4-bar phrases, and join them: each clip enters on the downbeat and the previous clip
      rings out over the next two beats; the last clip's tail wraps onto the first bars so
      the loop has no seam;
-  4. normalise to -14 LUFS with a look-ahead limiter (no clipping);
+  4. normalise to -14 LUFS with a look-ahead limiter and check the decoded file (no clipping);
   5. export OGG Vorbis q6, verify the seam on the decoded file, write the tracks.json entry;
   6. battle tracks: write the beatmap from the real audio (beatmap.py).
 """
 
 from __future__ import annotations
 
+import itertools
 import json
 import subprocess
 import sys
@@ -37,9 +38,13 @@ BEATMAP_DIR = ROOT / "assets" / "audio"
 TRACKS_JSON = MUSIC_DIR / "tracks.json"
 CACHE = RAW / "_analysis.json"
 TARGET_LUFS = -14.0
-CEILING = 0.794  # -2 dBFS: room for inter-sample peaks after Vorbis
+CEILING = 0.866  # -1.25 dBFS; the encoded file is checked and trimmed to -1.0 dBTP in build_track
 OVERLAP_BEATS = 2
 LEAD_FADE_SEC = 0.004
+MIN_LOOP_SEC = 75.0  # every shipped loop is at least this long
+MAX_JOIN = 5
+PEAK_LIMIT_DB = -1.1  # true peak of the decoded OGG
+SEAM_LEVEL_DB = 0.75  # accepted level difference across the loop seam
 
 
 def _cache() -> dict:
@@ -86,7 +91,24 @@ def choose(track: Track, infos: list[dict]) -> list[dict]:
     good = [d for d in ranked if d["cluster_dev"] < 0.02 and d["key_match"] > 0.3 and d["silent_sec"] < 2]
     if len(good) < 2:
         good = [d for d in ranked if d["cluster_dev"] < 0.04][:2] or ranked[:2]
-    return good[: track.join]
+    good = good[: track.join]
+    spares = [d for d in ranked if d not in good and d["cluster_dev"] < 0.03 and d["silent_sec"] < 2]
+    return good + spares
+
+
+def level_segment(seg: np.ndarray, bar: float, ov: int) -> np.ndarray:
+    """Lift bars that fade below the clip's own level (Lyria clips often decay), at most +6 dB."""
+    body = len(seg) - ov
+    nbar = max(int(body // bar), 1)
+    mono = seg.mean(axis=1)
+    rms = np.array([np.sqrt(np.mean(mono[int(i * bar) : int((i + 1) * bar)] ** 2)) + 1e-6 for i in range(nbar)])
+    db = 20 * np.log10(rms)
+    lift = np.clip(np.median(db) - db - 1.0, 0.0, 6.0)
+    if lift.max() <= 0.0:
+        return seg
+    centres = (np.arange(nbar) + 0.5) * bar
+    curve = np.interp(np.arange(len(seg)), centres, lift)
+    return (seg * (10 ** (curve / 20.0))[:, None]).astype(np.float32)
 
 
 def retime(audio: np.ndarray, info: dict, bpm: float) -> tuple[np.ndarray, dict]:
@@ -126,15 +148,60 @@ def segment(bpm: float, info: dict, audio: np.ndarray) -> tuple[np.ndarray, int]
     return seg, phrase
 
 
-def assemble(track: Track, chosen: list[dict], bpm: float) -> tuple[np.ndarray, list[dict]]:
+Seg = tuple[np.ndarray, int, dict]
+
+
+def prepare(track: Track, chosen: list[dict], bpm: float) -> list[Seg]:
+    """Retime, cut and level every chosen clip, then bring the clips to one common loudness."""
     bar = 4 * 60.0 / bpm * A.SR
     ov = int(round(OVERLAP_BEATS * 60.0 / bpm * A.SR))
-    segs: list[tuple[np.ndarray, int, dict]] = []
+    segs: list[Seg] = []
     for info in chosen:
         audio = A.decode(RAW / track.id / info["file"])
         audio, info = retime(audio, info, bpm)
         seg, bars = segment(bpm, info, audio)
-        segs.append((seg, bars, info))
+        segs.append((level_segment(seg, bar, ov), bars, info))
+    levels = [20 * np.log10(np.sqrt(np.mean(sg.mean(axis=1) ** 2)) + 1e-6) for sg, _, _ in segs]
+    ref = float(np.median(levels))
+    out: list[Seg] = []
+    for (sg, bars, info), lv in zip(segs, levels):
+        g = float(np.clip(ref - lv, -4.0, 4.0))
+        out.append(((sg * 10 ** (g / 20.0)).astype(np.float32), bars, info))
+    return out
+
+
+def seam_cost(loop: np.ndarray) -> float:
+    m = A.seam_match(loop)
+    return abs(m["level_db"]) + 0.5 * m["spectral_db"]
+
+
+def best_order(segs: list[Seg], bpm: float) -> tuple[np.ndarray, list[dict]]:
+    """Try every join order and keep the one whose loop seam matches best."""
+    best = None
+    for perm in itertools.permutations(range(len(segs))):
+        loop, plan = mix([segs[i] for i in perm], bpm)
+        cost = seam_cost(loop)
+        if best is None or cost < best[0] - 1e-6:
+            best = (cost, loop, plan)
+    assert best is not None
+    return best[1], best[2]
+
+
+def match_seam(loop: np.ndarray) -> np.ndarray:
+    """Spread a leftover end-versus-start level difference over the whole loop as a slow gain
+    slope, so the seam has matching level with no step and no pump."""
+    d = A.seam_match(loop)["level_db"]  # end minus start
+    if abs(d) <= SEAM_LEVEL_DB:
+        return loop
+    d = float(np.sign(d) * (abs(d) - SEAM_LEVEL_DB * 0.5))
+    t = np.linspace(0.0, 1.0, len(loop))
+    curve = -d * (0.5 - 0.5 * np.cos(np.pi * t))  # 0 dB at the start, -d at the end, smooth
+    return (loop * (10 ** (curve / 20.0))[:, None]).astype(np.float32)
+
+
+def mix(segs: list[Seg], bpm: float) -> tuple[np.ndarray, list[dict]]:
+    bar = 4 * 60.0 / bpm * A.SR
+    ov = int(round(OVERLAP_BEATS * 60.0 / bpm * A.SR))
     total_bars = sum(b for _, b, _ in segs)
     length = int(round(total_bars * bar))
     out = np.zeros((length + ov + 8, 2), dtype=np.float32)
@@ -166,23 +233,6 @@ def limit(audio: np.ndarray, ceiling: float = CEILING, look: int = 240) -> np.nd
     return (audio * g[:, None]).astype(np.float32)
 
 
-def normalise(audio: np.ndarray) -> tuple[np.ndarray, dict]:
-    audio = audio - audio.mean(axis=0, keepdims=True)  # no DC
-    gain_db = TARGET_LUFS - A.loudness(audio)["lufs"]
-    for _ in range(5):
-        out = limit(audio * 10 ** (gain_db / 20.0))
-        got = A.loudness(out)["lufs"]
-        if abs(got - TARGET_LUFS) < 0.35:
-            break
-        gain_db += TARGET_LUFS - got
-    info = A.loudness(out)
-    if info["true_peak_db"] > -1.0:  # inter-sample overshoot the limiter did not see
-        out = (out * 10 ** ((-1.5 - info["true_peak_db"]) / 20.0)).astype(np.float32)
-        info = A.loudness(out)
-    info["gain_db"] = float(gain_db)
-    return out, info
-
-
 def export_ogg(audio: np.ndarray, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     subprocess.run(
@@ -190,6 +240,38 @@ def export_ogg(audio: np.ndarray, path: Path) -> None:
          "-c:a", "libvorbis", "-q:a", "6", str(path)],
         input=np.ascontiguousarray(audio, dtype=np.float32).tobytes(), check=True,
     )
+
+
+def encode_to_target(loop: np.ndarray, out: Path) -> tuple[np.ndarray, np.ndarray, dict]:
+    """Normalise, limit and encode so the DECODED file is at -14 LUFS and under PEAK_LIMIT_DB dBTP.
+
+    Vorbis overshoots a limited signal by a few tenths of a dB, so the encoded file is measured
+    and the gain or the limiter ceiling is nudged until both numbers hold (or the best try wins).
+    """
+    base = loop - loop.mean(axis=0, keepdims=True)  # no DC
+    gain_db = TARGET_LUFS - A.loudness(base)["lufs"]
+    ceiling = CEILING
+    best = None
+    for _ in range(10):
+        final = limit(base * 10 ** (gain_db / 20.0), ceiling)
+        export_ogg(final, out)
+        decoded = A.decode(out)
+        info = A.loudness(decoded)
+        peak = A.true_peak_db(decoded)
+        info["true_peak_db"] = peak
+        err = abs(info["lufs"] - TARGET_LUFS)
+        if peak <= PEAK_LIMIT_DB and (best is None or err < best[0]):
+            best = (err, final, decoded, info, out.read_bytes())
+        if peak <= PEAK_LIMIT_DB and err <= 0.3:
+            break
+        if peak > PEAK_LIMIT_DB:
+            ceiling *= 10 ** (-0.3 / 20.0)
+        else:
+            gain_db += TARGET_LUFS - info["lufs"]
+    if best is None:
+        raise SystemExit(f"{out.name}: cannot get under {PEAK_LIMIT_DB} dBTP")
+    out.write_bytes(best[4])
+    return best[1], best[2], best[3]
 
 
 def seam_check(decoded: np.ndarray, bpm: float) -> dict:
@@ -222,15 +304,21 @@ def build_track(track: Track, beatmaps: bool = True) -> dict | None:
     if len(infos) < 2:
         print(f"{track.id}: not enough clips ({len(infos)})")
         return None
-    chosen = choose(track, infos)
-    bpm = round(float(np.median([c["bpm_measured"] for c in chosen])), 2)
+    pool = choose(track, infos)
+    base = pool[: track.join]
+    bpm = round(float(np.median([c["bpm_measured"] for c in base])), 2)
     if abs(bpm - track.bpm) / track.bpm < 0.004:
         bpm = float(track.bpm)
-    loop, plan = assemble(track, chosen, bpm)
-    final, loud = normalise(loop)
+    n = min(track.join, len(pool))
+    while True:
+        segs = prepare(track, pool[:n], bpm)
+        loop, plan = best_order(segs, bpm)
+        if len(loop) / A.SR >= MIN_LOOP_SEC or n >= min(MAX_JOIN, len(pool)):
+            break
+        n += 1  # too short: join one more matching clip
+    loop = match_seam(loop)
     out = MUSIC_DIR / f"{track.id}.ogg"
-    export_ogg(final, out)
-    decoded = A.decode(out)
+    final, decoded, loud = encode_to_target(loop, out)
     seconds = len(final) / A.SR
     beats = round(seconds * bpm / 60.0)
     seam = seam_check(decoded, bpm)
@@ -284,6 +372,7 @@ def rebuild_beatmaps() -> None:
         if problems:
             raise SystemExit(f"{entry['id']}: invalid beatmap {problems[:3]}")
         (BEATMAP_DIR / f"beatmap_{entry['id']}.json").write_text(json.dumps(chart, indent=1) + "\n", encoding="utf-8")
+        entry["beatmap"] = f"res://assets/audio/beatmap_{entry['id']}.json"
         entry["beatmap_stats"] = BM.summary(chart)
         print(entry["id"], entry["beatmap_stats"])
     TRACKS_JSON.write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")

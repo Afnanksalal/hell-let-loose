@@ -1,34 +1,6 @@
 class_name HllHouseFx
 extends RefCounted
-## Small one-shot effects for the house: particle puffs and floating text.
-
-
-static func puff(
-	parent: Node,
-	pos: Vector2,
-	color: Color,
-	amount: int = 6,
-	speed: float = 60.0,
-	life: float = 0.45
-) -> void:
-	var p := CPUParticles2D.new()
-	p.position = pos
-	p.one_shot = true
-	p.explosiveness = 1.0
-	p.amount = amount
-	p.lifetime = life
-	p.direction = Vector2.UP
-	p.spread = 180.0
-	p.gravity = Vector2.ZERO
-	p.initial_velocity_min = speed * 0.4
-	p.initial_velocity_max = speed
-	p.scale_amount_min = 3.0
-	p.scale_amount_max = 6.5
-	p.color = color
-	p.z_index = 20
-	parent.add_child(p)
-	p.emitting = true
-	p.finished.connect(p.queue_free)
+## Floating text for the house. Every visual burst is a pixel effect played through HllFx.
 
 
 static func pop_text(

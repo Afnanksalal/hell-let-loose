@@ -67,7 +67,7 @@ TRACKS: list[Track] = [
         "bedtime_theme", "bedtime in the house", 68, "D major",
         "Sleepy bedtime lullaby with a wink. Music box carrying a simple memorable melody, warm cello, "
         "soft brushed shaker, a slow yawning trombone, glockenspiel twinkles. Cozy and a bit eerie at the edges.",
-        seed=2400, negative_extra="loud drums, distorted guitar",
+        seed=2400, clips=9, negative_extra="loud drums, distorted guitar",
     ),
     Track(
         "results_theme", "morning results screen", 110, "G major",
