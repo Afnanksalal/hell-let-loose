@@ -302,8 +302,8 @@
   "smear_arm_r": {
    "bone": "smear_r",
    "pivot": [
-    12,
-    35
+    11,
+    30
    ],
    "z": 20,
    "default": "off",

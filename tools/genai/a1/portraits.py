@@ -54,18 +54,18 @@ def badge(col: tuple[int, int, int], size: int = 512) -> Image.Image:
 
 
 def bust(age: str, eyes: str, brows: str, mouth: str) -> Image.Image:
-    cdir = ROOT / "assets" / "characters" / f"baby_{age}"
+    cdir = ROOT / "assets" / "characters" / f"base_{age}"
     pdir = ROOT / "assets" / "characters" / "baby_parts" / age
     rig = json.loads((cdir / "rig.json").read_text(encoding="utf-8"))
-    man = json.loads((pdir / "parts.json").read_text(encoding="utf-8"))["parts"]
     tmp = Path(tempfile.mkdtemp()) / "c"
     shutil.copytree(cdir, tmp, ignore=shutil.ignore_patterns("previews", "source"))
-    pc = man["hair_tuft_1"]["pieces"][0]
-    im = Image.open(pdir / pc["file"]).convert("RGBA")
-    a = np.asarray(im).astype(np.float32)
-    a[..., :3] *= np.array(HAIR_RGB, dtype=np.float32) / 255.0
-    Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / "hair.png")
-    rig["parts"].append({"id": "hair", "bone": pc["bone"], "file": "hair.png", "pivot": pc["pivot"], "z": pc["z"]})
+    hair = pdir / "hair" / "hair_tuft_1.png"
+    if hair.exists() and "hair" in rig["swaps"]:  # the default orange tuft when it is drawn for this age
+        a = np.asarray(Image.open(hair).convert("RGBA")).astype(np.float32)
+        a[..., :3] *= np.array(HAIR_RGB, dtype=np.float32) / 255.0
+        Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / "swaps" / "hair" / "tuft.png")
+        rig["swaps"]["hair"]["frames"]["tuft"] = "swaps/hair/tuft.png"
+        rig["swaps"]["hair"]["default"] = "tuft"
     rig["anims"] = {"p": {"fps": 12, "loop": False, "length": 2, "keys": {"head": [[0, -4, [0, 0], 1.0]]},
                           "swaps": {"eyes": [[0, eyes]], "brows": [[0, brows]], "mouth": [[0, mouth]]}}}
     (tmp / "rig.json").write_text(json.dumps(rig), encoding="utf-8")
