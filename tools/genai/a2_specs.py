@@ -56,7 +56,7 @@ HUMANS: dict[str, dict] = {
             "sunglasses pushed up on her head, long pointed nose. Wears a turtleneck sweater with "
             "deep pockets bulging with stolen biscuits, slim trousers and soft sneaking socks."
         ),
-        "hair": "a long sleek swooping ponytail",
+        "hair": "a long sleek swooping ponytail", "hair_behind": True,
     },
     "mentor_dog_whisperer": {
         "body": "adult",
