@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "id": "diaper_splat",
+  "sheet": "sheet.png",
+  "frame_size": [
+    160,
+    160
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 24,
+  "loop": false,
+  "anchor": [
+    80,
+    80
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#e6def2",
+    "#ff9ccb",
+    "#ff3d8b",
+    "#fff4d6",
+    "#9a6232",
+    "#5c3517",
+    "#b9d63a"
+  ],
+  "seed": 347383749,
+  "description": "diaper bomb splat",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "diaper"
+  ]
+}

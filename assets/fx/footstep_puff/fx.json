@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "footstep_puff",
+  "sheet": "sheet.png",
+  "frame_size": [
+    96,
+    64
+  ],
+  "frames": 6,
+  "columns": 6,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    48,
+    52
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#e6def2",
+    "#a99cc4"
+  ],
+  "seed": 1619174380,
+  "description": "footstep puffs",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

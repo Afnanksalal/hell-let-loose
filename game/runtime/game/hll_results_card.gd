@@ -40,11 +40,30 @@ var narrator_line: String = ""
 var _panel: PanelContainer
 var _sticker: TextureRect
 var _bars: Array[Control] = []
+var _won: bool = false
+var _grew: bool = false
+
+
+## Whether the morning's facts say a baby grew up (HllGrowthDesk.notes).
+static func _mentions_growth(facts: Array) -> bool:
+	var marker := ""
+	for piece: String in HllContent.ui_text("workshop.grew").split("%s"):
+		if piece.strip_edges().length() > marker.strip_edges().length():
+			marker = piece
+	marker = marker.strip_edges()
+	if marker == "":
+		return false
+	for fact: Variant in facts:
+		if String(fact).contains(marker):
+			return true
+	return false
 
 
 ## Builds the card for `summary` (see HllLoopRules.build_summary).
 func show_summary(summary: Dictionary, narration: String, button_text: String = "Next day") -> void:
 	narrator_line = narration
+	_won = String(summary.get("night", "")) == "won"
+	_grew = _mentions_growth(summary.get("facts", []))
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	var dim := ColorRect.new()
 	dim.color = Color(Palette.INK, 0.5)
@@ -127,6 +146,18 @@ func _slam_sticker() -> void:
 		. set_ease(Tween.EASE_OUT)
 	)
 	tween.tween_property(_sticker, "modulate:a", 1.0, 0.1).set_delay(0.3)
+	tween.chain().tween_callback(_celebrate)
+
+
+## Pixel bursts once the sticker lands: confetti for a won night, a level-up for growth.
+func _celebrate() -> void:
+	if not is_inside_tree():
+		return
+	var at := _sticker.global_position - global_position + _sticker.size * 0.5
+	if _won:
+		HllFx.play(self, &"confetti", at, 1.5)
+	if _grew:
+		HllFx.play(self, &"level_up", at + Vector2(-240, 120), 1.25)
 
 
 func _header(summary: Dictionary) -> Control:

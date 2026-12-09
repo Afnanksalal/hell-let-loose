@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "drool_drip",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#b8f6ff",
+    "#2de2ff"
+  ],
+  "seed": 1402487735,
+  "description": "drool drip",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

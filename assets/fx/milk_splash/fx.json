@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "id": "milk_splash",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#fff4d6",
+    "#ff3d8b",
+    "#ff9ccb",
+    "#a99cc4"
+  ],
+  "seed": 881108793,
+  "description": "milk splash",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": [
+    "bottle"
+  ]
+}

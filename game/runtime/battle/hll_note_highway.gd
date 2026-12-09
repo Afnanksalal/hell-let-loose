@@ -57,6 +57,7 @@ func on_judged(grade: int, lane: int) -> void:
 	if grade != HllRhythmJudge.Grade.MISS:
 		_combo_pulse = 1.0
 	_bursts.append({"lane": lane, "age": 0.0, "grade": grade})
+	HllFx.on_note(self, grade, Vector2(lane_x(lane), RECEPTOR_Y))
 
 
 func _process(delta: float) -> void:

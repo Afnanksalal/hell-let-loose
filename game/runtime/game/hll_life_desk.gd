@@ -16,6 +16,8 @@ const REQUEST_GAP_MSEC: int = 200
 const SOLO_PLAYER_ID: int = 1
 const MAX_INGREDIENTS: int = 4
 const MAX_ROWS: int = 8
+## The pixel effect a successful craft plays on the life table.
+const CRAFT_FX: StringName = &"craft_success"
 
 var growth: HllGrowthFront
 var net: HllNet
@@ -36,6 +38,8 @@ var picker: HllScenePicker
 var _serial: int = 0
 var _verb: int = 0
 var _chosen: Array[String] = []
+## The pixel effect the next shown answer plays on the table (a craft), or &"".
+var _answer_fx: StringName = &""
 
 
 func _init(p_growth: HllGrowthFront, p_net: HllNet, p_seat: Callable) -> void:
@@ -269,7 +273,8 @@ func on_item_request(sender: int, payload: Dictionary) -> Variant:
 		return HllContent.ui_text("life.helper")
 	var player_id := net.pid_of(sender)
 	var text := _item_answer(player_id, payload)
-	net.broadcast_event(RESULT_KIND, {"pid": player_id, "text": text})
+	net.broadcast_event(RESULT_KIND, {"pid": player_id, "text": text, "fx": String(_answer_fx)})
+	_answer_fx = &""
 	return true
 
 
@@ -278,10 +283,12 @@ func _item_answer(player_id: int, request: Dictionary) -> String:
 	var result := growth.life.handle_item(
 		player_id, request, here.phase, Time.get_ticks_msec(), scene_stage()
 	)
+	_answer_fx = &""
 	if not result.ok():
 		return result.message
 	match result.outcome:
 		HllItemResult.Outcome.CRAFTED:
+			_answer_fx = CRAFT_FX
 			return HllContent.ui_text("life.table.made") % result.items[0].display_name
 		HllItemResult.Outcome.EQUIPPED:
 			return HllContent.ui_text("life.table.equipped") % result.items[0].display_name
@@ -490,6 +497,7 @@ func _after_social(result: HllSocialResult) -> void:
 func on_result(payload: Dictionary) -> void:
 	if int(payload.get("pid", -1)) != net.local_pid:
 		return
+	_answer_fx = StringName(String(payload.get("fx", "")))
 	_show(String(payload.get("text", "")), net.local_pid)
 
 
@@ -498,6 +506,9 @@ func _show(text: String, _player_id: int) -> void:
 	if table != null:
 		_refresh_table()
 		table.say(text)
+		if _answer_fx != &"" and table.is_inside_tree():
+			HllFx.play(table, _answer_fx, table.size * 0.5, 1.5)
+	_answer_fx = &""
 
 
 func on_replica_changed(domain: StringName) -> void:

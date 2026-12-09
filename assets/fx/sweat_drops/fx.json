@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "id": "sweat_drops",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 8,
+  "columns": 8,
+  "fps": 12,
+  "loop": true,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#2de2ff"
+  ],
+  "seed": 2141478364,
+  "description": "nervous sweat drops",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

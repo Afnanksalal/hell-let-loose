@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "confetti",
+  "sheet": "sheet.png",
+  "frame_size": [
+    192,
+    192
+  ],
+  "frames": 16,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    96,
+    96
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ff3d8b",
+    "#2de2ff",
+    "#ffe23d",
+    "#a6ff3d",
+    "#8f3dff",
+    "#ff7a1f"
+  ],
+  "seed": 1107888713,
+  "description": "victory confetti",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

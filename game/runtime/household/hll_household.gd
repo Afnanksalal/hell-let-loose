@@ -546,6 +546,8 @@ func _on_caught(info: Dictionary) -> void:
 	if not bool(info.get("accepted", false)):
 		return
 	parent_npc.alert(1.6)
+	HllFx.on_house_event(_actors, &"caught", baby.position + Vector2(0, -110))
+	HllFx.attach(baby, &"sweat_drops", Vector2(0, -50), 1.6)
 	parent_npc.say(SEEN_LINES[_rng.randi() % SEEN_LINES.size()], 2.4)
 	baby.show_face(&"scared", 1.8)
 	baby.pop(1.0)
@@ -568,6 +570,7 @@ func _plop_baby() -> void:
 	camera.reset_smoothing()
 	link.report_position(baby.position)
 	HllHouseFx.puff(_actors, baby.position + Vector2(0, 20), Palette.UI_PANEL, 14, 90.0, 0.6)
+	HllFx.on_house_event(_actors, &"plop", baby.position + Vector2(0, 28))
 	_popup(baby.position + Vector2(0, -70), "PLOP!", Palette.UI_HIGHLIGHT)
 
 
@@ -672,9 +675,12 @@ func _celebrate(answer: Dictionary, it: HllInteractable, verb: StringName) -> vo
 		and it.kind in [&"flashlight", &"cookie_jar", &"vase"]
 	):
 		baby.mischief_left = MISCHIEF_WINDOW
+	var fx_at: Vector2 = baby.position if verb == &"eat" else it.position
+	HllFx.on_house_event(_actors, verb, fx_at + Vector2(0, -30))
 	match verb:
 		&"eat":
 			baby.rush_left = SUGAR_RUSH_SECONDS
+			HllFx.attach(baby, &"sugar_rush", Vector2(0, -40), SUGAR_RUSH_SECONDS)
 			HllHouseFx.puff(_actors, baby.position, Palette.PERFECT, 14, 110.0)
 		&"take":
 			var tint: Color = Palette.PERFECT if it.kind == &"flashlight" else Palette.DAY_FLOOR
@@ -701,13 +707,18 @@ func _react(events: Array) -> void:
 					parent_npc.investigate(HllHouseLayout.room_anchor(StringName(event["room"])))
 			"cry":
 				baby.show_face(&"scared", 1.2)
+				HllFx.on_house_event(_actors, &"cry", baby.position + Vector2(0, -60))
 				_popup(baby.position + Vector2(0, -70), "WAAH!", Palette.MISS, 30)
 			"power_gained":
 				hud.show_banner("New power: %s" % String(event.get("power", "")).capitalize(), 2.6)
+				HllFx.on_house_event(_actors, &"power_gained", baby.position + Vector2(0, -90))
+				HllFx.play(_actors, &"level_up", baby.position + Vector2(0, 30))
 			"tier":
 				hud.show_banner("The household is watching more closely.", 2.6)
+				HllFx.on_house_event(_actors, &"tier", parent_npc.position + Vector2(0, -150))
 			"suspicion":
 				if float(event.get("delta", 0.0)) >= 10.0:
+					HllFx.on_house_event(_actors, &"suspicion", baby.position + Vector2(0, -110))
 					_popup(
 						baby.position + Vector2(0, -90),
 						String(event.get("reason", "")),
@@ -721,6 +732,7 @@ func _toggle_hide(it: HllInteractable) -> void:
 	it.occupied = baby.hiding
 	baby.pop(1.0)
 	HllHouseFx.puff(_actors, it.position, Palette.ONESIE[2], 8, 60.0)
+	HllFx.on_house_event(_actors, &"hide" if baby.hiding else &"unhide", it.position)
 	_say("Shh..." if baby.hiding else "Boo!", &"toy_chest")
 
 
@@ -750,6 +762,7 @@ func _after_vase(answer: Dictionary, it: HllInteractable) -> void:
 	baby.show_face(&"happy", 2.0)
 	baby.pop(1.0)
 	HllHouseFx.puff(_actors, it.position + Vector2(0, -20), Palette.GOOD, 22, 150.0, 0.7)
+	HllFx.on_house_event(_actors, &"break_vase", it.position + Vector2(0, -30))
 	_popup(it.position + Vector2(0, -90), String(answer["reason"]), Palette.MISS, 40)
 	_shake(12.0, 0.4)
 	_hitstop(0.12)
@@ -842,6 +855,7 @@ func _escape(success: bool) -> void:
 	if success:
 		hud.show_banner("ESCAPED! Into the night...", 4.0)
 		HllHouseFx.puff(_actors, baby.position, Palette.NIGHT_GLOW, 24, 140.0, 0.8)
+		HllFx.on_house_event(_actors, &"escaped", baby.position + Vector2(0, -30))
 	else:
 		hud.show_banner("Busted! Back to bed.", 4.0)
 	escaped.emit(success)

@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "id": "heal_sparkle",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 12,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#a6ff3d",
+    "#3ddc6a"
+  ],
+  "seed": 2141748823,
+  "description": "rising heal sparkles",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

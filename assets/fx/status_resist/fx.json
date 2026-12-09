@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "id": "status_resist",
+  "sheet": "sheet.png",
+  "frame_size": [
+    128,
+    128
+  ],
+  "frames": 10,
+  "columns": 8,
+  "fps": 12,
+  "loop": false,
+  "anchor": [
+    64,
+    64
+  ],
+  "blend": "normal",
+  "grid": 4,
+  "palette": [
+    "#1d1330",
+    "#ffffff",
+    "#b8f6ff",
+    "#2de2ff",
+    "#3d7bff"
+  ],
+  "seed": 1984314836,
+  "description": "status resisted / guarded",
+  "source": "tools/genai/fx/effects.py",
+  "stamps": []
+}

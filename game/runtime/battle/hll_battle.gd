@@ -251,7 +251,7 @@ func _start_music() -> void:
 func _apply_state(view: Dictionary) -> void:
 	state = view
 	_stage.state = view
-	_stage.intent_text = HllBattleView.intent_text(view, enemy, _locale, foe)
+	HllFx.on_intent(_stage, HllBattleView.intent_text(view, enemy, _locale, foe))
 
 
 func _name_of(id: StringName) -> String:
@@ -896,6 +896,7 @@ func _show_events(events: Array) -> void:
 		var target: StringName = ev["target"]
 		var pos := _stage.actor_pos(target)
 		var row: Dictionary = HllBattlePopups.SIMPLE.get(ev["type"], {})
+		HllFx.on_battle_event(_stage, ev, pos)
 		if not row.is_empty():
 			_simple_popup(row, ev, target, pos)
 			await _wait(EVENT_PAUSE)
