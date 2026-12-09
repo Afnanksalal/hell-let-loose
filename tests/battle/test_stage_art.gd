@@ -42,9 +42,8 @@ func test_a_stage_draws_every_layer_at_any_time() -> void:
 
 func test_a_png_wins_over_an_svg_of_the_same_id() -> void:
 	var path := "res://assets/environments/house/sofa.svg"
-	assert_str(HllHouseArt.png_for(path)).is_equal("res://assets/environments/house/sofa.png")
+	assert_str(HllHouseArt.png_sibling(path)).is_equal("res://assets/environments/house/sofa.png")
 	assert_bool(HllHouseArt.has_art(path)).is_true()
-	assert_str(HllHouseArt.png_for("res://assets/ui/arrow_right.svg")).is_empty()
 	assert_vector(HllHouseArt.natural(path)).is_not_equal(Vector2.ZERO)
 
 

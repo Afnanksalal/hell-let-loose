@@ -92,6 +92,11 @@ func set_rows(rows: Array[Dictionary]) -> void:
 		button.custom_minimum_size = Vector2(740, 46)
 		button.add_theme_font_size_override("font_size", 20)
 		button.text = String(row["text"])
+		var icon: Texture2D = row.get("icon") as Texture2D
+		if icon != null:
+			button.icon = icon
+			button.expand_icon = true
+			button.add_theme_constant_override("icon_max_width", 40)
 		button.set_pressed_no_signal(bool(row.get("on", false)))
 		var ready := bool(row.get("ready", true))
 		button.modulate = Color.WHITE if ready else Color(1, 1, 1, 0.55)
