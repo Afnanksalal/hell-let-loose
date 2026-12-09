@@ -61,14 +61,14 @@ def bust(age: str, eyes: str, brows: str, mouth: str) -> Image.Image:
     shutil.copytree(cdir, tmp, ignore=shutil.ignore_patterns("previews", "source"))
     hair = pdir / "hair" / "hair_tuft_1.png"
     if hair.exists() and "hair" in rig["swaps"]:  # the default orange tuft when it is drawn for this age
-        a = np.asarray(Image.open(hair).convert("RGBA")).astype(np.float32)
-        a[..., :3] *= np.array(HAIR_RGB, dtype=np.float32) / 255.0
-        Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA").save(tmp / "swaps" / "hair" / "tuft.png")
+        shutil.copy(hair, tmp / "swaps" / "hair" / "tuft.png")
         rig["swaps"]["hair"]["frames"]["tuft"] = "swaps/hair/tuft.png"
         rig["swaps"]["hair"]["default"] = "tuft"
     rig["anims"] = {"p": {"fps": 12, "loop": False, "length": 2, "keys": {"head": [[0, -4, [0, 0], 1.0]]},
                           "swaps": {"eyes": [[0, eyes]], "brows": [[0, brows]], "mouth": [[0, mouth]]}}}
     (tmp / "rig.json").write_text(json.dumps(rig), encoding="utf-8")
+    import build
+    build.tint_dir(tmp, {"skin": build.SKIN[1], "hair": HAIR_RGB})  # default look: second skin tone, orange hair
     out = Image.open(rig_preview.render(tmp, "p", 0)).convert("RGBA")
     shutil.rmtree(tmp.parent, ignore_errors=True)
     # rig_preview paints an opaque backdrop; key it back out
