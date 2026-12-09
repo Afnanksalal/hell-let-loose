@@ -1,4 +1,4 @@
-"""Boss specs for A3. See common.py for the meaning of the fields."""
+﻿"""Boss specs for A3. See common.py for the meaning of the fields."""
 
 from __future__ import annotations
 
@@ -10,15 +10,18 @@ EXPR = {
     "shout": "mouth stretched wide open mid-roar, eyes squeezed, attacking",
     "hurt": "wincing in pain, one eye squeezed shut, a comic sweat drop",
     "ko": "knocked out cold, spiral dizzy eyes, tongue lolling out",
-    "grin": "gloating triumphant evil cackle, huge wide grin",
-    "exposed": "shocked and vulnerable, huge wide eyes, blushing, mouth a small round o",
 }
-HEAD_NAMES = ["idle", "angry", "shout", "hurt", "ko", "grin", "exposed", "p2", "p3"]
+HEAD_NAMES = ["idle", "angry", "shout", "hurt", "ko", "p2", "p3"]
 PHASE_HEADS = {1: "idle", 2: "p2", 3: "p3"}
 AURA_FOR = {1: "none", 2: "p2", 3: "p3"}
 
 
+HEAD_ONLY = (" IMPORTANT: draw the HEAD ALONE, cut off cleanly at the neck, floating; absolutely no body, no coat, "
+             "no arms, no legs, no shoes, no props below the neck. Same framing and size as a head part.")
+
+
 def head_frames(base: str, p2: str, p3: str) -> dict:
+    base = base + HEAD_ONLY
     fr = {k: f"{base}, expression: {EXPR[k]}" for k in EXPR}
     fr["p2"] = f"{base}, escalated second form: {p2}"
     fr["p3"] = f"{base}, final desperate third form: {p3}"
@@ -43,7 +46,7 @@ def weak(desc: str, at, h=150, z=9):
 
 def head_swap(base, p2, p3, h, at, z=6, pivot=(0.5, 0.85)):
     fr = head_frames(base, p2, p3)
-    return S("head", fr, "idle", h, pivot, at, z, models={k: "pro" for k in fr})
+    return S("head", fr, "idle", h, pivot, at, z, models={"idle": "pro"})
 
 
 def styles(boss: str, table: dict, default=("lunge",)) -> dict:
@@ -72,13 +75,13 @@ SPECS["mismatched_sock_monster"] = finish({
         P("body", "the tan trench coat torso only: rumpled tall coat with popped collar, belt and buttons, an empty dark collar opening at the top, NO head, NO arms (sleeves are short stubs), NO legs, hem at the bottom", 430, (0.5, 0.95), None, 2, model="pro"),
         P("leg_r", "one short stubby leg: a wrinkled striped sock with a scuffed black shoe, hanging straight down, top end overlapped", 190, (0.5, 0.1), (0.62, 0.95), 1, model="flash"),
         P("leg_l", "", 190, (0.5, 0.1), (0.38, 0.95), 1, mirror_of="leg_r"),
-        P("arm_r", "one long trench coat sleeve arm hanging straight down, ending in a floppy sock-puppet hand with a gaping mouth", 300, (0.5, 0.07), (0.9, 0.2), 3, model="pro"),
-        P("arm_l", "one long trench coat sleeve arm hanging straight down, ending in a limp polka-dot sock-puppet hand", 300, (0.5, 0.07), (0.1, 0.2), 0, model="pro"),
+        P("arm_r", "one long trench coat sleeve arm hanging straight down, ending in a floppy sock-puppet hand with a gaping mouth", 300, (0.5, 0.07), (0.84, 0.24), 3, model="pro"),
+        P("arm_l", "ONE single tan trench-coat sleeve arm on its own (no coat body, no shoulder panel), hanging straight down, ending in a limp red polka-dot sock-puppet hand", 300, (0.5, 0.07), (0.16, 0.24), 0, model="pro"),
     ],
     "swaps": [
-        head_swap("the head only, no body: a green yellow-striped tube sock puppet head with big mismatched googly eyes and a wide gaping mouth, a second red polka-dot sock peeking out behind it", "the sock is frizzed up with static electricity, hair-like lint standing on end, blue sparks, wild eyes", "the socks are tangled in soapy foam and a flying shirt, eyes bulging, screaming in panic", 330, (0.5, 0.06)),
+        head_swap("the head only, no body: a green yellow-striped tube sock puppet head with big mismatched googly eyes and a wide gaping mouth, a second red polka-dot sock peeking out behind it", "the sock is frizzed up with static electricity, hair-like lint standing on end, blue sparks, wild eyes", "the socks are tangled in soapy foam and a flying shirt, eyes bulging, screaming in panic", 330, (0.5, 0.16)),
         aura("a ring of crackling blue static lightning bolts and small flying fuzz balls surrounding an empty centre (no character)", "a swirling ring of soap foam bubbles, flying laundry (shirts, socks) and lint clouds surrounding an empty centre (no character)"),
-        weak("a glowing pink and yellow bullseye target patch on a sock heel with radiating burst lines, game weak-point marker", (0.5, 0.55)),
+        weak("a glowing pink and yellow bullseye target patch on a sock heel with radiating burst lines, game weak-point marker", (0.5, 0.5), h=230),
     ],
     "arms": ["arm_r", "arm_l"], "legs": ["leg_r", "leg_l"],
     "moves": None,
@@ -171,7 +174,7 @@ SPECS["broccoli_lich"] = finish({
         P("arm_l", "one bony skeletal arm in a ragged sleeve hanging down, claw hand open, a small glowing green floret floating above the palm", 280, (0.5, 0.08), (0.15, 0.25), 0),
     ],
     "swaps": [
-        head_swap("the head only: a skull face with glowing green eyes sprouting a big crown of broccoli florets as hair, a few cheese-sauce drips", "the florets bloom huge and dark, eyes blazing, steam pouring off", "overcooked: florets limp and burnt brown, mushy, jaw hanging open, eyes blazing white, steam screaming out", 330, (0.5, 0.06)),
+        head_swap("the head only: a skull face with glowing green eyes sprouting a big crown of broccoli florets as hair, a few cheese-sauce drips", "the florets bloom huge and dark, eyes blazing, steam pouring off", "overcooked: florets limp and burnt brown, mushy, jaw hanging open, eyes blazing white, steam screaming out", 330, (0.5, 0.16)),
         aura("floating dinner plates with peas and rising steam wisps orbiting an empty centre (no large character)", "a swirling green miasma with a flying spoon, hundreds of peas and steam around an empty centre (no large character)"),
         weak("a glowing pink floret target with radiating burst lines, game weak-point marker", (0.5, 0.35)),
     ],
@@ -253,3 +256,6 @@ SPECS["dentist_phantom"]["moves"] = styles("dentist_phantom", {
     "dp_drill_hum": ("lunge", "arm_r"), "dp_lamp_glare": ("spit", "lamp"), "dp_floss_flail": ("swing", "arm_l", "arm_r"), "dp_polish": ("swing", "arm_r"),
     "dp_scrape": ("swing", "arm_r", "arm_l"), "dp_spit_sink": ("spit", "arm_l"), "dp_x_ray": ("spit", "lamp"), "dp_numbing": ("lob", "arm_l", "arm_r"),
     "dp_gas": ("spit", "arm_l"), "dp_wiggle": ("lunge", "arm_l")})
+
+
+

@@ -1,4 +1,4 @@
-"""A3 pipeline: generate, cut, lay out and animate boss and minion rigs.
+﻿"""A3 pipeline: generate, cut, lay out and animate boss and minion rigs.
 
 Everything is driven by a spec dict (see specs_bosses.py). Raw generations are cached in
 RAW_DIR and never regenerated; processed parts go to assets/characters/<id>/.
@@ -33,7 +33,22 @@ def gen(name: str, prompt: str, raw: Path, refs: list[Path] | None = None, model
     if raw.exists():
         return raw
     raw.parent.mkdir(parents=True, exist_ok=True)
-    return genai.image(prompt, raw, refs=refs, model=model, label=name)
+    import random
+    import time
+
+    last: Exception | None = None
+    for attempt in range(8):
+        try:
+            return genai.image(prompt, raw, refs=refs, model=model, label=name)
+        except genai.GenError as e:
+            last = e
+            if str(e)[:3] == "429":
+                # a throttled call is not billed: give the reservation back, wait, retry
+                genai._reserve(model, -genai.PRICE[model], f"refund 429 {name}")
+                time.sleep(20 + attempt * 15 + random.random() * 10)
+                continue
+            raise
+    raise last  # type: ignore[misc]
 
 
 def run_parallel(jobs: list[tuple], workers: int = 6) -> list[str]:
@@ -131,7 +146,7 @@ def build(spec: dict, root: Path | None = None) -> dict:
             info[eid] = {"w": im.width, "h": im.height, "pivot": [round(e["pivot"][0] * im.width, 1), round(e["pivot"][1] * im.height, 1)]}
         else:
             frames = e["frames"]  # name -> desc or None (transparent)
-            ref_name = e["default"]
+            ref_name = e["default"] if frames[e["default"]] is not None else next(k for k, v in frames.items() if v is not None)
             ref = _cut(raw_dir / f"{eid}_{ref_name}.png")
             f = e["h"] / ref.height
             imgs: dict[str, Image.Image | None] = {}
@@ -309,7 +324,7 @@ def make_anims(spec: dict) -> dict:
           head: [K(0), K(4, 10, 6, 6), K(8, -10, 0, 8), K(12, 10, 6, 6), K(16, -10, 0, 8), K(24)]}
     for b in A + L:
         wk[b] = [K(0), K(4, 20), K(8, 6), K(12, 22), K(16, 6), K(24)]
-    anims["weak_open"] = _anim(16, wk, {"head": [[0, H("exposed", H("hurt"))]], "weak": [[0, "open"]]}, True)
+    anims["weak_open"] = _anim(24, wk, {"head": [[0, H("exposed", H("hurt"))]], "weak": [[0, "open"]]}, True)
     return anims
 
 
@@ -367,3 +382,4 @@ def attack(sty: str, bones: list[str], spec: dict, H) -> dict:
     else:
         raise ValueError(sty)
     return _anim(L, keys, sw)
+
