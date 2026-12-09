@@ -14,6 +14,7 @@ import math
 import os
 import sys
 import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -33,30 +34,96 @@ RAW = Path(r"D:\hll-genai\a2")
 STYLE_REF = Path(r"D:\hll-genai\pilot\baby_master_pro.png")
 PRO = "gemini-3-pro-image"
 FLASH = "gemini-2.5-flash-image"
-SEM = threading.Semaphore(int(os.environ.get("A2_PAR", "8")))
+SEM = threading.Semaphore(int(os.environ.get("A2_PAR", "4")))
 LOG_LOCK = threading.Lock()
+FLASH_LOCS = ["us-east1", "us-east4", "us-west1", "us-west4", "europe-west1", "europe-west4", "europe-north1", "europe-southwest1"]
+_rr = [0]
 
 
 def log(*a: object) -> None:
     with LOG_LOCK:
         print(*a, flush=True)
+        RAW.mkdir(parents=True, exist_ok=True)
+        with (RAW / "log.txt").open("a", encoding="utf-8") as f:
+            f.write(time.strftime("%H:%M:%S ") + " ".join(str(x) for x in a) + "\n")
 
 
 # ---------------------------------------------------------------- generation
+
+def image_any(prompt: str, out: Path, refs: list[Path], model: str, aspect: str, label: str) -> Path:
+    """genai.image, but flash calls rotate over regional endpoints (D229): us-central1 and
+    global flash quota are exhausted by the parallel workers, and each region has its own
+    quota pool. Same model, same price, same ledger reservation through genai._paid_call."""
+    import base64
+    import json as _json
+    parts = [{"inlineData": {"mimeType": "image/png", "data": base64.b64encode(r.read_bytes()).decode()}} for r in refs]
+    parts.append({"text": prompt})
+    body = {"contents": [{"role": "user", "parts": parts}],
+            "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": aspect}}}
+    import requests
+    usd = genai.PRICE[model]
+    data: dict = {}
+    for attempt in range(40):
+        if "3-pro" in model:
+            base = genai.VERTEX_GLOBAL
+        else:
+            with LOG_LOCK:
+                _rr[0] += 1
+                loc = FLASH_LOCS[_rr[0] % len(FLASH_LOCS)]
+            base = f"https://{loc}-aiplatform.googleapis.com/v1/projects/{genai.PROJECT}/locations/{loc}/publishers/google/models"
+        genai._reserve(model, usd, label)
+        try:
+            r = requests.post(f"{base}/{model}:generateContent", headers=genai._headers(), json=body, timeout=240)
+        except requests.RequestException as e:
+            genai._reserve(model, -usd, f"refund neterr {label}")
+            time.sleep(5)
+            last = str(e)
+            continue
+        if r.status_code == 200:
+            data = dict(r.json())
+            break
+        last = f"{r.status_code} {r.text[:200]}"
+        if r.status_code in (429, 500, 503, 504, 400, 403, 404):
+            # not billed: give the reservation back, rotate to the next region quickly
+            genai._reserve(model, -usd, f"refund {r.status_code} {label}")
+            if r.status_code in (400, 403):
+                raise genai.GenError(last)
+            time.sleep(2 if "3-pro" not in model else 10)
+            continue
+        raise genai.GenError(last)
+    else:
+        raise genai.GenError(f"gave up: {last}")
+    for cand in data.get("candidates", []):
+        for part in cand.get("content", {}).get("parts", []):
+            inline = part.get("inlineData")
+            if inline and inline.get("data"):
+                out.parent.mkdir(parents=True, exist_ok=True)
+                out.write_bytes(base64.b64decode(inline["data"]))
+                return out
+    raise genai.GenError(f"no image returned: {_json.dumps(data)[:300]}")
+
 
 def gen(out: Path, prompt: str, refs: list[Path], model: str = FLASH, aspect: str = "1:1") -> Path | None:
     if out.exists():
         return out
     with SEM:
-        for attempt in range(2):
+        label = f"a2 {out.parent.parent.name}/{out.name}"
+        for attempt in range(6):
             try:
-                genai.image(prompt, out, refs=refs, model=model, aspect=aspect, label=f"a2 {out.parent.parent.name}/{out.name}")
+                image_any(prompt, out, refs, model, aspect, label)
                 log("gen", out.parent.parent.name, out.name)
                 return out
             except genai.BudgetExceeded:
                 raise
             except Exception as e:  # noqa: BLE001
-                log("ERR", out, str(e)[:200])
+                msg = str(e)
+                log("ERR", out, msg[:120].replace("\n", " "))
+                if msg.startswith("429"):
+                    # Resource exhausted is not billed: give the reservation back (D229).
+                    genai._reserve(model, -genai.PRICE[model], f"refund 429 {label}")
+                    time.sleep(30 + 30 * attempt)
+                elif attempt >= 1:
+                    break
     return None
 
 
@@ -65,9 +132,10 @@ HUMAN_PARTS = {
     "NO head, NO arms (only rounded shoulder sockets), NO legs. Front view, symmetrical",
     "hips": "the HIPS / PELVIS only: the waistband and the top part of the trousers or skirt down to the very top of the thighs, "
     "front view, NO torso, NO legs",
-    "arm_upper": "the UPPER ARM only (shoulder to elbow, with its sleeve), hanging straight down vertically, a rounded cap at each end, "
-    "NO forearm, NO hand",
-    "arm_lower": "the FOREARM only (elbow to wrist, with the sleeve or bare skin), hanging straight down vertically, a rounded cap at each end, NO hand",
+    "arm_upper": "the UPPER ARM only: a short sleeve-covered tube from shoulder to elbow, hanging straight down vertically, a rounded cap at "
+    "each end. It STOPS AT THE ELBOW: absolutely NO forearm, NO wrist, NO hand, NO fingers",
+    "arm_lower": "the FOREARM only: a sleeve-covered (or bare skin) tube from elbow to wrist, hanging straight down vertically, a rounded "
+    "cap at the top, ending in a clean cuff at the wrist. Absolutely NO hand and NO fingers: the hand is a separate part",
     "leg_upper": "the THIGH only (hip to knee, with the trouser or skirt cloth), vertical, a rounded cap at each end, NO shin, NO foot",
     "leg_lower": "the SHIN / CALF only (knee to ankle, with trouser cloth or sock), vertical, a rounded cap at each end, NO foot",
     "foot": "ONE FOOT only with its shoe or slipper, seen from the front three-quarters, toes pointing to the right, a short ankle stub on top",
@@ -148,7 +216,8 @@ def gen_human(cid: str) -> None:
     for p, what in parts.items():
         jobs.append((raw / f"{p}.png", _human_prompt(name, what, sp["tint"], p), [master], FLASH))
     for k, v in EYES.items():
-        jobs.append((raw / f"eyes_{k}.png", _face_prompt(name, f"the PAIR OF EYES (both eyes together), {v}"), [master], FLASH))
+        jobs.append((raw / f"eyes_{k}.png", _face_prompt(name, f"the PAIR OF EYES (both eyes together, with their eyelids, lashes "
+                     f"and any eye bags, same eye shape, size and iris colour as the reference), {v}"), [master], FLASH))
     for k, v in BROWS.items():
         jobs.append((raw / f"brows_{k}.png", _face_prompt(name, f"the TWO EYEBROWS, {v}"), [master], FLASH))
     mouths = dict(MOUTHS)
@@ -257,8 +326,8 @@ TEMPLATES = {
     "round": dict(head_w=350, torso_h=420, hips_h=160, au=200, al=190, hand=125, lu=200, ll=190, foot=170, scale=0.5),
     "elder": dict(head_w=330, torso_h=330, hips_h=130, au=180, al=170, hand=110, lu=170, ll=160, foot=150, scale=0.5),
     "elder_round": dict(head_w=340, torso_h=320, hips_h=130, au=170, al=160, hand=110, lu=150, ll=145, foot=150, scale=0.5),
-    "giant": dict(head_w=400, torso_h=520, hips_h=180, au=300, al=290, hand=150, lu=360, ll=350, foot=210, scale=0.7),
-    "giant_wide": dict(head_w=440, torso_h=520, hips_h=200, au=290, al=280, hand=160, lu=330, ll=320, foot=220, scale=0.7),
+    "giant": dict(head_w=470, torso_h=520, hips_h=180, au=300, al=290, hand=150, lu=360, ll=350, foot=210, scale=0.7),
+    "giant_wide": dict(head_w=500, torso_h=520, hips_h=200, au=290, al=280, hand=160, lu=330, ll=320, foot=220, scale=0.7),
 }
 
 
@@ -434,7 +503,7 @@ def build_human(cid: str) -> Path:
     im: dict[str, Image.Image] = {}
     im["head"] = cut_scaled(raw / "head.png", P / "head.png", width=T["head_w"])
     im["torso"] = cut_scaled(raw / "torso.png", P / "torso.png", height=T["torso_h"])
-    im["hips"] = cut_scaled(raw / "hips.png", P / "hips.png", width=im["torso"].width * 0.92)
+    im["hips"] = cut_scaled(raw / "hips.png", P / "hips.png", width=im["torso"].width * 0.62)
     for part, key in (("arm_upper", "au"), ("arm_lower", "al"), ("leg_upper", "lu"), ("leg_lower", "ll")):
         im[f"{part}_l"] = cut_scaled(raw / f"{part}.png", P / f"{part}_l.png", height=T[key])
         im[f"{part}_r"] = cut_scaled(raw / f"{part}.png", P / f"{part}_r.png", height=T[key], mirror=True)
@@ -468,7 +537,7 @@ def build_human(cid: str) -> Path:
     hips_y = hip_joint - hp.height * 0.2
     torso_piv = (to.width // 2, int(to.height * 0.92))
     head_piv = (hd.width // 2, int(hd.height * 0.94))
-    sh_x, sh_y = to.width * 0.36, -to.height * 0.74
+    sh_x, sh_y = to.width * 0.32, -to.height * 0.74
     au_off = im["arm_upper_l"].height - 2 * c["arm_upper_l"]
     al_off = im["arm_lower_l"].height - 2 * c["arm_lower_l"]
     eye_y = fy0 + (fy1 - fy0) * 0.36
@@ -500,7 +569,7 @@ def build_human(cid: str) -> Path:
         {"id": "head", "bone": "head", "file": "parts/head.png", "pivot": list(head_piv), "z": 8},
     ]
     for s in ("l", "r"):
-        for part, z in (("leg_upper", 1), ("leg_lower", 1), ("arm_upper", 5), ("arm_lower", 6)):
+        for part, z in (("leg_upper", 1), ("leg_lower", 0), ("arm_upper", 6), ("arm_lower", 5)):
             p = im[f"{part}_{s}"]
             parts.append({"id": f"{part}_{s}", "bone": f"{part}_{s}", "file": f"parts/{part}_{s}.png", "pivot": [p.width // 2, cap(p)], "z": z})
         fp = foot_piv if s == "r" else (fo.width - foot_piv[0], foot_piv[1])
@@ -524,7 +593,7 @@ def build_human(cid: str) -> Path:
     for slot, z in (("eyes", 10), ("brows", 11), ("mouth", 12)):
         first = next(iter(faces[slot].values()))
         swaps[slot] = {"bone": f"face_{slot}", "pivot": [first.width // 2, first.height // 2], "z": z,
-                       "default": {"eyes": "open", "brows": "neutral", "mouth": "closed"}[slot],
+                       "default": {"eyes": "half" if "parent" in sp["extra"] else "open", "brows": "neutral", "mouth": "closed"}[slot],
                        "frames": {n: f"swaps/{slot}/{n}.png" for n in faces[slot]},
                        "pivots": {n: [v.width // 2, v.height // 2] for n, v in faces[slot].items()}}
     swaps["smear_arm_r"] = {"bone": "arm_upper_r", "pivot": [sm.width // 2, cap(sm)], "z": 13, "default": "none",
@@ -757,6 +826,25 @@ def build_narrator() -> None:
         square(Image.open(tmp).convert("RGBA"), 384).save(PORTRAITS / f"narrator_{emo}.png", optimize=True)
 
 
+def anim_strip(d: Path) -> Path:
+    """Every anim at four of its frames, one row per anim, for review (not shipped)."""
+    rig = json.loads((d / "rig.json").read_text(encoding="utf-8"))
+    th = 180
+    names = list(rig["anims"])
+    c = Image.new("RGB", (4 * th + 120, len(names) * th), (40, 30, 60))
+    dr = ImageDraw.Draw(c)
+    for r, n in enumerate(names):
+        ln = rig["anims"][n]["length"]
+        dr.text((4, r * th + 4), n, fill=(255, 255, 0))
+        for i in range(4):
+            im = render(d, n, int(ln * i / 4), bg=(40, 30, 60, 255))
+            im.thumbnail((th, th))
+            c.paste(im.convert("RGB"), (120 + i * th, r * th))
+    out = RAW / f"anims_{d.name}.png"
+    c.save(out)
+    return out
+
+
 def sheet(cid: str) -> Path:
     raw = RAW / cid / "raw"
     files = sorted(raw.glob("*.png"))
@@ -778,22 +866,35 @@ def sheet(cid: str) -> Path:
 
 def main() -> None:
     cmd, who = sys.argv[1], sys.argv[2]
-    ids = list(HUMANS) + [DOG["id"], NARRATOR["id"]] if who == "all" else who.split(",")
+    if cmd == "gen":
+        genai._access_token()  # fetch once before the worker threads start
+    hum = list(HUMANS)
+    ids = hum[:2] + [DOG["id"], NARRATOR["id"]] + hum[2:] if who == "all" else who.split(",")
+    if cmd == "gen":
+        def one(cid: str) -> None:
+            try:
+                if cid == DOG["id"]:
+                    gen_dog()
+                elif cid == NARRATOR["id"]:
+                    gen_narrator()
+                else:
+                    gen_human(cid)
+                log("done", cid)
+            except genai.BudgetExceeded as e:
+                log("BUDGET", cid, e)
+        with ThreadPoolExecutor(int(os.environ.get("A2_CHARS", "3"))) as ex:
+            list(ex.map(one, ids))
+        return
     for cid in ids:
-        if cmd == "gen":
-            if cid == DOG["id"]:
-                gen_dog()
-            elif cid == NARRATOR["id"]:
-                gen_narrator()
-            else:
-                gen_human(cid)
-        elif cmd == "rig":
+        if cmd == "rig":
             if cid == DOG["id"]:
                 print(build_dog())
             elif cid == NARRATOR["id"]:
                 build_narrator()
             else:
                 print(build_human(cid))
+        elif cmd == "anims":
+            print(anim_strip(CHARS / cid))
         elif cmd == "sheet":
             print(sheet(cid))
 
