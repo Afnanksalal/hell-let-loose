@@ -8,12 +8,12 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 
 [autoload]
 
+Shutdown="*res://game/runtime/core/hll_shutdown.gd"
 Diagnostics="*res://game/runtime/diagnostics/hll_diagnostics.gd"
 Audio="*res://game/runtime/audio/hll_audio.gd"
 Voice="*res://game/runtime/audio/hll_voice.gd"
 Net="*res://game/runtime/net/hll_net.gd"
 Session="*res://game/runtime/session/hll_session.gd"
-Shutdown="*res://game/runtime/core/hll_shutdown.gd"
 
 [editor_plugins]
 
