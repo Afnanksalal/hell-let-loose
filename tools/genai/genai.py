@@ -138,14 +138,28 @@ def _reserve(kind: str, usd: float, label: str) -> None:
             f.write(json.dumps(entry) + "\n")
 
 
+# Projects on the same credit-backed billing account. Quota is per project, so
+# a 429 on one moves the call to the next. Never add the devfest project.
+PROJECTS = [PROJECT, "sharp-sandbox-323410"]
+_proj_i = {"i": 0}
+
+
 def _post(url: str, body: dict[str, Any], timeout: int = 300) -> dict[str, Any]:
     last = ""
-    for attempt in range(5):
-        r = requests.post(url, headers=_headers(), json=body, timeout=timeout)
+    for attempt in range(8):
+        proj = PROJECTS[_proj_i["i"] % len(PROJECTS)]
+        u = url.replace(f"/projects/{PROJECT}/", f"/projects/{proj}/")
+        h = _headers()
+        h["x-goog-user-project"] = proj
+        r = requests.post(u, headers=h, json=body, timeout=timeout)
         if r.status_code == 200:
             return dict(r.json())
         last = f"{r.status_code} {r.text[:400]}"
-        if r.status_code in (429, 500, 503, 504):
+        if r.status_code == 429:
+            _proj_i["i"] += 1
+            time.sleep(min(30, 2 * 2 ** (attempt // len(PROJECTS))))
+            continue
+        if r.status_code in (500, 503, 504):
             time.sleep(min(60, 4 * 2**attempt))
             continue
         break

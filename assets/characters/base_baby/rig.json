@@ -155,10 +155,22 @@
    "bone": "head",
    "file": "parts/head.png",
    "pivot": [
-    166,
+    158,
     323
    ],
-   "z": 11
+   "z": 11,
+   "tint": "skin"
+  },
+  {
+   "id": "cheeks",
+   "bone": "head",
+   "file": "parts/cheeks.png",
+   "pivot": [
+    158,
+    323
+   ],
+   "z": 12,
+   "tint": "none"
   },
   {
    "id": "leg_l",
@@ -168,7 +180,8 @@
     28,
     7
    ],
-   "z": 2
+   "z": 2,
+   "tint": "skin"
   },
   {
    "id": "leg_r",
@@ -178,7 +191,8 @@
     28,
     7
    ],
-   "z": 2
+   "z": 2,
+   "tint": "skin"
   },
   {
    "id": "foot_l",
@@ -188,7 +202,8 @@
     24,
     8
    ],
-   "z": 4
+   "z": 1,
+   "tint": "skin"
   },
   {
    "id": "foot_r",
@@ -198,7 +213,8 @@
     24,
     8
    ],
-   "z": 4
+   "z": 1,
+   "tint": "skin"
   },
   {
    "id": "arm_l",
@@ -208,7 +224,8 @@
     28,
     9
    ],
-   "z": 7
+   "z": 7,
+   "tint": "skin"
   },
   {
    "id": "arm_r",
@@ -218,17 +235,19 @@
     28,
     9
    ],
-   "z": 7
+   "z": 7,
+   "tint": "skin"
   }
  ],
  "swaps": {
   "eyes": {
    "bone": "eyes",
    "pivot": [
-    103,
-    66
+    97,
+    59
    ],
    "z": 13,
+   "tint": "none",
    "default": "open",
    "frames": {
     "open": "swaps/eyes/open.png",
@@ -242,10 +261,11 @@
   "brows": {
    "bone": "brows",
    "pivot": [
-    103,
-    31
+    97,
+    29
    ],
    "z": 14,
+   "tint": "hair",
    "default": "neutral",
    "frames": {
     "neutral": "swaps/brows/neutral.png",
@@ -257,10 +277,11 @@
   "mouth": {
    "bone": "mouth",
    "pivot": [
-    62,
-    62
+    59,
+    96
    ],
    "z": 13,
+   "tint": "none",
    "default": "closed",
    "frames": {
     "closed": "swaps/mouth/closed.png",
@@ -276,26 +297,30 @@
   "hand_r": {
    "bone": "hand_r",
    "pivot": [
-    21,
+    25,
     5
    ],
    "z": 9,
+   "tint": "skin",
    "default": "open",
    "frames": {
     "open": "swaps/hand_r/open.png",
+    "fist": "swaps/hand_r/fist.png",
     "point": "swaps/hand_r/point.png"
    }
   },
   "hand_l": {
    "bone": "hand_l",
    "pivot": [
-    21,
+    25,
     5
    ],
    "z": 9,
+   "tint": "skin",
    "default": "open",
    "frames": {
     "open": "swaps/hand_l/open.png",
+    "fist": "swaps/hand_l/fist.png",
     "point": "swaps/hand_l/point.png"
    }
   },
@@ -306,6 +331,7 @@
     30
    ],
    "z": 20,
+   "tint": "skin",
    "default": "off",
    "frames": {
     "off": "swaps/smear_arm_r/off.png",
@@ -319,10 +345,114 @@
     138
    ],
    "z": 5,
-   "tint": "none",
+   "tint": "skin",
    "default": "body_baby",
    "frames": {
     "body_baby": "swaps/body/body_baby.png"
+   }
+  },
+  "body_under": {
+   "bone": "torso",
+   "pivot": [
+    116,
+    138
+   ],
+   "z": 6,
+   "tint": "none",
+   "default": "body_baby",
+   "frames": {
+    "body_baby": "swaps/body_under/body_baby.png"
+   }
+  },
+  "outfit_torso": {
+   "bone": "torso",
+   "pivot": [
+    125,
+    143
+   ],
+   "z": 6,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/outfit_torso/none.png"
+   }
+  },
+  "outfit_arm_l": {
+   "bone": "arm_l",
+   "pivot": [
+    36,
+    5
+   ],
+   "z": 8,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/outfit_arm_l/none.png"
+   }
+  },
+  "outfit_arm_r": {
+   "bone": "arm_r",
+   "pivot": [
+    36,
+    5
+   ],
+   "z": 8,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/outfit_arm_r/none.png"
+   }
+  },
+  "outfit_leg_l": {
+   "bone": "leg_l",
+   "pivot": [
+    35,
+    4
+   ],
+   "z": 3,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/outfit_leg_l/none.png"
+   }
+  },
+  "outfit_leg_r": {
+   "bone": "leg_r",
+   "pivot": [
+    35,
+    4
+   ],
+   "z": 3,
+   "tint": "clothing",
+   "default": "none",
+   "frames": {
+    "none": "swaps/outfit_leg_r/none.png"
+   }
+  },
+  "hair": {
+   "bone": "crown",
+   "pivot": [
+    145,
+    295
+   ],
+   "z": 15,
+   "tint": "hair",
+   "default": "none",
+   "frames": {
+    "none": "swaps/hair/none.png"
+   }
+  },
+  "headwear": {
+   "bone": "crown",
+   "pivot": [
+    215,
+    272
+   ],
+   "z": 16,
+   "tint": "none",
+   "default": "none",
+   "frames": {
+    "none": "swaps/headwear/none.png"
    }
   }
  },
@@ -1485,13 +1615,13 @@
     "hand_l": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "hand_r": [
      [
       0,
-      "open"
+      "fist"
      ]
     ]
    }
@@ -1725,13 +1855,13 @@
     "hand_r": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "hand_l": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "eyes": [
@@ -2511,13 +2641,13 @@
     "hand_l": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "hand_r": [
      [
       0,
-      "open"
+      "fist"
      ]
     ]
    }
@@ -2885,13 +3015,13 @@
     "hand_r": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "hand_l": [
      [
       0,
-      "open"
+      "fist"
      ]
     ],
     "eyes": [

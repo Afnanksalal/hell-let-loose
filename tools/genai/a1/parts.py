@@ -53,7 +53,7 @@ def specs(age: str) -> dict[str, tuple[str, str]]:
                   "horizontal rubbery motion smear ending in a fist on the right, with two ghost fists along the smear, "
                   "Spider-Verse style, shoulder end at the LEFT."),
         # face swaps
-        "eyes_open": (FLASH, f"ONLY the pair of EYES of {who} (both eyes side by side, NO ears, NO skin, no eyebrows drawn on them, no face, no skin, no eyebrows), big expressive cartoon eyes looking forward."),
+        "eyes_open": (FLASH, f"ONLY the pair of EYES of {who} (both eyes side by side, NO ears, NO skin, no eyebrows drawn on them, no face, no skin, no eyebrows), big expressive cartoon eyes looking forward. ABSOLUTELY NO EYEBROWS and nothing drawn above the eyes: only the two eyeballs with their outlines."),
         "eyes_blink": (FLASH, f"ONLY the pair of CLOSED EYES of {who} (both eyes side by side, NO ears, NO skin, no eyebrows drawn on them as curved closed eyelid lines with lashes, no face, no skin, no eyebrows)."),
         "eyes_wide": (FLASH, f"ONLY the pair of terrified WIDE EYES of {who} (both eyes side by side, NO ears, NO skin, no eyebrows drawn on them, huge whites, tiny shaking pupils, no face, no skin, no eyebrows)."),
         "eyes_narrow": (FLASH, f"ONLY the pair of sneaky NARROWED EYES of {who} (both eyes side by side, NO ears, NO skin, no eyebrows drawn on them, half-lidded and glancing sideways, no face, no skin, no eyebrows)."),
@@ -82,7 +82,7 @@ def specs(age: str) -> dict[str, tuple[str, str]]:
                            "buttons and a chest pocket, short round shoulder caps, NO sleeves, NO person, NO head."),
         "outfit_pajamas__arm": (FLASH, TINT + f"ONLY one SLEEVE of a button-up pajama shirt sized for {who}, a straight vertical loose tube from shoulder to cuff, no arm, no hand, no person."),
         "outfit_pajamas__leg": (FLASH, TINT + f"ONLY one leg of loose PAJAMA trousers sized for {who}, a straight vertical tube from the thigh to the ankle hem, no leg, no foot, no person."),
-        "hair_tuft_1": (FLASH, TINT + f"ONLY a single small spiky TUFT of hair for the top of the head of {who}, one flame-like curl, no head."),
+        "hair_tuft_1": (FLASH, TINT + f"ONLY a single small flame-shaped curl of HAIR, like one cowlick, about the size of a thumb, drawn alone on the background. NO head, NO face, NO person, NO baby: just the little hair curl."),
         "hair_tuft_2": (FLASH, TINT + f"ONLY a messy crown of short spiky HAIR for the top of the head of {who}, seen from the front, wide as a head, no head, no face, NO outline of a head or face under the hair, only the hair itself."),
         "hair_tuft_3": (FLASH, TINT + f"ONLY a very TALL wild pompadour quiff of HAIR for the top of the head of {who}, seen from the front, no head, no face, NO outline of a head or face under the hair, only the hair itself."),
         "hat_beanie": (FLASH, f"ONLY a knitted BEANIE hat with a pom-pom, striped grape purple and tangerine, front view, sized for the head of {who}, no head, no face, NO outline of a head or face under the hair, only the hair itself."),
@@ -135,4 +135,6 @@ if __name__ == "__main__":
     print("jobs", len(allj), flush=True)
     res = many(allj, workers=int(sys.argv[1]) if len(sys.argv) > 1 else 4)
     print("done", sum(1 for r in res if r), "of", len(allj), flush=True)
+
+
 

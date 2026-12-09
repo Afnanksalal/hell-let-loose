@@ -131,6 +131,114 @@ def derived_smear(arm: Image.Image, hand: Image.Image, arm_len: float) -> Image.
     return c.crop(c.getbbox())
 
 
+def _hsv(im: Image.Image):
+    a = np.asarray(im.convert("RGBA")).astype(np.float32) / 255.0
+    rgb = a[..., :3]
+    mx, mn = rgb.max(axis=2), rgb.min(axis=2)
+    sat = np.where(mx > 0, (mx - mn) / np.maximum(mx, 1e-6), 0)
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    d = np.maximum(mx - mn, 1e-6)
+    hue = np.where(mx == r, ((g - b) / d) % 6, np.where(mx == g, (b - r) / d + 2, (r - g) / d + 4)) * 60
+    lum = 0.299 * r + 0.587 * g + 0.114 * b
+    return a, hue, sat, mx, lum
+
+
+def skin_mask(im: Image.Image) -> np.ndarray:
+    a, hue, sat, val, lum = _hsv(im)
+    return (a[..., 3] > 0.05) & ((hue < 45) | (hue > 315)) & (sat > 0.12) & (val > 0.35)
+
+
+def skinify(im: Image.Image) -> Image.Image:
+    """Turn coloured skin art into the tintable white/grey base (D297): grey = luminance over the base skin
+    luminance, so `self_modulate` with a skin tone gives that tone with the drawn shading and dark ink."""
+    a, hue, sat, val, lum = _hsv(im)
+    m = skin_mask(im)
+    base = float(np.percentile(lum[m], 80)) if m.sum() > 50 else float(lum[a[..., 3] > 0.5].max())
+    g = np.clip(lum / max(base, 1e-3), 0, 1)
+    out = np.dstack([g, g, g, a[..., 3]]) * 255
+    return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def head_skin(im: Image.Image) -> tuple[Image.Image, Image.Image]:
+    """Head: the drawn blush would tint into dark blobs, so it is painted out of the skin layer and
+    returned as its own soft untinted cheek layer (D297)."""
+    from PIL import ImageFilter
+    a, hue, sat, val, lum = _hsv(im)
+    inner = np.asarray(Image.fromarray((a[..., 3] > 0.5).astype(np.uint8) * 255).filter(ImageFilter.MinFilter(int(im.width * 0.1) | 1))) > 0
+    m0 = skin_mask(im)
+    hm = float(np.median(hue[m0 & (hue < 60)])) if (m0 & (hue < 60)).sum() > 50 else 18.0
+    dh = (hm - hue) % 360  # degrees towards pink/red from the skin's own hue
+    blush = inner & (dh > 7) & (dh < 50) & (sat > 0.28) & (lum > 0.45)
+    blush = np.asarray(Image.fromarray(blush.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    m = skin_mask(im)
+    base = float(np.percentile(lum[m & ~blush], 80)) if (m & ~blush).sum() > 50 else 0.8
+    g = np.clip(lum / max(base, 1e-3), 0, 1)
+    g[blush] = 1.0
+    skin = Image.fromarray((np.dstack([g, g, g, a[..., 3]]) * 255).clip(0, 255).astype(np.uint8), "RGBA")
+    cheek = np.zeros((im.height, im.width, 4), np.uint8)
+    cheek[blush] = (255, 105, 150, 150)
+    ch = Image.fromarray(cheek, "RGBA").filter(ImageFilter.GaussianBlur(3))
+    return skin, ch
+
+
+def greyed(im: Image.Image) -> Image.Image:
+    """Hair-tinted frames (brows): luminance over the bright tone, ink stays dark."""
+    a, hue, sat, val, lum = _hsv(im)
+    vis = a[..., 3] > 0.5
+    top = float(np.percentile(lum[vis], 95)) if vis.sum() > 20 else 1.0
+    g = np.clip(lum / max(top, 1e-3), 0, 1)
+    return Image.fromarray((np.dstack([g, g, g, a[..., 3]]) * 255).clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def split_wear(im: Image.Image, trim_bottom: float = 0.0) -> tuple[Image.Image, Image.Image]:
+    """Body art = tintable skin layer + untinted underwear layer (the diaper/shorts keep their colour)."""
+    a, hue, sat, val, lum = _hsv(im)
+    m = skin_mask(im)
+    wear = (a[..., 3] > 0.05) & ~m & (lum > 0.3)
+    if trim_bottom:  # thigh stubs under the hem are drawn by the leg parts (the seam fix)
+        cut = int(im.height * (1 - trim_bottom))
+        kill = np.zeros_like(m)
+        kill[cut:] = m[cut:]
+        a = a.copy()
+        a[kill, 3] = 0
+        im = Image.fromarray((a * 255).astype(np.uint8), "RGBA")
+    w = np.asarray(im).copy()
+    w[~wear, 3] = 0
+    return skinify(im), Image.fromarray(w, "RGBA")
+
+
+def hood_hole(im: Image.Image) -> tuple[Image.Image, tuple[int, int, int, int]]:
+    """Punch out the hood's face opening: the dark (or key-green) region connected to the image centre.
+    Returns the hood with a real hole and the hole's bounding box."""
+    from collections import deque
+    a = np.asarray(im.convert("RGBA")).copy()
+    rgb = a[..., :3].astype(int)
+    lum = (0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2])
+    green = (rgb[..., 1] - np.maximum(rgb[..., 0], rgb[..., 2]) > 90)
+    dark_cavity = (lum < 90) & (rgb[..., 1] >= rgb[..., 2] + 4)  # the drawn opening is a dark olive, the ink is purple
+    hole_px = (dark_cavity | green) & (a[..., 3] >= 20)
+    h, w = lum.shape
+    seen = np.zeros((h, w), bool)
+    cy, cx = int(h * 0.55), w // 2
+    best = None
+    for sy, sx in ((cy, cx), (int(h * 0.5), cx), (int(h * 0.6), cx)):
+        if hole_px[sy, sx]:
+            best = (sy, sx)
+            break
+    if best is None:
+        return im, (w // 4, h // 4, 3 * w // 4, 3 * h // 4)
+    q = deque([best])
+    while q:
+        y, x = q.popleft()
+        if y < 0 or x < 0 or y >= h or x >= w or seen[y, x] or not hole_px[y, x]:
+            continue
+        seen[y, x] = True
+        q.extend(((y + 1, x), (y - 1, x), (y, x + 1), (y, x - 1)))
+    a[seen, 3] = 0
+    ys, xs = np.where(seen)
+    return Image.fromarray(a, "RGBA"), (int(xs.min()), int(ys.min()), int(xs.max()), int(ys.max()))
+
+
 def by_h(im: Image.Image, h: float) -> Image.Image:
     s = h / im.height
     return im.resize((max(1, round(im.width * s)), max(1, round(h))), Image.Resampling.LANCZOS)
@@ -216,6 +324,14 @@ def build(age: str, previews: bool) -> None:
     eyes = {k: eye(k) for k in EYES}
     brows = {k: brow(k) for k in BROWS}
     mouths = {k: mou(k) for k in MOUTHS}
+    # tintable skin (D297): every skin part becomes a white/grey base; underwear is its own untinted layer
+    head, cheeks = head_skin(head)
+    brows = {k: greyed(v) for k, v in brows.items()}
+    arm, leg, foot, smear = skinify(arm), skinify(leg), skinify(foot), skinify(smear)
+    hands = {k: skinify(v) for k, v in hands.items()}
+    torso, torso_wear = split_wear(torso, 0.07)
+    if chunky is not None:
+        chunky, chunky_wear = split_wear(chunky, 0.07)
 
     tw, th = torso.width, torso.height
     aw, lw = arm.width, leg.width
@@ -248,11 +364,12 @@ def build(age: str, previews: bool) -> None:
     rig_bones = [{"name": n, "parent": p, "pos": [x, y]} for n, p, x, y in bones]
     parts: list[dict] = []
 
-    def add_part(pid: str, bone: str, im: Image.Image, pivot, z: int, sub: str = "parts") -> None:
+    def add_part(pid: str, bone: str, im: Image.Image, pivot, z: int, sub: str = "parts", tint: str = "skin") -> None:
         save(im, cdir / sub / f"{pid}.png")
-        parts.append({"id": pid, "bone": bone, "file": f"{sub}/{pid}.png", "pivot": [round(pivot[0]), round(pivot[1])], "z": z})
+        parts.append({"id": pid, "bone": bone, "file": f"{sub}/{pid}.png", "pivot": [round(pivot[0]), round(pivot[1])], "z": z, "tint": tint})
 
     add_part("head", "head", head, (hpx, hpy), 11)
+    add_part("cheeks", "head", cheeks, (hpx, hpy), 12, tint="none")
     limb_pieces = {}  # name -> (image_r, pivot) for outfit fitting
 
     def limb(kind: str, im: Image.Image, z: int, end_z: int) -> None:
@@ -268,29 +385,29 @@ def build(age: str, previews: bool) -> None:
     limb("leg", leg, 2, 4)
     for side in ("l", "r"):
         f = foot if side == "r" else foot.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
-        add_part(f"foot_{side}", f"foot_{side}", f, (f.width / 2, f.height * 0.15), 4)
+        add_part(f"foot_{side}", f"foot_{side}", f, (f.width / 2, f.height * 0.15), 1)
     limb("arm", arm, 7, 9)
 
     swaps: dict[str, dict] = {}
 
-    def add_slot(slot: str, bone: str, frames: dict[str, Image.Image], anchor: str, z: int, default: str) -> None:
+    def add_slot(slot: str, bone: str, frames: dict[str, Image.Image], anchor: str, z: int, default: str, tint: str = "none") -> None:
         fr, piv = pad_set(frames, anchor)
         files = {}
         for k, im in fr.items():
             save(im, cdir / "swaps" / slot / f"{k}.png")
             files[k] = f"swaps/{slot}/{k}.png"
-        swaps[slot] = {"bone": bone, "pivot": piv, "z": z, "default": default, "frames": files}
+        swaps[slot] = {"bone": bone, "pivot": piv, "z": z, "tint": tint, "default": default, "frames": files}
 
     add_slot("eyes", "eyes", eyes, "center", 13, "open")
-    add_slot("brows", "brows", brows, "center", 14, "neutral")
+    add_slot("brows", "brows", brows, "center", 14, "neutral", "hair")
     add_slot("mouth", "mouth", mouths, "center", 13, "closed")
-    add_slot("hand_r", "hand_r", hands, "top", 9, "open")
-    add_slot("hand_l", "hand_l", {k: v.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for k, v in hands.items()}, "top", 9, "open")
+    add_slot("hand_r", "hand_r", hands, "top", 9, "open", "skin")
+    add_slot("hand_l", "hand_l", {k: v.transpose(Image.Transpose.FLIP_LEFT_RIGHT) for k, v in hands.items()}, "top", 9, "open", "skin")
     off = Image.new("RGBA", (smear.width, smear.height))
     sw = {"off": off, "on": smear}
     for k, im in sw.items():
         save(im, cdir / "swaps" / "smear_arm_r" / f"{k}.png")
-    swaps["smear_arm_r"] = {"bone": "smear_r", "pivot": [round(smear.width * 0.04), smear.height // 2], "z": 20,
+    swaps["smear_arm_r"] = {"bone": "smear_r", "pivot": [round(smear.width * 0.04), smear.height // 2], "z": 20, "tint": "skin",
                             "default": "off", "frames": {k: f"swaps/smear_arm_r/{k}.png" for k in sw}}
 
     # ---------------- identity swap sets (merged into the rig's slots by HllRigLibrary.base_rig)
@@ -300,7 +417,7 @@ def build(age: str, previews: bool) -> None:
     def piece(pid: str, slot: str, suffix: str, bone: str, im: Image.Image, pivot, z: int, tint: str, replaces=None) -> dict:
         if suffix == "__chunky":
             return {}
-        rslot = slot if slot in ("body", "hair", "headwear") else ("outfit_torso" if suffix == "" else "outfit" + suffix[1:])
+        rslot = slot if slot in ("body", "body_under", "hair", "headwear") else ("outfit_torso" if suffix == "" else "outfit" + suffix[1:])
         w = ward.setdefault(rslot, {"bone": bone, "z": z, "tint": tint, "frames": {}})
         w["frames"][pid] = (im, (pivot[0], pivot[1]))
         return {}
@@ -309,6 +426,9 @@ def build(age: str, previews: bool) -> None:
     man["body_baby"] = {"slot": "body", "pieces": [piece("body_baby", "body", "", "torso", torso, (tw / 2, th * 0.6), 5, "skin", ["torso"])]}
     if chunky is not None:
         man["body_chunky"] = {"slot": "body", "pieces": [piece("body_chunky", "body", "", "torso", chunky, (chunky.width / 2, th * 0.6), 5, "skin", ["torso"])]}
+    piece("body_baby", "body_under", "", "torso", torso_wear, (tw / 2, th * 0.6), 6, "none")
+    if chunky is not None:
+        piece("body_chunky", "body_under", "", "torso", chunky_wear, (chunky.width / 2, th * 0.6), 6, "none")
     # outfits
     gaps = []
     for oid in ("outfit_onesie", "outfit_pajamas"):
@@ -344,13 +464,17 @@ def build(age: str, previews: bool) -> None:
     # headwear
     if have("hat_beanie"):
         b = by_w(keyed("hat_beanie", tmp), hw * 1.1)
-        man["hat_beanie"] = {"slot": "headwear", "pieces": [piece("hat_beanie", "headwear", "", "crown", b, (b.width / 2, max(1, b.height - head_h * 0.3)), 16, "none")]}
+        man["hat_beanie"] = {"slot": "headwear", "pieces": [piece("hat_beanie", "headwear", "", "crown", b, (b.width / 2, max(1, b.height - head_h * 0.42)), 16, "none")]}
     if have("hat_bow"):
         bw = by_w(keyed("hat_bow", tmp), hw * 0.55)
         man["hat_bow"] = {"slot": "headwear", "pieces": [piece("hat_bow", "headwear", "", "crown", bw, (bw.width / 2, bw.height * 0.75), 16, "none")]}
     if have("hat_dino"):
-        dn = by_w(keyed("hat_dino", tmp, interior=True), hw * 1.4)
-        man["hat_dino"] = {"slot": "headwear", "pieces": [piece("hat_dino", "headwear", "", "face", dn, (dn.width / 2, dn.height * 0.5), 16, "none")]}
+        dn, (x0, y0, x1, y1) = hood_hole(keyed("hat_dino", tmp, interior=True))
+        s_ = (hw * 0.86) / max(1, x1 - x0)  # the opening frames the face
+        dn = dn.resize((round(dn.width * s_), round(dn.height * s_)), Image.Resampling.LANCZOS)
+        hx, hy = (x0 + x1) / 2 * s_, (y0 + y1) / 2 * s_
+        # pivot relative to the crown bone (the headwear slot bone): the opening centre sits at 0.55 of the head
+        man["hat_dino"] = {"slot": "headwear", "pieces": [piece("hat_dino", "headwear", "", "crown", dn, (hx, hy - head.height * (0.55 - 0.06)), 16, "none")]}
     gaps += [h for h in ("hat_beanie", "hat_bow", "hat_dino") if h not in man]
     # one canvas per slot so a single pivot fits every frame; the rig keeps the default frame
     for rslot, w in ward.items():
@@ -361,7 +485,7 @@ def build(age: str, previews: bool) -> None:
         bottom = max(im.height - p[1] for im, p in fr.values())
         W, H = int(left + right) + 2, int(top + bottom) + 2
         files = {}
-        default = "body_baby" if rslot == "body" else "none"
+        default = "body_baby" if rslot.startswith("body") else "none"
         for pid, (im, p) in fr.items():
             c = Image.new("RGBA", (W, H))
             c.paste(im, (int(left - p[0]), int(top - p[1])))
@@ -373,7 +497,7 @@ def build(age: str, previews: bool) -> None:
         if default == "none":
             save(Image.new("RGBA", (W, H)), cdir / "swaps" / rslot / "none.png")
             files["none"] = f"swaps/{rslot}/none.png"
-        tint = "none" if w["tint"] == "skin" else w["tint"]  # skin parts are drawn in colour (gap: skin tones)
+        tint = w["tint"]
         swaps[rslot] = {"bone": w["bone"], "pivot": [int(left), int(top)], "z": w["z"], "tint": tint,
                         "default": default, "frames": files}
     anims = A.all_anims(is_split)
@@ -390,48 +514,74 @@ def build(age: str, previews: bool) -> None:
            "swaps": swaps, "anims": anims}
     (cdir / "rig.json").write_text(json.dumps(rig, indent=1), encoding="utf-8")
     shutil.rmtree(tmp, ignore_errors=True)
-    import rig_preview
-    rig_preview.render(cdir)
+    rest_preview(cdir)
     dressed_preview(cdir, pdir)
     if previews:
         anim_previews(cdir)
     print("gaps", gaps)
 
 
+
+SKIN = [(0xff, 0xd9, 0xb8), (0xe8, 0xa8, 0x7c), (0xb5, 0x73, 0x4a), (0x7a, 0x4a, 0x2c)]  # Palette.SKIN
+
+
+def _mul(im: Image.Image, col) -> Image.Image:
+    a = np.asarray(im.convert("RGBA")).astype(np.float32)
+    a[..., :3] *= np.array(col, dtype=np.float32) / 255.0
+    return Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
+
+
+def tint_dir(d: Path, roles: dict) -> None:
+    """Multiply every part and swap frame of the rig in `d` by its role colour, as self_modulate does."""
+    rig = json.loads((d / "rig.json").read_text(encoding="utf-8"))
+    files = [(p["file"], p.get("tint", "none")) for p in rig["parts"]]
+    for sw in rig["swaps"].values():
+        files += [(f, sw.get("tint", "none")) for f in sw["frames"].values()]
+    for f, role in set(files):
+        if role in roles:
+            _mul(Image.open(d / f), roles[role]).save(d / f)
+
+
+def _copy(cdir: Path) -> Path:
+    d = Path(tempfile.mkdtemp()) / "c"
+    shutil.copytree(cdir, d, ignore=shutil.ignore_patterns("previews", "source", "preview*.png"))
+    return d
+
+
+def rest_preview(cdir: Path) -> None:
+    import rig_preview
+    d = _copy(cdir)
+    tint_dir(d, {"skin": SKIN[1]})
+    shutil.copy(rig_preview.render(d), cdir / "preview.png")
+    shutil.rmtree(d.parent, ignore_errors=True)
+
+
 def dressed_preview(cdir: Path, pdir: Path) -> None:
     """Rest pose with several looks (swap-set frames merged as the engine does, tinted) to check alignment."""
     import rig_preview
-    looks = [{"outfit": "outfit_onesie", "hair": "hair_tuft_1", "face": "face_happy", "c": (120, 200, 255), "h": (255, 140, 40)},
-             {"outfit": "outfit_pajamas", "hair": "hair_tuft_2", "headwear": "hat_bow", "face": "face_sneaky", "c": (255, 120, 190), "h": (90, 50, 30)},
-             {"body": "body_chunky", "outfit": "outfit_onesie", "headwear": "hat_dino", "face": "face_scared", "c": (150, 230, 90), "h": (0, 0, 0)},
-             {"outfit": "outfit_pajamas", "hair": "hair_tuft_3", "face": "face_determined", "c": (180, 120, 255), "h": (250, 220, 90)},
-             {"outfit": "outfit_onesie", "headwear": "hat_beanie", "face": "face_happy", "c": (255, 190, 60), "h": (0, 0, 0)}]
+    looks = [{"outfit": "outfit_onesie", "hair": "hair_tuft_1", "face": "face_happy", "c": (120, 200, 255), "h": (224, 160, 48), "s": 0},
+             {"outfit": "outfit_pajamas", "hair": "hair_tuft_2", "headwear": "hat_bow", "face": "face_sneaky", "c": (255, 120, 190), "h": (59, 36, 24), "s": 2},
+             {"body": "body_chunky", "outfit": "outfit_onesie", "headwear": "hat_dino", "face": "face_scared", "c": (150, 230, 90), "h": (0, 0, 0), "s": 1},
+             {"outfit": "outfit_pajamas", "hair": "hair_tuft_3", "face": "face_determined", "c": (180, 120, 255), "h": (192, 80, 42), "s": 3},
+             {"body": "body_chunky", "headwear": "hat_beanie", "face": "face_happy", "c": (255, 190, 60), "h": (0, 0, 0), "s": 1}]
     tiles = []
-    tmpd = Path(tempfile.mkdtemp())
     for look in looks:
-        d = tmpd / "c"
-        if d.exists():
-            shutil.rmtree(d)
-        shutil.copytree(cdir, d, ignore=shutil.ignore_patterns("previews", "source"))
+        d = _copy(cdir)
         rig = json.loads((d / "rig.json").read_text(encoding="utf-8"))
         for slot, sw in rig["swaps"].items():
-            ident = slot.split("_")[0] if slot.startswith("outfit") else slot
+            ident = slot.split("_")[0] if slot.startswith(("outfit", "body")) else slot
             pid = look.get(ident)
             src = pdir / slot / f"{pid}.png"
             if pid and src.exists():
-                im = Image.open(src).convert("RGBA")
-                col = {"clothing": look["c"], "hair": look["h"]}.get(sw.get("tint", "none"))
-                if col:
-                    a = np.asarray(im).astype(np.float32)
-                    a[..., :3] *= np.array(col, dtype=np.float32) / 255.0
-                    im = Image.fromarray(a.clip(0, 255).astype(np.uint8), "RGBA")
-                im.save(d / "swaps" / slot / f"{pid}.png")
+                shutil.copy(src, d / "swaps" / slot / f"{pid}.png")
                 sw["frames"][pid] = f"swaps/{slot}/{pid}.png"
                 sw["default"] = pid
         face = rig["anims"][look["face"]]
         rig["anims"] = {"p": {"fps": 12, "loop": False, "length": 2, "swaps": {k: v[:1] for k, v in face["swaps"].items()}}}
         (d / "rig.json").write_text(json.dumps(rig), encoding="utf-8")
+        tint_dir(d, {"skin": SKIN[look["s"]], "clothing": look["c"], "hair": look["h"]})
         tiles.append(Image.open(rig_preview.render(d, "p", 0)).convert("RGBA"))
+        shutil.rmtree(d.parent, ignore_errors=True)
     H = max(t.height for t in tiles)
     sheet = Image.new("RGBA", (sum(t.width for t in tiles), H), (40, 30, 60, 255))
     x = 0
@@ -440,12 +590,13 @@ def dressed_preview(cdir: Path, pdir: Path) -> None:
         x += t.width
     sheet = by_h(sheet, 700) if sheet.height > 700 else sheet
     sheet.save(cdir / "preview_dressed.png", optimize=True)
-    shutil.rmtree(tmpd, ignore_errors=True)
 
 
 def anim_previews(cdir: Path) -> None:
     import rig_preview
-    rig = json.loads((cdir / "rig.json").read_text(encoding="utf-8"))
+    d = _copy(cdir)
+    tint_dir(d, {"skin": SKIN[1]})
+    rig = json.loads((d / "rig.json").read_text(encoding="utf-8"))
     out = cdir / "previews"
     if out.exists():
         shutil.rmtree(out)
@@ -453,7 +604,7 @@ def anim_previews(cdir: Path) -> None:
     for name, a in rig["anims"].items():
         frames = []
         for f in range(0, a["length"], 2):
-            p = rig_preview.render(cdir, name, f)
+            p = rig_preview.render(d, name, f)
             frames.append(Image.open(p).convert("RGBA"))
             p.unlink()
         H = max(t.height for t in frames)
@@ -463,10 +614,13 @@ def anim_previews(cdir: Path) -> None:
             sheet.alpha_composite(t, (i * W + (W - t.width) // 2, H - t.height))
         sheet = by_h(sheet, 260)
         sheet.save(out / f"{name}.png", optimize=True)
+    shutil.rmtree(d.parent, ignore_errors=True)
 
 
 if __name__ == "__main__":
     build(sys.argv[1], "--previews" in sys.argv)
+
+
 
 
 
