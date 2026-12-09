@@ -546,7 +546,12 @@ func _on_caught(info: Dictionary) -> void:
 	if not bool(info.get("accepted", false)):
 		return
 	parent_npc.alert(1.6)
-	parent_npc.say(SEEN_LINES[_rng.randi() % SEEN_LINES.size()], 2.4)
+	var seen := SEEN_LINES[_rng.randi() % SEEN_LINES.size()]
+	parent_npc.say(seen, 2.4)
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.speak_text(seen, &"parents", "dramatic")
+		voice.babble(HllVoice.baby_voice_for(look_seed), &"scared", false)
 	baby.show_face(&"scared", 1.8)
 	baby.pop(1.0)
 	_shake(7.0, 0.25)

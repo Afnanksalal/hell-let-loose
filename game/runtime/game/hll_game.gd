@@ -700,6 +700,9 @@ func _show_offer(offer: Dictionary) -> bool:
 	var night: bool = storylet.phase in [Phase.Id.BEDTIME, Phase.Id.NIGHT]
 	bubble.show_story(said["text"], said["labels"], night, said["portrait"])
 	Audio.play_sfx(&"ui_confirm")
+	var voice := HllVoice.get_voice()
+	if voice != null and not instant:
+		voice.speak_plan(said["voice"])
 	story_shown.emit(storylet)
 	return true
 
@@ -708,6 +711,9 @@ func _show_offer(offer: Dictionary) -> bool:
 ## settles it at once, co-op sends it to the host.
 func _on_bubble_choice(button: int) -> void:
 	Audio.play_sfx(&"ui_click")
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.stop()
 	var shown: Array = _offer.get("choices", [])
 	if button < 0 or button >= shown.size():
 		return

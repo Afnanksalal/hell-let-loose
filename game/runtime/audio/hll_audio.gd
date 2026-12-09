@@ -43,12 +43,42 @@ const SFX_IDS: Array[StringName] = [
 	&"victory_sting",
 	&"defeat_sting",
 	&"phase_whoosh",
+	&"diaper_splat",
+	&"toot",
+	&"unlock",
+	&"craft_hammer",
+	&"craft_success",
+	&"craft_fail",
+	&"boss_telegraph",
+	&"boss_surge",
+	&"boss_phase",
+	&"boss_weak_open",
+	&"boss_defeat",
+	&"fight_rhythm_start",
+	&"fight_rhythm_hit",
+	&"fight_chord_start",
+	&"fight_chord_hit",
+	&"fight_crawl_start",
+	&"fight_crawl_hit",
+	&"fight_dodge_start",
+	&"fight_dodge_hit",
+	&"fight_mash_start",
+	&"fight_mash_hit",
+	&"fight_needle_start",
+	&"fight_needle_hit",
+	&"fight_simon_start",
+	&"fight_simon_hit",
+	&"fight_throw_start",
+	&"fight_throw_hit",
 ]
+## id -> number of round-robin takes (`<id>_1.ogg` ...); written by sfx_build.py.
+const SFX_TABLE := "res://assets/audio/sfx/sfx.json"
 const MUSIC_IDS: Array[StringName] = [&"day_theme", &"night_theme", &"battle_01"]
 
 ## Current duck on the Music bus in dB (0 = none). The bus volume is the player's chosen
 ## volume (HllSettings) plus this offset, so ducking never overwrites the setting.
 static var music_duck_db: float = 0.0
+static var _variant_table: Dictionary = {}
 
 var current_music: StringName = &""
 
@@ -57,6 +87,7 @@ var _next_voice := 0
 var _music_players: Array[AudioStreamPlayer] = []
 var _active_music := 0
 var _sfx_cache: Dictionary = {}
+var _sfx_last: Dictionary = {}
 var _music_cache: Dictionary = {}
 var _fade_tweens: Array[Tween] = [null, null]
 var _duck_tween: Tween
@@ -107,7 +138,9 @@ static func bar_of(beats: float, beats_per_bar: int = 4) -> int:
 	return int(floorf(beats / float(beats_per_bar)))
 
 
-## Plays a sound effect by id. Returns false if the id is unknown.
+## Plays a sound effect by id. Returns false if the id is unknown. Ids with a round-robin
+## set rotate through their takes (never the same take twice in a row), and every play
+## also nudges the pitch by up to `pitch_jitter`.
 func play_sfx(id: StringName, pitch_jitter: float = 0.05) -> bool:
 	var stream := _get_sfx(id)
 	if stream == null or _voices.is_empty():
@@ -118,6 +151,28 @@ func play_sfx(id: StringName, pitch_jitter: float = 0.05) -> bool:
 	voice.volume_db = 0.0
 	voice.play()
 	return true
+
+
+## Every file path of a sound effect: one, or its round-robin takes in order.
+static func sfx_paths(id: StringName) -> Array[String]:
+	var out: Array[String] = []
+	var count := int(_sfx_variants().get(String(id), 1))
+	if count <= 1:
+		out.append(SFX_DIR + String(id) + ".ogg")
+	else:
+		for n in count:
+			out.append(SFX_DIR + "%s_%d.ogg" % [id, n + 1])
+	return out
+
+
+static func _sfx_variants() -> Dictionary:
+	if _variant_table.is_empty():
+		var file := FileAccess.open(SFX_TABLE, FileAccess.READ)
+		if file != null:
+			var parsed: Variant = JSON.parse_string(file.get_as_text())
+			if parsed is Dictionary and (parsed as Dictionary).get("variants") is Dictionary:
+				_variant_table = parsed["variants"]
+	return _variant_table
 
 
 ## Starts a looping music track, crossfading from whatever is playing.
@@ -204,8 +259,23 @@ func switch_day_night(is_night: bool, crossfade_sec: float = 1.2) -> void:
 
 func _get_sfx(id: StringName) -> AudioStream:
 	if not _sfx_cache.has(id):
-		_sfx_cache[id] = _load_stream(SFX_DIR + String(id) + ".wav", false)
-	return _sfx_cache[id]
+		var takes: Array[AudioStream] = []
+		for path in sfx_paths(id):
+			var stream := _load_stream(path, false)
+			if stream != null:
+				takes.append(stream)
+		_sfx_cache[id] = takes
+	var pool: Array[AudioStream] = _sfx_cache[id]
+	if pool.is_empty():
+		return null
+	if pool.size() == 1:
+		return pool[0]
+	var last := int(_sfx_last.get(id, -1))
+	var pick := randi() % (pool.size() - 1)
+	if pick >= last and last >= 0:
+		pick += 1
+	_sfx_last[id] = pick
+	return pool[pick]
 
 
 func _get_music(id: StringName) -> AudioStream:

@@ -58,7 +58,20 @@ func show_epilogue(title: String, lines: Array[String]) -> void:
 		HllContent.ui_text("epilogue.continue"), Palette.UI_HIGHLIGHT, Vector2(420, 56), "play"
 	)
 	continue_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	continue_button.pressed.connect(continue_pressed.emit)
+	continue_button.pressed.connect(_on_continue)
 	column.add_child(continue_button)
 	continue_button.grab_focus.call_deferred()
 	_panel.reset_size.call_deferred()
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		var parts: Array = [{"text": title, "speaker": &"narrator"}]
+		for line in lines:
+			parts.append({"text": line, "speaker": &"narrator"})
+		voice.speak_plan(parts)
+
+
+func _on_continue() -> void:
+	var voice := HllVoice.get_voice()
+	if voice != null:
+		voice.stop()
+	continue_pressed.emit()

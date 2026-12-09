@@ -10,6 +10,8 @@ const SILENT_DB := -80.0
 ## Linear 0..1.
 static var music_volume: float = DEFAULT_VOLUME
 static var sfx_volume: float = DEFAULT_VOLUME
+## Spoken lines, barks and babble (the Voice bus). 0 mutes voices; subtitles always show.
+static var voice_volume: float = DEFAULT_VOLUME
 ## One of HllSubtitleStyle.SCALES: how large the narration text in the story bubble is.
 static var subtitle_scale: float = 1.0
 ## Narration text in white on solid black (HllSubtitleStyle).
@@ -26,6 +28,7 @@ static func load_settings(path: String = PATH) -> void:
 		return
 	music_volume = clampf(float(file.get_value("audio", "music", DEFAULT_VOLUME)), 0.0, 1.0)
 	sfx_volume = clampf(float(file.get_value("audio", "sfx", DEFAULT_VOLUME)), 0.0, 1.0)
+	voice_volume = clampf(float(file.get_value("audio", "voice", DEFAULT_VOLUME)), 0.0, 1.0)
 	var scale: Variant = file.get_value("accessibility", "subtitle_scale", 1.0)
 	subtitle_scale = HllSubtitleStyle.nearest_scale(
 		float(scale) if scale is float or scale is int else 1.0
@@ -38,16 +41,19 @@ static func save_settings(path: String = PATH) -> Error:
 	var file := ConfigFile.new()
 	file.set_value("audio", "music", music_volume)
 	file.set_value("audio", "sfx", sfx_volume)
+	file.set_value("audio", "voice", voice_volume)
 	file.set_value("accessibility", "subtitle_scale", subtitle_scale)
 	file.set_value("accessibility", "subtitle_high_contrast", subtitle_high_contrast)
 	return file.save(path)
 
 
-## Pushes both volumes to their buses. Safe to call often.
+## Pushes every volume to its bus. Safe to call often.
 static func apply() -> void:
 	HllAudio.ensure_buses()
+	HllVoice.ensure_bus()
 	_set_bus(HllAudio.BUS_MUSIC, music_volume)
 	_set_bus(HllAudio.BUS_SFX, sfx_volume)
+	_set_bus(HllVoice.BUS_VOICE, voice_volume)
 
 
 ## The Music bus level: the chosen volume plus the Audio autoload's current duck.

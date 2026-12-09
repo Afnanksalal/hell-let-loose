@@ -284,6 +284,9 @@ func say(trigger: StringName) -> String:
 	_setup.memory.record_bark(String(key))
 	var text := HllBossData.text(def.id, "bark_%s_%d" % [trigger, best], String(lines[best]))
 	record(&"bark", trigger, best, text)
+	var voice := HllVoice.get_voice()
+	if voice != null and voice.active:
+		voice.speak_text(text, StringName("boss_%s" % def.id), "", &"", true)
 	return text
 
 
