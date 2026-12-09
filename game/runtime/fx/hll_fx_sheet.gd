@@ -70,9 +70,7 @@ static func validate(data: Dictionary, sheet_size: Vector2i) -> PackedStringArra
 	else:
 		var rows := ceili(float(count) / float(cols))
 		if sheet_size != Vector2i(cols * w, rows * h):
-			problems.append(
-				"sheet is %s, expected %s" % [sheet_size, Vector2i(cols * w, rows * h)]
-			)
+			problems.append("sheet is %s, expected %s" % [sheet_size, Vector2i(cols * w, rows * h)])
 	if not int(data["fps"]) in FPS_ALLOWED:
 		problems.append("fps %s is not 12 or 24" % data["fps"])
 	if not String(data["blend"]) in BLENDS:
@@ -89,7 +87,9 @@ static func validate(data: Dictionary, sheet_size: Vector2i) -> PackedStringArra
 
 
 ## Loads assets/fx/<fx_id>/; null (with the reason in `problems`) when it is missing or bad.
-static func open(fx_id: StringName, problems: PackedStringArray = PackedStringArray()) -> HllFxSheet:
+static func open(
+	fx_id: StringName, problems: PackedStringArray = PackedStringArray()
+) -> HllFxSheet:
 	var dir := FX_DIR + String(fx_id) + "/"
 	var json_path := dir + "fx.json"
 	if not FileAccess.file_exists(json_path):

@@ -251,10 +251,7 @@ func _start_music() -> void:
 func _apply_state(view: Dictionary) -> void:
 	state = view
 	_stage.state = view
-	var intent := HllBattleView.intent_text(view, enemy, _locale, foe)
-	if intent != "" and intent != _stage.intent_text:
-		HllFx.play(_stage, &"boss_telegraph", HllBattleStage.ENEMY_FEET + Vector2(0, -230))
-	_stage.intent_text = intent
+	HllFx.on_intent(_stage, HllBattleView.intent_text(view, enemy, _locale, foe))
 
 
 func _name_of(id: StringName) -> String:
@@ -504,9 +501,6 @@ func _end_scene(won: bool) -> void:
 	_stage.intent_text = ""
 	_stage.finale = &"won" if won else &"lost"
 	_stage.show_banner("VICTORY!" if won else "NAP TIME...")
-	if won:
-		HllFx.play(_stage, &"confetti", Vector2(240, 300), 1.5)
-		HllFx.play(_stage, &"confetti", Vector2(720, 260), 1.5)
 	_shake = 0.6 if won else 0.2
 	await _wait(2.0)
 	finished.emit(won)
@@ -541,7 +535,6 @@ func _play_chart(move: HllMove, label: String, defend: bool, turn_id: int) -> Di
 
 func _judged(grade: int, lane: int) -> void:
 	_highway.on_judged(grade, lane)
-	HllFx.on_note(_highway, grade, Vector2(_highway.lane_x(lane), HllNoteHighway.RECEPTOR_Y))
 	_play(&"miss" if grade == HllRhythmJudge.Grade.MISS else StringName("hit%d" % grade))
 	if grade == HllRhythmJudge.Grade.MISS and _highway.defending:
 		_shake = maxf(_shake, 0.25)

@@ -74,14 +74,24 @@ const HOUSE_FX: Dictionary = {
 	&"toot": &"toot_cloud",
 }
 
+## Where the boss telegraph flashes, above the enemy's feet.
+const TELEGRAPH_OFFSET := Vector2(0, -230)
 ## A move whose id holds one of these words is a gas move and shows the toot cloud.
 const GAS_WORDS: Array[String] = ["toot", "gas", "stink", "fart", "whiff"]
 ## Effects that sit on the floor, drawn under the actors.
 const GROUND_FX: Array[StringName] = [&"footstep_puff", &"dust_puff"]
 ## Effects played by name outside the tables above (results card, life table, KO).
 const EXTRA_FX: Array[StringName] = [
-	STATUS_FALLBACK, &"hit_heavy", &"hit_light", &"confetti", &"level_up", &"craft_success",
-	&"unlock_key", &"ko_stars", &"sugar_rush", &"sweat_drops",
+	STATUS_FALLBACK,
+	&"hit_heavy",
+	&"hit_light",
+	&"confetti",
+	&"level_up",
+	&"craft_success",
+	&"unlock_key",
+	&"ko_stars",
+	&"sugar_rush",
+	&"sweat_drops",
 ]
 
 static var max_active: int = DEFAULT_MAX_ACTIVE
@@ -190,6 +200,14 @@ static func battle_fx(ev: Dictionary) -> StringName:
 static func on_battle_event(parent: Node, ev: Dictionary, pos: Vector2) -> HllFxPlayer:
 	var fx_id := battle_fx(ev)
 	return play(parent, fx_id, pos) if fx_id != &"" else null
+
+
+## Sets the enemy's announced action on `stage` (an HllBattleStage) and flashes the boss
+## telegraph when it is a new one.
+static func on_intent(stage: Node2D, intent: String) -> void:
+	if intent != "" and intent != String(stage.get("intent_text")):
+		play(stage, &"boss_telegraph", HllBattleStage.ENEMY_FEET + TELEGRAPH_OFFSET)
+	stage.set("intent_text", intent)
 
 
 ## Plays the house effect for `what` (a verb or event, see HOUSE_FX) at `pos`.

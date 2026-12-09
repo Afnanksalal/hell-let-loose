@@ -6,10 +6,10 @@ extends Sprite2D
 
 signal finished
 
-static var _add_material: CanvasItemMaterial = null
-
 ## How many times a loop sheet plays when started as a one-shot.
 const LOOP_PASSES := 2
+
+static var _add_material: CanvasItemMaterial = null
 
 var sheet: HllFxSheet = null
 var elapsed: float = 0.0

@@ -93,7 +93,9 @@ func _physics_process(delta: float) -> void:
 		if _dust_timer <= 0.0 and not sneaking:
 			_dust_timer = 0.22
 			if HllFx.on_house_event(get_parent(), &"step", position + Vector2(0, 24)) == null:
-				HllHouseFx.puff(get_parent(), position + Vector2(0, 20), Palette.DAY_SHADOW, 4, 34.0)
+				HllHouseFx.puff(
+					get_parent(), position + Vector2(0, 20), Palette.DAY_SHADOW, 4, 34.0
+				)
 	visible = not hiding
 	_update_art()
 	queue_redraw()
