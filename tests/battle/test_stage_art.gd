@@ -13,6 +13,7 @@ const BOSSES: Array[StringName] = [
 	&"dentist_phantom",
 ]
 const SHARED: Array[StringName] = [&"battle_nursery", &"battle_hallway", &"battle_closet"]
+const StageProbe := preload("res://tests/battle/stage_probe.gd")
 
 
 func test_every_stage_is_sound() -> void:
@@ -28,12 +29,15 @@ func test_a_boss_fights_on_its_own_stage_and_a_minion_on_a_shared_one() -> void:
 
 
 func test_a_stage_draws_every_layer_at_any_time() -> void:
-	var canvas := Node2D.new()
-	add_child(canvas)
-	for id: StringName in BOSSES + SHARED:
-		assert_bool(HllStageArt.draw(canvas, id, Vector2(960, 540), 1.7, 0.5)).is_true()
-	assert_bool(HllStageArt.draw(canvas, &"no_such_stage", Vector2(960, 540), 0.0)).is_false()
-	canvas.queue_free()
+	for id: StringName in BOSSES + SHARED + [&"no_such_stage"]:
+		var probe := StageProbe.new()
+		probe.stage_id = id
+		probe.time = 1.7
+		add_child(probe)
+		await await_idle_frame()
+		assert_bool(probe.painted).is_true()
+		assert_bool(probe.drew).is_equal(id != &"no_such_stage")
+		probe.queue_free()
 
 
 func test_a_png_wins_over_an_svg_of_the_same_id() -> void:
