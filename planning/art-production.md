@@ -119,7 +119,7 @@ Pixel sprite sheets in `assets/fx/<id>/sheet.png` + `fx.json` (`frame_size`, `fr
 ## Process rules for every worker
 
 - Branch `art/<worker>` from `art/main`, own worktree `D:\hll-worktrees\art-<worker>`. Touch only your owned folders plus the data files named in your brief.
-- Record every asset in `assets/provenance.md` (creator: "Hell Let Loose project (AI-assisted, Google <model>)").
+- Record every asset in `assets/provenance.md` (creator: "Hell Let Loose project (AI-assisted, Google `MODEL`)").
 - Commit and push after each finished batch. A crash must lose at most one batch.
 - Godot tests: run per folder under a hard timeout on your own process tree, never kill other Godot processes. Do not weaken tests.
 - Look at what you generate. Reject off-model, off-style, cropped, text-bearing or badly keyed images and regenerate (within your share).
