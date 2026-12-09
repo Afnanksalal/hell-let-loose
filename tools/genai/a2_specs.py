@@ -78,7 +78,7 @@ HUMANS: dict[str, dict] = {
             "a whistle on a cord around her neck. Wears a crisp nanny uniform dress with a starched apron "
             "and a tiny peaked cap, sturdy lace-up boots."
         ),
-        "hair": "a tight severe bun with two crossed hair pins",
+        "hair": "a tight severe bun with two crossed hair pins", "hair_behind": True,
     },
     "mentor_gossip_granny": {
         "body": "elder_round",
@@ -89,7 +89,7 @@ HUMANS: dict[str, dict] = {
             "delighted gossiping grin, rosy cheeks, pearl necklace. Wears a floral cardigan over a "
             "dress, carries nothing, comfy orthopaedic shoes."
         ),
-        "hair": "a big puffy cloud perm",
+        "hair": "a big puffy cloud perm", "hair_behind": True,
     },
     # Neighbours (visitor_neighbour_*). Five distinct designs (D223).
     "neighbour_borrow": {

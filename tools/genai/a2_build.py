@@ -313,8 +313,8 @@ FALLBACK = {
     "eyes_closed": ["eyes_half"], "eyes_open": ["eyes_half", "eyes_wide"],
     "brows_neutral": ["brows_raised", "brows_worried"], "brows_raised": ["brows_neutral"], "brows_worried": ["brows_neutral", "brows_raised"],
     "brows_angry": ["brows_neutral", "brows_raised"],
-    "mouth_smile": ["mouth_closed"], "mouth_yawn": ["mouth_wide", "mouth_open"], "mouth_wide": ["mouth_open"], "mouth_open": ["mouth_wide", "mouth_o"],
-    "mouth_o": ["mouth_open"], "mouth_frown": ["mouth_closed"], "mouth_closed": ["mouth_frown", "mouth_smile"],
+    "mouth_smile": ["mouth_closed", "mouth_frown", "mouth_o"], "mouth_yawn": ["mouth_wide", "mouth_open"], "mouth_wide": ["mouth_open", "mouth_o", "mouth_closed"], "mouth_open": ["mouth_wide", "mouth_o"],
+    "mouth_o": ["mouth_open", "mouth_closed"], "mouth_frown": ["mouth_closed", "mouth_smile", "mouth_o"], "mouth_closed": ["mouth_frown", "mouth_smile"],
     "hand_point": ["hand_open"], "hand_grab": ["hand_open"], "hand_fist": ["hand_grab", "hand_open"], "hand_open": ["hand_grab", "hand_fist"],
     "head_sad": ["head_sleep", "head_neutral"], "head_neutral": ["head_happy"], "head_sniff": ["head_neutral"],
 }
@@ -649,8 +649,8 @@ def build_human(cid: str) -> Path:
     tint = {}
     if sp["tint"]:
         hr = im["hair"]
-        bones.append({"name": "hair", "parent": "head", "pos": [0, round(-hd.height * 0.94 + hr.height * 0.42, 1)]})
-        parts.append({"id": "hair", "bone": "hair", "file": "parts/hair.png", "pivot": [hr.width // 2, hr.height // 2], "z": 9, "tint": "hair"})
+        bones.append({"name": "hair", "parent": "head", "pos": [0, round(-hd.height * 0.94 + hr.height * (0.18 if sp.get("hair_behind") else 0.42) + (hd.height * 0.1 if sp.get("hair_behind") else 0), 1)]})
+        parts.append({"id": "hair", "bone": "hair", "file": "parts/hair.png", "pivot": [hr.width // 2, hr.height // 2], "z": 7.5 if sp.get("hair_behind") else 9, "tint": "hair"})
         for p in parts:
             if p["id"].split("_")[0] in ("torso", "hips", "arm", "leg"):
                 p["tint"] = "outfit"
