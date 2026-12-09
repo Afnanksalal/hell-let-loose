@@ -145,6 +145,16 @@ func play(name: StringName, restart: bool = false) -> bool:
 	return true
 
 
+## Stops the body anim and shows the rest pose (bones at `pos`, slots at base frames).
+func stop() -> void:
+	_anim = null
+	anim_name = &""
+	elapsed = 0.0
+	_abs_frame = -1
+	_finished = false
+	_apply()
+
+
 ## Plays a face anim over the body anim; `&""` clears it.
 func play_face(name: StringName) -> bool:
 	if name == &"":
@@ -206,13 +216,15 @@ func advance(delta: float) -> void:
 
 func _step_body(target: int) -> void:
 	var from := _abs_frame + 1
-	var limit := _anim.length * MAX_PASSES_PER_STEP
-	if target - from >= limit:
-		from = target - limit + 1
-	for f in range(from, target + 1):
-		if not _anim.loop and f >= _anim.length:
-			break
-		_fire(_anim, _local(_anim, f))
+	if not _anim.loop:
+		for f in range(from, mini(target, _anim.length - 1) + 1):
+			_fire(_anim, f)
+	else:
+		var limit := _anim.length * MAX_PASSES_PER_STEP
+		if target - from >= limit:
+			from = target - limit + 1
+		for f in range(from, target + 1):
+			_fire(_anim, _local(_anim, f))
 	_abs_frame = target
 	if not _anim.loop and target >= _anim.length and not _finished:
 		_finished = true
@@ -221,13 +233,15 @@ func _step_body(target: int) -> void:
 
 func _step_face(target: int) -> void:
 	var from := _face_abs + 1
-	var limit := _face.length * MAX_PASSES_PER_STEP
-	if target - from >= limit:
-		from = target - limit + 1
-	for f in range(from, target + 1):
-		if not _face.loop and f >= _face.length:
-			break
-		_fire(_face, _local(_face, f))
+	if not _face.loop:
+		for f in range(from, mini(target, _face.length - 1) + 1):
+			_fire(_face, f)
+	else:
+		var limit := _face.length * MAX_PASSES_PER_STEP
+		if target - from >= limit:
+			from = target - limit + 1
+		for f in range(from, target + 1):
+			_fire(_face, _local(_face, f))
 	_face_abs = target
 
 
@@ -411,6 +425,15 @@ func part_point(piece_id: StringName, pixel: Vector2) -> Vector2:
 	return _body.transform * (sprite.transform * (pixel + sprite.offset))
 
 
+## The file each sprite shows, back to front, relative to the rig folder when inside it.
+func draw_files() -> PackedStringArray:
+	var out := PackedStringArray()
+	for piece in data.draw_order:
+		var path := piece.file if not piece.is_slot else String(piece.frames[_shown[piece.id]])
+		out.append(path.trim_prefix(data.dir + "/"))
+	return out
+
+
 ## Draw order of sprites, back to front, as their node names.
 func draw_names() -> PackedStringArray:
 	var out := PackedStringArray()
@@ -471,14 +494,14 @@ static func _sample(anim: HllRigData.Anim, bone: StringName, at: int) -> Array:
 	var keys: Array = anim.keys[bone]
 	var i := 0
 	for j in keys.size():
-		if (keys[j] as HllRigData.Key).frame <= at:
+		if (keys[j] as HllRigData.KeyFrame).frame <= at:
 			i = j
 		else:
 			break
-	var a: HllRigData.Key = keys[i]
+	var a: HllRigData.KeyFrame = keys[i]
 	if not anim.ease or a.frame > at:
 		return [a.rotation, a.offset, a.scale]
-	var b: HllRigData.Key = null
+	var b: HllRigData.KeyFrame = null
 	var b_frame := 0
 	if i + 1 < keys.size():
 		b = keys[i + 1]

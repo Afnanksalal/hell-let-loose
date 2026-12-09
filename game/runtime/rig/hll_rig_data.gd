@@ -74,7 +74,7 @@ class Piece:
 	var frames: Dictionary = {}
 
 
-class Key:
+class KeyFrame:
 	extends RefCounted
 	var frame: int
 	var rotation: float
@@ -89,7 +89,7 @@ class Anim:
 	var loop: bool = true
 	var length: int = 1
 	var ease: bool = false
-	## bone -> Array[Key], sorted by frame.
+	## bone -> Array[KeyFrame], sorted by frame.
 	var keys: Dictionary = {}
 	## slot -> Array of [frame:int, frame_id:StringName], sorted.
 	var swaps: Dictionary = {}
@@ -414,7 +414,7 @@ func _parse_keys(anim: Anim, raw: Variant, where: String) -> void:
 		if not list is Array or (list as Array).is_empty():
 			problems.append("%s: keys of '%s' must be a non-empty list" % [where, bone])
 			continue
-		var keys: Array[Key] = []
+		var keys: Array[KeyFrame] = []
 		var last := -1
 		for k: Variant in list:
 			var key := _key(k)
@@ -440,7 +440,7 @@ func _parse_keys(anim: Anim, raw: Variant, where: String) -> void:
 			anim.keys[bone] = keys
 
 
-func _key(k: Variant) -> Key:
+func _key(k: Variant) -> KeyFrame:
 	if not k is Array or (k as Array).size() != 4:
 		return null
 	if not _is_int(k[0]) or not _is_num(k[1]):
@@ -459,7 +459,7 @@ func _key(k: Variant) -> Key:
 		sc = v
 	if absf(sc.x) < 0.01 or absf(sc.y) < 0.01 or absf(sc.x) > 8.0 or absf(sc.y) > 8.0:
 		return null
-	var key := Key.new()
+	var key := KeyFrame.new()
 	key.frame = int(k[0])
 	key.rotation = float(k[1])
 	key.offset = off

@@ -32,7 +32,12 @@ var _time: float = 0.0
 var _hop: Tween
 
 
-func _init() -> void:
+## The rig drawing this baby when the baby base rig ships (D200), else null and the SVG
+## layers draw it.
+var _rig: HllRig = null
+
+
+func _init(rig_data: HllRigData = null) -> void:
 	_body = _layer("baby_body")
 	_onesie = _layer("baby_onesie")
 	_head = _layer("baby_head")
@@ -40,6 +45,26 @@ func _init() -> void:
 	_face = _layer("baby_face_happy")
 	_topper = _layer("")
 	_topper.visible = false
+	var data := rig_data if rig_data != null else HllRigLibrary.base_rig(&"baby")
+	if data != null:
+		_use_rig(data)
+
+
+## The rig drawing this baby, or null when the old layered art does.
+func rig() -> HllRig:
+	return _rig
+
+
+func _use_rig(data: HllRigData) -> void:
+	for layer: Sprite2D in [_body, _onesie, _head, _shading, _face, _topper]:
+		layer.visible = false
+	_rig = HllRig.new(data)
+	_rig.name = "Rig"
+	# The rig root (the feet) stands on the bottom edge of the 256 px canvas.
+	_rig.position = Vector2(0.0, 128.0 * art_scale)
+	_rig.scale = Vector2.ONE * art_scale
+	add_child(_rig)
+	_rig.play_face(StringName("face_%s" % _face_name))
 
 
 ## A look from a seed: {skin, onesie, topper ("" for none), hair}. Same seed, same look.
@@ -58,6 +83,8 @@ static func look_for_seed(seed_value: int) -> Dictionary:
 
 
 func _process(delta: float) -> void:
+	if _rig != null:
+		return
 	_time += delta
 	var wave := sin(_time * bob_speed)
 	var lift: float = -wave * bob_height
@@ -69,10 +96,14 @@ func _process(delta: float) -> void:
 
 ## Colors by palette index.
 func dress(onesie_index: int, skin_index: int) -> HllBabySprite:
-	_onesie.modulate = Palette.ONESIE[onesie_index % Palette.ONESIE.size()]
+	var onesie: Color = Palette.ONESIE[onesie_index % Palette.ONESIE.size()]
+	_onesie.modulate = onesie
 	var skin: Color = Palette.SKIN[skin_index % Palette.SKIN.size()]
 	_body.modulate = skin
 	_head.modulate = skin
+	if _rig != null:
+		_rig.set_role_tint(&"skin", skin)
+		_rig.set_role_tint(&"clothing", onesie)
 	return self
 
 
@@ -84,8 +115,21 @@ func apply_look(look: Dictionary) -> HllBabySprite:
 
 
 ## `art` is a hair tuft or hat file name without extension; "" removes it.
+## On a rig it is a frame of the `hair` or `headwear` swap slot (the identity part id).
 func set_topper(art: String, hair_color: Color = Color.WHITE) -> void:
 	_topper_name = art
+	if _rig != null:
+		_rig.set_role_tint(&"hair", hair_color)
+		var picks := {
+			&"hair": StringName(art) if art.begins_with("hair_") else &"none",
+			&"headwear": StringName(art) if art.begins_with("hat_") else &"none",
+		}
+		for slot: StringName in picks:
+			if not _rig.data.slots.has(slot):
+				continue
+			var shown := _rig.set_swap(slot, picks[slot]) or _rig.set_swap(slot, &"none")
+			_rig.set_slot_visible(slot, shown)
+		return
 	_topper.visible = art != ""
 	_topper.modulate = hair_color if art.begins_with("hair_") else Color.WHITE
 	if art != "":
@@ -100,12 +144,19 @@ func set_face(face_name: String) -> void:
 	if face_name == _face_name:
 		return
 	_face_name = face_name
+	if _rig != null:
+		_rig.play_face(StringName("face_%s" % face_name))
+		return
 	_face.texture = HllHouseArt.character(StringName("baby_face_%s" % face_name), art_scale)
 
 
 ## Re-rasterises every layer for a new on-screen size.
 func set_art_scale(value: float) -> void:
 	art_scale = value
+	if _rig != null:
+		_rig.position = Vector2(0.0, HllRigLibrary.CANVAS_FEET_Y * art_scale)
+		_rig.scale = Vector2.ONE * art_scale
+		return
 	_retexture()
 
 

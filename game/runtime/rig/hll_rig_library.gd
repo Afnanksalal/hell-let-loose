@@ -14,6 +14,10 @@ extends RefCounted
 const CHAR_DIR: String = "res://assets/characters"
 const PARTS_DIR: String = "res://assets/characters/baby_parts"
 const AGES: Array[StringName] = [&"baby", &"toddler", &"kid", &"teen", &"adult"]
+## Where a rig's root bone (the feet) stands in the legacy 256 px character canvas,
+## measured down from its centre. The old baby art has its feet there (HllBaby.FEET_Y
+## 236 from the top), so a rig drops into any place the old art was drawn.
+const CANVAS_FEET_Y: float = 108.0
 
 static var _rigs: Dictionary = {}
 static var _textures: Dictionary = {}
@@ -107,7 +111,7 @@ static func shipped_problems(root: String = CHAR_DIR, parts_root: String = PARTS
 			extra = swap_sets(parts_root.path_join(name.trim_prefix("base_")))
 		var data := check_dir(dir, extra)
 		out.append_array(data.problems)
-		var raw := JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("rig.json")))
+		var raw: Variant = JSON.parse_string(FileAccess.get_file_as_string(dir.path_join("rig.json")))
 		if raw is Dictionary and bool((raw as Dictionary).get("strict", false)):
 			for gap in data.gaps:
 				out.append("%s: %s" % [dir.path_join("rig.json"), gap])
