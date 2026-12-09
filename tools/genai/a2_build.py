@@ -663,8 +663,8 @@ def build_human(cid: str) -> Path:
     if (raw / "glasses.png").exists():
         gl = cut_scaled(raw / "glasses.png", P / "glasses.png", width=fw * 0.86)
         ga = np.asarray(gl).astype(np.int32).copy()
-        lens = (ga[..., 1] > ga[..., 0] + 15) & (ga[..., 1] > ga[..., 2] - 5) & (ga[..., 3] > 0)
-        ga[..., 3] = np.where(lens, 30, ga[..., 3])
+        lens = ((ga[..., 1] > ga[..., 0] + 15) & (ga[..., 1] > ga[..., 2] - 5) | (ga[..., :3].sum(axis=2) > 270)) & (ga[..., 3] > 0)
+        ga[..., 3] = np.where(lens, 0, ga[..., 3])
         gl = Image.fromarray(ga.clip(0, 255).astype(np.uint8), "RGBA")
         gl.save(P / "glasses.png", optimize=True)
         parts.append({"id": "glasses", "bone": "face_eyes", "file": "parts/glasses.png", "pivot": [gl.width // 2, gl.height // 2], "z": 10.5})
