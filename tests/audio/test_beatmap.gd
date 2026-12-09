@@ -1,5 +1,5 @@
 extends GdUnitTestSuite
-## The battle beatmap loads, validates and follows the 120 BPM contract.
+## The battle beatmap loads, validates and follows the tempo of its track.
 
 const PATH := "res://assets/audio/beatmap_battle_01.json"
 
@@ -8,7 +8,7 @@ func test_beatmap_loads_and_validates() -> void:
 	var map := HllBeatmap.load_from(PATH)
 	assert_object(map).is_not_null()
 	assert_array(Array(map.validate())).is_empty()
-	assert_float(map.bpm).is_equal(120.0)
+	assert_float(map.bpm).is_equal(HllMusicLibrary.bpm(&"battle_01"))
 	assert_int(map.beats_per_bar).is_equal(4)
 	assert_float(map.offset_sec).is_equal(0.0)
 	assert_float(map.length_beats).is_equal(128.0)
@@ -58,5 +58,5 @@ func test_missing_file_returns_null() -> void:
 
 func test_beat_time_conversion() -> void:
 	var map := HllBeatmap.load_from(PATH)
-	assert_float(map.beat_to_sec(4.0)).is_equal_approx(2.0, 0.0001)
-	assert_float(map.sec_to_beat(2.0)).is_equal_approx(4.0, 0.0001)
+	assert_float(map.beat_to_sec(4.0)).is_equal_approx(4.0 * 60.0 / map.bpm, 0.0001)
+	assert_float(map.sec_to_beat(4.0 * 60.0 / map.bpm)).is_equal_approx(4.0, 0.0001)

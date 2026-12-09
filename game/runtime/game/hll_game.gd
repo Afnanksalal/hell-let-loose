@@ -239,7 +239,7 @@ func show_title(message: String = "") -> void:
 	title.quit_pressed.connect(get_tree().quit)
 	_ui_root.add_child(title)
 	_ui_root.move_child(title, 0)
-	Audio.play_music(&"day_theme", 0.8)
+	Audio.play_cue(&"menu", 0.8)
 	Audio.play_sfx(&"baby_giggle")
 
 
@@ -247,6 +247,7 @@ func open_lobby(message: String = "") -> void:
 	_reset_world()
 	Net.leave()
 	in_game = false
+	Audio.play_cue(&"lobby", 0.8)
 	_lobby = LOBBY_SCENE.instantiate()
 	_ui_root.add_child(_lobby)
 	_ui_root.move_child(_lobby, 0)
@@ -498,6 +499,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 	if epoch != _epoch:
 		return  # the game was abandoned during the wipe
 	_free_scene()
+	Audio.stage_index = int(campaign.get_q(&"scene_stage", 0)) if campaign != null else 0
 	match next:
 		Phase.Id.DAY:
 			_build_house()
@@ -506,7 +508,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 		Phase.Id.BEDTIME:
 			_build_house()
 			household.start_bedtime()
-			Audio.switch_day_night(true)
+			Audio.switch_day_night(true, 1.2, &"bedtime")
 		Phase.Id.NIGHT:
 			_build_backdrop(true)
 			Audio.switch_day_night(true)
@@ -516,7 +518,7 @@ func _swap_phase(next: Phase.Id, epoch: int) -> void:
 			Audio.switch_day_night(false)
 		Phase.Id.RESULT:
 			_build_backdrop(false)
-			Audio.switch_day_night(false)
+			Audio.switch_day_night(false, 1.2, &"results")
 	if household != null:
 		household.process_mode = Node.PROCESS_MODE_DISABLED
 
