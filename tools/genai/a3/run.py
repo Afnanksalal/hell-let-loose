@@ -25,12 +25,12 @@ def part_jobs(spec: dict) -> list[tuple]:
     for p in spec["parts"]:
         if p.get("mirror_of"):
             continue
-        jobs.append((f"{cid}/{p['id']}", C.part_prompt(p["desc"]), C.RAW_DIR / cid / f"{p['id']}.png", [m], C.PRO))
+        jobs.append((f"{cid}/{p['id']}", C.part_prompt(p["desc"]), C.RAW_DIR / cid / f"{p['id']}.png", [m], C.FLASH))
     for s in spec["swaps"]:
         for fn, d in s["frames"].items():
             if d is None:
                 continue
-            model = C.PRO
+            model = C.FLASH
             jobs.append((f"{cid}/{s['id']}_{fn}", C.part_prompt(d), C.RAW_DIR / cid / f"{s['id']}_{fn}.png", [m], model))
     return jobs
 
@@ -63,7 +63,7 @@ if __name__ == "__main__":
         jobs = []
         for i in ids:
             jobs += master_jobs(SPECS[i]) if step == "master" else part_jobs(SPECS[i])
-        errs = C.run_parallel(jobs, 4)
+        errs = C.run_parallel(jobs, 6)
         print(len(jobs), "jobs;", "errors:", errs)
     elif step == "build":
         for i in ids:
@@ -72,5 +72,6 @@ if __name__ == "__main__":
     elif step == "sheet":
         for i in ids:
             print(sheet(i))
+
 
 

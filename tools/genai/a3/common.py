@@ -57,6 +57,7 @@ def run_parallel(jobs: list[tuple], workers: int = 6) -> list[str]:
     def one(j: tuple) -> None:
         try:
             gen(*j)
+            print("done", j[0], flush=True)
         except genai.BudgetExceeded:
             raise
         except Exception as e:  # noqa: BLE001
