@@ -13,6 +13,7 @@ Diagnostics="*res://game/runtime/diagnostics/hll_diagnostics.gd"
 Audio="*res://game/runtime/audio/hll_audio.gd"
 Voice="*res://game/runtime/audio/hll_voice.gd"
 Net="*res://game/runtime/net/hll_net.gd"
+Cursors="*res://game/runtime/core/hll_cursors.gd"
 Session="*res://game/runtime/session/hll_session.gd"
 
 [editor_plugins]
@@ -23,6 +24,10 @@ enabled=PackedStringArray("res://addons/gdUnit4/plugin.cfg")
 window/size/viewport_width=960
 window/size/viewport_height=540
 window/stretch/mode="canvas_items"
+
+[gui]
+
+theme/custom="res://game/ui/theme/hll_theme.tres"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"

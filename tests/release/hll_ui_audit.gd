@@ -82,10 +82,13 @@ static func _focus_is_visible(button: Button) -> bool:
 	var normal := button.get_theme_stylebox("normal")
 	if focus == null or focus is StyleBoxEmpty:
 		return false
-	var focus_skin := focus as HllSkinBox
-	var normal_skin := normal as HllSkinBox
+	var focus_skin := focus as StyleBoxTexture
+	var normal_skin := normal as StyleBoxTexture
 	if focus_skin != null and normal_skin != null:
-		return focus_skin.path != normal_skin.path or focus_skin.tint != normal_skin.tint
+		return (
+			focus_skin.texture != normal_skin.texture
+			or focus_skin.modulate_color != normal_skin.modulate_color
+		)
 	return focus != normal
 
 

@@ -205,10 +205,8 @@ func _reveal_choices() -> void:
 
 
 ## The speech bubble art; its tail sits in the bottom-left corner.
-func _bubble_box(night: bool) -> HllSkinBox:
-	var box := HllUi.skin(
-		"speech_bubble_night" if night else "speech_bubble", Vector4(96, 48, 48, 96)
-	)
+func _bubble_box(night: bool) -> StyleBoxTexture:
+	var box := HllUi.skin("speech_bubble_night" if night else "speech_bubble", HllUi.BUBBLE_SLICE)
 	box.content_margin_left = 24.0
 	box.content_margin_top = 24.0
 	box.content_margin_right = 24.0
@@ -216,8 +214,8 @@ func _bubble_box(night: bool) -> HllSkinBox:
 	return box
 
 
-func _frame_box(night: bool) -> HllSkinBox:
-	var box := HllUi.skin("panel_night" if night else "panel", HllUi.PANEL_SLICE)
+func _frame_box(night: bool) -> StyleBoxTexture:
+	var box := HllUi.skin("panel_night" if night else "panel_day", HllUi.PANEL_SLICE)
 	box.set_content_margin_all(10.0)
 	return box
 

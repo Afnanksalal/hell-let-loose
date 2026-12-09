@@ -100,7 +100,7 @@ func show_notice(text: String) -> void:
 
 func _build_logo() -> void:
 	_logo = TextureRect.new()
-	_logo.texture = HllHouseArt.texture(LOGO, HllSkinBox.ART_SCALE)
+	_logo.texture = HllHouseArt.texture(LOGO, HllUi.ART_SCALE)
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_logo.size = Vector2(600, 200)

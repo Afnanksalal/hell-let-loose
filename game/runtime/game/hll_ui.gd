@@ -4,9 +4,17 @@ extends RefCounted
 ## button and panel bounces and outlines the same way.
 
 const UI_DIR := "res://assets/ui/"
+## Nine-patch art, authored at in-game size (960 x 540 canvas pixels).
+const NINE_DIR := "res://assets/ui/nine/"
+## In-game pixels per art pixel of the 2x icons, logo and phase cards.
+const ART_SCALE: float = 0.5
 const ICON_DIR := "res://assets/ui/icons/"
 ## Nine-slice margins of panel.png. The bottom is taller so its stitch line is not stretched.
-const PANEL_SLICE := Vector4(48, 48, 48, 64)
+const PANEL_SLICE := Vector4(24, 24, 24, 32)
+## Nine-patch margins of the button art: left, top, right, bottom.
+const BUTTON_SLICE := Vector4(24, 22, 24, 22)
+## Nine-patch margins of the speech bubble art; its tail sits in the bottom-left corner.
+const BUBBLE_SLICE := Vector4(48, 24, 24, 48)
 const THEME: Theme = preload("res://game/ui/theme/hll_theme.tres")
 
 
@@ -25,16 +33,27 @@ static func box(
 	return style
 
 
-## A frame from `assets/ui/<name>.png`. See HllSkinBox.
+## A nine-patch frame from `assets/ui/nine/<art>.png`. `slice` is left, top, right, bottom;
+## the content margins are the slice plus `pad`.
 static func skin(
-	art: String, slice: Vector4 = Vector4(48, 48, 48, 48), pad: Vector4 = Vector4.ZERO
-) -> HllSkinBox:
-	return HllSkinBox.make(UI_DIR + art + ".png", slice, pad)
+	art: String, slice: Vector4 = PANEL_SLICE, pad: Vector4 = Vector4.ZERO
+) -> StyleBoxTexture:
+	var box := StyleBoxTexture.new()
+	box.texture = load(NINE_DIR + art + ".png")
+	box.texture_margin_left = slice.x
+	box.texture_margin_top = slice.y
+	box.texture_margin_right = slice.z
+	box.texture_margin_bottom = slice.w
+	box.content_margin_left = slice.x + pad.x
+	box.content_margin_top = slice.y + pad.y
+	box.content_margin_right = slice.z + pad.z
+	box.content_margin_bottom = slice.w + pad.w
+	return box
 
 
 ## An icon texture (96 px art, drawn at 48 px in game).
 static func icon_texture(icon_name: String) -> Texture2D:
-	return HllHouseArt.texture(ICON_DIR + icon_name + ".png", HllSkinBox.ART_SCALE)
+	return HllHouseArt.texture(ICON_DIR + icon_name + ".png", ART_SCALE)
 
 
 ## An icon that fills a square slot of `px` pixels.
@@ -49,8 +68,13 @@ static func icon(icon_name: String, px: float = 40.0) -> TextureRect:
 
 
 ## A nine-slice panel box in the day (cream) or night (indigo) style.
-static func panel_box(night: bool = false, pad: float = 10.0) -> HllSkinBox:
-	return skin("panel_night" if night else "panel", PANEL_SLICE, Vector4.ONE * pad)
+static func panel_box(night: bool = false, pad: float = 10.0) -> StyleBoxTexture:
+	return skin("panel_night" if night else "panel_day", PANEL_SLICE, Vector4.ONE * pad)
+
+
+## The button nine-patch for one state (normal, hover, pressed, disabled or focus).
+static func button_box(state: String) -> StyleBoxTexture:
+	return skin("button_" + state, BUTTON_SLICE, Vector4(10, -8, 10, -8))
 
 
 ## The chunky yellow button art, with a light `color` tint, a hover bounce and a press squash.
@@ -63,15 +87,9 @@ static func button(
 	b.custom_minimum_size = min_size
 	b.focus_mode = Control.FOCUS_ALL
 	var tint := Color.WHITE.lerp(color, 0.3)
-	var pad := Vector4(10, -10, 10, -10)
 	for state: String in ["normal", "hover", "pressed", "disabled", "focus"]:
-		var art := (
-			"button"
-			if state == "normal"
-			else "button_hover" if state == "focus" else "button_" + state
-		)
-		var box := skin(art, Vector4(48, 48, 48, 48), pad)
-		box.tint = tint
+		var box := button_box(state)
+		box.modulate_color = tint
 		b.add_theme_stylebox_override(state, box)
 	if icon_name != "":
 		b.icon = icon_texture(icon_name)

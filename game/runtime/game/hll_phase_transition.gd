@@ -80,7 +80,7 @@ func play(title: String, swap: Callable, instant: bool = false, card: String = "
 
 
 func _show_card(title: String, card: String) -> void:
-	_card.texture = HllHouseArt.texture(CARD_DIR + card + ".png", HllSkinBox.ART_SCALE)
+	_card.texture = HllHouseArt.texture(CARD_DIR + card + ".png", HllUi.ART_SCALE)
 	_title.text = title
 	_card.visible = true
 	_card.position.x = -CARD_SIZE.x
