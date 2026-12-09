@@ -53,6 +53,13 @@ static func texture_at(path: String) -> Texture2D:
 	return tex
 
 
+## The icon of a generated item: the icon of the base part it was built from.
+static func texture_for_item(item: HllGeneratedItem) -> Texture2D:
+	if item == null:
+		return null
+	return texture_for(HllItemCatalog.shared().item_part(item.kind, item.base))
+
+
 ## A square TextureRect showing the icon of `part` (empty when it has none).
 static func rect(part: HllItemPart, px: float = 64.0) -> TextureRect:
 	var r := TextureRect.new()

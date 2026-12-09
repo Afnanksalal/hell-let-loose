@@ -171,6 +171,7 @@ func _refresh_table() -> void:
 			. append(
 				{
 					"id": "i:%s" % id,
+					"icon": HllItemIcons.texture_for(part),
 					"text":
 					HllContent.ui_text("life.table.ingredient") % [name, gear.ingredient_count(id)],
 					"on": count > 0,
@@ -189,6 +190,7 @@ func _refresh_table() -> void:
 			. append(
 				{
 					"id": "s:%s" % skill.uid,
+					"icon": HllItemIcons.texture_for_item(skill),
 					"text": HllContent.ui_text("life.table.skill") % skill.display_name,
 					"on": on,
 					"ready": on or free,
@@ -345,6 +347,7 @@ func _refresh_stand() -> void:
 			. append(
 				{
 					"id": String(id),
+					"icon": HllItemIcons.texture_for(part),
 					"text": HllContent.ui_text("life.stand.row") % [part.display_name, price],
 					"ready": stickers >= price,
 					"why": HllContent.ui_text("life.stand.short") % price,

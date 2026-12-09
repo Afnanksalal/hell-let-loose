@@ -27,7 +27,9 @@ static func texture(path: String, art_scale: float = 1.0) -> Texture2D:
 			tex = ImageTexture.create_from_image(img)
 			_natural[path] = img.get_size() / (art_scale * RES)
 	if tex == null:
-		tex = load(path) as Texture2D
+		tex = load(path) as Texture2D if ResourceLoader.exists(path) else null
+		if tex == null:
+			return null
 		var imported_2x: bool = path.contains("/environments/") or path.contains("/characters/")
 		_natural[path] = tex.get_size() / (2.0 if imported_2x else 1.0)
 	_cache[key] = tex

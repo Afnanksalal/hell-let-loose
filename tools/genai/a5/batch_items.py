@@ -9,4 +9,6 @@ pre = {"gear": "Equipment item", "skills": "Skill emblem (a bold symbolic pictur
 for kind, p in pre.items():
     for x in d[kind]:
         jobs.append((f"items/{kind}/{x['id']}.png", f"{p}: {x['name']}. {x['flavor']}"))
+if len(sys.argv) > 1 and sys.argv[1] == "reverse":
+    jobs.reverse()
 icons.run(jobs, 8)

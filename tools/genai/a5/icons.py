@@ -29,14 +29,19 @@ ICON_RULES = (
 
 def image(prompt: str, out: pathlib.Path, model: str = "gemini-2.5-flash-image", aspect: str = "1:1", label: str = "") -> pathlib.Path:
     """genai.image with patient retries on 429. A rate-limited call is not billed, so the reservation is returned."""
-    for attempt in range(10):
+    for attempt in range(30):
         try:
             return genai.image(prompt, out, model=model, aspect=aspect, label=label)
+        except (OSError, TimeoutError):
+            time.sleep(1 + random.random() * 4)
         except genai.GenError as e:
             if not str(e).startswith("429"):
                 raise
-            genai._reserve(model, -genai.PRICE[model], "refund 429 " + label)
-            time.sleep(15 + random.random() * 30 + attempt * 15)
+            try:
+                genai._reserve(model, -genai.PRICE[model], "refund 429 " + label)
+            except OSError:
+                pass
+            time.sleep(6 + random.random() * 14 + attempt * 4)
     raise genai.GenError("429 persistent")
 
 
