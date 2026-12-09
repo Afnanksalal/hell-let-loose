@@ -818,7 +818,7 @@ def build(spec: Spec, preview: bool = False) -> dict:
         "source": "tools/genai/fx/effects.py",
         "stamps": spec.stamps,
     }
-    (d / "fx.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    (d / "fx.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8", newline="\n")
     if preview:
         PREVIEW.mkdir(parents=True, exist_ok=True)
         from PIL import Image
