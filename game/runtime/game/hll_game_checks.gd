@@ -13,4 +13,18 @@ static func smoke_problem(selector: HllStorySelector) -> String:
 	var problems := HllBattleData.check()
 	if not problems.is_empty():
 		return "Content problems:\n%s" % "\n".join(problems)
+	var rigs := rig_problem()
+	if not rigs.is_empty():
+		return rigs
 	return ""
+
+
+## "" when every shipped character rig (assets/characters/**/rig.json) and identity swap
+## set is valid, else the problems. A character without a rig is fine: it keeps its old art.
+static func rig_problem(
+	root: String = HllRigLibrary.CHAR_DIR, parts_root: String = HllRigLibrary.PARTS_DIR
+) -> String:
+	var problems := HllRigLibrary.shipped_problems(root, parts_root)
+	if problems.is_empty():
+		return ""
+	return "Rig problems:\n%s" % "\n".join(problems)
