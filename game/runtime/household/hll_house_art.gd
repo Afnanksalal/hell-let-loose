@@ -46,7 +46,7 @@ const PNG_RES: float = 2.0
 
 
 ## The PNG that replaces an environment or character SVG (same path, `.png`), or "" when the
-## art id has no PNG. A PNG always wins over an SVG of the same id (A4, D240).
+## art id has no PNG. A PNG always wins over an SVG of the same id (A4, D270).
 static func png_for(path: String) -> String:
 	if not path.ends_with(".svg") or not path.contains("/environments/"):
 		return ""

@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://gdocriu47tn3"
-path="res://.godot/imported/room_night.svg-d9006484482ef81922c91e1e1ce922f7.ctex"
+uid="uid://b2d5n46dh8ij7"
+path="res://.godot/imported/door_open.png-4e7481a37fe038eb342aae4365fa99da.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/environments/room_night.svg"
-dest_files=["res://.godot/imported/room_night.svg-d9006484482ef81922c91e1e1ce922f7.ctex"]
+source_file="res://assets/environments/house/door_open.png"
+dest_files=["res://.godot/imported/door_open.png-4e7481a37fe038eb342aae4365fa99da.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=2.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false
