@@ -95,7 +95,7 @@ QUIRKS = {
     "quirk_sneezer": "watery squinting eyes, a red runny nose, a mouth mid-ah-choo",
 }
 LIMBS = {
-    "arm_r": "ONE black rubber-hose cartoon arm hanging straight down with a white four-finger glove hand, the shoulder end rounded",
+    "arm_r": "ONE stubby dark purple noodle arm hanging straight down ending in a chunky lime-green three-finger mitten hand, the shoulder end rounded",
     "leg_r": "ONE short black rubber-hose cartoon leg hanging straight down ending in a tiny red sneaker, the hip end rounded",
 }
 SLOTS = {"body": BODIES, "trait": TRAITS, "ability": ABILITIES, "weak": WEAKS, "quirk": QUIRKS}
@@ -160,6 +160,20 @@ def build() -> dict:
         frames[slot] = {}
         for pid in table:
             im = C._cut(RAW / f"{pid}.png")
+            if slot == "trait":  # rings enclose key colour the border fill cannot reach
+                import numpy as np
+                rgb = np.asarray(Image.open(RAW / f"{pid}.png").convert("RGB")).astype(np.float32)
+                k = np.median(rgb[:2].reshape(-1, 3), axis=0)
+                cut = RAW / f"{pid}.cut.png"
+                a = np.asarray(im).copy()
+                full = np.asarray(Image.open(RAW / f"{pid}.png").convert("RGB"))
+                # recompute on the uncropped image, then crop to the same box as the cut
+                d = np.sqrt(((rgb - k) ** 2).sum(axis=2))
+                alpha = np.where(d < 110, 0, 255).astype(np.uint8)
+                rgba = np.dstack([full, alpha])
+                im = Image.fromarray(rgba, "RGBA")
+                im = im.crop(im.getbbox())
+                del a, cut
             cv = _fit(im, canvas, box, pivot)
             C._save(cv, OUT / slot / f"{pid}.png")
             frames[slot][pid] = f"{slot}/{pid}.png"
@@ -201,7 +215,7 @@ def build() -> dict:
         {"id": "arm_l", "bone": "arm_l", "file": "parts/arm_l.png", "pivot": limb_info["arm_l"], "z": 1},
         {"id": "arm_r", "bone": "arm_r", "file": "parts/arm_r.png", "pivot": limb_info["arm_r"], "z": 5},
     ]
-    z = {"trait": 4, "body": 2, "quirk": 6, "weak": 7, "ability": 8}
+    z = {"trait": -1, "body": 2, "quirk": 6, "weak": 7, "ability": 8}
     bone = {"trait": "trait", "body": "body", "quirk": "face", "weak": "weak", "ability": "hand_r"}
     swaps = {}
     for slot, fr in frames.items():
@@ -295,4 +309,6 @@ if __name__ == "__main__":
         print("built minions")
     elif step == "combos":
         print(combos())
+
+
 
