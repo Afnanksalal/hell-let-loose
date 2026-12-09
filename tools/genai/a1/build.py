@@ -168,7 +168,9 @@ def head_skin(im: Image.Image) -> tuple[Image.Image, Image.Image]:
     m0 = skin_mask(im)
     hm = float(np.median(hue[m0 & (hue < 60)])) if (m0 & (hue < 60)).sum() > 50 else 18.0
     dh = (hm - hue) % 360  # degrees towards pink/red from the skin's own hue
-    blush = inner & (dh > 7) & (dh < 50) & (sat > 0.28) & (lum > 0.45)
+    yy, xx = np.mgrid[0:im.height, 0:im.width]
+    band = (yy > im.height * 0.42) & (yy < im.height * 0.85) & (xx > im.width * 0.12) & (xx < im.width * 0.88)
+    blush = inner & band & (dh > 7) & (dh < 50) & (sat > 0.28) & (lum > 0.55)
     blush = np.asarray(Image.fromarray(blush.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
     m = skin_mask(im)
     base = float(np.percentile(lum[m & ~blush], 80)) if (m & ~blush).sum() > 50 else 0.8
@@ -301,7 +303,11 @@ def build(age: str, previews: bool) -> None:
     torso = by_h(crop_at_hem(keyed("torso", tmp)), torso_h)
     torso = fit(torso, torso_w, torso_h) if abs(torso.width - torso_w) / torso_w > 0.25 else torso
     chunky = by_h(crop_at_hem(keyed("torso_chunky", tmp)), torso_h) if have("torso_chunky") else None
-    arm = by_h(keyed("arm", tmp), arm_len)
+    arm = keyed("arm", tmp)
+    arm = arm.crop((0, 0, arm.width, int(arm.height * 0.88)))  # some arms come back with a fist; the hand part covers the wrist
+    arm = by_h(arm, arm_len)
+    if is_split and arm.width > torso_w * 0.27:
+        arm = fit(arm, torso_w * 0.27, arm.height)
     leg = by_h(keyed("leg", tmp), leg_len)
     foot = by_h(keyed("foot", tmp), foot_h)
     hands = {k: by_h(keyed(f"hand_{k}", tmp), hand_h) for k in ("open", "fist", "point") if have(f"hand_{k}")}
@@ -344,7 +350,7 @@ def build(age: str, previews: bool) -> None:
     for n, fy in (("eyes", ey), ("brows", by), ("mouth", my), ("crown", 0.06), ("face", 0.5)):
         bones.append((n, "head", 0, round(head.height * fy - hpy)))
     sh_y = round(-th * 0.6 + th * 0.14)
-    sh_x = round(tw / 2 - aw * 0.55)
+    sh_x = round(tw / 2 - aw * (0.55 if not is_split else 0.3))
     hipx = round(tw * 0.22)
     limbs = {}
     for side, sx in (("l", -1), ("r", 1)):
@@ -620,6 +626,7 @@ def anim_previews(cdir: Path) -> None:
 
 if __name__ == "__main__":
     build(sys.argv[1], "--previews" in sys.argv)
+
 
 
 
