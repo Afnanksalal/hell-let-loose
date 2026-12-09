@@ -175,7 +175,7 @@
     55
    ],
    "z": 3,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "torso",
@@ -186,7 +186,7 @@
     368
    ],
    "z": 4,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "head",
@@ -207,7 +207,7 @@
     45
    ],
    "z": 1,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "leg_lower_l",
@@ -218,7 +218,7 @@
     42
    ],
    "z": 0,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "arm_upper_l",
@@ -229,7 +229,7 @@
     26
    ],
    "z": 6,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "arm_lower_l",
@@ -240,7 +240,7 @@
     22
    ],
    "z": 5,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "foot_l",
@@ -261,7 +261,7 @@
     45
    ],
    "z": 1,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "leg_lower_r",
@@ -272,7 +272,7 @@
     42
    ],
    "z": 0,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "arm_upper_r",
@@ -283,7 +283,7 @@
     26
    ],
    "z": 6,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "arm_lower_r",
@@ -294,7 +294,7 @@
     22
    ],
    "z": 5,
-   "tint": "outfit"
+   "tint": "clothing"
   },
   {
    "id": "foot_r",
@@ -314,7 +314,7 @@
     185,
     236
    ],
-   "z": 7.5,
+   "z": 8,
    "tint": "hair"
   }
  ],

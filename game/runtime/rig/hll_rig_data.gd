@@ -17,7 +17,7 @@ extends RefCounted
 
 const VERSION: int = 1
 const ID_PATTERN: String = "^[a-z][a-z0-9_]{0,63}$"
-const EVENT_PATTERN: String = "^(hit|step|(fx|sfx):[a-z0-9_]{1,63})$"
+const EVENT_PATTERN: String = "^(hit|step|interact|(fx|sfx):[a-z0-9_]{1,63})$"
 const MAX_BONES: int = 128
 const MAX_PARTS: int = 256
 const MAX_FPS: int = 60
@@ -29,7 +29,10 @@ const MAX_Z: int = 100
 const TINTS: Array[StringName] = [&"none", &"skin", &"clothing", &"hair"]
 ## Kinds that bring required bones (see `required_bones`). Absent means "creature":
 ## the rig declares its own bones.
-const KINDS: Array[StringName] = [&"humanoid", &"baby", &"creature", &"boss"]
+const KINDS: Array[StringName] = [&"humanoid", &"baby", &"creature", &"quadruped", &"boss"]
+## A frame image no larger than this is an empty marker ("none", "off", "closed" for a slot
+## that can show nothing); its pivot is not checked against its size.
+const EMPTY_FRAME_PX: int = 8
 const HUMANOID_BONES: Array[StringName] = [
 	&"root",
 	&"hips",
@@ -487,7 +490,7 @@ func _key(k: Variant) -> KeyFrame:
 		if v == null:
 			return null
 		sc = v
-	if absf(sc.x) < 0.01 or absf(sc.y) < 0.01 or absf(sc.x) > 8.0 or absf(sc.y) > 8.0:
+	if absf(sc.x) < 0.0099 or absf(sc.y) < 0.0099 or absf(sc.x) > 8.0 or absf(sc.y) > 8.0:
 		return null
 	var key := KeyFrame.new()
 	key.frame = int(k[0])
@@ -596,8 +599,9 @@ func _check_contract() -> void:
 		for s in FACE_SLOTS:
 			if not slots.has(s):
 				gaps.append("a speaking rig needs swap slot '%s'" % s)
-	if not anims.has(&"idle"):
-		problems.append("needs an 'idle' anim")
+	# A boss or creature fights, it does not walk the house: `battle_idle` is its idle.
+	if not anims.has(&"idle") and not anims.has(&"battle_idle"):
+		problems.append("needs an 'idle' or 'battle_idle' anim")
 	var wanted: Array[StringName] = []
 	wanted.append_array(OVERWORLD_ANIMS)
 	wanted.append_array(BATTLE_ANIMS)
@@ -645,7 +649,10 @@ static func _image_problem(path: String, pivot: Vector2) -> String:
 		out = "%s is not a readable PNG" % path
 	elif size.x > MAX_PART_WIDTH:
 		out = "%s is %d px wide, over %d" % [path, size.x, MAX_PART_WIDTH]
-	elif pivot.x < 0.0 or pivot.y < 0.0 or pivot.x > size.x or pivot.y > size.y:
+	elif (
+		(size.x > EMPTY_FRAME_PX or size.y > EMPTY_FRAME_PX)
+		and (pivot.x < 0.0 or pivot.y < 0.0 or pivot.x > size.x or pivot.y > size.y)
+	):
 		out = ("pivot (%d, %d) is outside the %dx%d image" % [pivot.x, pivot.y, size.x, size.y])
 	return out
 

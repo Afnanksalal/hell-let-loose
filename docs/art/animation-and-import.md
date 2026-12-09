@@ -27,7 +27,7 @@ The schema is in the art brief. The validator (`HllRigData`) refuses a rig at lo
 - the required bones for the `kind`: `humanoid` (16 bones), `baby` (root, hips, torso, head, hands, feet, and `arm_l` or `arm_upper_l` plus `arm_lower_l`, likewise for the other limbs), `creature` and `boss` declare their own;
 - every part and swap frame: a PNG inside the rig folder, under 1 MiB, at most 1024 px wide, with its `pivot` inside the image, on a bone that exists, `z` from -100 to 100, `tint` one of `none`, `skin`, `clothing`, `hair`;
 - swap slots: a `default` that is one of their frames; a `mouth` slot has `closed, open, o, wide, smile, frown` for lip-sync;
-- anims: `fps` 1 to 60, `length` 1 to 1200 frames, keys `[frame, rotation_degrees, [dx, dy], scale]` (scale a number or `[sx, sy]`) rising inside the length and naming real bones, swaps naming real slots and frames, events `[frame, name]` with `hit`, `step`, `fx:<id>` or `sfx:<id>`, and an `idle` anim.
+- anims: `fps` 1 to 60, `length` 1 to 1200 frames, keys `[frame, rotation_degrees, [dx, dy], scale]` (scale a number or `[sx, sy]`) rising inside the length and naming real bones, swaps naming real slots and frames, events `[frame, name]` with `hit`, `step`, `interact`, `fx:<id>` or `sfx:<id>`, and an `idle` (or, for a fighter, `battle_idle`) anim. A swap frame image of 8 px or less is an empty marker and its pivot is not checked. Kinds: `humanoid`, `baby`, `creature`, `quadruped`, `boss`.
 
 Contract gaps (a missing required anim, face slot or `special*` anim with a `smear*` swap) are listed as `gaps`. A rig that sets `"strict": true` fails on them too; set it when the character is complete.
 
