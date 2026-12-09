@@ -55,11 +55,11 @@ const PROPS: Array[Array] = [
 	[&"closet", &"box_stack", Vector2(1235, 650), 1.0, false],
 	[&"closet", &"laundry_basket", Vector2(1130, 710), 0.8, false],
 	[&"bathroom", &"bathtub", Vector2(1540, 585), 0.9, false],
-	[&"bathroom", &"sink", Vector2(1362, 535), 1.0, false],
+	[&"bathroom", &"sink", Vector2(1340, 535), 1.0, false],
 	[&"bathroom", &"toy_duck", Vector2(1460, 690), 0.9, false],
 	[&"bedroom", &"bed", Vector2(1715, 725), 1.0, false],
 	[&"bedroom", &"nightstand", Vector2(1865, 705), 1.0, false],
-	[&"bedroom", &"lamp", Vector2(1690, 480), 0.9, false],
+	[&"bedroom", &"lamp", Vector2(1665, 480), 0.9, false],
 ]
 
 
