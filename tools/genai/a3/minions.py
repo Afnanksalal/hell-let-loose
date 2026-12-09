@@ -1,4 +1,4 @@
-"""Shared minion rig and part library (A3, D238).
+﻿"""Shared minion rig and part library (A3, D238).
 
 Files: assets/characters/minions/<slot>/<part id>.png, one per HllBossPart in
 game/data/bosses/parts/ (slot = body, trait, ability, weak, quirk), plus the shared
@@ -35,7 +35,7 @@ MASTER_CONCEPT = (
 
 BODY_RULE = (
     "a chunky squat living-object monster body, roughly as wide as it is tall, front view, with a big smooth "
-    "blank area in the upper middle where a face will go: draw NO face, NO eyes, NO mouth, NO arms, NO legs. "
+    "plain blank surface in the upper middle where a separate face sticker will go. ABSOLUTELY NO face, NO eyes, NO button eyes, NO nose, NO mouth, NO arms, NO legs, NO feet: only the object itself. "
     "The object: "
 )
 BODIES = {
@@ -295,3 +295,4 @@ if __name__ == "__main__":
         print("built minions")
     elif step == "combos":
         print(combos())
+

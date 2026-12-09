@@ -37,7 +37,7 @@ def gen(name: str, prompt: str, raw: Path, refs: list[Path] | None = None, model
     import time
 
     last: Exception | None = None
-    for attempt in range(8):
+    for attempt in range(40):
         try:
             return genai.image(prompt, raw, refs=refs, model=model, label=name)
         except genai.GenError as e:
@@ -45,7 +45,7 @@ def gen(name: str, prompt: str, raw: Path, refs: list[Path] | None = None, model
             if str(e)[:3] == "429":
                 # a throttled call is not billed: give the reservation back, wait, retry
                 genai._reserve(model, -genai.PRICE[model], f"refund 429 {name}")
-                time.sleep(20 + attempt * 15 + random.random() * 10)
+                time.sleep(2 + random.random() * 4)
                 continue
             raise
     raise last  # type: ignore[misc]
@@ -80,8 +80,10 @@ def master_prompt(concept: str) -> str:
 
 def part_prompt(desc: str) -> str:
     return (
-        f"{style.PART_RULES}\nThe reference image is the character master: keep the exact same design, "
-        f"colours, outline and shading, facing left in 3/4 view like the master.\nDraw ONLY this one part: {desc}\n"
+        "TASK: draw ONE isolated body part for a cut-out animation rig, NOT the whole character. "
+        "The reference image shows the full character only so you can copy its colours, materials, outline and "
+        "shading. Do NOT redraw the full character, do NOT draw any other body part, do NOT draw a second copy.\n"
+        f"{style.PART_RULES}\nDraw ONLY this one part, alone, centred, filling most of the frame: {desc}\n"
         f"{style.STYLE}\n{style.KEY_BG}"
     )
 
@@ -279,6 +281,8 @@ def make_anims(spec: dict) -> dict:
             s = 1 if i % 2 == 0 else -1
             keys[b] = [K(0), K(6, 4 * s), K(12, 0), K(18, -4 * s), K(24)]
         sw = {"head": [[0, ph[p]]], "aura": [[0, spec["aura_for"][p]]]}
+        for slot, by_phase in spec.get("phase_swaps", {}).items():
+            sw[slot] = [[0, by_phase[p]]]
         return _anim(24, keys, sw, True)
 
     anims["battle_idle"] = idle(1)
@@ -293,6 +297,8 @@ def make_anims(spec: dict) -> dict:
     # attacks
     styles = spec["moves"]
     for mid, (sty, *bones) in styles.items():
+        if sty == "surge" or any(b not in A + L + extra + sway + [head] for b in bones):
+            bones = A[:2] if sty == "surge" else [arm_a]
         anims[f"attack_{mid}"] = attack(sty, bones or [arm_a], spec, H)
     first = next(iter(styles))
     anims["attack"] = json.loads(json.dumps(anims[f"attack_{first}"]))
@@ -318,8 +324,11 @@ def make_anims(spec: dict) -> dict:
               head: [K(0), K(4, 10, 0, 6), K(8, -16, 0, -10), K(14, -16, 0, -10), K(22, 0), K(24)]}
         for b in A + L + extra:
             pk[b] = [K(0), K(4, -40 * (1 if b in A[:1] else -1)), K(8, 60), K(16, 60), K(22, 0)]
-        anims[f"phase_{p}"] = _anim(24, pk, {"head": [[0, H("shout", H("angry"))], [10, H("shout", H("angry"))], [20, ph[p]]],
-                                              "aura": [[0, spec["aura_for"][p - 1]], [8, spec["aura_for"][p]]]})
+        psw = {"head": [[0, H("shout", H("angry"))], [10, H("shout", H("angry"))], [20, ph[p]]],
+               "aura": [[0, spec["aura_for"][p - 1]], [8, spec["aura_for"][p]]]}
+        for slot, by_phase in spec.get("phase_swaps", {}).items():
+            psw[slot] = [[0, by_phase[p - 1]], [8, by_phase[p]]]
+        anims[f"phase_{p}"] = _anim(24, pk, psw)
     # weak point open: staggered, dizzy wobble, target glowing
     wk = {"body": [K(0), K(2, -3, 10, 6), K(4, 0, 4, 10, 0.98), K(6, 3, -4, 6), K(8, 0, 0, 10, 0.98), K(10, -3, 10, 6), K(12, 0, 4, 10, 0.98), K(14, 3, -4, 6), K(16, 0, 0, 10, 0.98), K(24)],
           head: [K(0), K(4, 10, 6, 6), K(8, -10, 0, 8), K(12, 10, 6, 6), K(16, -10, 0, 8), K(24)]}
@@ -383,4 +392,5 @@ def attack(sty: str, bones: list[str], spec: dict, H) -> dict:
     else:
         raise ValueError(sty)
     return _anim(L, keys, sw)
+
 

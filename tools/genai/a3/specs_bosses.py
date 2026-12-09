@@ -98,17 +98,15 @@ SPECS["dust_bunny_queen"] = finish({
     "lift": 40,
     "parts": [
         P("body", "the round fluffy dust-clump body with a torn cobweb cape trim, NO head, NO ears, NO arms", 440, (0.5, 0.9), None, 2, model="pro"),
-        P("ear_r", "one long floppy rabbit ear made of grey dust and lint, drooping, with pink fluffy inside", 330, (0.5, 0.92), (0.72, 0.1), 1, parent="head"),
-        P("ear_l", "", 330, (0.5, 0.92), (0.28, 0.1), 1, parent="head", mirror_of="ear_r"),
         P("arm_r", "one small fluffy dust arm hanging down holding a long pencil scepter with a hairball on top, upright", 300, (0.5, 0.1), (0.85, 0.3), 3, model="pro"),
         P("arm_l", "one small fluffy dust arm hanging down with an open paw, clutching a bit of fluff", 220, (0.5, 0.1), (0.15, 0.3), 0),
     ],
     "swaps": [
-        head_swap("the head only, no body or ears: a round fluffy grey dust-bunny face with glowing red eyes, a pink nose, a crooked crown of a bent paperclip and a bottle cap on top", "a bigger spikier crown, cobweb veil, eyes blazing orange, extra fluff mane", "enormous wild dust mane exploding outward, crown cracked, eyes glowing white, nose twitching with a huge sneeze coming", 300, (0.5, 0.06)),
+        head_swap("the head only with its two long floppy dusty rabbit ears attached on top: a round fluffy grey dust-bunny face with glowing red eyes, a pink nose, a crooked crown of a bent paperclip and a bottle cap on top", "a bigger spikier crown, cobweb veil, eyes blazing orange, extra fluff mane", "enormous wild dust mane exploding outward, crown cracked, eyes glowing white, nose twitching with a huge sneeze coming", 380, (0.5, 0.12)),
         aura("a small swarm of tiny angry grey dust bunnies with red eyes orbiting in a ring around an empty centre (no large character)", "a huge swirling dust storm of lint, cobwebs and dozens of dust bunnies surrounding an empty centre (no large character)"),
         weak("a glowing pink sneeze-nose target with radiating burst lines, game weak-point marker", (0.5, 0.45)),
     ],
-    "arms": ["arm_r", "arm_l"], "extra_bones": [], "sway_bones": ["ear_r", "ear_l"],
+    "arms": ["arm_r", "arm_l"], "extra_bones": [], "sway_bones": [],
     "moves": None,
 })
 SPECS["dust_bunny_queen"]["moves"] = styles("dust_bunny_queen", {
@@ -127,12 +125,13 @@ SPECS["vacuum_wraith"] = finish({
         P("cord", "one long frayed black power cord with a two-prong plug, curling like a tail, the end attached part at the top", 330, (0.5, 0.06), (0.85, 0.85), 1),
     ],
     "swaps": [
-        head_swap("the head only: a ghostly white sheet hood draped over the vacuum top with glowing yellow hollow eyes and a jagged mouth, little headlamp on the front", "a turbo version: sheet streaming back in the wind, eyes blazing orange, headlamp blindingly bright, dust whirling", "a mega version: the sheet torn to ribbons, eyes burning white, mouth a gaping vortex pulling in dust", 320, (0.5, 0.06)),
+        head_swap("the head only: a ghostly white sheet hood draped over the vacuum top with glowing yellow hollow eyes and a jagged mouth, little headlamp on the front", "a turbo version: sheet streaming back in the wind, eyes blazing orange, headlamp blindingly bright, dust whirling", "a mega version: the sheet torn to ribbons, eyes burning white, mouth a gaping vortex pulling in dust", 290, (0.5, 0.2)),
         S("belly", {"empty": "a see-through vacuum dust bag mostly empty with a few grey crumbs, belly-sized, front view", "half": "a see-through vacuum dust bag half full of grey dust, crumbs and a lost toy, belly-sized, front view", "full": "a see-through vacuum dust bag stuffed to bursting with dust, crumbs and toys, stretched tight, seams about to burst, belly-sized, front view"}, "empty", 200, (0.5, 0.5), (0.5, 0.55), 4),
         aura("an orange glowing exhaust swoosh and speed lines whirling in a ring around an empty centre (no character)", "a swirling tornado of dust, crumbs, toys and sparks around an empty centre (no character)"),
         weak("a glowing pink dust-bag seam target with radiating burst lines, game weak-point marker", (0.5, 0.4)),
     ],
     "arms": ["hose", "cord"], "legs": [], "sway_bones": [],
+    "phase_swaps": {"belly": {1: "empty", 2: "half", 3: "full"}},
     "moves": None,
 })
 SPECS["vacuum_wraith"]["moves"] = styles("vacuum_wraith", {
@@ -226,6 +225,7 @@ SPECS["mirror_baby"] = finish({
         weak("a glowing pink cracked-mirror shard target with radiating burst lines, game weak-point marker", (0.5, 0.8)),
     ],
     "arms": ["arm_r", "arm_l"], "sway_bones": [],
+    "phase_swaps": {"crack": {1: "c1", 2: "c2", 3: "c3"}},
     "moves": None,
 })
 SPECS["mirror_baby"]["moves"] = styles("mirror_baby", {
@@ -256,6 +256,8 @@ SPECS["dentist_phantom"]["moves"] = styles("dentist_phantom", {
     "dp_drill_hum": ("lunge", "arm_r"), "dp_lamp_glare": ("spit", "lamp"), "dp_floss_flail": ("swing", "arm_l", "arm_r"), "dp_polish": ("swing", "arm_r"),
     "dp_scrape": ("swing", "arm_r", "arm_l"), "dp_spit_sink": ("spit", "arm_l"), "dp_x_ray": ("spit", "lamp"), "dp_numbing": ("lob", "arm_l", "arm_r"),
     "dp_gas": ("spit", "arm_l"), "dp_wiggle": ("lunge", "arm_l")})
+
+
 
 
 
