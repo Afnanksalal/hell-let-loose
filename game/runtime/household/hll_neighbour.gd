@@ -12,7 +12,7 @@ const ANNOYED: Color = Color("ff6b5e")
 const HAIR: Color = Color("8a6a4a")
 const LINE_WIDTH: float = 260.0
 ## How tall the visitor stands on screen.
-const HEIGHT: float = 112.0
+const HEIGHT: float = HllCharacterScale.HOUSE_NEIGHBOUR
 
 var neighbour_id: StringName = &""
 var mood: StringName = HllVisitor.MOOD_CALM

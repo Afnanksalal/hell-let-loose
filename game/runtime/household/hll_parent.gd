@@ -9,7 +9,7 @@ enum Mode { PATROL, PAUSE, INVESTIGATE, REACT }
 const BASE_SPEED: float = 70.0
 const INVESTIGATE_MULT: float = 2.2
 ## How tall the parent stands on screen.
-const HEIGHT: float = 104.0
+const HEIGHT: float = HllCharacterScale.HOUSE_PARENT
 const FEET_DROP: float = 30.0
 
 var view_range: float = 250.0

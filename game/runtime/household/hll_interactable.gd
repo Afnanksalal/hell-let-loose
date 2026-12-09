@@ -4,7 +4,7 @@ extends Node2D
 ## the house PNG art. Behaviour lives in HllHousehold and HllHouseholdRules.
 
 ## How tall the dog stands on screen.
-const DOG_HEIGHT: float = 78.0
+const DOG_HEIGHT: float = HllCharacterScale.HOUSE_DOG
 
 var kind: StringName = &""
 var prompt: String = ""

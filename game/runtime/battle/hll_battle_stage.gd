@@ -20,8 +20,7 @@ const STATUS_COLORS := {
 const BAR_W := 280.0
 const BAR_SCALE := BAR_W / 400.0
 const WISP_COUNT := 4
-## Battle babies are drawn from the base rig of their age at this size (1.0 = the 256 px canvas).
-const BABY_ART_SCALE := 0.8
+## A party baby is drawn from the base rig of its age at HllCharacterScale.battle_baby_art_scale.
 ## How tall the enemy stands on screen.
 const ENEMY_HEIGHT := 236.0
 ## Pose -> rig anim of a party baby. Every base rig has all of them.
@@ -36,7 +35,7 @@ const BABY_ANIMS := {
 const STATUS_ICON_PX := 40.0
 ## Where a called mentor stands, and how tall.
 const MENTOR_FEET := Vector2(470, 470)
-const MENTOR_HEIGHT := 250.0
+const MENTOR_HEIGHT := HllCharacterScale.BATTLE_MENTOR
 
 var state: Dictionary = {}
 var enemy: HllEnemy
@@ -242,9 +241,11 @@ func _build_enemy_actor() -> void:
 	if enemy == null:
 		return
 	if art_id == HllMinionRig.RIG_ID:
-		_enemy_actor = HllMinionRig.create(enemy.parts, ENEMY_HEIGHT)
+		_enemy_actor = HllMinionRig.create(
+			enemy.parts, HllCharacterScale.battle_enemy(HllMinionRig.RIG_ID)
+		)
 	else:
-		_enemy_actor = HllRigActor.create(art_id, ENEMY_HEIGHT)
+		_enemy_actor = HllRigActor.create(art_id, HllCharacterScale.battle_enemy(art_id))
 	if _enemy_actor == null:
 		return
 	_enemy_actor.name = "Enemy"
@@ -269,13 +270,13 @@ func _build_baby_actors() -> void:
 		var view := HllCharacterView.new()
 		var age := StringName(info.get("age", &"baby"))
 		view.age = age if HllRigLibrary.AGES.has(age) else &"baby"
-		view.art_scale = BABY_ART_SCALE
+		view.art_scale = HllCharacterScale.battle_baby_art_scale(view.age)
 		view.show_look(_look_of(info, index))
 		if not view.uses_rig():
 			view.free()
 			index += 1
 			continue
-		view.position = Vector2(0.0, -HllRigLibrary.CANVAS_FEET_Y * BABY_ART_SCALE)
+		view.position = Vector2(0.0, -HllRigLibrary.CANVAS_FEET_Y * view.art_scale)
 		var pivot := Node2D.new()
 		pivot.name = "Baby_%s" % id
 		pivot.add_child(view)
