@@ -50,7 +50,7 @@ static func enemy_art(enemy: HllEnemy) -> StringName:
 	return LOOK_ART.get(enemy.look, DEFAULT_ART)
 
 
-## The id of the stage `enemy_id` fights on: its own layered stage (a boss has one, D271), else
+## The id of the stage `enemy_id` fights on: its own layered stage (a boss has one, D301), else
 ## the shared stage of its kind.
 static func stage_id(enemy_id: StringName) -> StringName:
 	if HllStageArt.has_stage(enemy_id):

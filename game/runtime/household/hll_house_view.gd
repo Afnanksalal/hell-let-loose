@@ -4,7 +4,7 @@ extends Node2D
 ## of each room, a floor "mid" layer of light patches and scuffs, then rugs and wall props.
 ## A "fore" layer of occluders (curtain edges, a toy at the frame edge) is painted by a child
 ## node above the actors. Day is warm, bedtime is cool. Art ids are SVG paths; HllHouseArt
-## draws the PNG of the same id (A4, D270).
+## draws the PNG of the same id (A4, D300).
 
 const ROOM_DIR: String = "res://assets/environments/"
 const LAYER_DIR: String = "res://assets/environments/rooms/"

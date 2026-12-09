@@ -1,6 +1,6 @@
 class_name HllStageArt
 extends RefCounted
-## The layered night stage of a battle (A4, D271): a back plate, a separate floor layer and two
+## The layered night stage of a battle (A4, D301): a back plate, a separate floor layer and two
 ## or three set pieces that animate on twos (12 fps). Each stage is a folder
 ## `assets/environments/night/<stage id>/` with a `stage.json`:
 ##   {"back": "back", "floor": "floor", "pieces": [{"id", "anim", "pos": [x, y], "width"}]}
