@@ -344,19 +344,24 @@ static func punch_scale(node: Node2D, amount: float = 0.25, time: float = 0.3) -
 static func screen_shake(camera: Camera2D, strength: float = 10.0, time: float = 0.3) -> Tween:
 	var origin: Vector2 = camera.offset
 	var tween: Tween = camera.create_tween()
-	tween.tween_method(
-		func(t: float) -> void:
-			var falloff: float = 1.0 - t
-			camera.offset = (
-				origin
-				+ Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * strength * falloff
-			),
-		0.0,
-		1.0,
-		time
-	)
-	tween.tween_callback(func() -> void: camera.offset = origin)
+	# Bound static functions, not lambdas: a lambda that captured a camera freed mid-shake was
+	# called with null and the engine reported the freed capture.
+	tween.tween_method(_shake_step.bind(camera, origin, strength), 0.0, 1.0, time)
+	tween.tween_callback(_shake_end.bind(camera, origin))
 	return tween
+
+
+static func _shake_step(t: float, camera: Object, origin: Vector2, strength: float) -> void:
+	if not is_instance_valid(camera):
+		return
+	var falloff: float = 1.0 - t
+	var jitter := Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0))
+	(camera as Camera2D).offset = origin + jitter * strength * falloff
+
+
+static func _shake_end(camera: Object, origin: Vector2) -> void:
+	if is_instance_valid(camera):
+		(camera as Camera2D).offset = origin
 
 
 ## Freezes the game for a few real-time seconds.
