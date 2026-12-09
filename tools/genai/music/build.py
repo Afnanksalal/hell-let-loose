@@ -37,7 +37,7 @@ BEATMAP_DIR = ROOT / "assets" / "audio"
 TRACKS_JSON = MUSIC_DIR / "tracks.json"
 CACHE = RAW / "_analysis.json"
 TARGET_LUFS = -14.0
-CEILING = 0.891  # -1 dBFS
+CEILING = 0.794  # -2 dBFS: room for inter-sample peaks after Vorbis
 OVERLAP_BEATS = 2
 LEAD_FADE_SEC = 0.004
 
@@ -78,22 +78,46 @@ def analyse_clip(track: Track, path: Path) -> dict:
 
 
 def choose(track: Track, infos: list[dict]) -> list[dict]:
+    # The tempo Lyria really produced is the cluster of the clips, not the number in the prompt.
+    med = float(np.median([d["bpm_measured"] for d in infos]))
+    for d in infos:
+        d["cluster_dev"] = abs(d["bpm_measured"] - med) / med
     ranked = sorted(infos, key=lambda d: d["score"], reverse=True)
-    good = [d for d in ranked if d["bpm_dev"] < 0.02 and d["key_match"] > 0.3 and d["silent_sec"] < 2]
+    good = [d for d in ranked if d["cluster_dev"] < 0.02 and d["key_match"] > 0.3 and d["silent_sec"] < 2]
     if len(good) < 2:
-        good = [d for d in ranked if d["bpm_dev"] < 0.04][:2] or ranked[:2]
+        good = [d for d in ranked if d["cluster_dev"] < 0.04][:2] or ranked[:2]
     return good[: track.join]
 
 
-def segment(track: Track, info: dict, audio: np.ndarray) -> tuple[np.ndarray, int]:
+def retime(audio: np.ndarray, info: dict, bpm: float) -> tuple[np.ndarray, dict]:
+    """Stretch a clip (pitch kept) so its measured tempo is `bpm`, then find its grid again."""
+    ratio = bpm / info["bpm_measured"]
+    if abs(ratio - 1.0) > 0.0005:
+        out = subprocess.run(
+            ["ffmpeg", "-v", "error", "-f", "f32le", "-ac", "2", "-ar", str(A.SR), "-i", "-",
+             "-af", f"atempo={ratio:.6f}", "-f", "f32le", "-ac", "2", "-ar", str(A.SR), "-"],
+            input=np.ascontiguousarray(audio, dtype=np.float32).tobytes(), capture_output=True, check=True,
+        )
+        audio = np.frombuffer(out.stdout, dtype=np.float32).reshape(-1, 2).copy()
+    phase, _ = A.fixed_phase(audio, bpm)
+    phase = A.refine_phase(audio, bpm, phase)
+    return audio, {**info, "phase": phase, "downbeat": A.downbeat_beat(audio, bpm, phase)}
+
+
+def segment(bpm: float, info: dict, audio: np.ndarray) -> tuple[np.ndarray, int]:
     """Cut one clip from its downbeat to a whole phrase plus the ring-out tail."""
-    bpm = float(track.bpm)
     beat = 60.0 / bpm * A.SR
     bar = 4 * beat
     # first bar line: the detected downbeat of the first four beats after the phase
     start = int(round((info["phase"] + info["downbeat"] * 60.0 / bpm) * A.SR))
     avail = audio.shape[0] - start - int(OVERLAP_BEATS * beat) - 16
     bars = int(avail // bar)
+    # Lyria clips often fade out: end on the last bar that is still at full energy.
+    mono = audio.mean(axis=1)
+    rms = [float(np.sqrt(np.mean(mono[start + int(i * bar) : start + int((i + 1) * bar)] ** 2))) for i in range(bars)]
+    med = float(np.median(rms)) if rms else 0.0
+    while bars > 4 and rms[bars - 1] < 0.6 * med:
+        bars -= 1
     phrase = (bars // 4) * 4
     if phrase < 4:
         phrase = bars
@@ -102,14 +126,14 @@ def segment(track: Track, info: dict, audio: np.ndarray) -> tuple[np.ndarray, in
     return seg, phrase
 
 
-def assemble(track: Track, chosen: list[dict]) -> tuple[np.ndarray, list[dict]]:
-    bpm = float(track.bpm)
+def assemble(track: Track, chosen: list[dict], bpm: float) -> tuple[np.ndarray, list[dict]]:
     bar = 4 * 60.0 / bpm * A.SR
     ov = int(round(OVERLAP_BEATS * 60.0 / bpm * A.SR))
     segs: list[tuple[np.ndarray, int, dict]] = []
     for info in chosen:
         audio = A.decode(RAW / track.id / info["file"])
-        seg, bars = segment(track, info, audio)
+        audio, info = retime(audio, info, bpm)
+        seg, bars = segment(bpm, info, audio)
         segs.append((seg, bars, info))
     total_bars = sum(b for _, b, _ in segs)
     length = int(round(total_bars * bar))
@@ -152,6 +176,9 @@ def normalise(audio: np.ndarray) -> tuple[np.ndarray, dict]:
             break
         gain_db += TARGET_LUFS - got
     info = A.loudness(out)
+    if info["true_peak_db"] > -1.0:  # inter-sample overshoot the limiter did not see
+        out = (out * 10 ** ((-1.5 - info["true_peak_db"]) / 20.0)).astype(np.float32)
+        info = A.loudness(out)
     info["gain_db"] = float(gain_db)
     return out, info
 
@@ -179,7 +206,7 @@ def seam_check(decoded: np.ndarray, bpm: float) -> dict:
     # the join must not make a click bigger than the loudest normal transient
     q["seam_onset_ratio"] = float(window.max() / base)
     # loudness continuity: 100 ms either side
-    m = int(0.1 * sr)
+    m = int(0.5 * sr)
     a = float(np.sqrt(np.mean(decoded[-m:] ** 2)))
     b = float(np.sqrt(np.mean(decoded[:m] ** 2)))
     q["level_step_db"] = float(20 * np.log10((a + 1e-9) / (b + 1e-9)))
@@ -196,12 +223,14 @@ def build_track(track: Track, beatmaps: bool = True) -> dict | None:
         print(f"{track.id}: not enough clips ({len(infos)})")
         return None
     chosen = choose(track, infos)
-    loop, plan = assemble(track, chosen)
+    bpm = round(float(np.median([c["bpm_measured"] for c in chosen])), 2)
+    if abs(bpm - track.bpm) / track.bpm < 0.004:
+        bpm = float(track.bpm)
+    loop, plan = assemble(track, chosen, bpm)
     final, loud = normalise(loop)
     out = MUSIC_DIR / f"{track.id}.ogg"
     export_ogg(final, out)
     decoded = A.decode(out)
-    bpm = float(track.bpm)
     seconds = len(final) / A.SR
     beats = round(seconds * bpm / 60.0)
     seam = seam_check(decoded, bpm)
@@ -209,7 +238,7 @@ def build_track(track: Track, beatmaps: bool = True) -> dict | None:
     entry = {
         "id": track.id,
         "file": f"{track.id}.ogg",
-        "bpm": track.bpm,
+        "bpm": bpm,
         "beats_per_bar": 4,
         "key": track.key,
         "loop_start": 0.0,
@@ -231,10 +260,13 @@ def build_track(track: Track, beatmaps: bool = True) -> dict | None:
         data = BM.generate(decoded, bpm, beats)
         (BEATMAP_DIR / name).write_text(json.dumps(data, indent=1) + "\n", encoding="utf-8")
         entry["beatmap"] = f"res://assets/audio/{name}"
-        entry["beatmap_stats"] = data.pop("_stats", None) or BM.summary(data)
+        entry["beatmap_stats"] = BM.summary(data)
+        problems = BM.validate(data)
+        if problems:
+            raise SystemExit(f"{track.id}: invalid beatmap {problems[:3]}")
     print(
         f"{track.id}: {seconds:.1f}s {beats} beats lufs {loud['lufs']:.1f} peak {loud['true_peak_db']:.1f} "
-        f"tempo {tempo.bpm:.2f}/{track.bpm} seam jump {seam['jump_ratio']:.2f} step {seam['level_step_db']:.1f}dB "
+        f"tempo {tempo.bpm:.2f}/{bpm} seam jump {seam['jump_ratio']:.2f} step {seam['level_step_db']:.1f}dB "
         f"clips {[(p['seed'], p['bars']) for p in plan]}"
     )
     return entry

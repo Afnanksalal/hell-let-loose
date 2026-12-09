@@ -111,7 +111,7 @@ def estimate_tempo(audio: np.ndarray, lo: float = 70.0, hi: float = 190.0, hint:
     centre = hint if hint else ac_bpm
     # Refine: comb over bpm +-4 % and every phase.
     best_s, best_bpm, best_ph = -1.0, centre, 0.0
-    for bpm in np.arange(centre * 0.96, centre * 1.04, centre * 0.0005):
+    for bpm in np.arange(centre * 0.92, centre * 1.08, centre * 0.0005):
         period = 60.0 * ENV_RATE / bpm
         for ph in np.arange(0.0, period, 0.5):
             s = _comb_score(env, period, ph)
