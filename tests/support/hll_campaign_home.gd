@@ -23,7 +23,13 @@ const DAY_STOPS: Array = [
 const DECOY_CHANCE: float = 0.8
 const REACHED: float = 60.0
 
-var driver: HllCampaignDriver
+## The driver is held weakly: it owns this player, so a strong reference would be a cycle.
+var driver: HllCampaignDriver:
+	get:
+		return _driver_ref.get_ref() as HllCampaignDriver
+
+var _driver_ref: WeakRef
+
 ## What the last phase did: requests the household accepted and refused, by verb.
 var accepted: Dictionary = {}
 var refused: Dictionary = {}
@@ -34,7 +40,7 @@ var seconds_used: float = 0.0
 
 
 func _init(p_driver: HllCampaignDriver) -> void:
-	driver = p_driver
+	_driver_ref = weakref(p_driver)
 
 
 # --- the day -------------------------------------------------------------------------------

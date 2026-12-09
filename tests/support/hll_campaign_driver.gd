@@ -169,9 +169,7 @@ func _build_layers() -> void:
 	home = HllHomeFront.new(null)
 	desk = HllGrowthDesk.new(growth, null, _growth_seat, _save_now)
 	fights.home = home
-	home.room_entered.connect(
-		func(_baby: StringName, room: StringName) -> void: fights.on_room_entered(room)
-	)
+	home.room_entered.connect(_on_room_entered)
 	home.verb_accepted.connect(_on_verb_accepted)
 	_home_play = HllCampaignHome.new(self)
 	_before = {}
@@ -248,6 +246,10 @@ func payload_now(state: CampaignState = null) -> Dictionary:
 		world_front,
 		fights
 	)
+
+
+func _on_room_entered(_baby: StringName, room: StringName) -> void:
+	fights.on_room_entered(room)
 
 
 func _on_verb_accepted(verb: StringName, baby: StringName, kind: StringName) -> void:
