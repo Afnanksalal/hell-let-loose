@@ -86,7 +86,17 @@ def keyed(name: str, tmp: Path, interior: bool = False) -> Image.Image:
 
 
 def crop_at_hem(im: Image.Image) -> Image.Image:
-    """Cut a torso that came back with legs at the underwear hem (the legs are their own parts)."""
+    """Cut a torso that came back with legs at the underwear hem (the legs are their own parts).
+    The hem is the lowest row that is mostly underwear cloth (light, unsaturated)."""
+    a, hue, sat, val, lum = _hsv(im)
+    cloth = (a[..., 3] > 0.5) & (sat < 0.25) & (lum > 0.45)
+    rows = np.where(cloth.sum(axis=1) > im.width * 0.12)[0]
+    if len(rows) and im.height - rows.max() > im.height * 0.08:
+        return im.crop((0, 0, im.width, int(rows.max()) + 3))
+    return _crop_at_crotch(im)
+
+
+def _crop_at_crotch(im: Image.Image) -> Image.Image:
     al = np.asarray(im)[..., 3] > 128
     h = im.height
     crotch = None
@@ -155,6 +165,12 @@ def skinify(im: Image.Image) -> Image.Image:
     m = skin_mask(im)
     base = float(np.percentile(lum[m], 80)) if m.sum() > 50 else float(lum[a[..., 3] > 0.5].max())
     g = np.clip(lum / max(base, 1e-3), 0, 1)
+    # Some generations shade skin with magenta or pink instead of a darker skin tone (the teen chunky torso).
+    # Luminance makes that read as grey, so magenta-hued pixels take their brightness (value) instead,
+    # scaled to a normal cel shadow, and the ink stays dark (gap 2).
+    vbase = float(np.percentile(val[m], 80)) if m.sum() > 50 else 1.0
+    magenta = (hue > 285) & (hue < 345) & (sat > 0.25) & (val > 0.35)
+    g = np.where(magenta, np.clip(val / max(vbase, 1e-3), 0, 1) * 0.82, g)
     out = np.dstack([g, g, g, a[..., 3]]) * 255
     return Image.fromarray(out.clip(0, 255).astype(np.uint8), "RGBA")
 
@@ -169,18 +185,42 @@ def head_skin(im: Image.Image) -> tuple[Image.Image, Image.Image]:
     hm = float(np.median(hue[m0 & (hue < 60)])) if (m0 & (hue < 60)).sum() > 50 else 18.0
     dh = (hm - hue) % 360  # degrees towards pink/red from the skin's own hue
     yy, xx = np.mgrid[0:im.height, 0:im.width]
-    band = (yy > im.height * 0.42) & (yy < im.height * 0.85) & (((xx > im.width * 0.14) & (xx < im.width * 0.42)) | ((xx > im.width * 0.58) & (xx < im.width * 0.86)))
-    blush = inner & band & (dh > 7) & (dh < 50) & (sat > 0.28) & (lum > 0.55)
-    blush = np.asarray(Image.fromarray(blush.astype(np.uint8) * 255).filter(ImageFilter.MaxFilter(5))) > 0
+    # The pink test also catches the magenta shadow tone on the rim, ears and chin, so the blush is
+    # found as one compact blob per cheek: pink, light, inside the face, in the cheek band (gap 1).
+    # blush = redder than the skin (lower green/red) but not the magenta shadow (blue/red stays near the skin's)
+    R, G, B = (a[..., i] + 1e-3 for i in range(3))
+    k, kb = (R - G) / R, B / R
+    k0, kb0 = float(np.median(k[m0])), float(np.median(kb[m0]))
+    l0 = float(np.percentile(lum[m0], 80))
+    pink = inner & (k > k0 + 0.06) & (kb < kb0 + 0.1) & (lum > l0 * 0.62) & (R > 0.6)  # lit cheek, not the ear's shadow
     m = skin_mask(im)
-    base = float(np.percentile(lum[m & ~blush], 80)) if (m & ~blush).sum() > 50 else 0.8
-    g = np.clip(lum / max(base, 1e-3), 0, 1)
-    g[blush] = 1.0
+    g = np.clip(lum / max(float(np.percentile(lum[m & ~pink], 80)) if (m & ~pink).sum() > 50 else 0.8, 1e-3), 0, 1)
+    cheek = np.zeros((im.height, im.width), np.float32)
+    fill = np.zeros((im.height, im.width), bool)
+    for x0, x1 in ((0.14, 0.46), (0.54, 0.86)):
+        sel = pink & (yy > im.height * 0.40) & (yy < im.height * 0.78) & (xx > im.width * x0) & (xx < im.width * x1)
+        if sel.sum() < 40:
+            continue
+        ys, xs = np.where(sel)
+        # densest window (a filled blush beats the thin pink crescent of an ear), then measure the ellipse
+        wh, ww = max(3, int(im.height * 0.08)), max(3, int(im.width * 0.12))
+        S = np.pad(sel * lum ** 6, ((1, 0), (1, 0))).cumsum(0).cumsum(1)  # lit blush beats shaded pink
+        win = S[wh:, ww:] - S[:-wh, ww:] - S[wh:, :-ww] + S[:-wh, :-ww]
+        py, px = np.unravel_index(int(np.argmax(win)), win.shape)
+        cy, cx = py + wh / 2, px + ww / 2
+        near = (np.abs(ys - cy) < im.height * 0.08) & (np.abs(xs - cx) < im.width * 0.12)
+        ys, xs = ys[near], xs[near]
+        cy, cx = ys.mean(), xs.mean()
+        ry, rx = max(4.0, ys.std() * 2.1), max(6.0, xs.std() * 2.1)
+        d = ((yy - cy) / ry) ** 2 + ((xx - cx) / rx) ** 2
+        fill |= (d < 1.7) & (lum > l0 * 0.45)  # paint the whole drawn blush back to plain skin, keep ink lines
+        cheek = np.maximum(cheek, np.clip(1.15 - d, 0, 1) ** 0.7)
+    g[fill] = 1.0
     skin = Image.fromarray((np.dstack([g, g, g, a[..., 3]]) * 255).clip(0, 255).astype(np.uint8), "RGBA")
-    cheek = np.zeros((im.height, im.width, 4), np.uint8)
-    cheek[blush] = (255, 105, 150, 150)
-    ch = Image.fromarray(cheek, "RGBA").filter(ImageFilter.GaussianBlur(3))
-    return skin, ch
+    ch = np.zeros((im.height, im.width, 4), np.uint8)
+    ch[..., 0], ch[..., 1], ch[..., 2] = 255, 96, 150
+    ch[..., 3] = (cheek * 140 * (a[..., 3] > 0.5)).astype(np.uint8)
+    return skin, Image.fromarray(ch, "RGBA").filter(ImageFilter.GaussianBlur(2))
 
 
 def greyed(im: Image.Image) -> Image.Image:
@@ -280,9 +320,27 @@ def pad_set(frames: dict[str, Image.Image], anchor: str) -> tuple[dict[str, Imag
     return out, piv
 
 
-def split(im: Image.Image) -> tuple[Image.Image, Image.Image]:
-    h = im.height
-    return im.crop((0, 0, im.width, round(h * 0.56))), im.crop((0, round(h * 0.44), im.width, h))
+def split(im: Image.Image, joint: float) -> tuple[Image.Image, Image.Image, float]:
+    """Cut a straight limb at the joint row into upper and lower pieces with rounded overlap caps (gap 3):
+    the upper ends in a half disc below the joint and the lower starts with a half disc above it, both
+    centred on the joint, so a bent elbow or knee shows a round joint instead of a step. Returns
+    (upper, lower, lower_pivot_y); the lower piece rotates about its cap centre."""
+    a = np.asarray(im.convert("RGBA")).copy()
+    h, w = a.shape[:2]
+    jy = int(round(joint))
+    cols = np.where(a[min(max(jy, 0), h - 1), :, 3] > 128)[0]
+    if len(cols) < 2:
+        cols = np.array([0, w - 1])
+    cx, r = (cols[0] + cols[-1]) / 2.0, max(4.0, (cols[-1] - cols[0]) / 2.0)
+    yy, xx = np.mgrid[0:h, 0:w]
+    disc = ((xx - cx) ** 2 + (yy - jy) ** 2) <= r * r
+    up = a.copy()
+    up[(yy > jy) & ~disc, 3] = 0
+    lo = a.copy()
+    lo[(yy < jy) & ~disc, 3] = 0
+    top = max(0, int(jy - r) - 2)
+    bot = min(h, int(jy + r) + 2)
+    return Image.fromarray(up[:bot], "RGBA"), Image.fromarray(lo[top:], "RGBA"), float(jy - top)
 
 
 def build(age: str, previews: bool) -> None:
@@ -386,9 +444,10 @@ def build(age: str, previews: bool) -> None:
         for side in ("l", "r"):
             src = im if side == "r" else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
             if is_split:
-                up, lo = split(src)
+                seg = arm_len if kind == "arm" else leg_len  # the lower bone sits 0.5 * length below the upper
+                up, lo, lpy = split(src, im.height * 0.06 + seg * 0.5)
                 add_part(f"{kind}_upper_{side}", f"{kind}_upper_{side}", up, (up.width / 2, im.height * 0.06), z)
-                add_part(f"{kind}_lower_{side}", f"{kind}_lower_{side}", lo, (lo.width / 2, im.height * 0.06), z + 1 if kind == "leg" else z)
+                add_part(f"{kind}_lower_{side}", f"{kind}_lower_{side}", lo, (lo.width / 2, lpy), z + 1 if kind == "leg" else z)
             else:
                 add_part(f"{kind}_{side}", f"{kind}_{side}", src, (src.width / 2, im.height * 0.06), z)
 
@@ -454,10 +513,11 @@ def build(age: str, previews: bool) -> None:
             for side in ("l", "r"):
                 src = im if side == "r" else im.transpose(Image.Transpose.FLIP_LEFT_RIGHT)
                 if is_split:
-                    up, lo = split(src)
                     full_h = im.height
+                    seg = arm_len if kind == "arm" else leg_len
+                    up, lo, lpy = split(src, full_h * 0.04 + seg * 0.5)
                     pcs.append(piece(oid, "outfit", f"__{kind}_upper_{side}", f"{kind}_upper_{side}", up, (up.width / 2, full_h * 0.04), z, "clothing"))
-                    pcs.append(piece(oid, "outfit", f"__{kind}_lower_{side}", f"{kind}_lower_{side}", lo, (lo.width / 2, full_h * 0.04), z, "clothing"))
+                    pcs.append(piece(oid, "outfit", f"__{kind}_lower_{side}", f"{kind}_lower_{side}", lo, (lo.width / 2, lpy), z, "clothing"))
                 else:
                     pcs.append(piece(oid, "outfit", f"__{kind}_{side}", f"{kind}_{side}", src, (src.width / 2, im.height * 0.04), z, "clothing"))
         man[oid] = {"slot": "outfit", "pieces": pcs}
@@ -629,6 +689,8 @@ def anim_previews(cdir: Path) -> None:
 
 if __name__ == "__main__":
     build(sys.argv[1], "--previews" in sys.argv)
+
+
 
 
 

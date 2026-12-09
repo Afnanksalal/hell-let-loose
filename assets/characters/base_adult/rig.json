@@ -222,7 +222,7 @@
    "file": "parts/leg_lower_l.png",
    "pivot": [
     78,
-    24
+    41
    ],
    "z": 3,
    "tint": "skin"
@@ -244,7 +244,7 @@
    "file": "parts/leg_lower_r.png",
    "pivot": [
     78,
-    24
+    41
    ],
    "z": 3,
    "tint": "skin"
@@ -288,7 +288,7 @@
    "file": "parts/arm_lower_l.png",
    "pivot": [
     43,
-    24
+    35
    ],
    "z": 7,
    "tint": "skin"
@@ -310,7 +310,7 @@
    "file": "parts/arm_lower_r.png",
    "pivot": [
     43,
-    24
+    35
    ],
    "z": 7,
    "tint": "skin"
@@ -471,7 +471,7 @@
    "bone": "arm_lower_l",
    "pivot": [
     56,
-    14
+    50
    ],
    "z": 8,
    "tint": "clothing",
@@ -497,7 +497,7 @@
    "bone": "arm_lower_r",
    "pivot": [
     56,
-    14
+    50
    ],
    "z": 8,
    "tint": "clothing",
@@ -523,7 +523,7 @@
    "bone": "leg_lower_l",
    "pivot": [
     97,
-    15
+    83
    ],
    "z": 3,
    "tint": "clothing",
@@ -549,7 +549,7 @@
    "bone": "leg_lower_r",
    "pivot": [
     97,
-    15
+    83
    ],
    "z": 3,
    "tint": "clothing",

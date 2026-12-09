@@ -81,7 +81,7 @@
    "name": "arm_l",
    "parent": "torso",
    "pos": [
-    -81,
+    -90,
     -106
    ]
   },
@@ -97,7 +97,7 @@
    "name": "leg_l",
    "parent": "hips",
    "pos": [
-    -51,
+    -55,
     0
    ]
   },
@@ -113,7 +113,7 @@
    "name": "arm_r",
    "parent": "torso",
    "pos": [
-    81,
+    90,
     -106
    ]
   },
@@ -129,7 +129,7 @@
    "name": "leg_r",
    "parent": "hips",
    "pos": [
-    51,
+    55,
     0
    ]
   },
@@ -145,7 +145,7 @@
    "name": "smear_r",
    "parent": "torso",
    "pos": [
-    81,
+    90,
     -106
    ]
   }
@@ -342,7 +342,7 @@
   "body": {
    "bone": "torso",
    "pivot": [
-    116,
+    125,
     138
    ],
    "z": 5,
@@ -355,7 +355,7 @@
   "body_under": {
    "bone": "torso",
    "pivot": [
-    116,
+    125,
     138
    ],
    "z": 6,
@@ -368,7 +368,7 @@
   "outfit_torso": {
    "bone": "torso",
    "pivot": [
-    125,
+    135,
     143
    ],
    "z": 6,
