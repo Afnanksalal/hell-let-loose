@@ -122,8 +122,8 @@
   "belly": {
    "bone": "belly",
    "pivot": [
-    130.0,
-    135.0
+    111.5,
+    125.0
    ],
    "z": 4,
    "default": "empty",

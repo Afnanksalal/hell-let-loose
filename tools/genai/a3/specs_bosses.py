@@ -275,9 +275,9 @@ SPECS["haunted_mobile"] = finish({
     "lift": 0,
     "parts": [
         P("body", "the wooden cross-bar top of a crib mobile only: two crossed painted wooden bars with star decals and a metal hanging hook and ring on top, NO face, NO hanging toys, NO strings", 260, (0.5, 0.2), None, 2, model="pro"),
-        P("giraffe_r", "ONE plush giraffe toy with a grim scowling little face, hanging from a short string at the top (string end is the top of the image), dangling straight down", 300, (0.5, 0.02), (0.92, 0.62), 3, model="pro"),
-        P("giraffe_l", "", 300, (0.5, 0.02), (0.08, 0.62), 3, mirror_of="giraffe_r"),
-        P("star_r", "ONE felt star ornament with stitched angry eyebrows hanging from a short string at the top, dangling straight down", 220, (0.5, 0.02), (0.75, 0.45), 1, model="pro"),
+        P("giraffe_r", "EXACTLY ONE single small plush giraffe toy (one animal only, nothing else in the image: NO crossbar, NO moon, NO stars, NO other giraffes, NO hook) with a grim scowling little face, a short string stub at the very top, dangling straight down, front view, tall narrow shape", 190, (0.5, 0.02), (0.95, 0.62), 3, model="pro"),
+        P("giraffe_l", "", 300, (0.5, 0.02), (0.05, 0.62), 3, mirror_of="giraffe_r"),
+        P("star_r", "ONE felt star ornament with stitched angry eyebrows hanging from a short string at the top, dangling straight down", 140, (0.5, 0.02), (0.75, 0.45), 1, model="pro"),
         P("star_l", "", 220, (0.5, 0.02), (0.25, 0.45), 1, mirror_of="star_r"),
     ],
     "swaps": [
@@ -315,7 +315,7 @@ SPECS["dust_bunny_king"] = finish({
     "lift": 40,
     "parts": [
         P("body", "the round plump fluffy grey dust-clump body with an old striped sock draped as a cape behind it, smooth rounded top with NO neck stump, NO head, NO ears, NO arms, NO hands, NO paws", 420, (0.5, 0.9), None, 2, model="pro"),
-        P("arm_r", "ONE short fluffy grey dust arm on its own hanging down from a rounded shoulder cap, the paw gripping an upright toothbrush scepter", 290, (0.5, 0.08), (0.86, 0.32), 3, model="pro"),
+        P("arm_r", "ONLY a single fluffy grey dust-bunny arm and paw, cropped at the shoulder, nothing else: NO head, NO ears, NO body, NO crown, NO cape, NO face; the paw grips an upright toothbrush, arm hanging straight down, tall narrow shape", 290, (0.5, 0.08), (0.86, 0.32), 3, model="pro"),
         P("arm_l", "ONE short fluffy grey dust arm on its own hanging down from a rounded shoulder cap with an open empty paw", 210, (0.5, 0.08), (0.14, 0.32), 0, model="pro"),
     ],
     "swaps": [
