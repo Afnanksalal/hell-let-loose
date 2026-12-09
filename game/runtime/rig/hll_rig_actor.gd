@@ -41,8 +41,8 @@ func setup(
 	rig.name = "Rig"
 	add_child(rig)
 	rig.setup(data)
-	rig.on_event.connect(func(e: StringName, a: StringName) -> void: event.emit(e, a))
-	rig.anim_finished.connect(func(a: StringName) -> void: anim_finished.emit(a))
+	rig.on_event.connect(_on_rig_event)
+	rig.anim_finished.connect(_on_rig_anim_finished)
 	fit(p_height)
 	if not voice_ids.is_empty() and data.slots.has(&"mouth"):
 		lip_sync = HllLipSync.attach(self, rig, voice_ids)
@@ -114,3 +114,11 @@ func flash(seconds: float = 0.12, color: Color = Color.WHITE) -> void:
 
 func has_anim(clip: StringName) -> bool:
 	return rig.has_anim(clip)
+
+
+func _on_rig_event(ev: StringName, anim: StringName) -> void:
+	event.emit(ev, anim)
+
+
+func _on_rig_anim_finished(anim: StringName) -> void:
+	anim_finished.emit(anim)

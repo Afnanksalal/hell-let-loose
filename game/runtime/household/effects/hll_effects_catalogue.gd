@@ -91,3 +91,8 @@ static func sorted_ids(keys: Array) -> Array[StringName]:
 		out.append(key)
 	out.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	return out
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null

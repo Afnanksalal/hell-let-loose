@@ -94,6 +94,15 @@ var _fade_tweens: Array[Tween] = [null, null]
 var _duck_tween: Tween
 
 
+## Lets go of every stream the players and the caches hold, so none is still in use at exit.
+func _exit_tree() -> void:
+	for player in _voices + _music_players:
+		player.stop()
+		player.stream = null
+	_sfx_cache.clear()
+	_music_cache.clear()
+
+
 func _ready() -> void:
 	ensure_buses()
 	for i in VOICE_COUNT:

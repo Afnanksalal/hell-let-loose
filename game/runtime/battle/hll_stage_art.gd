@@ -119,3 +119,8 @@ static func _draw_piece(
 	canvas.draw_set_transform(at + shift, rot, scl)
 	canvas.draw_texture_rect(tex, Rect2(-pivot, dim), false, Color(1, 1, 1, alpha))
 	canvas.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_cache.clear()

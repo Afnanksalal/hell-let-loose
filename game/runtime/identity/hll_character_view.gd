@@ -22,6 +22,9 @@ const POSE_ANIMS: Dictionary = {
 	&"idle": &"idle", &"move": &"walk", &"interact": &"interact", &"attack": &"attack"
 }
 
+## Where new views look for rigs. Tests of the layered fallback point it at a folder with none.
+static var default_rig_root: String = HllRigLibrary.CHAR_DIR
+
 ## On-screen size of the art canvas as a multiple of 1.0.
 var art_scale: float = 1.0
 var auto_advance: bool = true
@@ -33,7 +36,7 @@ var elapsed: float = 0.0
 ## The age stage whose base rig draws the look (HllRigLibrary.AGES).
 var age: StringName = &"baby"
 ## Where rigs and identity swap sets are found (tests point these at fixtures).
-var rig_root: String = HllRigLibrary.CHAR_DIR
+var rig_root: String = default_rig_root
 var parts_root: String = HllRigLibrary.PARTS_DIR
 
 var _sprites: Array[Sprite2D] = []

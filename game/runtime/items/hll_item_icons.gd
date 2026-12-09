@@ -69,3 +69,8 @@ static func rect(part: HllItemPart, px: float = 64.0) -> TextureRect:
 	r.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return r
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_cache.clear()

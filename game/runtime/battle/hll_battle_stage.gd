@@ -90,7 +90,7 @@ func setup(
 	_build_back()
 	_build_enemy_actor()
 	_build_baby_actors()
-	_sync_actors(0.0)
+	sync_actors(0.0)
 
 
 ## Where to show something that happens to id. An event with no one in the party as its
@@ -171,7 +171,7 @@ func _process(delta: float) -> void:
 	_banner_age += delta
 	if not state.is_empty():
 		_step_bars(delta)
-		_sync_actors(delta)
+		sync_actors(delta)
 	if _back != null:
 		_back.queue_redraw()
 	queue_redraw()
@@ -378,7 +378,28 @@ func _enemy_target_anim() -> StringName:
 	return clip
 
 
-func _sync_actors(delta: float) -> void:
+## The enemy's rig actor, or null when it has none.
+func enemy_actor() -> HllRigActor:
+	return _enemy_actor
+
+
+## The rig anim the enemy plays now.
+func enemy_anim() -> StringName:
+	return _enemy_anim
+
+
+## The character view of a party baby, or null.
+func baby_view(id: StringName) -> HllCharacterView:
+	return _baby_nodes[id]["view"] if _baby_nodes.has(id) else null
+
+
+## The called mentor standing in the fight, or null.
+func mentor_actor() -> HllRigActor:
+	return _mentor
+
+
+## Moves the rigs to what the fight shows now: poses, phase, timers (also run every frame).
+func sync_actors(delta: float) -> void:
 	_phase_left = maxf(0.0, _phase_left - delta)
 	if _mentor != null:
 		_mentor_left -= delta

@@ -6,7 +6,13 @@ const SCENE := preload("res://game/scenes/customize/customize.tscn")
 const PATH: String = "user://test_customize_player.json"
 
 
+## These tests check the layered fallback art, which draws when no rig ships.
+func before_test() -> void:
+	HllCharacterView.default_rig_root = "res://tests/fixtures/no_rigs"
+
+
 func after_test() -> void:
+	HllCharacterView.default_rig_root = HllRigLibrary.CHAR_DIR
 	HllSaveStore.delete(PATH)
 
 

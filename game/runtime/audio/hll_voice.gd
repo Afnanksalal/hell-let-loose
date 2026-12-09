@@ -96,6 +96,8 @@ func _ready() -> void:
 func _exit_tree() -> void:
 	stop()
 	_streams.clear()
+	if player != null:
+		player.stream = null
 
 
 ## The autoload, or null outside a running game (logic tests that use no tree).

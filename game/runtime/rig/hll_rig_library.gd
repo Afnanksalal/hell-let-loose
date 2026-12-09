@@ -157,3 +157,9 @@ static func image_size(path: String) -> Vector2i:
 		size = Vector2i(w, h)
 	_sizes[path] = size
 	return size
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	clear_cache()
+	HllMinionRig.clear_cache()

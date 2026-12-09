@@ -55,7 +55,7 @@ func _replay(trace: Array[Dictionary], client_count: int, profile: Dictionary) -
 		resyncs += client.resyncs_requested
 		divergences += client.divergence_log.size()
 	var summary := HllBenchReport.summarize(latencies)
-	return {
+	var result := {
 		"converged": pending.is_empty() and _all_in_sync(),
 		"converge_msec": roundi(summary["max"]),
 		"update_ms": summary,
@@ -68,6 +68,18 @@ func _replay(trace: Array[Dictionary], client_count: int, profile: Dictionary) -
 		"dropped": _wire.dropped_count,
 		"duplicated": _wire.duplicated_count,
 	}
+	_teardown()
+	return result
+
+
+## The host, the clients and the wire hold lambdas that capture this object, and this object
+## holds them: a cycle reference counting never frees. Let go of them once a profile is done.
+func _teardown() -> void:
+	_host = null
+	_clients = []
+	_wire = null
+	_clock = null
+	_live = {}
 
 
 ## Records, for each published change, how long each client took to hold that revision

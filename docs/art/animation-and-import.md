@@ -70,6 +70,21 @@ After changing either side, run `python tools/genai/make_rig_fixture.py` to rebu
 - poses map to anims: `idle`, `move` to `walk`, `interact`, `attack`;
 - the rig root (the feet) stands 108 px below the centre of the old 256 px canvas (`HllRigLibrary.CANVAS_FEET_Y`), where the old baby art has its feet, so the rig drops into every place that drew the old art.
 
+## Rigs in the live game
+
+Decisions: [D308](../../decisions/register.md) to [D314](../../decisions/register.md).
+
+| Where | Class | What it does |
+| --- | --- | --- |
+| Any non-baby character | `HllRigActor` | Feet at the origin, fitted to a height, plays the first anim it has, lip-syncs. |
+| Who is who | `HllCast` | Mom by day and dad at night, visitors, elders by personality trait, mentors, the dog. |
+| Minions | `HllMinionRig` | Five part ids pick frames of the shared minion rig and `body_anchors` place its bones. |
+| Voice to mouth | `HllLipSync` | Hands `Voice.line_started` visemes to the rig of the speaker. |
+| Dialogue faces | `HllPortraits` | PNG portraits by character and mood, babies by age stage. |
+| Battle | `HllBattleStage` | Boss and minion rigs, party babies on the base rig of their age, mentor guests. |
+
+The battle enemy plays `battle_idle` (`battle_idle_p2` and `_p3` by phase), `telegraph` while a surge is announced, `weak_open` while the weak point is open, `phase_2` and `phase_3` once on entering a phase, `attack_<move id>` (else `attack`), `hurt`, `ko` and `victory`.
+
 ## Legacy art (until every age has a rig)
 
 The SVG layers under `assets/characters/<art_id>.svg` and the two-group poses (`game/data/identity/poses/<id>.tres`, `HllPose`) still draw any character without a rig. Their rules are unchanged: a 256 by 256 canvas with the origin at the centre, white tintable fills with a light grey shadow, the ink outline `#1d1330`, and pose limits checked at load (head within 24 px of the torso, rotation within 20 degrees, scale 0.6 to 1.5). Do not add new SVG character art; new characters are rigs. `HllPose` is removed when every age ships a base rig.

@@ -55,14 +55,14 @@ static func _png_texture(path: String, art_scale: float) -> Texture2D:
 	var png: String = png_sibling(path)
 	if png == "":
 		return null
-	var img: Image = null
-	if FileAccess.file_exists(png):
+	# The imported texture is the shipped one; the raw file only stands in before an import.
+	var imported: Texture2D = load(png) as Texture2D if ResourceLoader.exists(png) else null
+	if imported != null and path.contains("/environments/"):
+		_natural[path] = imported.get_size() / PNG_RES
+		return imported
+	var img: Image = imported.get_image() if imported != null else null
+	if (img == null or img.is_empty()) and FileAccess.file_exists(png):
 		img = Image.load_from_file(png)
-	if img == null or img.is_empty():
-		var imported := load(png) as Texture2D
-		if imported == null:
-			return null
-		img = imported.get_image()
 	if img == null or img.is_empty():
 		return null
 	if path.contains("/environments/"):
@@ -166,3 +166,9 @@ static func draw_heart(canvas: CanvasItem, at: Vector2, size: float, color: Colo
 		),
 		color
 	)
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_cache.clear()
+	_natural.clear()

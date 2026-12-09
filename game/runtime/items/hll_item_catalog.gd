@@ -370,3 +370,8 @@ func _check_stage_coverage() -> void:
 					% [HllItemStage.id_of(stage), MIN_PER_STAGE]
 				)
 			)
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null

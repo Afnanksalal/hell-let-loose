@@ -418,3 +418,15 @@ static func spawn_burst(
 	parent.add_child(p)
 	p.emitting = true
 	return p
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release_all() -> void:
+	stop_all()
+	for player in _idle:
+		if is_instance_valid(player):
+			player.queue_free()
+	_idle.clear()
+	_active.clear()
+	_sheets.clear()
+	HllFxPlayer.release_material()

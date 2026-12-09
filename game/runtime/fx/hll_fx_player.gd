@@ -92,3 +92,8 @@ static func _add() -> CanvasItemMaterial:
 		_add_material = CanvasItemMaterial.new()
 		_add_material.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
 	return _add_material
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release_material() -> void:
+	_add_material = null

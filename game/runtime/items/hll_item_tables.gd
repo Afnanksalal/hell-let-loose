@@ -397,3 +397,8 @@ static func _naming_schema() -> Dictionary:
 
 static func _text() -> Dictionary:
 	return {"type": "string", "min": 1, "max": MAX_TEXT}
+
+
+## Drops what the class caches, so no resource is still held when the game quits.
+static func release() -> void:
+	_shared = null

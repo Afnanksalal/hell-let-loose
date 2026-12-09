@@ -1,13 +1,10 @@
 class_name HllArtShowcase
 extends Node2D
-## Demo for the art kit. A/D change the onesie, W/S the expression,
-## E flips day and night, Space fires the FX demo.
+## Demo for the art kit: rigged characters on a room plate. A/D change the onesie, W/S the
+## expression, E flips day and night, Space fires the FX demo.
 
-const CHAR := "res://assets/characters/"
 const ENV := "res://assets/environments/"
 const EXPRESSIONS: Array[String] = ["happy", "sneaky", "scared", "determined"]
-const NIGHT_TINT := preload("res://game/runtime/fx/shaders/night_tint.gdshader")
-const OUTLINE := preload("res://game/runtime/fx/shaders/outline_glow.gdshader")
 const THEME := preload("res://game/ui/theme/hll_theme.tres")
 const AUTO_CYCLE_SECS := 2.5
 
@@ -17,8 +14,7 @@ var expression_index: int = 0
 
 var _room: Sprite2D
 var _baby: Node2D
-var _onesie: Sprite2D
-var _face: Sprite2D
+var _sprite: HllBabySprite
 var _wobblers: Array[Node2D] = []
 var _camera: Camera2D
 var _label: Label
@@ -39,46 +35,31 @@ func _ready() -> void:
 	_apply_look(false)
 
 
-func _sprite(file: String, pos: Vector2, scl: float = 1.0) -> Sprite2D:
-	var s: Sprite2D = Sprite2D.new()
-	s.texture = load(file)
-	s.position = pos
-	s.scale = Vector2.ONE * scl
-	add_child(s)
-	return s
+func _actor(id: StringName, pos: Vector2, height: float) -> Node2D:
+	var actor := HllRigActor.create(id, height)
+	if actor == null:
+		actor = HllRigActor.new()
+	actor.position = pos
+	add_child(actor)
+	return actor
 
 
 func _build_baby() -> void:
 	_baby = Node2D.new()
 	_baby.position = Vector2(420, 330)
 	add_child(_baby)
-	var body: Sprite2D = _layer("baby_body")
-	body.modulate = Palette.SKIN[0]
-	_onesie = _layer("baby_onesie")
-	var head: Sprite2D = _layer("baby_head")
-	head.modulate = Palette.SKIN[0]
-	_face = _layer("baby_face_happy")
-	_baby.scale = Vector2(0.8, 0.8)
-
-
-func _layer(file: String) -> Sprite2D:
-	var s: Sprite2D = Sprite2D.new()
-	s.texture = load(CHAR + file + ".svg")
-	_baby.add_child(s)
-	return s
+	_sprite = HllBabySprite.new()
+	_sprite.bob_height = 0.0
+	_sprite.set_art_scale(0.8)
+	_sprite.dress(onesie_index, 0)
+	_baby.add_child(_sprite)
 
 
 func _build_cast() -> void:
-	var parent: Sprite2D = _sprite(CHAR + "parent.svg", Vector2(790, 380), 0.65)
-	var dog: Sprite2D = _sprite(CHAR + "dog.svg", Vector2(230, 470), 0.7)
-	var sock: Sprite2D = _sprite(CHAR + "sock_monster.svg", Vector2(620, 400), 0.55)
-	var mobile: Sprite2D = _sprite(CHAR + "haunted_mobile.svg", Vector2(250, 130), 0.7)
-	var haunt_material: ShaderMaterial = ShaderMaterial.new()
-	haunt_material.shader = OUTLINE
-	haunt_material.set_shader_parameter("glow_strength", 1.0)
-	haunt_material.set_shader_parameter("outline_width", 4.0)
-	sock.material = haunt_material
-	mobile.material = haunt_material
+	var parent := _actor(&"mom", Vector2(790, 470), 230.0)
+	var dog := _actor(&"biscuit", Vector2(230, 500), 130.0)
+	var sock := _actor(&"mismatched_sock_monster", Vector2(620, 480), 240.0)
+	var mobile := _actor(&"haunted_mobile", Vector2(250, 250), 220.0)
 	_wobblers.assign([parent, dog, sock, mobile])
 	_set_cast_visible(false)
 
@@ -137,8 +118,8 @@ func _cycle(onesie_step: int, face_step: int) -> void:
 	onesie_index = posmod(onesie_index + onesie_step, count)
 	expression_index = posmod(expression_index + face_step, EXPRESSIONS.size())
 	_auto_timer = 0.0
-	_onesie.modulate = Palette.ONESIE[onesie_index]
-	_face.texture = load(CHAR + "baby_face_%s.svg" % EXPRESSIONS[expression_index])
+	_sprite.dress(onesie_index, 0)
+	_sprite.set_face(EXPRESSIONS[expression_index])
 	HllFx.squash_stretch(_baby)
 
 
@@ -154,15 +135,8 @@ func _apply_look(night: bool) -> void:
 	)
 	_room.scale = Vector2.ONE * (1920.0 / _room.texture.get_width())
 	_set_cast_visible(night)
-	var mat: ShaderMaterial = null
-	if night:
-		mat = ShaderMaterial.new()
-		mat.shader = NIGHT_TINT
-		mat.set_shader_parameter("amount", 0.6)
-	_baby.material = null
-	for child: Node in _baby.get_children():
-		(child as CanvasItem).material = mat
-	_onesie.modulate = Palette.ONESIE[onesie_index]
+	_baby.modulate = Color(0.62, 0.66, 0.92) if night else Color.WHITE
+	_sprite.dress(onesie_index, 0)
 
 
 func fx_demo() -> void:
