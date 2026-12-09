@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "crib_mobile",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "moon_curtain",
+      "anim": "sway",
+      "pos": [
+        480,
+        0
+      ],
+      "width": 260
+    },
+    {
+      "id": "block_tower",
+      "anim": "wobble",
+      "pos": [
+        840,
+        370
+      ],
+      "width": 230
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "sock_line",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "washer_porthole",
+      "anim": "pulse",
+      "pos": [
+        480,
+        190
+      ],
+      "width": 260
+    },
+    {
+      "id": "lint_drift",
+      "anim": "drift",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "back": "back",
+  "floor": "floor",
+  "pieces": [
+    {
+      "id": "hose_coil",
+      "anim": "sway",
+      "pos": [
+        130,
+        0
+      ],
+      "width": 230
+    },
+    {
+      "id": "mop_broom",
+      "anim": "wobble",
+      "pos": [
+        480,
+        370
+      ],
+      "width": 260
+    },
+    {
+      "id": "socket_sparks",
+      "anim": "flicker",
+      "pos": [
+        840,
+        190
+      ],
+      "width": 230
+    }
+  ]
+}
