@@ -1,4 +1,4 @@
-﻿"""A5 UI batch: logo, fight icons, notes, grades, panels, buttons, bubbles, icons, badges."""
+"""A5 UI batch: logo, fight icons, notes, grades, panels, buttons, bubbles, icons, badges."""
 from __future__ import annotations
 import sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
@@ -90,8 +90,7 @@ for k, v in {"photo": "a crumpled slightly blurry instant photo of two babies", 
     J(f"items/keepsakes/{k}.png", f"Keepsake: {v}")
 for k, v in {"token": "a shiny story token coin with a little book on it", "force_storylet": "a big golden pointing finger on a token (steer the story)", "reroll": "two curved arrows making a circle around dice (reroll)", "call_mentor": "a small bell with a graduation cap (call a mentor)",
   "sticker": "a shiny gold star sticker peeling at the corner", "trust": "two small hands (one baby, one adult) joined around a heart", "trust_broken": "a cracked heart with a plaster", "memory_star": "a glowing star inside a thought bubble",
-  "upgrade_health": "a heart with a plus sign and a tiny upward arrow", "upgrade_power": "a flexing chubby arm with an upward arrow", "upgrade_speed": "a winged baby sock with speed lines", "upgrade_luck": "a four-leaf clover with sparkles",
-  "upgrade_guard": "a pillow shield", "upgrade_focus": "a bullseye target with a big eye in the middle"}.items():
+  "toy_parts": "a pile of colourful chunky toy building bricks, gears and a screw", "nightmare_essence": "a swirling purple wisp of nightmare essence in a tiny glass jar with a spooky face", "stickers": "a sheet of three shiny round stickers (star, heart, smiley)", "rattle": "a baby rattle with a smiling face", "toy_wagon": "a little red toy wagon with a handle", "rattle_shockwave": "a baby rattle sending out a big ring shockwave", "wagon_hitch": "a toy wagon hitch with a hook and a chain link", "wagon_lantern": "a tiny glowing lantern hanging on a toy wagon"}.items():
     J(f"icons/{k}.png", v)
 
 if __name__ == "__main__":
@@ -104,4 +103,5 @@ if __name__ == "__main__":
             try: print(f.result(), flush=True)
             except genai.BudgetExceeded as e: print("BUDGET", e, flush=True); ex.shutdown(cancel_futures=True); break
             except Exception as e: print("FAIL", futs[f][0], str(e)[:150], flush=True)
+
 

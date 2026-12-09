@@ -126,6 +126,9 @@ func _build() -> void:
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		row.custom_minimum_size = Vector2(720, 64)
 		row.add_theme_font_size_override("font_size", 22)
+		row.icon = HllUi.icon_texture(String(upgrade_id))
+		row.expand_icon = true
+		row.add_theme_constant_override("icon_max_width", 44)
 		row.pressed.connect(_on_row_pressed.bind(upgrade_id))
 		row.focus_entered.connect(_on_row_focused.bind(upgrade_id))
 		_column.add_child(row)

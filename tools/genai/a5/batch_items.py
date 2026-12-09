@@ -1,4 +1,4 @@
-﻿import json, sys, pathlib
+import json, sys, pathlib
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
 import icons
 d = json.load(open(pathlib.Path(__file__).parent / "items.json", encoding="utf-8"))
