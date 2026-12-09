@@ -78,12 +78,15 @@ func stop() -> void:
 func _process(delta: float) -> void:
 	if not _running:
 		return
+	var was_ready := _t < 0.0
 	_t += delta
 	_view.time = maxf(_t, 0.0)
 	if _t < 0.0:
 		_view.banner = HllSequenceTexts.text("sequence.ready")
 		_view.caption = HllSequenceTexts.text(sequence.hint_key())
 		return
+	if was_ready:
+		_cue("start")
 	_view.banner = ""
 	_view.caption = HllSequenceTexts.text(sequence.prompt_key(_t))
 	sequence.advance(_t)
@@ -107,7 +110,21 @@ func _input(event: InputEvent) -> void:
 
 func _send(events: Array) -> void:
 	for sent: Dictionary in events:
-		event_sent.emit(sent, sequence.input(sent))
+		var verdict := sequence.input(sent)
+		if bool(verdict.get("accepted", false)):
+			_cue("hit")
+		event_sent.emit(sent, verdict)
+
+
+## The fight type's sound: `fight_<kind>_start` as play begins, `fight_<kind>_hit` for each
+## accepted input (round-robin takes, see HllAudio).
+func _cue(what: String) -> void:
+	var audio := get_node_or_null("/root/Audio") as HllAudio
+	if audio == null or sequence == null:
+		return
+	var kind: Variant = sequence.get_script().get_script_constant_map().get("KIND")
+	if kind != null:
+		audio.play_sfx(StringName("fight_%s_%s" % [kind, what]), 0.03)
 
 
 func _finish() -> void:
