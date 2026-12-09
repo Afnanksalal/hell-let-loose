@@ -176,6 +176,9 @@ func _after_buy(answered: HllProgressResult, here: HllGrowthSeat) -> void:
 	if workshop != null:
 		workshop.refresh(progress_view())
 		workshop.say(HllContent.ui_text("workshop.bought") if answered.ok() else answered.message)
+		var audio := workshop.get_node_or_null("/root/Audio") as HllAudio
+		if audio != null:
+			audio.play_sfx(&"craft_success" if answered.ok() else &"craft_fail")
 
 
 func on_replica_changed(domain: StringName) -> void:
