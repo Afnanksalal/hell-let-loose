@@ -102,7 +102,7 @@ HUMANS: dict[str, dict] = {
             "big kind round eyes, small button nose, rosy cheeks, gentle smile, small round glasses. Wears a "
             "cosy knitted cardigan over a plain dress shirt, comfy trousers and slippers."
         ),
-        "hair": "a short soft curly cap of hair",
+        "hair": "a short soft curly cap of hair", "hair_behind": True,
     },
     "elder_stern": {
         "body": "elder",
@@ -113,7 +113,7 @@ HUMANS: dict[str, dict] = {
             "with big round eyes, small button nose, a firm line of a mouth, one raised eyebrow. Wears a "
             "buttoned waistcoat over a shirt, neat trousers and polished shoes, a pocket watch chain."
         ),
-        "hair": "neat short swept-back hair",
+        "hair": "neat short swept-back hair", "hair_behind": True,
     },
     "elder_wild": {
         "body": "slim",
@@ -124,7 +124,7 @@ HUMANS: dict[str, dict] = {
             "with a cheeky glint, small button nose, rosy cheeks, a crooked grin with a missing tooth. Wears "
             "a patched jacket over a striped jumper, baggy trousers and mismatched boots."
         ),
-        "hair": "a big wild untidy tuft of hair sticking in all directions",
+        "hair": "a big wild untidy tuft of hair sticking in all directions", "hair_behind": True,
     },    # Neighbours (visitor_neighbour_*). Five distinct designs (D223).
     "neighbour_borrow": {
         "body": "slim",
