@@ -203,7 +203,7 @@
    "bone": "leg_lower_l",
    "file": "parts/leg_lower_l.png",
    "pivot": [
-    74,
+    64,
     57
    ],
    "z": 0
@@ -253,7 +253,7 @@
    "bone": "leg_lower_r",
    "file": "parts/leg_lower_r.png",
    "pivot": [
-    74,
+    64,
     57
    ],
    "z": 0
@@ -473,7 +473,7 @@
     ],
     "smile": [
      46,
-     16
+     17
     ],
     "frown": [
      46,
