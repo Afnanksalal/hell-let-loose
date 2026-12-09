@@ -205,7 +205,7 @@ func _draw_suspicion(font: Font) -> void:
 	var pulse: float = 1.0 + 0.06 * sin(_t * 9.0) * frac
 	var tint: Color = Color.WHITE.lerp(Color(1.0, 0.62, 0.62), frac * 0.8)
 	var half: float = PORTRAIT_PX * 0.5 * pulse
-	var portrait: Texture2D = HllHouseArt.character(&"portrait_parent", PORTRAIT_PX / 192.0)
+	var portrait: Texture2D = HllPortraits.grownup(HllCast.MOM if not night else HllCast.DAD)
 	draw_texture_rect(
 		portrait, Rect2(c - Vector2(half, half), Vector2(half, half) * 2.0), false, tint
 	)
