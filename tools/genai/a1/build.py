@@ -303,6 +303,9 @@ def build(age: str, previews: bool) -> None:
     torso = by_h(crop_at_hem(keyed("torso", tmp)), torso_h)
     torso = fit(torso, torso_w, torso_h) if abs(torso.width - torso_w) / torso_w > 0.25 else torso
     chunky = by_h(crop_at_hem(keyed("torso_chunky", tmp)), torso_h) if have("torso_chunky") else None
+    if chunky is not None and chunky.width > torso.width * 1.3:  # generations that came back with arms: keep the trunk
+        cw = int(torso.width * 1.3)
+        chunky = chunky.crop(((chunky.width - cw) // 2, 0, (chunky.width + cw) // 2, chunky.height))
     arm = keyed("arm", tmp)
     arm = arm.crop((0, 0, arm.width, int(arm.height * 0.88)))  # some arms come back with a fist; the hand part covers the wrist
     arm = by_h(arm, arm_len)
@@ -626,6 +629,7 @@ def anim_previews(cdir: Path) -> None:
 
 if __name__ == "__main__":
     build(sys.argv[1], "--previews" in sys.argv)
+
 
 
 
